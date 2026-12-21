@@ -1,0 +1,46 @@
+# TikTools-site
+
+Documentation, landing page and site publication for TikTools. This repo
+is independent from the app source: it consumes the versioned data
+contract the app publishes (`api/v1/site-api.json` plus the RPC/CLI/event
+contracts), pinned under `docs/contracts/`.
+
+## Layout
+
+- `docs/content/` — articles in six locales (source of truth: `en`).
+- `docs/.vizepress/` — VizePress config and theme. `DocsHome` is the
+  landing page component (also registered as `SiteLanding`); the demo
+  frame contract lives in `docs/.vizepress/theme/demo/` as a frozen,
+  site-local copy driven by the pinned snapshot.
+- `docs/contracts/` — pinned snapshot of the app `api/v1/` output.
+  Refresh: run `bun scripts/build/generate-site-artifacts.ts` in
+  TikTools-app and copy `site-api.json`, `provenance.json` (as
+  `api-provenance.json`) and `contracts/*.json` over this directory.
+- `docs/scripts/check.ts` — validates articles, links, TourFrame/DemoFrame
+  parameters against the snapshot, and snapshot hashes.
+- `scripts/publish-site.ts` — multi-owner CAS publisher for the shared
+  `gh-pages` branch (owner `site`, manifest `site-manifest.site.json`).
+  The app owns `demo/` + `api/` under `site-manifest.app.json`; neither
+  writer touches the other's paths.
+
+`docs/examples/*.vue` are source snippets for app readers. They are not
+compiled by this site; live component previews run in the demo
+(`/demo/` routes such as `/components/buttons`).
+
+The utility stylesheet `docs/.vizepress/theme/app.generated.css` is a
+frozen copy of the app-generated file; refresh it from TikTools-app
+(`bun scripts/task.ts utility-css`) when it changes.
+
+## Commands
+
+```sh
+bun install
+bun run docs:check        # article/link/snapshot validation
+bun run docs:build        # generate references + VizePress build
+bun run site:build        # check + build + assemble + verify artifact
+bun scripts/publish-site.ts --owner site            # dry-run plan
+```
+
+Publication to GitHub Pages is manual via the `Site` workflow
+ cross-repo into `RemakeLive/TikTools-app` `gh-pages` (preserving the
+`/TikTools-app/` base), gated on `publish=true`.

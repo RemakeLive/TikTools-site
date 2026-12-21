@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "types": ["bun", "vite/client"] },
+  "include": [".vizepress/**/*.ts", ".vizepress/**/*.vue", "scripts/**/*.ts", "experience/**/*.ts", "locales.ts"],
+  "exclude": ["examples"]
+}

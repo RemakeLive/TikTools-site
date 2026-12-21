@@ -1,0 +1,2392 @@
+{
+  "version": 1,
+  "generatedFrom": "tiktools-app",
+  "demo": {
+    "routes": [
+      "/connections",
+      "/feed",
+      "/automations",
+      "/points",
+      "/analytics",
+      "/overlays",
+      "/plugins",
+      "/settings",
+      "/debug",
+      "/ui-kit",
+      "/components"
+    ],
+    "scenarios": {
+      "connection": {
+        "route": "/connections"
+      },
+      "feed": {
+        "route": "/feed"
+      },
+      "automation": {
+        "route": "/automations"
+      },
+      "points": {
+        "route": "/points"
+      },
+      "analytics": {
+        "route": "/analytics"
+      },
+      "overlays": {
+        "route": "/overlays"
+      },
+      "plugins": {
+        "route": "/plugins"
+      },
+      "cloud": {
+        "route": "/automations?view=variables"
+      },
+      "settings": {
+        "route": "/settings"
+      },
+      "diagnostics": {
+        "route": "/debug"
+      }
+    },
+    "embeddedPanels": {
+      "connection": "/connections",
+      "feed": "/feed",
+      "automation": "/automations",
+      "points": "/points",
+      "overlays": "/overlays"
+    },
+    "locales": [
+      "en",
+      "es",
+      "pt",
+      "fr",
+      "zh",
+      "ja"
+    ],
+    "defaultLocale": "es",
+    "params": {
+      "scenario": "scenario",
+      "locale": "locale",
+      "instance": "instance",
+      "route": "route",
+      "theme": "theme",
+      "embed": "embed",
+      "tour": "tour",
+      "events": "events",
+      "framed": "framed",
+      "preview": "preview",
+      "showcase": "showcase",
+      "record": "record",
+      "pace": "pace",
+      "live": "live"
+    },
+    "flagOn": "1",
+    "frameOnlyParams": [
+      "embed",
+      "showcase",
+      "instance",
+      "events",
+      "framed",
+      "theme"
+    ],
+    "limits": {
+      "maxTicks": 300,
+      "maxInitialEvents": 12,
+      "maxShowcaseSteps": 12,
+      "maxShowcasePace": 8,
+      "maxMessageEvents": 300
+    },
+    "messageTypes": {
+      "state": "tiktools.demo.state",
+      "command": "tiktools.demo.command"
+    },
+    "connectionCases": [
+      "normal",
+      "offline",
+      "auth"
+    ],
+    "frameTestIds": {
+      "play": "frame-play",
+      "step": "frame-step",
+      "reset": "frame-reset",
+      "zoom": "frame-zoom"
+    }
+  },
+  "tours": {
+    "scenarios": {
+      "automationEvents": "automation",
+      "automationActions": "automation",
+      "automationVariables": "cloud",
+      "changes": "cloud",
+      "automationEventChat": "automation",
+      "automationEventGift": "automation",
+      "automationEventSocial": "automation",
+      "automationEventRoom": "automation",
+      "automationActionMedia": "automation",
+      "automationActionTts": "automation",
+      "automationActionHttp": "automation",
+      "automationActionVars": "automation",
+      "automationFilters": "automation",
+      "automationCooldowns": "automation",
+      "automationTemplates": "automation",
+      "connection": "connection",
+      "connectionRecovery": "connection",
+      "plugin": "plugins",
+      "pluginSetup": "plugins",
+      "overlay": "overlays",
+      "overlayObs": "overlays",
+      "points": "points",
+      "analytics": "analytics",
+      "diagnostics": "diagnostics",
+      "feed": "feed",
+      "feedInspector": "feed",
+      "settings": "settings"
+    },
+    "tutorialIds": [
+      "automationEvents",
+      "automationActions",
+      "automationVariables",
+      "changes",
+      "automationEventChat",
+      "automationEventGift",
+      "automationEventSocial",
+      "automationEventRoom",
+      "automationActionMedia",
+      "automationActionTts",
+      "automationActionHttp",
+      "automationActionVars",
+      "automationFilters",
+      "automationCooldowns",
+      "automationTemplates",
+      "connection",
+      "connectionRecovery",
+      "plugin",
+      "pluginSetup",
+      "overlay",
+      "overlayObs",
+      "points",
+      "analytics",
+      "diagnostics",
+      "feed",
+      "feedInspector",
+      "settings"
+    ],
+    "routes": {
+      "automationEvents": "/automations",
+      "automationActions": "/automations",
+      "automationVariables": "/automations?view=variables",
+      "changes": "/automations?view=variables",
+      "automationEventChat": "/automations",
+      "automationEventGift": "/automations",
+      "automationEventSocial": "/automations",
+      "automationEventRoom": "/automations",
+      "automationActionMedia": "/automations",
+      "automationActionTts": "/automations",
+      "automationActionHttp": "/automations",
+      "automationActionVars": "/automations",
+      "automationFilters": "/automations",
+      "automationCooldowns": "/automations",
+      "automationTemplates": "/automations",
+      "connection": "/connections",
+      "connectionRecovery": "/connections",
+      "plugin": "/plugins",
+      "pluginSetup": "/plugins",
+      "overlay": "/overlays",
+      "overlayObs": "/overlays",
+      "points": "/points",
+      "analytics": "/analytics",
+      "diagnostics": "/debug",
+      "feed": "/feed",
+      "feedInspector": "/feed",
+      "settings": "/settings"
+    }
+  },
+  "showcaseSteps": [
+    {
+      "id": "feed",
+      "route": "/feed",
+      "scope": "feed",
+      "target": "feed-stage",
+      "focusFirst": true,
+      "tip": "bottom",
+      "ops": [
+        {
+          "kind": "events",
+          "count": 6,
+          "gap": 520
+        }
+      ],
+      "dwell": 1400
+    },
+    {
+      "id": "inspector",
+      "route": "/feed",
+      "scope": "feed",
+      "target": "feed-inspector-profile",
+      "focusFirst": false,
+      "tip": "bottom",
+      "ops": [
+        {
+          "kind": "guide",
+          "action": "feed.showViewer",
+          "cursor": "feed-inspector-tab-user"
+        }
+      ],
+      "dwell": 2600
+    },
+    {
+      "id": "automation",
+      "route": "/automations",
+      "scope": "automations",
+      "target": "automation-editor",
+      "focusFirst": false,
+      "tip": "bottom",
+      "ops": [
+        {
+          "kind": "guide",
+          "action": "automation.openEvent",
+          "cursor": "automation-library"
+        }
+      ],
+      "dwell": 2800
+    },
+    {
+      "id": "overlays",
+      "route": "/overlays",
+      "scope": "overlays",
+      "target": "overlay-preview",
+      "focusFirst": true,
+      "tip": "top",
+      "ops": [],
+      "dwell": 3600
+    },
+    {
+      "id": "points",
+      "route": "/points",
+      "scope": "points",
+      "target": "points-leaderboard",
+      "focusFirst": true,
+      "tip": "bottom",
+      "ops": [
+        {
+          "kind": "events",
+          "count": 3,
+          "gap": 700
+        }
+      ],
+      "dwell": 2200
+    }
+  ],
+  "components": {
+    "families": {
+      "buttons": {
+        "en": "Buttons and actions",
+        "es": "Botones y acciones",
+        "enPurpose": "Expose an action with a clear accessible name. Use primary for the current task and danger for a reviewed destructive operation.",
+        "esPurpose": "Expón una acción con nombre accesible claro. Usa primary para la tarea actual y danger para una operación destructiva revisada.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/button/BaseButton.vue",
+            "props": [
+              [
+                "variant",
+                "'default' | 'primary' | 'danger' | 'ghost'",
+                "optional",
+                "'default'"
+              ],
+              [
+                "size",
+                "ControlSize",
+                "optional",
+                "'md'"
+              ],
+              [
+                "type",
+                "'button' | 'submit' | 'reset'",
+                "optional",
+                "'button'"
+              ],
+              [
+                "block",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "pressed",
+                "boolean",
+                "optional",
+                "undefined"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "icon",
+              "default"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/button/BaseIconButton.vue",
+            "props": [
+              [
+                "label",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "hint",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "variant",
+                "'default' | 'ghost' | 'primary' | 'danger'",
+                "optional",
+                "'ghost'"
+              ],
+              [
+                "size",
+                "ControlSize",
+                "optional",
+                "'md'"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "pressed",
+                "boolean",
+                "optional",
+                "undefined"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "default"
+            ]
+          }
+        ]
+      },
+      "menus": {
+        "en": "Menus",
+        "es": "Menús",
+        "enPurpose": "Group secondary commands in an anchored menu. Keep the trigger available and restore focus after closing.",
+        "esPurpose": "Agrupa comandos secundarios en un menú anclado. Mantén disponible el disparador y restaura el foco al cerrar.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/menu/BaseMenu.vue",
+            "props": [
+              [
+                "items",
+                "readonly MenuEntry[]",
+                "required",
+                "—"
+              ],
+              [
+                "anchor",
+                "AnchorTarget | null",
+                "required",
+                "—"
+              ],
+              [
+                "placement",
+                "Placement",
+                "optional",
+                "'bottom-start'"
+              ],
+              [
+                "focusFirst",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [
+              [
+                "select",
+                "[action: MenuAction]",
+                "required"
+              ],
+              [
+                "navigate",
+                "[direction: 1 | -1]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "open",
+                "boolean",
+                "{ default: false }"
+              ]
+            ],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/menu/BaseMenuBar.vue",
+            "props": [
+              [
+                "menus",
+                "readonly MenuBarMenu[]",
+                "required",
+                "—"
+              ]
+            ],
+            "events": [
+              [
+                "select",
+                "[action: MenuAction]",
+                "required"
+              ]
+            ],
+            "models": [],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/menu/BaseContextMenu.vue",
+            "props": [
+              [
+                "items",
+                "readonly MenuEntry[]",
+                "required",
+                "—"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [
+              [
+                "open",
+                "[event: MouseEvent | KeyboardEvent]",
+                "required"
+              ],
+              [
+                "select",
+                "[action: MenuAction]",
+                "required"
+              ]
+            ],
+            "models": [],
+            "slots": [
+              "default"
+            ]
+          }
+        ]
+      },
+      "fields": {
+        "en": "TextField and SpinBox",
+        "es": "TextField y SpinBox",
+        "enPurpose": "Edit text and bounded numeric values. Put validation in the owning feature and connect labels and error descriptions.",
+        "esPurpose": "Edita texto y valores numéricos acotados. Valida en la funcionalidad responsable y asocia etiquetas y descripciones de error.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/text-field/BaseTextField.vue",
+            "props": [
+              [
+                "type",
+                "'text' | 'password' | 'search' | 'email' | 'url'",
+                "optional",
+                "'text'"
+              ],
+              [
+                "placeholder",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "size",
+                "ControlSize",
+                "optional",
+                "'md'"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "readonly",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "invalid",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "revealable",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "string",
+                "{ default: '' }"
+              ]
+            ],
+            "slots": [
+              "prefix",
+              "suffix"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/spin-box/BaseSpinBox.vue",
+            "props": [
+              [
+                "min",
+                "number",
+                "optional",
+                "undefined"
+              ],
+              [
+                "max",
+                "number",
+                "optional",
+                "undefined"
+              ],
+              [
+                "step",
+                "number",
+                "optional",
+                "1"
+              ],
+              [
+                "precision",
+                "number",
+                "optional",
+                "undefined"
+              ],
+              [
+                "suffix",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "size",
+                "ControlSize",
+                "optional",
+                "'md'"
+              ],
+              [
+                "orientation",
+                "'vertical' | 'horizontal'",
+                "optional",
+                "'vertical'"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "readonly",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "number",
+                "{ default: 0 }"
+              ]
+            ],
+            "slots": [
+              "prefix"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/text-area/BaseTextArea.vue",
+            "props": [
+              [
+                "rows",
+                "number",
+                "optional",
+                "4"
+              ],
+              [
+                "placeholder",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "maxLength",
+                "number",
+                "optional",
+                "undefined"
+              ],
+              [
+                "monospace",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "readonly",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "invalid",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "string",
+                "{ default: '' }"
+              ]
+            ],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/slider/BaseSlider.vue",
+            "props": [
+              [
+                "min",
+                "number",
+                "optional",
+                "0"
+              ],
+              [
+                "max",
+                "number",
+                "optional",
+                "100"
+              ],
+              [
+                "step",
+                "number",
+                "optional",
+                "1"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "number",
+                "{ default: 0 }"
+              ]
+            ],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/radio/BaseRadio.vue",
+            "props": [
+              [
+                "value",
+                "T",
+                "required",
+                "—"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "T",
+                ""
+              ]
+            ],
+            "slots": [
+              "default"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/tags-input/BaseTagsInput.vue",
+            "props": [
+              [
+                "placeholder",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "string[]",
+                "{ default: () => [] }"
+              ]
+            ],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/date-field/BaseDateField.vue",
+            "props": [
+              [
+                "type",
+                "'date' | 'time' | 'datetime-local'",
+                "optional",
+                "'date'"
+              ],
+              [
+                "min",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "max",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "size",
+                "ControlSize",
+                "optional",
+                "'md'"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "string",
+                "{ default: '' }"
+              ]
+            ],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/color-field/BaseColorField.vue",
+            "props": [
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "string",
+                "{ default: '#000000' }"
+              ]
+            ],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/file-upload/BaseFileUpload.vue",
+            "props": [
+              [
+                "label",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "hint",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "accept",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "maxBytes",
+                "number",
+                "required",
+                "—"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [
+              [
+                "error",
+                "[message: string]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "modelValue",
+                "File | null",
+                "{ default: null }"
+              ]
+            ],
+            "slots": []
+          }
+        ]
+      },
+      "selects": {
+        "en": "ComboBox and SearchSelect",
+        "es": "ComboBox y SearchSelect",
+        "enPurpose": "Choose a stable value from labelled options. SearchSelect searches labels and values; an unknown selected value is displayed as-is.",
+        "esPurpose": "Elige un valor estable entre opciones etiquetadas. SearchSelect busca etiquetas y valores; un valor seleccionado desconocido se muestra tal cual.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/combo-box/BaseComboBox.vue",
+            "props": [
+              [
+                "options",
+                "readonly SelectOption<T>[]",
+                "required",
+                "—"
+              ],
+              [
+                "placeholder",
+                "string",
+                "optional",
+                "''"
+              ],
+              [
+                "size",
+                "ControlSize",
+                "optional",
+                "'md'"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "T",
+                ""
+              ]
+            ],
+            "slots": [
+              "prefix"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/search-select/BaseSearchSelect.vue",
+            "props": [
+              [
+                "options",
+                "readonly SearchOption[]",
+                "required",
+                "—"
+              ],
+              [
+                "placeholder",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "allowCustom",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "invalid",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [
+              [
+                "search",
+                "[query: string]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "modelValue",
+                "string",
+                "{ default: '' }"
+              ]
+            ],
+            "slots": [
+              "prefix"
+            ]
+          }
+        ]
+      },
+      "switches": {
+        "en": "Switches",
+        "es": "Interruptores",
+        "enPurpose": "Change a boolean setting with an accessible switch. Separate draft changes from persistence and report save errors nearby.",
+        "esPurpose": "Cambia una preferencia booleana mediante un interruptor accesible. Separa el borrador de su persistencia y muestra los fallos al guardar.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/switch/BaseSwitch.vue",
+            "props": [
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "boolean",
+                "{ default: false }"
+              ]
+            ],
+            "slots": [
+              "default"
+            ]
+          }
+        ]
+      },
+      "forms": {
+        "en": "Forms",
+        "es": "Formularios",
+        "enPurpose": "Associate labels, hints and errors with their actual control. Form rows support both automatic association and explicit scoped attributes.",
+        "esPurpose": "Asocia etiquetas, ayudas y errores al control real. Las filas admiten asociación automática y atributos explícitos del slot.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/form/BaseFormRow.vue",
+            "props": [
+              [
+                "label",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "for",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "hint",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "error",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "required",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "stacked",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "group",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "default { control-attrs: controlAttrs }"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/form/BaseFormGrid.vue",
+            "props": [],
+            "events": [],
+            "models": [],
+            "slots": [
+              "default"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/schema-form/BaseSchemaForm.vue",
+            "props": [
+              [
+                "schema",
+                "JsonObject",
+                "required",
+                "—"
+              ],
+              [
+                "uiHints",
+                "JsonObject",
+                "optional",
+                "undefined"
+              ],
+              [
+                "fieldOptions",
+                "Readonly<Record<string, readonly SchemaOption[]>>",
+                "optional",
+                "() => ({})"
+              ],
+              [
+                "fieldErrors",
+                "Readonly<Record<string, string>>",
+                "optional",
+                "() => ({})"
+              ],
+              [
+                "suggestionsFor",
+                "(key: string) => readonly SchemaSuggestion[]",
+                "optional",
+                "undefined"
+              ],
+              [
+                "openMediaPicker",
+                "OpenMediaPicker",
+                "optional",
+                "undefined"
+              ],
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "switches",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "compact",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "fieldIcons",
+                "Readonly<Record<string, Component>>",
+                "optional",
+                "() => ({})"
+              ]
+            ],
+            "events": [
+              [
+                "draftErrors",
+                "[errors: SchemaDraftErrors]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "modelValue",
+                "JsonObject",
+                "{ required: true }"
+              ]
+            ],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/settings-row/SettingsRow.vue",
+            "props": [
+              [
+                "label",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "description",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "for",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "toggle",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "status",
+              "default",
+              "details"
+            ]
+          }
+        ]
+      },
+      "tabs": {
+        "en": "Tabs and toolbars",
+        "es": "Pestañas y barras",
+        "enPurpose": "Switch between related views without losing drafts. Give tab groups accessible labels and keep toolbar commands keyboard reachable.",
+        "esPurpose": "Cambia entre vistas relacionadas sin perder borradores. Etiqueta los grupos de pestañas y conserva acceso por teclado a sus comandos.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/tabs/BaseTabs.vue",
+            "props": [
+              [
+                "tabs",
+                "readonly TabOption<T>[]",
+                "required",
+                "—"
+              ],
+              [
+                "label",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "collapseUnselectedLabels",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "listEnd",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "T",
+                "{ required: true }"
+              ]
+            ],
+            "slots": [
+              "bar",
+              "default { value: value }"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/toolbar/BaseToolbar.vue",
+            "props": [
+              [
+                "orientation",
+                "'horizontal' | 'vertical'",
+                "optional",
+                "'horizontal'"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "default"
+            ]
+          }
+        ]
+      },
+      "collections": {
+        "en": "Lists and tables",
+        "es": "Listas y tablas",
+        "enPurpose": "Select stable keys and activate records with keyboard or pointer. Sorting changes the model; the owner supplies ordered rows.",
+        "esPurpose": "Selecciona claves estables y activa registros con teclado o puntero. Ordenar cambia el modelo; el responsable entrega las filas ordenadas.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/list/BaseList.vue",
+            "props": [
+              [
+                "items",
+                "readonly T[]",
+                "required",
+                "—"
+              ],
+              [
+                "itemKey",
+                "(item: T) => K",
+                "required",
+                "—"
+              ],
+              [
+                "reorderable",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [
+              [
+                "activate",
+                "[item: T]",
+                "required"
+              ],
+              [
+                "reorder",
+                "[sourceIndex: number, targetIndex: number]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "selected",
+                "K | null",
+                "{ default: null }"
+              ]
+            ],
+            "slots": [
+              "default { item: item, selected: active }",
+              "empty"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/table/BaseTable.vue",
+            "props": [
+              [
+                "columns",
+                "readonly TableColumn[]",
+                "required",
+                "—"
+              ],
+              [
+                "rows",
+                "readonly T[]",
+                "required",
+                "—"
+              ],
+              [
+                "rowKey",
+                "(row: T) => K",
+                "required",
+                "—"
+              ],
+              [
+                "selectable",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [
+              [
+                "activate",
+                "[row: T]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "selected",
+                "K | null",
+                "{ default: null }"
+              ],
+              [
+                "sort",
+                "TableSort | null",
+                "{ default: null }"
+              ]
+            ],
+            "slots": [
+              "`cell-${column.key}` { row: row, value: value }",
+              "empty"
+            ]
+          }
+        ]
+      },
+      "filters": {
+        "en": "Filters and selection",
+        "es": "Filtros y selección",
+        "enPurpose": "Combine search, filters, counts and actions in a wrapping collection toolbar. Filtering belongs to the collection owner.",
+        "esPurpose": "Combina búsqueda, filtros, conteos y acciones en una barra adaptable. El filtrado pertenece al responsable de la colección.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/collection-toolbar/CollectionToolbar.vue",
+            "props": [
+              [
+                "label",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "count",
+                "string",
+                "optional",
+                "undefined"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "search",
+              "default",
+              "actions"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/checkbox/BaseCheckbox.vue",
+            "props": [
+              [
+                "disabled",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "indeterminate",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "modelValue",
+                "boolean",
+                "{ default: false }"
+              ]
+            ],
+            "slots": [
+              "default"
+            ]
+          }
+        ]
+      },
+      "feedback": {
+        "en": "Alerts, empty states and status",
+        "es": "Alertas, vacíos y estados",
+        "enPurpose": "Show failures and progress in the surface where work happens. Provide a recovery action; never present a failed fetch as an empty success.",
+        "esPurpose": "Muestra fallos y progreso en la superficie de trabajo. Ofrece recuperación y evita presentar una consulta fallida como un vacío exitoso.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/alert/BaseAlert.vue",
+            "props": [
+              [
+                "tone",
+                "'error' | 'warning' | 'info' | 'ok'",
+                "optional",
+                "'error'"
+              ],
+              [
+                "title",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "inline",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "compact",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "default"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/empty-state/BaseEmptyState.vue",
+            "props": [
+              [
+                "title",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "inline",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "description",
+                "string",
+                "optional",
+                "undefined"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "icon",
+              "default"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/status/BaseStatus.vue",
+            "props": [
+              [
+                "label",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "tone",
+                "StatusTone",
+                "optional",
+                "'neutral'"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/notification/BaseNotification.vue",
+            "props": [
+              [
+                "message",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "tone",
+                "'error' | 'warning' | 'info' | 'ok'",
+                "optional",
+                "'info'"
+              ],
+              [
+                "actionLabel",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "actions",
+                "{ id: string; label: string }[]",
+                "optional",
+                "undefined"
+              ]
+            ],
+            "events": [
+              [
+                "action",
+                "[id: string]",
+                "required"
+              ],
+              [
+                "dismiss",
+                "[]",
+                "required"
+              ]
+            ],
+            "models": [],
+            "slots": []
+          }
+        ]
+      },
+      "panels": {
+        "en": "Panels and dialogs",
+        "es": "Paneles y diálogos",
+        "enPurpose": "Use a panel for related content and a dialog for an explicit task. Dialogs own focus containment and native Escape behavior.",
+        "esPurpose": "Usa un panel para contenido relacionado y un diálogo para una tarea explícita. Dialogs contienen el foco y manejan Escape nativamente.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/panel/BasePanel.vue",
+            "props": [
+              [
+                "title",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "subtitle",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "flush",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "headerLayout",
+                "'auto' | 'inline' | 'stacked'",
+                "optional",
+                "undefined"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "leading",
+              "status",
+              "subtitle",
+              "actions",
+              "default",
+              "footer"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/dialog/BaseDialog.vue",
+            "props": [
+              [
+                "title",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "width",
+                "number",
+                "optional",
+                "480"
+              ],
+              [
+                "closable",
+                "boolean",
+                "optional",
+                "true"
+              ],
+              [
+                "mobileFullscreen",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "open",
+                "boolean",
+                "{ default: false }"
+              ]
+            ],
+            "slots": [
+              "header-actions",
+              "default",
+              "footer-start",
+              "footer"
+            ]
+          }
+        ]
+      },
+      "floating": {
+        "en": "FloatingPanel",
+        "es": "FloatingPanel",
+        "enPurpose": "Keep diagnostics available while the workspace changes. Moving, minimizing and restoring the panel must work with keyboard and pointer.",
+        "esPurpose": "Mantén diagnósticos disponibles al cambiar de vista. Mover, minimizar y restaurar el panel debe funcionar con teclado y puntero.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/floating-panel/BaseFloatingPanel.vue",
+            "props": [
+              [
+                "title",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "moveLabel",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "closeLabel",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "minimizeLabel",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "restoreLabel",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "resetLabel",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "width",
+                "number",
+                "optional",
+                "620"
+              ],
+              [
+                "activationKey",
+                "number",
+                "optional",
+                "0"
+              ]
+            ],
+            "events": [
+              [
+                "viewportChange",
+                "[width: number]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "open",
+                "boolean",
+                "{ default: false }"
+              ]
+            ],
+            "slots": [
+              "default { minimized: minimized }"
+            ]
+          }
+        ]
+      },
+      "layouts": {
+        "en": "Splitter and MasterDetail",
+        "es": "Splitter y MasterDetail",
+        "enPurpose": "Keep a collection and its detail mounted while resizing. Narrow layouts use explicit back navigation and restore focus to the originating item.",
+        "esPurpose": "Mantén montadas colección y detalle al redimensionar. En pantallas estrechas usa navegación de retorno y restaura el foco al elemento de origen.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/splitter/BaseSplitter.vue",
+            "props": [
+              [
+                "orientation",
+                "'horizontal' | 'vertical'",
+                "optional",
+                "'horizontal'"
+              ],
+              [
+                "min",
+                "number",
+                "optional",
+                "80"
+              ],
+              [
+                "max",
+                "number",
+                "optional",
+                "Infinity"
+              ],
+              [
+                "step",
+                "number",
+                "optional",
+                "16"
+              ],
+              [
+                "sized",
+                "'start' | 'end'",
+                "optional",
+                "'start'"
+              ],
+              [
+                "handleLabel",
+                "string",
+                "optional",
+                "undefined"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "size",
+                "number",
+                "{ default: 240 }"
+              ]
+            ],
+            "slots": [
+              "start",
+              "end"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/layout/MasterDetailLayout.vue",
+            "props": [
+              [
+                "narrow",
+                "boolean",
+                "required",
+                "—"
+              ],
+              [
+                "detailOpen",
+                "boolean",
+                "required",
+                "—"
+              ],
+              [
+                "backLabel",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "detailTitle",
+                "string",
+                "optional",
+                "''"
+              ],
+              [
+                "min",
+                "number",
+                "optional",
+                "240"
+              ],
+              [
+                "max",
+                "number",
+                "optional",
+                "900"
+              ]
+            ],
+            "events": [
+              [
+                "back",
+                "[]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "size",
+                "number",
+                "{ default: 300 }"
+              ]
+            ],
+            "slots": [
+              "master",
+              "detail-actions",
+              "detail"
+            ]
+          },
+          {
+            "path": "src/web/shared/ui/editor/EditorWorkspace.vue",
+            "props": [
+              [
+                "storageKey",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "sidebarResizeLabel",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "inspectorResizeLabel",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "initialLeftWidth",
+                "number",
+                "optional",
+                "220"
+              ],
+              [
+                "initialRightWidth",
+                "number",
+                "optional",
+                "340"
+              ],
+              [
+                "sidebarOpen",
+                "boolean",
+                "optional",
+                "true"
+              ],
+              [
+                "centerOpen",
+                "boolean",
+                "optional",
+                "true"
+              ],
+              [
+                "inspectorOpen",
+                "boolean",
+                "optional",
+                "true"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "sidebar",
+              "canvas",
+              "inspector",
+              "canvas-toolbar",
+              "canvas-status"
+            ]
+          }
+        ]
+      },
+      "json": {
+        "en": "JSON view and diff",
+        "es": "Vista y diff JSON",
+        "enPurpose": "Inspect bounded JSON as code or a tree and compare changes. Values are escaped; large documents are truncated with a visible notice.",
+        "esPurpose": "Inspecciona JSON acotado como código o árbol y compara cambios. Los valores se escapan y los documentos grandes se truncan con aviso visible.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/json/BaseJsonView.vue",
+            "props": [
+              [
+                "value",
+                "unknown",
+                "optional",
+                "undefined"
+              ],
+              [
+                "source",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "label",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "lineNumbers",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "switchable",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "copyable",
+                "boolean",
+                "optional",
+                "true"
+              ],
+              [
+                "maxHeight",
+                "string | number",
+                "optional",
+                "undefined"
+              ],
+              [
+                "maxLines",
+                "number",
+                "optional",
+                "DEFAULT_MAX_LINES"
+              ],
+              [
+                "maxChars",
+                "number",
+                "optional",
+                "DEFAULT_MAX_CHARS"
+              ],
+              [
+                "sortKeys",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "treeDepth",
+                "number",
+                "optional",
+                "DEFAULT_TREE_DEPTH"
+              ]
+            ],
+            "events": [
+              [
+                "copy",
+                "[text: string]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "mode",
+                "'code' | 'tree'",
+                "{ default: 'code' }"
+              ],
+              [
+                "wrap",
+                "boolean",
+                "{ default: true }"
+              ]
+            ],
+            "slots": []
+          },
+          {
+            "path": "src/web/shared/ui/json/BaseJsonDiff.vue",
+            "props": [
+              [
+                "before",
+                "unknown",
+                "optional",
+                "undefined"
+              ],
+              [
+                "after",
+                "unknown",
+                "optional",
+                "undefined"
+              ],
+              [
+                "beforeLabel",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "afterLabel",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "label",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "switchable",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "context",
+                "number",
+                "optional",
+                "3"
+              ],
+              [
+                "maxHeight",
+                "string | number",
+                "optional",
+                "undefined"
+              ],
+              [
+                "maxLines",
+                "number",
+                "optional",
+                "DEFAULT_MAX_LINES"
+              ],
+              [
+                "sortKeys",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "layout",
+                "'unified' | 'side-by-side'",
+                "{ default: 'unified' }"
+              ]
+            ],
+            "slots": []
+          }
+        ]
+      },
+      "import-review": {
+        "en": "Import and review",
+        "es": "Importación y revisión",
+        "enPurpose": "Read a bounded file or pasted document, stage parsed records and ask for explicit import. The shell never executes imported content.",
+        "esPurpose": "Lee un archivo o texto acotado, prepara registros y solicita importación explícita. La estructura no ejecuta el contenido importado.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/import-dialog/BaseImportDialog.vue",
+            "props": [
+              [
+                "title",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "width",
+                "number",
+                "optional",
+                "720"
+              ],
+              [
+                "tabs",
+                "readonly ImportTab[]",
+                "required",
+                "—"
+              ],
+              [
+                "hideTabs",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "manualTab",
+                "string",
+                "optional",
+                "MANUAL_IMPORT_TAB"
+              ],
+              [
+                "accept",
+                "string",
+                "optional",
+                "'.json,application/json'"
+              ],
+              [
+                "maxBytes",
+                "number",
+                "optional",
+                "undefined"
+              ],
+              [
+                "staged",
+                "readonly StagedImportItem[]",
+                "optional",
+                "() => []"
+              ],
+              [
+                "stagedSource",
+                "string",
+                "optional",
+                "''"
+              ],
+              [
+                "busy",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "errors",
+                "readonly string[]",
+                "optional",
+                "() => []"
+              ],
+              [
+                "success",
+                "string",
+                "optional",
+                "''"
+              ],
+              [
+                "importLabel",
+                "string",
+                "optional",
+                "''"
+              ],
+              [
+                "labels",
+                "ImportDialogLabels",
+                "optional",
+                "() => ({})"
+              ]
+            ],
+            "events": [
+              [
+                "content",
+                "[text: string, source: string]",
+                "required"
+              ],
+              [
+                "error",
+                "[message: string]",
+                "required"
+              ],
+              [
+                "clear",
+                "[]",
+                "required"
+              ],
+              [
+                "import",
+                "[]",
+                "required"
+              ]
+            ],
+            "models": [
+              [
+                "open",
+                "boolean",
+                "{ default: false }"
+              ],
+              [
+                "tab",
+                "string",
+                "{ required: true }"
+              ]
+            ],
+            "slots": [
+              "manual-lead",
+              "item { item: item }",
+              "staged-extra",
+              "footer { tab: tab }",
+              "tab"
+            ]
+          }
+        ]
+      },
+      "cloud-patterns": {
+        "en": "Cloud review patterns",
+        "es": "Patrones de revisión Cloud",
+        "enPurpose": "Review local and remote values before an explicit operation. Real Cloud adapters own account context, revision checks and stale-reply rejection.",
+        "esPurpose": "Revisa valores locales y remotos antes de una operación explícita. Los adaptadores reales controlan cuenta, revisión y rechazo de respuestas obsoletas.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/json/BaseJsonDiff.vue",
+            "props": [
+              [
+                "before",
+                "unknown",
+                "optional",
+                "undefined"
+              ],
+              [
+                "after",
+                "unknown",
+                "optional",
+                "undefined"
+              ],
+              [
+                "beforeLabel",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "afterLabel",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "label",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "switchable",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "context",
+                "number",
+                "optional",
+                "3"
+              ],
+              [
+                "maxHeight",
+                "string | number",
+                "optional",
+                "undefined"
+              ],
+              [
+                "maxLines",
+                "number",
+                "optional",
+                "DEFAULT_MAX_LINES"
+              ],
+              [
+                "sortKeys",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "layout",
+                "'unified' | 'side-by-side'",
+                "{ default: 'unified' }"
+              ]
+            ],
+            "slots": []
+          },
+          {
+            "path": "src/web/features/sync-changes/ui/SyncPanel.vue",
+            "props": [
+              [
+                "adapter",
+                "SyncAdapter",
+                "required",
+                "—"
+              ],
+              [
+                "preparing",
+                "boolean",
+                "optional",
+                "false"
+              ]
+            ],
+            "events": [],
+            "models": [
+              [
+                "open",
+                "boolean",
+                "{ default: false }"
+              ]
+            ],
+            "slots": [
+              "preparation"
+            ]
+          }
+        ]
+      },
+      "overlay-patterns": {
+        "en": "Overlay patterns",
+        "es": "Patrones de overlays",
+        "enPurpose": "Panel pattern used by overlay surfaces. Native gateway and OBS connectivity require the installed application.",
+        "esPurpose": "Patrón de panel usado por las superficies de overlays. La conectividad nativa con el gateway y OBS requiere la aplicación instalada.",
+        "components": [
+          {
+            "path": "src/web/shared/ui/panel/BasePanel.vue",
+            "props": [
+              [
+                "title",
+                "string",
+                "required",
+                "—"
+              ],
+              [
+                "subtitle",
+                "string",
+                "optional",
+                "undefined"
+              ],
+              [
+                "flush",
+                "boolean",
+                "optional",
+                "false"
+              ],
+              [
+                "headerLayout",
+                "'auto' | 'inline' | 'stacked'",
+                "optional",
+                "undefined"
+              ]
+            ],
+            "events": [],
+            "models": [],
+            "slots": [
+              "leading",
+              "status",
+              "subtitle",
+              "actions",
+              "default",
+              "footer"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

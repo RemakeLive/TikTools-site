@@ -1,0 +1,17 @@
+{
+  "name": "tiktools-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "workspaces": [
+    "docs"
+  ],
+  "scripts": {
+    "docs:check": "bun docs/scripts/check.ts",
+    "docs:build": "bun run --cwd docs build",
+    "docs:dev": "bun run --cwd docs dev",
+    "site:build": "bun docs/scripts/check.ts && bun run --cwd docs build && bun scripts/assemble-site.ts && bun scripts/check-site.ts",
+    "site:publish": "bun scripts/publish-site.ts --owner site --publish"
+  }
+}
