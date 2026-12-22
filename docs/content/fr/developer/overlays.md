@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6c02029c6073690754d3dda71575f72e0e7aae40c2a5269c605c824155c45411"
-translationRevision: "9fd978f4e64040bbe8e91c677cecc3727a4cc577b7ce91d565cea1534a2aa1f0"
+sourceRevision: "67c8c1532f4009f8735fad9308dae59f1af33348a7c5a95f2b795e8276424874"
+translationRevision: "be9705fb6b9e5baa7c75b363dc6e3d9caf7796e4a1a1bf2d501b9630628565e8"
 order: 170
 ---
 
@@ -16,13 +16,13 @@ order: 170
 
 ## Objectif et prérequis {#goal-and-prerequisites}
 
-Créer un widget partageant son rendu entre l’aperçu local et la sortie OBS.
+Pour OBS, installez le plugin facultatif Event Gateway depuis Plugins et activez-le. L’application de bureau ne comporte pas d’éditeur de widgets.
 
 ## Ajouter un modèle {#add-a-template}
 
-Dans l’application de bureau, ouvrez **Passerelle → Widgets**. L’éditeur intégré affiche un aperçu local des modèles sans script, même sans Event Gateway. Pour les aperçus avec script et la diffusion en direct dans OBS, démarrez l’extension.
+L’éditeur du dépôt du plugin est expérimental. La source nécessite le manifeste, le JavaScript compilé et le CSS. Le démarrage de la passerelle ne recrée pas le document.
 
-Enregistrez un modèle Vue et copiez son URL OBS. Le navigateur charge le document par identifiant. Pour modifier un comportement, adaptez `src/widgets/runtime/behavior/factory.ts` et ses exemples dans le dépôt des plugins. Exécutez ces commandes dans ce dépôt.
+Compilez et testez les widgets dans le dépôt du plugin. Les comportements sont définis dans `src/widgets/runtime/behavior/factory.ts`
 
 [RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
@@ -38,11 +38,11 @@ bun run test
 
 ## Résultat attendu et état {#expected-result-and-status}
 
-Avant la diffusion, testez dans OBS l’URL du document enregistré et les sources navigateur existantes.
+Actualisez la source existante et vérifiez un événement de test dans OBS. Évitez toute donnée d’authentification dans l’URL et les captures.
 
 ## Récupération {#recovery}
 
-Pour un aperçu local vide, examinez la durée de vie du contrôleur, les valeurs par défaut du schéma et le dimensionnement de la scène avant d’affaiblir la politique d’origine. Pour la sortie en direct, examinez la santé de la passerelle, l’identifiant de widget et les lacunes explicites. Un test Chromium sans interface ne prouve pas la validation d’une source navigateur OBS. Le [SDK des widgets](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/src/widgets) et les tests du protocole partagé sont les références actuelles d’implémentation.
+Si la source reste vide, vérifiez le port et restaurez les fichiers depuis une sauvegarde fiable avec le même identifiant. Sinon, conservez les fichiers et recueillez les diagnostics.
 
 ## Détails de fonctionnement {#operational-details}
 

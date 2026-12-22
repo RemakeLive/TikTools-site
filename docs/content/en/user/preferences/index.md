@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5786f3ece3530187bed8c2cb6b5474c59d9de51e0a07b7a34d0f748ea1ba7fb5"
-translationRevision: "5786f3ece3530187bed8c2cb6b5474c59d9de51e0a07b7a34d0f748ea1ba7fb5"
+sourceRevision: "1b80a8cd390cdf82cef126951a2c0af285b597b5b9c0ee329c4b646e558d6fab"
+translationRevision: "1b80a8cd390cdf82cef126951a2c0af285b597b5b9c0ee329c4b646e558d6fab"
 order: 10
 ---
 
@@ -24,13 +24,13 @@ Set the application language, find the correct configuration area and use suppor
 2. Review the updater controls in General: channel, automatic checks, notifications and a manual check when supported. Automatic checks are optional. Signed update availability depends on the build's published signing configuration.
 3. Use **Account** for Cloud identity and its diagnostics. Use **Collaboration** for owner access configuration, and **Teams** when the host exposes that capability.
 4. Open **Plugins** for plugin-wide preferences and each plugin's Settings/Connection panes. A plugin's service credentials do not belong in General settings.
-5. Open **Automations → Variables** for shared runtime values, **Points** for earning rules and **Gateway → Widgets** for widget design. These configuration surfaces are intentionally located beside the features they affect.
+5. Use **Automations → Variables** for shared runtime values and **Points** for earning rules. For OBS, install the optional Event Gateway plugin from Plugins and enable it. The desktop app has no built-in widget editor.
 
 Automatic installation is experimental and disabled by the current release workflow's build gates. A visible automatic-check preference does not promise automatic installation. Use the documented [update process](../updates.md) and make a [backup](backups.md) before a version change.
 
 ## Use supported keyboard controls {#use-supported-keyboard-controls}
 
-Use Tab and Shift+Tab to move focus through ordinary controls and Enter/Space to activate focused buttons. In the overlay design inspector, Ctrl/Meta+Z undoes and Ctrl/Meta+Shift+Z or Ctrl/Meta+Y redoes. Text inputs retain their own undo behavior. These are editor shortcuts, not global automation hotkeys.
+Use Tab and Shift+Tab to move focus and Enter or Space to activate buttons.
 
 Escape closes the narrow navigation drawer when another control has not consumed it. Dialogs and editors may handle Escape themselves, including an unsaved-change prompt. Global hotkey automation requires a compatible installed plugin and its reported backend capabilities.
 

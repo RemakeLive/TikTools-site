@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6c02029c6073690754d3dda71575f72e0e7aae40c2a5269c605c824155c45411"
-translationRevision: "b7578f938f92c9216d1b0c55977a2f00e06d2d015de43bff955b1a67728c2b44"
+sourceRevision: "67c8c1532f4009f8735fad9308dae59f1af33348a7c5a95f2b795e8276424874"
+translationRevision: "5354f2d008c24e62c64e09a83e32f2c28818bf6680c137ec8fee5439e411b5df"
 order: 170
 ---
 
@@ -16,13 +16,13 @@ order: 170
 
 ## Objetivo y requisitos {#goal-and-prerequisites}
 
-Construye un widget que comparta renderizado entre vista previa local y salida OBS.
+Para OBS, instala el plugin opcional Event Gateway desde Plugins y actívalo. La app de escritorio no incluye un editor de widgets.
 
 ## Añadir una plantilla {#add-a-template}
 
-Abre **Gateway → Widgets** en la aplicación de escritorio. El editor integrado permite previsualizar localmente las plantillas sin scripts, incluso sin Event Gateway. Las vistas previas con scripts y la salida en directo a OBS requieren que el plugin esté en ejecución.
+El editor del repositorio del plugin es experimental. Cada fuente necesita su manifiesto, JavaScript compilado y CSS. Iniciar el gateway no recupera un documento perdido.
 
-Guarda una plantilla Vue en el editor y copia su URL de OBS. El navegador carga el documento guardado por ID. Para cambiar un comportamiento, edita `src/widgets/runtime/behavior/factory.ts` y sus ejemplos en el repositorio de plugins. Ejecuta allí estos comandos.
+Compila y prueba el entorno de widgets en el repositorio del plugin. Los comportamientos se definen en `src/widgets/runtime/behavior/factory.ts`
 
 [RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
@@ -38,11 +38,11 @@ bun run test
 
 ## Resultado esperado y estado {#expected-result-and-status}
 
-Prueba la URL del documento guardado y las fuentes de navegador existentes en OBS antes de emitir.
+Actualiza la fuente existente y verifica un evento de prueba en OBS. Evita incluir credenciales en la URL o las capturas.
 
 ## Recuperación {#recovery}
 
-Ante una vista previa vacía, comprueba vida del controlador, valores del esquema y dimensiones antes de debilitar políticas de origen. En vivo, revisa salud, credencial de widget y huecos explícitos. Chromium sin interfaz no demuestra aceptación OBS. El [SDK](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/src/widgets) y las pruebas de protocolo compartido son las referencias actuales.
+Si la salida está en blanco, revisa el puerto y restaura los archivos de una copia fiable con el mismo ID. Si no tienes copia, conserva los archivos originales y recopila diagnósticos.
 
 ## Detalles de operación {#operational-details}
 
