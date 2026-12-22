@@ -95,18 +95,18 @@ test('locale switching preserves the equivalent article and stable heading in al
   }
 });
 
-test('one language selector is available on the landing root and switches locale landings', async ({ page }) => {
+test('one language selector is available on the unlocalized root and switches locale homes', async ({ page }) => {
   await page.goto('');
   const rootSelector = page.getByRole('combobox', { name: docCopy.en.language, exact: true });
   await expect(rootSelector).toBeVisible();
   await expect(rootSelector).toHaveValue('en');
   await expect(page.getByRole('navigation', { name: docCopy.en.language })).toHaveCount(0);
 
-  await page.goto('es/#playground');
+  await page.goto('es/');
   await switchSiteLocale(page, 'es', 'fr');
   await expect(page).toHaveURL(/\/fr\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-  await expect(page.locator('#playground')).toBeVisible();
+  await expect(page.locator('.docs-home')).toBeVisible();
 });
 
 test('local search opens an included generated RPC section', async ({ page }) => {

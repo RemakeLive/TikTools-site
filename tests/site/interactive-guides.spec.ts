@@ -21,8 +21,6 @@ for (const locale of docLocales) {
     await page.goto(`${locale}/`);
     await expect(page.locator('.docs-topic')).toHaveCount(3);
     await expect(page.locator('.docs-topic').first()).toContainText(copy.topics.connection.title);
-    await expect(page.locator('iframe')).toHaveCount(1);
-    await expectFirstChatMessage(stageFrame(page));
     await page.locator('.docs-topic').first().click();
     await expect(page).toHaveURL(guideLink('connection', `/${locale}`));
     const panels = page.locator('.demo-frame');
@@ -119,7 +117,7 @@ for (const locale of docLocales) {
     const errors = trackPageErrors(page);
     const outbound = trackOutbound(page, defined(baseURL, 'baseURL'));
     await page.setViewportSize(viewport.desktop);
-    await page.goto(`${locale}/`);
+    await page.goto(`landing/${locale}/`);
     for (const retired of retiredLandingSelectors) {
       await expect(page.locator(retired)).toHaveCount(0);
     }
@@ -138,8 +136,8 @@ for (const locale of docLocales) {
     await expect(frame.locator(guideTargetSelector('points-leaderboard'))).toBeVisible();
     await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', guideLink('points', `/${locale}`));
     const source = await page.locator(selector.stageFrame).getAttribute('src');
-    await page.locator('.docs-home__actions a').first().click();
-    await expect(page).toHaveURL(/#playground$/);
+    await page.locator('.landing-hero__actions a').first().click();
+    await expect(page).toHaveURL(/#demo$/);
     await expect(page.locator(selector.stageFrame)).toHaveAttribute('src', defined(source, 'the initial stage frame src'));
     expect(errors).toEqual([]);
     expect(outbound).toEqual([]);

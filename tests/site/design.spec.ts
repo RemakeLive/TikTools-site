@@ -76,7 +76,7 @@ test('demo toolbar shares real controls, contains menus and fits desktop and mob
 test('the landing tour jumps between real views and docks the demo controls in the bar', async ({ page }) => {
   // The suite reduces motion by default; the tour only autoplays with motion enabled.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('');
+  await page.goto('landing/');
   const frame = page.locator(selector.stageFrame);
   await expect(frame).toHaveAttribute('src', /showcase=1/);
   // One landing step per showcase step.
@@ -103,7 +103,7 @@ test('the landing tour jumps between real views and docks the demo controls in t
 
 test('mobile shows one full-name language selector in the landing header', async ({ page }) => {
   await page.setViewportSize(viewport.mobile);
-  await page.goto('es/');
+  await page.goto('landing/es/');
   const languageSelector = page.getByRole('combobox', { name: docCopy.es.language, exact: true });
   await expect(languageSelector).toHaveCount(1);
   await expect(languageSelector).toBeVisible();
@@ -112,7 +112,7 @@ test('mobile shows one full-name language selector in the landing header', async
 });
 
 test('the embedded demo follows the landing theme without reloading', async ({ page }) => {
-  await page.goto('');
+  await page.goto('landing/');
   const frame = stageFrame(page);
   await expect(frame.locator(selector.appLayout)).toBeVisible();
   const src = await page.locator(selector.stageFrame).getAttribute('src');
@@ -125,7 +125,7 @@ test('the embedded demo follows the landing theme without reloading', async ({ p
 });
 
 test('the embedded demo hands vertical scroll back to the landing page', async ({ page }) => {
-  await page.goto('es/');
+  await page.goto('landing/es/');
   const frame = stageFrame(page);
   await expect(frame.locator(selector.appLayout)).toBeVisible();
   const box = await page.locator(selector.stageFrame).boundingBox();
@@ -142,17 +142,17 @@ test('the embedded demo hands vertical scroll back to the landing page', async (
 // Retired-selector / iframe-count / first-chat asserts live in
 // interactive-guides.spec.ts for the localized landings; the root page
 // keeps its own copies below.
-for (const route of ['', ...docLocales.map((locale) => `${locale}/`)]) {
+for (const route of ['landing/', ...docLocales.map((locale) => `landing/${locale}/`)]) {
   test(`product landing page shows the real demo and fits every viewport: ${route || 'root'}`, async ({ page }) => {
     await page.goto(route);
     const title = page.locator('h1');
     await expect(title).toHaveCount(1);
     expect(await title.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(MIN_HERO_FONT_PX);
     await expect(page.locator('#choose-your-language')).toHaveCount(0);
-    await expect(page.locator('.docs-home__eyebrow')).toHaveCSS('white-space', 'nowrap');
+    await expect(page.locator('.landing-hero__eyebrow')).toHaveCSS('white-space', 'nowrap');
     await expect(page.locator('main a[href*="/user/"]').first()).toBeVisible();
     await expect(page.locator('main a[href*="/developer/"]').first()).toBeVisible();
-    if (route === '') {
+    if (route === 'landing/') {
       for (const retired of retiredLandingSelectors) {
         await expect(page.locator(retired)).toHaveCount(0);
       }
@@ -178,10 +178,10 @@ for (const route of ['', ...docLocales.map((locale) => `${locale}/`)]) {
 
 test('product landing pages honor dark mode', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('');
+  await page.goto('landing/');
   await expect(page.locator('html')).toHaveClass(/dark/);
   await qaScreenshot(page, 'tiktools-docs-design-root-dark.png', { fullPage: true });
-  await page.goto('es/');
+  await page.goto('landing/es/');
   await expectFirstChatMessage(stageFrame(page));
   await qaScreenshot(page, 'tiktools-docs-design-es-dark.png', { fullPage: true });
 });

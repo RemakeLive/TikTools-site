@@ -4,12 +4,12 @@ export { guideScopeSelector, guideTargetSelector };
 
 /** CSS selectors of the documentation site and the demo document. */
 export const selector = {
-  stageFrame: '.product-stage iframe',
+  stageFrame: '.landing-stage__window iframe',
   panelFrame: '.demo-frame iframe',
-  stageGuideLink: '.product-stage__guide',
-  stageLesson: '.product-stage__lesson h3',
-  stageBar: '.product-stage__bar',
-  stageStep: '.product-stage__step',
+  stageGuideLink: '.landing-stage__guide',
+  stageLesson: '.landing-showcase__lesson h3',
+  stageBar: '.landing-stage__bar',
+  stageStep: '.landing-stage__step',
   playground: '#playground',
   demoControls: '#demo-controls',
   appLayout: '.app-layout',

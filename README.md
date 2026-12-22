@@ -7,12 +7,14 @@ contracts), pinned under `docs/contracts/`.
 
 ## Layout
 
-- `landing/` — the landing page as its own Vite + Vue build. It owns the
-  root and `/<locale>/` pages (`DocsHome` ported, per-locale slot content
-  generated in `landing/src/content.ts`) and links into the docs.
-- `docs/content/` — articles in six locales (source of truth: `en`). The
-  landing index articles moved to `landing/`; docs pages keep their
-  `/<locale>/...` routes.
+- `landing/` — a standalone landing page (own Vite + Vue build, own
+  design and copy in `landing/src/content.ts`) published only under
+  `/landing/`. It embeds the interactive demo showcase and links into
+  the docs; it shares no page structure with the docs home.
+- `docs/content/` — articles in six locales (source of truth: `en`),
+  including the docs home (`DocsHome`, without the demo showcase, which
+  lives on the landing now). Docs keep the root and every
+  `/<locale>/...` route; the header links back to `/landing/`.
 - `docs/.vizepress/` — VizePress config and theme; the demo frame
   contract lives in `docs/.vizepress/theme/demo/` as a frozen, site-local
   copy driven by the pinned snapshot. Assembly fails on any path overlap

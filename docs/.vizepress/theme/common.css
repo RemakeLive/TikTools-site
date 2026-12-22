@@ -73,3 +73,5 @@
 @media (prefers-reduced-motion: reduce) {
   .site-arrow::after { transition: none; }
 }
+.site-landing-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; font-size: 13px; font-weight: 500; color: var(--vp-c-text-2); text-decoration: none; }
+.site-landing-link:hover { color: var(--vp-c-text-1); text-decoration: underline; text-underline-offset: 4px; }
