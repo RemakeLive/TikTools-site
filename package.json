@@ -12,6 +12,10 @@
     "docs:build": "bun run --cwd docs build",
     "docs:dev": "bun run --cwd docs dev",
     "site:build": "bun docs/scripts/check.ts && bun run --cwd docs build && bun scripts/assemble-site.ts && bun scripts/check-site.ts",
-    "site:publish": "bun scripts/publish-site.ts --owner site --publish"
+    "site:publish": "bun scripts/publish-site.ts --owner site --publish",
+    "test:site": "playwright test --config playwright.site.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }

@@ -2,3 +2,5 @@ node_modules/
 dist/
 docs/.generated/
 *.tmp
+test-results/
+playwright-report/

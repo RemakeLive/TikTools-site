@@ -3,7 +3,7 @@
  * (docs/contracts/site-api.json, pinned by scripts in TikTools-app).
  * Refresh by regenerating the snapshot in the app repo and copying it here.
  */
-import snapshot from '../../../contracts/site-api.json';
+import snapshot from '../../../contracts/site-api.json' with { type: 'json' };
 
 export type ShowcaseStepId = 'feed' | 'inspector' | 'automation' | 'overlays' | 'points';
 
@@ -19,6 +19,28 @@ export interface ShowcaseStep {
 }
 
 export type DemoTourId = string;
+
+export interface TourModuleSnapshot {
+  id: string;
+  scope: string;
+  category: string;
+  lifecycle?: string;
+  demo?: false;
+}
+
+export interface TourStepSnapshot {
+  id: string;
+  target: string;
+  requiredCapabilities: string[];
+  demo?: false;
+}
+
+export interface TourRegistrySnapshot {
+  route: string;
+  steps: TourStepSnapshot[];
+}
+
+export type CatalogTree = { [key: string]: string | CatalogTree };
 
 interface SiteApiSnapshot {
   version: number;
@@ -40,6 +62,13 @@ interface SiteApiSnapshot {
     scenarios: Record<string, string>;
     tutorialIds: string[];
     routes: Record<string, string>;
+    modules: TourModuleSnapshot[];
+    registry: Record<string, TourRegistrySnapshot>;
+    catalogs: Record<string, CatalogTree>;
+  };
+  messages: {
+    catalogs: Record<string, CatalogTree>;
+    host: Record<string, Record<string, string>>;
   };
   showcaseSteps: ShowcaseStep[];
 }
@@ -54,3 +83,8 @@ export const demoTourScenarios: Record<string, string> = siteApi.tours.scenarios
 export const demoTutorialIds: readonly string[] = siteApi.tours.tutorialIds;
 export const tourRoutes: Record<string, string> = siteApi.tours.routes;
 export const showcaseSteps: readonly ShowcaseStep[] = siteApi.showcaseSteps;
+export const tourModules: readonly TourModuleSnapshot[] = siteApi.tours.modules;
+export const tourRegistry: Record<string, TourRegistrySnapshot> = siteApi.tours.registry;
+export const tourCatalogs: Record<string, CatalogTree> = siteApi.tours.catalogs;
+export const messageCatalogs: Record<string, CatalogTree> = siteApi.messages.catalogs;
+export const hostMessages: Record<string, Record<string, string>> = siteApi.messages.host;

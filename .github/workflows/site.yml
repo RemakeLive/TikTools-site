@@ -89,9 +89,50 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  site-e2e:
+    name: Site browser tests against the published demo
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Install locked workspace dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Download the verified site artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tiktools-site-${{ github.sha }}
+          path: dist/site
+
+      # The demo bundle is owned and published by TikTools-app; tests mount
+      # the live published copy under the docs artifact (never republished).
+      - name: Stage the published demo for the browser tests
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch gh-pages --filter=blob:none --sparse \
+            https://github.com/RemakeLive/TikTools-app.git "$RUNNER_TEMP/gh-pages"
+          git -C "$RUNNER_TEMP/gh-pages" sparse-checkout set demo
+          cp -r "$RUNNER_TEMP/gh-pages/demo" dist/site/demo
+
+      - name: Install focused browser-test runtime
+        run: bun x --no-install playwright install --with-deps --only-shell chromium
+
+      - name: Run site browser tests
+        run: bun run test:site
+
   publish:
     name: Publish site-owned paths with CAS
-    needs: build
+    needs: [build, site-e2e]
     timeout-minutes: 20
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.publish) ||
