@@ -9,20 +9,27 @@ import { userGuidePath } from '../../../experience/landing/guides.ts';
 import IconLink from './icons/IconLink.vue';
 import IconFlow from './icons/IconFlow.vue';
 import IconPlay from './icons/IconPlay.vue';
+import IconPause from './icons/IconPause.vue';
 import IconCoins from './icons/IconCoins.vue';
 
 defineProps<{ selector?: boolean }>();
 
 const { lang } = useData();
+const locale = computed(() => documentLocale(lang.value));
 const waveCanvas = ref<HTMLCanvasElement>();
+const paused = ref(false);
+const motionTitle = computed(() => paused.value ? docCopy[locale.value].resumeMotion : docCopy[locale.value].pauseMotion);
 let waves: ReturnType<typeof mountWaves>;
 onMounted(() => {
-  if (waveCanvas.value) waves = mountWaves(waveCanvas.value, true);
+  if (waveCanvas.value) waves = mountWaves(waveCanvas.value);
 });
 onUnmounted(() => waves?.dispose());
+function toggleMotion() {
+  paused.value = !paused.value;
+  waves?.pause(paused.value);
+}
 // The interactive demo showcase lives on the landing page now; the docs
 // home links there instead of embedding it.
-const locale = computed(() => documentLocale(lang.value));
 const demoHref = computed(() => withBase(`/landing/${locale.value}/#demo`));
 const copy = computed(() => experienceCopy[locale.value]);
 const topics: Topic[] = ['connection', 'automation', 'points'];
@@ -48,6 +55,9 @@ function openSearch() {
           <kbd>/</kbd>
         </button>
       </div>
+      <button type="button" class="directory-motion" :aria-label="motionTitle" :title="motionTitle" @click="toggleMotion">
+        <IconPlay v-if="paused" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
+      </button>
     </header>
     <div class="docs-inner directory-body">
 

@@ -393,3 +393,19 @@ test('directory search opens localized results and returns focus on Escape', asy
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
+
+test('the full-width directory wave animates in view and respects pause and motion preferences', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('es/');
+  const wave = page.locator('.directory-waves');
+  await expect(wave).toHaveAttribute('data-playing', 'true');
+  expect(await wave.evaluate(node => node.clientWidth === node.parentElement?.clientWidth)).toBe(true);
+  await page.getByRole('button', { name: docCopy.es.pauseMotion }).press('Enter');
+  await expect(wave).toHaveAttribute('data-playing', 'false');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.getByRole('button', { name: docCopy.es.resumeMotion }).click();
+  await expect(wave).toHaveAttribute('data-playing', 'true');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(wave).toHaveAttribute('data-playing', 'false');
+  await expect(page.locator('.directory-motion')).toBeHidden();
+});

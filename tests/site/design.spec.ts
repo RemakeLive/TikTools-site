@@ -5,6 +5,7 @@ import {
 } from './support/index.ts';
 import { defined } from '../shared/index.ts';
 import { docCopy } from '../../docs/locales.ts';
+import { landingContent } from '../../landing/src/content.ts';
 import { experienceCopy } from '../../docs/experience/copy.ts';
 import { showcaseSteps } from '../../docs/.vizepress/theme/demo/catalog.ts';
 
@@ -135,7 +136,7 @@ test('mobile showcase fits at native size and keeps manual desktop zoom availabl
   await expect(page.locator('iframe')).toHaveCount(1);
 });
 
-test('waves respond to pause, replay, visibility and reduced motion on mobile', async ({ page }) => {
+test('waves respond to pause, alert changes, visibility and reduced motion on mobile', async ({ page }) => {
   await page.setViewportSize(viewport.mobile);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('landing/es/');
@@ -149,7 +150,7 @@ test('waves respond to pause, replay, visibility and reduced motion on mobile', 
   await expect(canvas).toHaveAttribute('data-playing', 'false');
   const still = await pixels();
   await page.locator('.alert-replay').click();
-  await expect(page.locator('.alert-flight.received')).toBeVisible();
+  await expect(page.locator('.alert-replay .stream-alert')).toHaveAttribute('data-kind', 'follow');
   expect((await pixels()) === still).toBe(true);
   await pause.click();
   await expect(canvas).toHaveAttribute('data-playing', 'true');
@@ -243,18 +244,73 @@ test('the alert preview mirrors edits, resets, and leaves point rules independen
   const hero = page.locator('.alert-replay');
   await sample.getByRole('textbox').fill('Nora');
   await sample.getByRole('slider').press('End');
-  for (const alert of [hero, sample.locator('.gift-alert')]) {
+  for (const alert of [hero, sample.locator('.stream-alert')]) {
     await expect(alert).toContainText('Nora');
     await expect(alert).toContainText('×20');
   }
-  await page.locator('.point-example input').press('End');
+  await page.getByRole('slider', { name: landingContent.es.rate }).press('End');
   await expect(page.locator('.points-sample output')).toHaveText('100 puntos');
-  await sample.getByRole('button').click();
+  await sample.getByRole('button', { name: landingContent.es.reset }).click();
   await expect(hero).toContainText('Luna');
   await expect(hero).toContainText('×5');
   await expect(page.locator('.points-sample output')).toHaveText('100 puntos');
   await hero.press('Enter');
   await expect(hero).toBeFocused();
+});
+
+test('the alert editor replaces the active event and remembers each draft on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('landing/es/#features');
+  const editor = page.locator('#features');
+  const copy = landingContent.es;
+  const scene = editor.locator('.sample-scene');
+  const alerts = page.locator('.stream-alert');
+  const follow = editor.getByRole('button', { name: copy.alertTypes.follow, exact: true });
+  await follow.click();
+  await expect(follow).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.getByRole('slider')).toHaveCount(0);
+  await editor.getByRole('textbox', { name: copy.welcome }).fill('¡Bienvenida!');
+  await expect(scene).toContainText('¡Bienvenida!');
+  await editor.getByRole('button', { name: copy.alertTypes.comment, exact: true }).click();
+  const comment = 'W'.repeat(36);
+  await editor.getByRole('textbox', { name: copy.alertTypes.comment }).fill(comment);
+  await expect(alerts).toHaveCount(2);
+  for (const view of await alerts.all()) {
+    await expect(view).toHaveAttribute('data-kind', 'comment');
+    await expect(view).toContainText(comment);
+    await expect(view.locator('strong')).toHaveCount(0);
+  }
+  await scene.press('Enter');
+  await expect(scene).toBeFocused();
+  await expect(scene.locator('.stream-alert')).toHaveCount(1);
+  expect(await scene.evaluate(node => node.getAnimations({ subtree: true }).length)).toBe(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('.alert-replay').press('Enter');
+  await expect(scene).toContainText('×5');
+  await follow.click();
+  await expect(scene).toContainText('¡Bienvenida!');
+  await editor.getByRole('button', { name: copy.reset }).click();
+  await follow.click();
+  await expect(scene).toContainText(copy.followMessage);
+});
+
+test('the points dial follows the rate and number of messages, including zero and one', async ({ page }) => {
+  await page.goto('landing/en/');
+  const panel = page.locator('.point-example');
+  const rate = panel.getByRole('slider', { name: landingContent.en.rate });
+  const messages = panel.getByRole('slider', { name: landingContent.en.messages, exact: true });
+  const dial = panel.locator('.earned');
+  await expect(panel.locator('output')).toHaveText('20 points');
+  await messages.press('Home');
+  await rate.press('Home');
+  await expect(panel.locator('output')).toHaveText('0 points');
+  await expect(dial).toHaveAttribute('stroke-dashoffset', '100');
+  await rate.press('ArrowRight');
+  await expect(panel.locator('output')).toHaveText('1 point');
+  await rate.press('End');
+  await messages.press('End');
+  await expect(dial).toHaveAttribute('stroke-dashoffset', '0');
+  await expect(panel.locator('output')).toHaveText('100 points');
 });
 
 test('mobile menu supports keyboard entry and return', async ({ page }) => {

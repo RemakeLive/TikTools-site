@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { mountWaves } from '../../design/waves.ts';
-import GiftAlert from './GiftAlert.vue';
+import StreamAlert from './StreamAlert.vue';
+import PointsExample from './PointsExample.vue';
 import IconRefresh from '../../docs/.vizepress/theme/components/icons/IconRefresh.vue';
 import { withBase } from './vizepress-shim.ts';
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue';
 import { docCopy, docLocales, type DocLocale } from '../../docs/locales.ts';
 import { experienceCopy } from '../../docs/experience/copy.ts';
 import { landingCopy } from '../../docs/experience/landing/index.ts';
@@ -20,7 +21,7 @@ import IconPause from '../../docs/.vizepress/theme/components/icons/IconPause.vu
 import IconChat from '../../docs/.vizepress/theme/components/icons/IconChat.vue';
 import IconFlow from '../../docs/.vizepress/theme/components/icons/IconFlow.vue';
 import IconCoins from '../../docs/.vizepress/theme/components/icons/IconCoins.vue';
-import { landingContent } from './content.ts';
+import { alertKinds, landingContent, type AlertKind } from './content.ts';
 
 const props = defineProps<{ locale: DocLocale }>();
 const base = withBase('/');
@@ -77,28 +78,35 @@ function toggleMotion() {
   waves?.pause(paused.value);
 }
 
-const replay = ref(0);
-const replayed = ref(false);
-let replayTimer: number | undefined;
-function playSample() {
-  replay.value++;
-  waves?.pulse();
-  replayed.value = true;
-  clearTimeout(replayTimer);
-  replayTimer = window.setTimeout(() => { replayed.value = false; }, 1100);
-}
-onUnmounted(() => {
-  clearTimeout(replayTimer);
-  waves?.dispose();
-});
+onUnmounted(() => waves?.dispose());
+
+const kind = ref<AlertKind>('gift');
 const viewer = ref('Luna');
 const displayName = computed(() => viewer.value.trim() || 'Luna');
 const roses = ref(5);
-const rate = ref(2);
+const defaults = { gift: content.value.sent, follow: content.value.followMessage, comment: content.value.comment };
+const messages = reactive({ ...defaults });
+const preview = computed(() => ({
+  kind: kind.value,
+  name: displayName.value,
+  count: roses.value,
+  message: messages[kind.value].trim() || defaults[kind.value],
+}));
+const replay = ref(0);
+const pulse = ref(0);
+
+function nextAlert() {
+  kind.value = alertKinds[(alertKinds.indexOf(kind.value) + 1) % alertKinds.length]!;
+  pulse.value++;
+  waves?.pulse();
+}
 
 function resetAlert() {
+  kind.value = 'gift';
   viewer.value = 'Luna';
   roses.value = 5;
+  Object.assign(messages, defaults);
+  replay.value++;
 }
 
 async function toggleMenu() {
@@ -182,20 +190,17 @@ const toggleTour = (): void => {
         </div>
         <div class="signal" :class="{ paused }">
           <canvas ref="waveCanvas" aria-hidden="true"></canvas>
-          <div class="signals" :key="replay" :class="{ burst: replay > 0 }" aria-hidden="true">
+          <div class="signals" :key="pulse" :data-kind="kind" :class="{ burst: pulse > 0 }" aria-hidden="true">
             <i class="chat"></i><i class="heart"></i><i class="heart small"></i><i class="chat small"></i>
           </div>
-          <button class="alert-replay" type="button" @click="playSample">
-            <span class="alert-flight" :key="replay" :class="{ received: replay > 0 }">
-              <GiftAlert :name="displayName" :message="content.sent" :count="roses" />
-            </span>
+          <button class="alert-replay" type="button" @click="nextAlert">
+            <StreamAlert :key="kind" v-bind="preview" />
             <span class="replay-caption">
-              <svg v-if="replayed" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 6 6L21 6" stroke="currentColor" stroke-width="3" fill="none"/></svg>
-              <IconRefresh v-else aria-hidden="true" />{{ content.replay }}
+              <IconRefresh aria-hidden="true" />{{ content.nextAlert }}
             </span>
           </button>
-          <button class="motion-toggle" type="button" :aria-label="paused ? content.resumeMotion : content.pauseMotion"
-            :title="paused ? content.resumeMotion : content.pauseMotion" @click="toggleMotion">
+          <button class="motion-toggle" type="button" :aria-label="paused ? docCopy[props.locale].resumeMotion : docCopy[props.locale].pauseMotion"
+            :title="paused ? docCopy[props.locale].resumeMotion : docCopy[props.locale].pauseMotion" @click="toggleMotion">
             <IconPlay v-if="paused" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
           </button>
         </div>
@@ -248,42 +253,35 @@ const toggleTour = (): void => {
 
         <section class="example" id="features">
           <div class="example-copy">
-            <h2>{{ content.previewTitle }}</h2>
+            <h2 id="alert-title">{{ content.previewTitle }}</h2>
             <p>{{ content.previewText }}</p>
+            <div class="alert-types" role="group" aria-labelledby="alert-title">
+              <button v-for="type in alertKinds" :key="type" type="button" :data-kind="type"
+                :aria-pressed="kind === type" @click="kind = type">
+                {{ content.alertTypes[type] }}
+              </button>
+            </div>
             <label>{{ content.viewer }}
               <input type="text" v-model="viewer" maxlength="16" placeholder="Luna" />
             </label>
-            <label>{{ content.roses }}
-              <input type="range" v-model.number="roses" :aria-label="content.roses" min="1" max="20" />
+            <label v-if="kind === 'gift'">{{ content.roses }}
               <span aria-hidden="true">{{ roses }}</span>
+              <input type="range" v-model.number="roses" :aria-label="content.roses" min="1" max="20"
+                :style="{ '--fill': ((roses - 1) / 19) * 100 + '%' }" />
+            </label>
+            <label v-else>
+              {{ kind === 'follow' ? content.welcome : content.alertTypes.comment }}
+              <input type="text" v-model="messages[kind]" maxlength="36" :placeholder="defaults[kind]" />
             </label>
             <button class="reset-example" type="button" @click="resetAlert"><IconRefresh aria-hidden="true" />{{ content.reset }}</button>
           </div>
-          <div class="sample-scene">
-            <span aria-hidden="true" class="sample-wave"></span>
-            <GiftAlert :name="displayName" :message="content.sent" :count="roses" />
-          </div>
+          <button class="sample-scene" type="button" :data-kind="kind" @click="replay++">
+            <StreamAlert :key="kind + replay" v-bind="preview" />
+            <span class="scene-replay"><IconRefresh aria-hidden="true" />{{ content.replay }}</span>
+          </button>
         </section>
 
-        <section class="example point-example">
-          <div class="example-copy">
-            <h2>{{ content.pointsTitle }}</h2>
-            <p>{{ content.pointsText }}</p>
-            <label>{{ content.rate }}
-              <input type="range" v-model.number="rate" :aria-label="content.rate" min="0" max="10" />
-              <span aria-hidden="true">{{ rate }}</span>
-            </label>
-            <a :href="guideHref('points')">{{ content.pointGuide }}</a>
-          </div>
-          <div class="points-sample">
-            <IconCoins aria-hidden="true" />
-            <span>{{ displayName }} · {{ content.messages }}</span>
-            <output>{{ 10 * rate }} {{ content.points }}</output>
-            <div class="point-meter" aria-hidden="true">
-              <i v-for="i in 10" :key="i" :class="{ earned: i <= rate }"></i>
-            </div>
-          </div>
-        </section>
+        <PointsExample :viewer="displayName" :content="content" :guide="guideHref('points')" />
 
         <section class="detail-list">
           <h2><a :href="docsHref('user/')">{{ content.featuresTitle }}</a></h2>

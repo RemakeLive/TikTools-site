@@ -20,13 +20,13 @@ function at([a, b, c, d]: Band, v: number) {
   return a * u ** 3 + 3 * b * u * u * v + 3 * c * u * v * v + d * v ** 3;
 }
 
-export function mountWaves(canvas: HTMLCanvasElement, still = false) {
+export function mountWaves(canvas: HTMLCanvasElement) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const ctx = context;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false;
-  let stopped = still;
+  let stopped = false;
   let frame = 0;
   let last = 0;
   let elapsed = 0;

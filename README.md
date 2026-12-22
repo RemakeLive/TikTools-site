@@ -8,8 +8,8 @@ contracts), pinned under `docs/contracts/`.
 ## Layout
 
 - `design/` contains the Canvas wave renderer, SVG mark, shared color
-  tokens and Public Sans with its SIL Open Font License. The landing animates
-  the waves when in view, while the documentation uses a static frame.
+  tokens and Public Sans with its SIL Open Font License. Both headers animate the waves
+  in view and support pausing and reduced motion.
   Both builds bundle these static assets independently.
 
 - `landing/` — a standalone landing page (own Vite + Vue build, own
