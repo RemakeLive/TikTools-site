@@ -5,7 +5,7 @@
  */
 import snapshot from '../../../contracts/site-api.json' with { type: 'json' };
 
-export type ShowcaseStepId = 'feed' | 'inspector' | 'automation' | 'overlays' | 'points';
+export type ShowcaseStepId = 'feed' | 'inspector' | 'automation' | 'points';
 
 export interface ShowcaseStep {
   id: ShowcaseStepId;

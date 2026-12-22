@@ -8,7 +8,6 @@
       "/automations",
       "/points",
       "/analytics",
-      "/overlays",
       "/plugins",
       "/settings",
       "/debug",
@@ -31,9 +30,6 @@
       "analytics": {
         "route": "/analytics"
       },
-      "overlays": {
-        "route": "/overlays"
-      },
       "plugins": {
         "route": "/plugins"
       },
@@ -51,8 +47,7 @@
       "connection": "/connections",
       "feed": "/feed",
       "automation": "/automations",
-      "points": "/points",
-      "overlays": "/overlays"
+      "points": "/points"
     },
     "locales": [
       "en",
@@ -132,8 +127,6 @@
       "connectionRecovery": "connection",
       "plugin": "plugins",
       "pluginSetup": "plugins",
-      "overlay": "overlays",
-      "overlayObs": "overlays",
       "points": "points",
       "analytics": "analytics",
       "diagnostics": "diagnostics",
@@ -161,8 +154,6 @@
       "connectionRecovery",
       "plugin",
       "pluginSetup",
-      "overlay",
-      "overlayObs",
       "points",
       "analytics",
       "diagnostics",
@@ -190,8 +181,6 @@
       "connectionRecovery": "/connections",
       "plugin": "/plugins",
       "pluginSetup": "/plugins",
-      "overlay": "/overlays",
-      "overlayObs": "/overlays",
       "points": "/points",
       "analytics": "/analytics",
       "diagnostics": "/debug",
@@ -298,12 +287,14 @@
       {
         "id": "overlay",
         "scope": "overlays",
-        "category": "overlays"
+        "category": "overlays",
+        "demo": false
       },
       {
         "id": "overlayObs",
         "scope": "overlays",
-        "category": "overlays"
+        "category": "overlays",
+        "demo": false
       },
       {
         "id": "points",
@@ -6321,6 +6312,12 @@
   "messages": {
     "catalogs": {
       "en": {
+        "pluginWelcome": {
+          "title": "Recommended plugins",
+          "description": "This plugin is optional. Review it now or find it later in the Plugins menu.",
+          "skip": "Skip for now",
+          "view": "View plugin"
+        },
         "providers": {
           "chatConnected": "Chat connected",
           "allFeeds": "All platforms",
@@ -9757,6 +9754,12 @@
         }
       },
       "es": {
+        "pluginWelcome": {
+          "title": "Plugins recomendados",
+          "description": "Este plugin es opcional. Revísalo ahora o búscalo más tarde en el menú de Plugins.",
+          "skip": "Omitir por ahora",
+          "view": "Ver plugin"
+        },
         "providers": {
           "chatConnected": "Chat conectado",
           "allFeeds": "Todas las plataformas",
@@ -13193,6 +13196,12 @@
         }
       },
       "pt": {
+        "pluginWelcome": {
+          "title": "Plugins recomendados",
+          "description": "Este plugin é opcional. Confira agora ou encontre-o mais tarde no menu de plugins.",
+          "skip": "Pular por enquanto",
+          "view": "Ver plugin"
+        },
         "providers": {
           "chatConnected": "Chat conectado",
           "allFeeds": "Todas as plataformas",
@@ -16629,6 +16638,12 @@
         }
       },
       "fr": {
+        "pluginWelcome": {
+          "title": "Extensions recommandées",
+          "description": "Cette extension est facultative. Consultez-la maintenant ou retrouvez-la dans le menu des extensions.",
+          "skip": "Plus tard",
+          "view": "Voir l’extension"
+        },
         "providers": {
           "chatConnected": "Chat connecté",
           "allFeeds": "Toutes les plateformes",
@@ -20065,6 +20080,12 @@
         }
       },
       "zh": {
+        "pluginWelcome": {
+          "title": "推荐插件",
+          "description": "此插件为可选项。你可以现在查看，也可以稍后在插件菜单中找到它。",
+          "skip": "暂时跳过",
+          "view": "查看插件"
+        },
         "providers": {
           "chatConnected": "聊天已连接",
           "allFeeds": "所有平台",
@@ -23501,6 +23522,12 @@
         }
       },
       "ja": {
+        "pluginWelcome": {
+          "title": "おすすめのプラグイン",
+          "description": "このプラグインは任意です。今すぐ確認するか、後でプラグインメニューから確認できます。",
+          "skip": "今はスキップ",
+          "view": "プラグインを見る"
+        },
         "providers": {
           "chatConnected": "チャット接続済み",
           "allFeeds": "すべてのプラットフォーム",
@@ -27732,16 +27759,6 @@
         }
       ],
       "dwell": 2800
-    },
-    {
-      "id": "overlays",
-      "route": "/overlays",
-      "scope": "overlays",
-      "target": "overlay-preview",
-      "focusFirst": true,
-      "tip": "top",
-      "ops": [],
-      "dwell": 3600
     },
     {
       "id": "points",
