@@ -338,7 +338,7 @@ bun run test:site                                           # Playwright: design
 Boundary checks (grep must return nothing):
 
 ```sh
-grep -rn "from '.*landing/" docs/.vizepress docs/content    # docs never imports landing
+grep -rn "landing/src" docs/.vizepress docs/content        # docs never imports the landing app
 grep -rn "DocsHome\|docs-home" landing/src                  # landing never reuses docs home
 grep -rn "product-stage" docs/content/<locale>/index.md     # docs home has no showcase slot
 ```
