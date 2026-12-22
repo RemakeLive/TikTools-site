@@ -10,7 +10,7 @@ const disabled = computed(() => props.state === 'disabled' || props.state === 'l
 import BaseFormRow from '@/shared/ui/form/BaseFormRow.vue';
 import BaseTextField from '@/shared/ui/text-field/BaseTextField.vue';
 import BaseSchemaForm from '@/shared/ui/schema-form/BaseSchemaForm.vue';
-import type { JsonObject } from '../../src/automation/types.ts';
+import type { JsonObject } from '../../../automation/types.ts';
 const value = ref('');
 const start = ref('');
 const end = ref('');

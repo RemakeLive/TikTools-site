@@ -66,7 +66,7 @@ jobs:
         run: bun docs/scripts/check.ts
 
       - name: Run docs script tests
-        run: bun test docs/scripts tests/publish-site.test.ts
+        run: bun test docs/scripts tests/publish-site.test.ts tests/refresh-docs-releases.test.ts
 
       - name: Check documentation types
         run: bun docs/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p docs/tsconfig.json
