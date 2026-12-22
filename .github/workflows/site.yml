@@ -114,15 +114,32 @@ jobs:
           name: tiktools-site-${{ github.sha }}
           path: dist/site
 
-      # The demo bundle is owned and published by TikTools-app; tests mount
-      # the live published copy under the docs artifact (never republished).
-      - name: Stage the published demo for the browser tests
+      # The demo bundle is owned by TikTools-app. Tests build it from the
+      # app commit pinned in docs/contracts/api-provenance.json so the
+      # suite matches the snapshot even before that demo is published.
+      - name: Resolve the pinned app source commit
+        id: appref
         run: |
-          set -euo pipefail
-          git clone --depth 1 --branch gh-pages --filter=blob:none --sparse \
-            https://github.com/RemakeLive/TikTools-app.git "$RUNNER_TEMP/gh-pages"
-          git -C "$RUNNER_TEMP/gh-pages" sparse-checkout set demo
-          cp -r "$RUNNER_TEMP/gh-pages/demo" dist/site/demo
+          sha=$(jq -r .sourceCommit docs/contracts/api-provenance.json)
+          test -n "$sha" && test "$sha" != "null"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the pinned TikTools-app source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RemakeLive/TikTools-app
+          ref: ${{ steps.appref.outputs.sha }}
+          path: app-src
+          persist-credentials: false
+
+      - name: Build the demo from the pinned app source
+        working-directory: app-src
+        run: |
+          bun install --frozen-lockfile
+          bun scripts/task.ts demo build
+
+      - name: Stage the freshly built demo for the browser tests
+        run: cp -r app-src/dist/demo dist/site/demo
 
       - name: Install focused browser-test runtime
         run: bun x --no-install playwright install --with-deps --only-shell chromium
