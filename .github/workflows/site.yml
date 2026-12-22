@@ -71,6 +71,9 @@ jobs:
       - name: Check documentation types
         run: bun docs/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p docs/tsconfig.json
 
+      - name: Check landing types
+        run: bun docs/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p landing/tsconfig.json
+
       - name: Check publisher types
         run: >-
           bun x --no-install tsc --ignoreConfig --noEmit --strict --skipLibCheck --types bun

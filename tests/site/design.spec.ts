@@ -101,28 +101,25 @@ test('the landing tour jumps between real views and docks the demo controls in t
   await expect(stageBar.getByTestId(frameTestId.zoom).locator('option:checked')).toContainText('%');
 });
 
-test('mobile shows one full-name language selector at the top of the menu', async ({ page }) => {
+test('mobile shows one full-name language selector in the landing header', async ({ page }) => {
   await page.setViewportSize(viewport.mobile);
   await page.goto('es/');
-  await expect(page.locator('.site-language--bar')).toBeHidden();
-  await page.getByRole('button', { name: docCopy.es.mobileMenu, exact: true }).click();
-  const languageSelector = page.locator('.site-language--screen');
+  const languageSelector = page.getByRole('combobox', { name: docCopy.es.language, exact: true });
   await expect(languageSelector).toHaveCount(1);
   await expect(languageSelector).toBeVisible();
   await expect(languageSelector).toHaveValue('es');
   await expect(languageSelector.locator('option:checked')).toHaveText('Español');
 });
 
-test('the embedded demo follows the documentation theme without reloading', async ({ page }) => {
+test('the embedded demo follows the landing theme without reloading', async ({ page }) => {
   await page.goto('');
   const frame = stageFrame(page);
   await expect(frame.locator(selector.appLayout)).toBeVisible();
   const src = await page.locator(selector.stageFrame).getAttribute('src');
-  const themeToggle = page.locator('.VPNavBarAppearance button[role="switch"]');
-  await themeToggle.click();
+  await page.getByRole('button', { name: docCopy.en.darkTitle, exact: true }).click();
   await expect(page.locator('html')).toHaveClass(/dark/);
   await expect(frame.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await themeToggle.click();
+  await page.getByRole('button', { name: docCopy.en.lightTitle, exact: true }).click();
   await expect(frame.locator('html')).toHaveAttribute('data-theme', 'light');
   expect(await page.locator(selector.stageFrame).getAttribute('src')).toBe(src);
 });

@@ -7,11 +7,16 @@ contracts), pinned under `docs/contracts/`.
 
 ## Layout
 
-- `docs/content/` — articles in six locales (source of truth: `en`).
-- `docs/.vizepress/` — VizePress config and theme. `DocsHome` is the
-  landing page component (also registered as `SiteLanding`); the demo
-  frame contract lives in `docs/.vizepress/theme/demo/` as a frozen,
-  site-local copy driven by the pinned snapshot.
+- `landing/` — the landing page as its own Vite + Vue build. It owns the
+  root and `/<locale>/` pages (`DocsHome` ported, per-locale slot content
+  generated in `landing/src/content.ts`) and links into the docs.
+- `docs/content/` — articles in six locales (source of truth: `en`). The
+  landing index articles moved to `landing/`; docs pages keep their
+  `/<locale>/...` routes.
+- `docs/.vizepress/` — VizePress config and theme; the demo frame
+  contract lives in `docs/.vizepress/theme/demo/` as a frozen, site-local
+  copy driven by the pinned snapshot. Assembly fails on any path overlap
+  between the landing and docs builds.
 - `docs/contracts/` — pinned snapshot of the app `api/v1/` output.
   Refresh: run `bun scripts/build/generate-site-artifacts.ts` in
   TikTools-app and copy `site-api.json`, `provenance.json` (as
@@ -37,7 +42,7 @@ frozen copy of the app-generated file; refresh it from TikTools-app
 bun install
 bun run docs:check        # article/link/snapshot validation
 bun run docs:build        # generate references + VizePress build
-bun run site:build        # check + build + assemble + verify artifact
+bun run site:build        # check + docs build + landing build + assemble + verify
 bun scripts/publish-site.ts --owner site            # dry-run plan
 ```
 

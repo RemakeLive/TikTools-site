@@ -95,7 +95,7 @@ test('locale switching preserves the equivalent article and stable heading in al
   }
 });
 
-test('one language selector is available on the unlocalized root and keeps the reader on the section', async ({ page }) => {
+test('one language selector is available on the landing root and switches locale landings', async ({ page }) => {
   await page.goto('');
   const rootSelector = page.getByRole('combobox', { name: docCopy.en.language, exact: true });
   await expect(rootSelector).toBeVisible();
@@ -104,7 +104,7 @@ test('one language selector is available on the unlocalized root and keeps the r
 
   await page.goto('es/#playground');
   await switchSiteLocale(page, 'es', 'fr');
-  await expect(page).toHaveURL(/\/fr\/#playground$/);
+  await expect(page).toHaveURL(/\/fr\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   await expect(page.locator('#playground')).toBeVisible();
 });

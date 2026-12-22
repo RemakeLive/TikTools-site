@@ -1,0 +1,17 @@
+{
+  "name": "@tiktools/landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@remakelive/ui": "https://github.com/RemakeLive/remake-ui/releases/download/v0.5.0-dev.5/remakelive-ui-0.5.0-dev.5.tgz",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@vizejs/vite-plugin": "https://github.com/nglmercer/vize/releases/download/tiktools-vite-plugin-0.924.0-15027.1/vizejs-vite-plugin-0.924.0-tiktools.15027.1.tgz",
+    "vite": "8.4.2"
+  }
+}

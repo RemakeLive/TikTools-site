@@ -1,31 +1,30 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useData, withBase } from '@remakelive/vizepress';
-import { documentLocale } from '../../../locales.ts';
-import { experienceCopy } from '../../../experience/copy.ts';
-import type { Topic } from '../../../experience/types.ts';
-import { userGuidePath } from '../../../experience/landing/guides.ts';
-import DemoFrame from './DemoFrame.vue';
-import { toolbarCopy } from '../demo/toolbar-copy.ts';
-import type { DemoFrameState, ShowcaseFrameState } from '../demo/frame-messages.ts';
-import { showcaseSteps, type ShowcaseStepId } from '../demo/catalog.ts';
-import { stageTestId } from '../demo/test-ids.ts';
-import IconEye from './icons/IconEye.vue';
-import IconPlay from './icons/IconPlay.vue';
-import IconPause from './icons/IconPause.vue';
-import { landingCopy } from '../../../experience/landing/index.ts';
-import IconChat from './icons/IconChat.vue';
-import IconLink from './icons/IconLink.vue';
-import IconFlow from './icons/IconFlow.vue';
-import IconCoins from './icons/IconCoins.vue';
+import type { DocLocale } from '../../../docs/locales.ts';
+import { experienceCopy } from '../../../docs/experience/copy.ts';
+import type { Topic } from '../../../docs/experience/types.ts';
+import { userGuidePath } from '../../../docs/experience/landing/guides.ts';
+import DemoFrame from '../../../docs/.vizepress/theme/components/DemoFrame.vue';
+import { toolbarCopy } from '../../../docs/.vizepress/theme/demo/toolbar-copy.ts';
+import type { DemoFrameState, ShowcaseFrameState } from '../../../docs/.vizepress/theme/demo/frame-messages.ts';
+import { showcaseSteps, type ShowcaseStepId } from '../../../docs/.vizepress/theme/demo/catalog.ts';
+import { stageTestId } from '../../../docs/.vizepress/theme/demo/test-ids.ts';
+import IconEye from '../../../docs/.vizepress/theme/components/icons/IconEye.vue';
+import IconPlay from '../../../docs/.vizepress/theme/components/icons/IconPlay.vue';
+import IconPause from '../../../docs/.vizepress/theme/components/icons/IconPause.vue';
+import { landingCopy } from '../../../docs/experience/landing/index.ts';
+import IconChat from '../../../docs/.vizepress/theme/components/icons/IconChat.vue';
+import IconLink from '../../../docs/.vizepress/theme/components/icons/IconLink.vue';
+import IconFlow from '../../../docs/.vizepress/theme/components/icons/IconFlow.vue';
+import IconCoins from '../../../docs/.vizepress/theme/components/icons/IconCoins.vue';
+import { siteConfig } from '../../../scripts/lib/site-config.ts';
 
-defineProps<{ selector?: boolean }>();
-
-const { lang } = useData();
+const props = defineProps<{ locale: DocLocale }>();
+const base = siteConfig().base;
 const playgroundId = 'playground';
 const demoHref = `#${playgroundId}`;
 const demoTag = 'demo:showcase';
-const locale = computed(() => documentLocale(lang.value));
+const locale = computed(() => props.locale);
 const copy = computed(() => experienceCopy[locale.value]);
 const landing = computed(() => landingCopy[locale.value]);
 const topics: Topic[] = ['connection', 'automation', 'points'];
@@ -43,14 +42,14 @@ const player = computed(() => toolbarCopy[locale.value]);
 const stepNumber = computed(() => String(showcase.value.step + 1).padStart(2, '0'));
 const stepCount = computed(() => String(showcase.value.count).padStart(2, '0'));
 // Guide page for a landing step or topic; the mapping lives in docs/experience/landing/guides.ts.
-const guideHref = (key: ShowcaseStepId | Topic) => withBase(`/${locale.value}/user/${userGuidePath[key]}`);
+const guideHref = (key: ShowcaseStepId | Topic) => `${base}${locale.value}/user/${userGuidePath[key]}`;
 function onTourState(state: DemoFrameState) { if (state.showcase) showcase.value = state.showcase; }
 const goto = (index: number) => tour.value?.command({ action: 'showcase-goto', value: index });
 const toggleTour = () => tour.value?.command({ action: showcase.value.paused ? 'showcase-play' : 'showcase-pause' });
 </script>
 
 <template>
-  <main class="docs-home" :class="{ 'docs-home--selector': selector }">
+  <main class="docs-home">
     <div class="docs-home__masthead">
       <div class="docs-home__eyebrow site-eyebrow"><slot name="eyebrow" /></div>
     </div>

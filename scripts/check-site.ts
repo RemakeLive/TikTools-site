@@ -13,5 +13,7 @@ const artifact = await loadSiteArtifact(
   ownerManifestPath('site'),
   'site',
 );
-if (!artifact.files.has('index.html')) throw new Error('Assembled site is missing index.html.');
+if (!artifact.files.has('index.html')) throw new Error('Assembled site is missing the landing index.html.');
+if (!artifact.files.has('en/index.html')) throw new Error('Assembled site is missing the en landing page.');
+if (!artifact.files.has('en/user/index.html')) throw new Error('Assembled site is missing the en docs home.');
 console.log(`Checked ${artifact.files.size} site files against ${ownerManifestPath('site')}.`);

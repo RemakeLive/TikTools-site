@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TikTools documentation | TikTools</title>
+    <meta name="description" content="TikTools user guides, developer documentation and an interactive Vue demo." />
+    <script>
+      window.__TIKTOOLS_LOCALE__ = 'en';
+      try {
+        var stored = localStorage.getItem('tiktools-theme');
+        if (stored === 'dark' || (!stored && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+      } catch (e) { /* theme applies light when storage is unavailable */ }
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

@@ -30,7 +30,10 @@
     "docs/scripts/**/*.ts",
     "docs/experience/**/*.ts",
     "docs/locales.ts",
-    "scripts/**/*.ts"
+    "scripts/**/*.ts",
+    "landing/src/**/*.ts",
+    "landing/src/**/*.vue",
+    "landing/vite.config.ts"
   ],
   "exclude": ["docs/examples"]
 }
