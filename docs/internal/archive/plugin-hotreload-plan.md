@@ -1,9 +1,9 @@
 # Plugin webview hot-reload — plan and implementation status
 
-Status: the lifecycle and development UI reload paths are implemented. The
-historical problem statement is retained below for context. Automated coverage
-of the complete frame reload path has not been established, so this plan stays
-active until that behavior is verified.
+Archived implementation history, December 2026. All three implementation
+phases shipped. The remaining end-to-end test gap is tracked in the
+[plan review](../plan-review.md). The development commands and file layout
+below describe the implementation at the time of the migration.
 
 ## Original problem
 
