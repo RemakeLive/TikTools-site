@@ -29,11 +29,23 @@ export function renderControlReference(methods: readonly ReferenceMethod[], loca
   for (const m of methods) {
     text += `\n### ${m.name} {#${anchor(m.name)}}\n\n${t[7]}:\n\n\`\`\`text\n${m.description}\n\`\`\`\n\n`;
     text += `\`${JSON.stringify({ sideEffect: m.sideEffect, destructive: m.destructive, requiresDesktop: m.requiresDesktop, concurrency: m.concurrency ?? null, durableCommands: m.durableCommands })}\`\n`;
-    for (const [label, schema] of [[t[5], m.paramsSchema], [t[6], m.resultSchema]] as const) {
-      // `contract-schema` tells the docs theme to skip Shiki for these blocks.
-      // They are identical across locales and dominate VizePress build time.
-      text += `\n::: details ${label}\n\n\`\`\`json contract-schema\n${JSON.stringify(schema, null, 2)}\n\`\`\`\n\n:::\n`;
-    }
+    text += `\n<RpcSchemas method="${m.name}" params="${t[5]}" result="${t[6]}" />\n`;
   }
   return text;
+}
+
+// Every locale shares the same schemas. Load only the selected API family.
+export function schemaFamilies(methods: readonly ReferenceMethod[]) {
+  const families = new Map<string, Record<string, unknown>>();
+  for (const method of methods) {
+    if (!/^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z0-9_-]+)*$/.test(method.name)) {
+      throw new Error('Invalid RPC method name: ' + method.name);
+    }
+    const family = method.name.split('.')[0]!;
+    const entries = families.get(family) ?? Object.create(null);
+    if (Object.hasOwn(entries, method.name)) throw new Error('Duplicate RPC method: ' + method.name);
+    entries[method.name] = { params: method.paramsSchema, result: method.resultSchema };
+    families.set(family, entries);
+  }
+  return families;
 }

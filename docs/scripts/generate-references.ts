@@ -3,7 +3,7 @@ import { dirname, relative, resolve } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { walkFiles } from '../../scripts/lib/fs-artifacts.ts';
 import { docLocales, docCopy } from '../locales.ts';
-import { renderControlReference, type ReferenceMethod } from './control-reference.ts';
+import { renderControlReference, schemaFamilies, type ReferenceMethod } from './control-reference.ts';
 import { renderCliDomainFragment, renderCliReference, type CliHelp } from './cli-reference.ts';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -49,6 +49,9 @@ export async function generateReferences({
     }
   }
   const schema = JSON.parse(await readFile(resolve(root, 'docs/contracts/control-api.json'), 'utf8')) as { methods: ReferenceMethod[] };
+  for (const [family, schemas] of schemaFamilies(schema.methods)) {
+    output(`rpc/${family}.json`, JSON.stringify(schemas) + '\n');
+  }
   for (const locale of docLocales) {
     output(`control-api.${locale}.md`, renderControlReference(schema.methods, locale));
   }
@@ -80,11 +83,11 @@ export async function generateReferences({
     }
   }
 
-  // Removed component families or CLI domains cannot leave an obsolete
-  // Markdown include behind. Temporary files belong to in-flight writers.
+  // Removed component families, RPCs and CLI domains cannot leave an obsolete
+  // generated asset behind. Temporary files belong to in-flight writers.
   for (const file of await walkFiles(outputDirectory)) {
     const path = relative(outputDirectory, file).replaceAll('\\', '/');
-    if (files.has(path) || !file.endsWith('.md')) continue;
+    if (files.has(path) || !(file.endsWith('.md') || /^rpc\/[^/]+\.json$/.test(path))) continue;
     if (check) throw new Error(`Obsolete generated reference: ${path}`);
     await rm(file, { force: true });
   }
