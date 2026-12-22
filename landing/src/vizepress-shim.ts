@@ -4,8 +4,7 @@
  * page language (fixed per entry HTML) and dark mode (the `.dark` class
  * the landing inline script toggles on <html>).
  */
-import { computed, ref } from 'vue';
-import { siteConfig } from '../../scripts/lib/site-config.ts';
+import { computed, onUnmounted, ref } from 'vue';
 
 export function useData() {
   const locale = window.__TIKTOOLS_LOCALE__ ?? 'en';
@@ -14,9 +13,10 @@ export function useData() {
     isDark.value = document.documentElement.classList.contains('dark');
   });
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  onUnmounted(() => observer.disconnect());
   return { lang: computed(() => locale), isDark };
 }
 
 export function withBase(path: string): string {
-  return `${siteConfig().base}${path.replace(/^\//, '')}`;
+  return `${import.meta.env.BASE_URL.replace(/landing\/$/, '')}${path.replace(/^\//, '')}`;
 }

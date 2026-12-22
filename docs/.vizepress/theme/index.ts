@@ -1,5 +1,6 @@
 import { h } from 'vue';
 import DefaultTheme from '@remakelive/vizepress/theme';
+import '../../../design/theme.css';
 import './style.css';
 import './common.css';
 import './experience.css';
@@ -29,7 +30,6 @@ export default {
     app.component('DemoFrame', DemoFrame);
     app.component('TourFrame', TourFrame);
     app.component('DocsHome', DocsHome);
-    app.component('SiteLanding', DocsHome);
     app.component('DocSteps', DocSteps);
     app.component('DocCallout', DocCallout);
     app.component('ReleaseList', ReleaseList);

@@ -4,3 +4,4 @@ docs/.generated/
 *.tmp
 test-results/
 playwright-report/
+.taste-skill/

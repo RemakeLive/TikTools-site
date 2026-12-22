@@ -7,41 +7,31 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "f1c9f304d47d9196565d8ba89088874003c59948e6891bab6d0c7aec3e3694f8"
-translationRevision: "3ac2bc8476b900c18401cbe124d0ce9572044a0b71e71c9bc86d1631cc41bc4e"
+sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
+translationRevision: "e747c31fa85ccc1b42f718dffefafe9e378faeca7cc240fe69f825052a4fa9aa"
 layout: page
 order: 0
 ---
 
-<SiteLanding>
-
-<template #eyebrow>
-
-TikTools / Para tu próximo LIVE
-
-</template>
-
+<DocsHome>
 
 <template #intro>
 
-# Tu LIVE.<br />Tus reglas. {#tiktools-documentation}
+# Documentación de TikTools {#tiktools-documentation}
 
-Conecta tu TikTok LIVE, automatiza las respuestas a tu audiencia y crea overlays para OBS. Prueba la interfaz real con datos ficticios.
+Configura tu primera transmisión, automatiza eventos del chat o crea un plugin.
 
 </template>
 
 <template #actions="{ demoHref }">
 
 <a :href="demoHref" target="_self">Prueba TikTools</a>
-[Descarga TikTools](https://github.com/RemakeLive/TikTools-app/releases)
 
 </template>
 
 <template #start>
 
-## Tu primer LIVE, paso a paso {#start-here}
-
-Explora la aplicación aquí mismo o instálala para conectar tu LIVE. No necesitas herramientas de desarrollo.
+## Primeros pasos {#start-here}
 
 1. [**Revisa los requisitos** <span>Encuentra la configuración para tu sistema.</span>](./user/requirements.md)
 2. [**Instala TikTools** <span>Descarga y abre un binario publicado.</span>](./user/installation.md)
@@ -51,9 +41,7 @@ Explora la aplicación aquí mismo o instálala para conectar tu LIVE. No necesi
 
 <template #directory>
 
-## Encuentra tu punto de partida {#explore-the-guides}
-
-Guías para usar TikTools y referencias para ampliarlo.
+## Explora las guías {#explore-the-guides}
 
 </template>
 
@@ -83,7 +71,7 @@ Trabaja con el host Rust, la interfaz Vue y la API de control tipada. Empieza aq
 
 <template #resources>
 
-## Recursos para el camino {#resources}
+## Recursos {#resources}
 
 - [**Referencia de componentes UI** <span>17 familias con ejemplos y código fuente.</span>](./developer/components/index.md)
 - [**Solución de problemas** <span>Consulta diagnósticos y resuelve errores comunes.</span>](./user/preferences/troubleshooting.md)
@@ -99,4 +87,4 @@ Los ejemplos usan datos ficticios y guardan sus cambios dentro de la demo. Cada 
 
 </template>
 
-</SiteLanding>
+</DocsHome>

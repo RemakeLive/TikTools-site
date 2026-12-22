@@ -11,7 +11,7 @@ export default {
   loading: 'Cargando la interfaz…',
   task: 'Tu siguiente paso',
   success: 'Qué debes comprobar',
-  topicsTitle: 'Aprende con la aplicación delante',
+  topicsTitle: 'Guías prácticas',
   topicsDescription: 'Elige una tarea, prueba sus controles y comprueba el resultado antes de usarla en tu LIVE.',
   readGuide: 'Ver guía paso a paso',
   topics: {

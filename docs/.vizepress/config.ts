@@ -25,6 +25,7 @@ const demoDevProxy = {
 function theme(locale: DocLocale) {
   const t = docCopy[locale];
   return {
+    logoLink: `${site.base}${locale}/`,
     nav: [{ text: t.audience, items: [{ text: t.user, link: `/${locale}/user/` }, { text: t.developer, link: `/${locale}/developer/` }] }, { text: t.releases, link: `/${locale}/releases/` }, { text: t.demo, link: `/demo/?locale=${locale}`, target: '_self' }],
     sidebar: { [`/${locale}/user/`]: audienceSidebar(content, locale, 'user'), [`/${locale}/developer/`]: audienceSidebar(content, locale, 'developer') },
     editLink: { pattern: 'https://github.com/RemakeLive/TikTools-site/edit/main/docs/content/:path', text: t.edit },
@@ -45,8 +46,9 @@ const searchLocales = Object.fromEntries(docLocales.map((locale) => {
 }));
 
 export default defineConfig({
-  title: 'TikTools', description: 'TikTools user guides, developer documentation and an interactive Vue demo.',
+  lang: 'en', title: 'TikTools', description: 'TikTools user guides, developer documentation and an interactive Vue demo.',
   srcDir: './content', outDir: '../dist/docs', cacheDir: '.vizepress/cache', base: site.base, cleanUrls: false,
+  appearance: { storageKey: 'tiktools-theme' },
   lastUpdated: true, ignoreDeadLinks: false,
   locales: Object.fromEntries(docLocales.map((locale) => [locale, { label: docCopy[locale].label, lang: locale, link: `/${locale}/`, description: docCopy[locale].description, themeConfig: theme(locale) }])),
   themeConfig: {
@@ -58,6 +60,8 @@ export default defineConfig({
   async buildEnd(config) { await writeFile(resolve(config.outDir, '.build-info.json'), JSON.stringify(buildProvenance('docs')) + '\n'); },
   // The alpha mounts the 404 entirely on the client (RemakeLive/vizepress#10).
   transformHtml(html, file) {
+    // This VizePress version hardcodes the default key in its pre-paint script.
+    html = html.replace('vitepress-theme-appearance', 'tiktools-theme');
     if (basename(file) !== '404.html') return html;
     return html.replace('</body>', `<noscript><main><h1>404</h1><a href="${site.base}">TikTools</a></main></noscript></body>`);
   },

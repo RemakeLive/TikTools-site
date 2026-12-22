@@ -7,41 +7,31 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "f1c9f304d47d9196565d8ba89088874003c59948e6891bab6d0c7aec3e3694f8"
-translationRevision: "f1c9f304d47d9196565d8ba89088874003c59948e6891bab6d0c7aec3e3694f8"
+sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
+translationRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
 layout: page
 order: 0
 ---
 
-<SiteLanding>
-
-<template #eyebrow>
-
-TikTools / LIVE toolkit
-
-</template>
-
+<DocsHome>
 
 <template #intro>
 
-# Your LIVE.<br />Your rules. {#tiktools-documentation}
+# TikTools documentation {#tiktools-documentation}
 
-Connect TikTok LIVE, automate audience responses and design OBS overlays. Try the real interface with fictional data.
+Set up your first stream, automate chat events or build a plugin.
 
 </template>
 
 <template #actions="{ demoHref }">
 
 <a :href="demoHref" target="_self">Try TikTools</a>
-[Download TikTools](https://github.com/RemakeLive/TikTools-app/releases)
 
 </template>
 
 <template #start>
 
-## Take it to your next LIVE {#start-here}
-
-Ready for your broadcast? Install TikTools for Windows or Linux, connect a creator, and watch your first audience events arrive.
+## Get started {#start-here}
 
 1. [**Check the requirements** <span>Find the right setup for your system.</span>](./user/requirements.md)
 2. [**Install TikTools** <span>Download and open a released binary.</span>](./user/installation.md)
@@ -51,9 +41,7 @@ Ready for your broadcast? Install TikTools for Windows or Linux, connect a creat
 
 <template #directory>
 
-## Make it yours {#explore-the-guides}
-
-Get your setup working, or extend it with your own plugins.
+## Browse guides {#explore-the-guides}
 
 </template>
 
@@ -83,7 +71,7 @@ Work with the Rust host, Vue frontend, and typed control API. Start here if you 
 
 <template #resources>
 
-## Everything you need to keep going {#resources}
+## Resources {#resources}
 
 - [**UI component reference** <span>17 families with interactive examples, states and source.</span>](./developer/components/index.md)
 - [**Troubleshooting** <span>Find diagnostics and recover from common issues.</span>](./user/preferences/troubleshooting.md)
@@ -99,4 +87,4 @@ The browser demo runs the real TikTools interface with fictional data. No instal
 
 </template>
 
-</SiteLanding>
+</DocsHome>

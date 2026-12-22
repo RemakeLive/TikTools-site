@@ -9,7 +9,7 @@ export function documentLocale(lang: string): DocLocale {
 
 export const docCopy = {
   en: {
-    label: 'English', demo: 'Demo', lastUpdated: 'Last updated', darkTitle: 'Switch to dark theme', lightTitle: 'Switch to light theme', description: 'TikTools user guides, developer documentation and an interactive Vue demo.',
+    label: 'English', product: 'Product', demo: 'Demo', lastUpdated: 'Last updated', darkTitle: 'Switch to dark theme', lightTitle: 'Switch to light theme', description: 'TikTools user guides, developer documentation and an interactive Vue demo.',
     audience: 'Audience', user: 'User', developer: 'Developer', releases: 'Releases', edit: 'Edit this page', previous: 'Previous', next: 'Next', outline: 'On this page', navigation: 'Navigation', mobileMenu: 'Mobile navigation', top: 'Return to top', language: 'Change language', theme: 'Theme', skip: 'Skip to content',
     search: 'Search', searchLabel: 'Search documentation', details: 'Display details', reset: 'Clear search', closeSearch: 'Close search', noResults: 'No results', select: 'select', enter: 'enter', navigate: 'navigate', up: 'up arrow', down: 'down arrow', close: 'close', escape: 'escape',
     loadDemo: 'Load interactive demo', closeDemo: 'Close demo', fullDemo: 'Open full demo',
@@ -17,7 +17,7 @@ export const docCopy = {
     reference: { source: 'Source', property: 'Property', type: 'Type', presence: 'Presence', default: 'Default', required: 'Required', optional: 'Optional', events: 'Own events (native control attributes are forwarded according to the component)', noEvents: 'No own declared events.', models: 'Models', noModels: 'No own v-model.', method: 'Method', effects: 'Effects', destructive: 'Destructive' },
   },
   es: {
-    label: 'Español', demo: 'Demo', lastUpdated: 'Última actualización', darkTitle: 'Cambiar al tema oscuro', lightTitle: 'Cambiar al tema claro', description: 'Guías de usuario, documentación técnica y demo interactiva de TikTools.',
+    label: 'Español', product: 'Producto', demo: 'Demo', lastUpdated: 'Última actualización', darkTitle: 'Cambiar al tema oscuro', lightTitle: 'Cambiar al tema claro', description: 'Guías de usuario, documentación técnica y demo interactiva de TikTools.',
     audience: 'Audiencia', user: 'Usuario', developer: 'Desarrollo', releases: 'Versiones', edit: 'Editar esta página', previous: 'Anterior', next: 'Siguiente', outline: 'En esta página', navigation: 'Navegación', mobileMenu: 'Navegación móvil', top: 'Volver arriba', language: 'Cambiar idioma', theme: 'Tema', skip: 'Saltar al contenido',
     search: 'Buscar', searchLabel: 'Buscar documentación', details: 'Mostrar detalles', reset: 'Borrar búsqueda', closeSearch: 'Cerrar búsqueda', noResults: 'Sin resultados', select: 'seleccionar', enter: 'intro', navigate: 'navegar', up: 'flecha arriba', down: 'flecha abajo', close: 'cerrar', escape: 'escape',
     loadDemo: 'Cargar demo interactiva', closeDemo: 'Cerrar demo', fullDemo: 'Abrir demo completa',
@@ -25,7 +25,7 @@ export const docCopy = {
     reference: { source: 'Código fuente', property: 'Propiedad', type: 'Tipo', presence: 'Presencia', default: 'Predeterminado', required: 'Obligatoria', optional: 'Opcional', events: 'Eventos propios (los atributos de control nativo se reenvían según el componente)', noEvents: 'Sin eventos propios declarados.', models: 'Modelos', noModels: 'Sin v-model propio.', method: 'Método', effects: 'Efectos', destructive: 'Destructivo' },
   },
   pt: {
-    label: 'Português', demo: 'Demo', lastUpdated: 'Última atualização', darkTitle: 'Mudar para o tema escuro', lightTitle: 'Mudar para o tema claro', description: 'Guias de uso, documentação para desenvolvedores e demo interativa do TikTools.',
+    label: 'Português', product: 'Produto', demo: 'Demo', lastUpdated: 'Última atualização', darkTitle: 'Mudar para o tema escuro', lightTitle: 'Mudar para o tema claro', description: 'Guias de uso, documentação para desenvolvedores e demo interativa do TikTools.',
     audience: 'Público', user: 'Usuário', developer: 'Desenvolvimento', releases: 'Versões', edit: 'Editar esta página', previous: 'Anterior', next: 'Próxima', outline: 'Nesta página', navigation: 'Navegação', mobileMenu: 'Navegação móvel', top: 'Voltar ao topo', language: 'Alterar idioma', theme: 'Tema', skip: 'Ir para o conteúdo',
     search: 'Buscar', searchLabel: 'Buscar na documentação', details: 'Mostrar detalhes', reset: 'Limpar busca', closeSearch: 'Fechar busca', noResults: 'Nenhum resultado', select: 'selecionar', enter: 'enter', navigate: 'navegar', up: 'seta para cima', down: 'seta para baixo', close: 'fechar', escape: 'escape',
     loadDemo: 'Carregar demo interativa', closeDemo: 'Fechar demo', fullDemo: 'Abrir demo completa',
@@ -33,7 +33,7 @@ export const docCopy = {
     reference: { source: 'Código-fonte', property: 'Propriedade', type: 'Tipo', presence: 'Presença', default: 'Padrão', required: 'Obrigatória', optional: 'Opcional', events: 'Eventos próprios (os atributos de controles nativos são repassados conforme o componente)', noEvents: 'Nenhum evento próprio declarado.', models: 'Modelos', noModels: 'Sem v-model próprio.', method: 'Método', effects: 'Efeitos', destructive: 'Destrutivo' },
   },
   fr: {
-    label: 'Français', demo: 'Démo', lastUpdated: 'Dernière mise à jour', darkTitle: 'Activer le thème sombre', lightTitle: 'Activer le thème clair', description: 'Guides d’utilisation, documentation technique et démo interactive de TikTools.',
+    label: 'Français', product: 'Produit', demo: 'Démo', lastUpdated: 'Dernière mise à jour', darkTitle: 'Activer le thème sombre', lightTitle: 'Activer le thème clair', description: 'Guides d’utilisation, documentation technique et démo interactive de TikTools.',
     audience: 'Public', user: 'Utilisateur', developer: 'Développement', releases: 'Versions', edit: 'Modifier cette page', previous: 'Précédent', next: 'Suivant', outline: 'Sur cette page', navigation: 'Navigation', mobileMenu: 'Navigation mobile', top: 'Retour en haut', language: 'Changer de langue', theme: 'Thème', skip: 'Aller au contenu',
     search: 'Rechercher', searchLabel: 'Rechercher dans la documentation', details: 'Afficher les détails', reset: 'Effacer la recherche', closeSearch: 'Fermer la recherche', noResults: 'Aucun résultat', select: 'sélectionner', enter: 'entrée', navigate: 'naviguer', up: 'flèche haut', down: 'flèche bas', close: 'fermer', escape: 'échap',
     loadDemo: 'Charger la démo interactive', closeDemo: 'Fermer la démo', fullDemo: 'Ouvrir la démo complète',
@@ -41,7 +41,7 @@ export const docCopy = {
     reference: { source: 'Code source', property: 'Propriété', type: 'Type', presence: 'Présence', default: 'Valeur par défaut', required: 'Obligatoire', optional: 'Facultative', events: 'Événements propres (les attributs des contrôles natifs sont transmis selon le composant)', noEvents: 'Aucun événement propre déclaré.', models: 'Modèles', noModels: 'Aucun v-model propre.', method: 'Méthode', effects: 'Effets', destructive: 'Destructif' },
   },
   zh: {
-    label: '简体中文', demo: '演示', lastUpdated: '最后更新', darkTitle: '切换到深色主题', lightTitle: '切换到浅色主题', description: 'TikTools 用户指南、开发文档和交互式演示。',
+    label: '简体中文', product: '产品', demo: '演示', lastUpdated: '最后更新', darkTitle: '切换到深色主题', lightTitle: '切换到浅色主题', description: 'TikTools 用户指南、开发文档和交互式演示。',
     audience: '阅读对象', user: '用户', developer: '开发者', releases: '版本说明', edit: '编辑本页', previous: '上一页', next: '下一页', outline: '本页目录', navigation: '导航', mobileMenu: '移动端导航', top: '返回顶部', language: '切换语言', theme: '主题', skip: '跳转到内容',
     search: '搜索', searchLabel: '搜索文档', details: '显示详情', reset: '清空搜索', closeSearch: '关闭搜索', noResults: '没有找到结果', select: '选择', enter: '回车', navigate: '切换', up: '向上键', down: '向下键', close: '关闭', escape: 'Esc 键',
     loadDemo: '加载交互式演示', closeDemo: '关闭演示', fullDemo: '打开完整演示',
@@ -49,7 +49,7 @@ export const docCopy = {
     reference: { source: '源代码', property: '属性', type: '类型', presence: '是否必需', default: '默认值', required: '必需', optional: '可选', events: '组件自身的事件（原生控件属性按组件约定透传）', noEvents: '未声明组件自身的事件。', models: '模型', noModels: '没有组件自身的 v-model。', method: '方法', effects: '副作用', destructive: '破坏性操作' },
   },
   ja: {
-    label: '日本語', demo: 'デモ', lastUpdated: '最終更新', darkTitle: 'ダークテーマに切り替え', lightTitle: 'ライトテーマに切り替え', description: 'TikTools のユーザーガイド、開発者向けドキュメント、操作できるデモ。',
+    label: '日本語', product: '製品', demo: 'デモ', lastUpdated: '最終更新', darkTitle: 'ダークテーマに切り替え', lightTitle: 'ライトテーマに切り替え', description: 'TikTools のユーザーガイド、開発者向けドキュメント、操作できるデモ。',
     audience: '対象読者', user: 'ユーザー', developer: '開発者', releases: 'リリース', edit: 'このページを編集', previous: '前のページ', next: '次のページ', outline: 'このページの目次', navigation: 'ナビゲーション', mobileMenu: 'モバイルナビゲーション', top: 'ページ上部に戻る', language: '言語を切り替え', theme: 'テーマ', skip: '本文へ移動',
     search: '検索', searchLabel: 'ドキュメントを検索', details: '詳細を表示', reset: '検索をクリア', closeSearch: '検索を閉じる', noResults: '結果が見つかりません', select: '選択', enter: 'Enter キー', navigate: '移動', up: '上矢印キー', down: '下矢印キー', close: '閉じる', escape: 'Esc キー',
     loadDemo: '操作できるデモを読み込む', closeDemo: 'デモを閉じる', fullDemo: '完全版のデモを開く',

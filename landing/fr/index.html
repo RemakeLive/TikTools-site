@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TikTools — Guides | TikTools</title>
-    <meta name="description" content="TikTools user guides, developer documentation and an interactive Vue demo." />
+    <title>TikTools | __TITLE__</title>
+    <meta name="description" content="__SUMMARY__" />
+    <link rel="canonical" href="__SITE_URL__landing/fr/" />
     <script>
       window.__TIKTOOLS_LOCALE__ = 'fr';
       try {
         var stored = localStorage.getItem('tiktools-theme');
-        if (stored === 'dark' || (!stored && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        if (stored === 'dark' || ((!stored || stored === "auto") && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
       } catch (e) { /* theme applies light when storage is unavailable */ }
     </script>
     <script type="module" src="/src/main.ts"></script>

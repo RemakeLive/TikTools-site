@@ -6,6 +6,8 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'design/**'
+      - 'landing/**'
       - 'docs/**'
       - 'scripts/**'
       - 'tests/**'
@@ -15,6 +17,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'design/**'
+      - 'landing/**'
       - 'docs/**'
       - 'scripts/**'
       - 'tests/**'

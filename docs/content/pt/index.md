@@ -7,41 +7,31 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "f1c9f304d47d9196565d8ba89088874003c59948e6891bab6d0c7aec3e3694f8"
-translationRevision: "230f49160b5004e0e6def228f28fc754e4dfef3f4ddd90efe4ae1acfe3103182"
+sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
+translationRevision: "6d732184c8c257b096095e91f89f54e39b9b48e3716fa792b97d45548d019caa"
 layout: page
 order: 0
 ---
 
-<SiteLanding>
-
-<template #eyebrow>
-
-TikTools / Ferramentas para sua LIVE
-
-</template>
-
+<DocsHome>
 
 <template #intro>
 
-# Sua LIVE.<br />Suas regras. {#tiktools-documentation}
+# Documentação do TikTools {#tiktools-documentation}
 
-Conecte sua LIVE do TikTok, automatize respostas e crie sobreposições para o OBS. Experimente a interface real com dados fictícios.
+Configure sua primeira transmissão, automatize eventos do chat ou crie um plugin.
 
 </template>
 
 <template #actions="{ demoHref }">
 
 <a :href="demoHref" target="_self">Experimente o TikTools</a>
-[Baixar TikTools](https://github.com/RemakeLive/TikTools-app/releases)
 
 </template>
 
 <template #start>
 
-## Sua primeira LIVE, passo a passo {#start-here}
-
-Instale o aplicativo, conecte um criador e confira seu primeiro evento. Você pode praticar na demonstração antes de começar.
+## Primeiros passos {#start-here}
 
 1. [**Confira os requisitos** <span>Encontre a configuração adequada para seu sistema.</span>](./user/requirements.md)
 2. [**Instale o TikTools** <span>Baixe e abra um binário publicado.</span>](./user/installation.md)
@@ -51,9 +41,7 @@ Instale o aplicativo, conecte um criador e confira seu primeiro evento. Você po
 
 <template #directory>
 
-## Encontre seu ponto de partida {#explore-the-guides}
-
-Use o aplicativo ou desenvolva suas próprias integrações.
+## Explore os guias {#explore-the-guides}
 
 </template>
 
@@ -83,7 +71,7 @@ Trabalhe com o host Rust, o frontend Vue e a API de controle tipada. Comece aqui
 
 <template #resources>
 
-## Recursos úteis pelo caminho {#resources}
+## Recursos {#resources}
 
 - [**Referência de componentes de interface** <span>17 famílias com exemplos e código-fonte.</span>](./developer/components/index.md)
 - [**Solução de problemas** <span>Encontre diagnósticos e resolva problemas comuns.</span>](./user/preferences/troubleshooting.md)
@@ -99,4 +87,4 @@ A demonstração usa dados fictícios. Cada guia identifica os recursos experime
 
 </template>
 
-</SiteLanding>
+</DocsHome>

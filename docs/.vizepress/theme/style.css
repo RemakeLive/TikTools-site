@@ -1,8 +1,4 @@
 :root {
-  --vp-c-brand-1: #365bd6;
-  --vp-c-brand-2: #2947ae;
-  --vp-c-brand-3: #365bd6;
-  --vp-c-brand-soft: #365bd612;
   --vp-shadow-1: none;
   --vp-shadow-2: none;
   --vp-shadow-3: none;
@@ -10,11 +6,6 @@
   --vp-shadow-5: none;
 }
 
-.dark {
-  --vp-c-brand-1: #9cafff;
-  --vp-c-brand-2: #bbcbff;
-  --vp-c-brand-3: #365bd6;
-}
 
 .VPDoc { --vp-layout-max-width: 1440px; }
 .vp-doc { line-height: 1.75; }

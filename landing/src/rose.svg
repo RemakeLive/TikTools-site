@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="leaf" x2=".5" y2="1"><stop stop-color="#50f5af"/><stop offset=".44" stop-color="#00c98d"/><stop offset="1" stop-color="#017057"/></linearGradient>
+    <linearGradient id="petal" x1=".25" y1="0" x2=".7" y2="1"><stop stop-color="#ffafb1"/><stop offset=".18" stop-color="#ff596c"/><stop offset=".6" stop-color="#f90e4b"/><stop offset="1" stop-color="#9f0831"/></linearGradient>
+    <linearGradient id="front" x1=".1" y1="0" x2=".85" y2=".75"><stop stop-color="#ffccca"/><stop offset=".35" stop-color="#ff3c5e"/><stop offset=".8" stop-color="#f30742"/><stop offset="1" stop-color="#be0036"/></linearGradient>
+    <radialGradient id="core"><stop stop-color="#a90032"/><stop offset=".7" stop-color="#ef013b"/><stop offset="1" stop-color="#ff6e83"/></radialGradient>
+  </defs>
+  <path fill="none" stroke="#007e64" stroke-width="6" stroke-linecap="round" d="M62 44Q44 84 12 85"/>
+  <path fill="none" stroke="#25d98a" stroke-width="2.4" stroke-linecap="round" d="M60 44Q41 82 11 84"/>
+  <path fill="url(#leaf)" d="M32 80C7 78 5 55 7 43Q37 48 32 80ZM36 77Q54 53 77 68Q62 91 36 77Z"/>
+  <path fill="#006856" opacity=".55" d="M32 80C7 78 5 55 7 43Q12 61 32 80ZM36 77Q63 69 77 68Q64 88 36 77Z"/>
+  <path fill="url(#leaf)" d="M51 60Q33 61 30 47L49 49L59 47L76 55Q72 64 51 60Z"/>
+  <path fill="url(#petal)" d="M33 14C33 4 52 3 61 8C75 6 91 24 87 35C86 54 62 66 45 55C28 48 19 29 33 14Z"/>
+  <path fill="url(#core)" d="M38 10C46 4 60 8 71 14S90 34 80 39C64 44 29 23 38 10Z"/>
+  <path fill="url(#petal)" d="M48 12C58 4 82 20 79 31C78 36 63 35 61 31C73 36 77 29 66 20Q58 12 48 12Z"/>
+  <path fill="url(#front)" d="M39 19Q37 8 51 12C61 14 67 26 63 27L56 26C64 23 54 17 49 18Q42 18 50 25Z"/>
+  <path fill="url(#front)" d="M29 14Q30 9 36 13C43 30 63 18 72 43L64 56Q43 64 31 43Q24 31 29 14Z"/>
+  <path fill="url(#petal)" d="M41 50C63 62 60 30 84 32Q94 29 87 42Q77 61 55 59Q45 58 41 50Z"/>
+  <path fill="none" stroke="#ffdadd" stroke-width="2.7" stroke-linecap="round" d="M33 16Q37 24 48 25M75 36L81 34M41 10L47 9"/>
+</svg>

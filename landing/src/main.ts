@@ -1,9 +1,9 @@
 import { createApp } from 'vue';
 import type { DocLocale } from '../../docs/locales.ts';
 import LandingPage from './LandingPage.vue';
-import '../../docs/.vizepress/theme/style.css';
 import '../../docs/.vizepress/theme/common.css';
 import '../../docs/.vizepress/theme/app.generated.css';
+import '../../design/theme.css';
 import './landing.css';
 
 declare global {

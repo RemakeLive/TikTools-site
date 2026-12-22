@@ -23,7 +23,7 @@ const FRAME_WIDTH = 1280;
 /** Logical frame heights in px; measured content is clamped to min..max. */
 const logicalHeights = { showcase: 720, connection: 480, default: 800, min: 400, max: 1200 };
 const FIT_ZOOM = 'fit';
-/** Landing toolbar slot that DocsHome renders; the overlay is teleported there when minimal. */
+/** The landing page docks the showcase tools in its toolbar. */
 const chromeTargetSelector = '#product-stage-tools';
 const { lang, isDark } = useData();
 const ready = ref(false);
@@ -43,8 +43,9 @@ const logicalHeight = computed(() => {
   if (props.minimal && measuredHeight.value) return Math.max(logicalHeights.min, Math.min(logicalHeights.max, measuredHeight.value));
   return logicalHeights.default;
 });
-/** Scale that fits the measured width, capped at 1:1. */
-const fitScale = computed(() => Math.min(1, (measuredWidth.value || FRAME_WIDTH) / FRAME_WIDTH));
+// The showcase can use the app's responsive layout at native scale.
+// Article walkthroughs and explicit zoom levels keep desktop coordinates.
+const fitScale = computed(() => props.showcase ? 1 : Math.min(1, (measuredWidth.value || FRAME_WIDTH) / FRAME_WIDTH));
 const effectiveScale = computed(() => zoom.value === FIT_ZOOM ? fitScale.value : Number(zoom.value));
 const frameStyle = computed(() => ({ '--frame-scale': String(effectiveScale.value), '--frame-height': String(logicalHeight.value) }));
 const canRun = computed(() => runtime.value?.ready && !runtime.value.busy && runtime.value.status !== 'limit');
@@ -52,7 +53,7 @@ let observer: ResizeObserver | undefined;
 const instance = ref(`docs-${useId().replaceAll(/[^a-zA-Z0-9_-]/g, '_')}`);
 /** Fit the landing frame to its content instead of reserving a fixed 800px canvas. */
 function measureHeight(): void {
-  // The showcase changes views, so its frame keeps one fixed 16:9 canvas instead of fitting to content.
+  // Keep a stable viewport as the showcase changes views.
   if (!props.minimal || props.showcase) return;
   const doc = iframe.value?.contentDocument;
   if (!doc) return;
@@ -98,9 +99,12 @@ const frameLocale = computed(() => documentLocale(props.locale ?? lang.value));
 const copy = computed(() => experienceCopy[frameLocale.value]);
 const labels = computed(() => frameCopy[frameLocale.value]);
 const fitPercent = computed(() => `${Math.round(fitScale.value * 100)}%`);
+const fitLabel = computed(() => props.showcase && measuredWidth.value < 540
+  ? labels.value.fit
+  : `${labels.value.fit} (${fitPercent.value})`);
 const zoomOptions = computed(() => [
-  { value: FIT_ZOOM, label: `${labels.value.fit} (${fitPercent.value})`, short: fitPercent.value },
-  ...zoomLevels.map((level) => ({ value: String(level), label: `${level * 100}%`, short: `${level * 100}%` })),
+  { value: FIT_ZOOM, label: fitLabel.value },
+  ...zoomLevels.map((level) => ({ value: String(level), label: `${level * 100}%` })),
 ]);
 const player = computed(() => toolbarCopy[frameLocale.value]);
 const topic = computed<Topic>(() => ['automation', 'points'].includes(props.scenario) ? props.scenario as Topic : 'connection');
@@ -149,7 +153,7 @@ watch([() => runtime.value?.ready, isDark], ([frameReady, dark]) => {
 </script>
 
 <template>
-  <section ref="root" class="demo-frame" :class="{ 'demo-frame--focused': panel, 'demo-frame--minimal': minimal, 'demo-frame--fit': zoom === FIT_ZOOM }" :style="frameStyle" :data-panel="panel" :aria-label="title">
+  <section ref="root" class="demo-frame" :class="{ 'demo-frame--focused': panel, 'demo-frame--minimal': minimal, 'demo-frame--fit': zoom === FIT_ZOOM, 'demo-frame--showcase': showcase }" :style="frameStyle" :data-panel="panel" :aria-label="title">
     <div v-if="!minimal" class="demo-frame__bar">
       <span class="demo-frame__dot" />
       <strong class="demo-frame__title">{{ title }}<small class="demo-frame__demo-tag">demo:{{ props.scenario }}</small></strong>
@@ -230,6 +234,8 @@ watch([() => runtime.value?.ready, isDark], ([frameReady, dark]) => {
 .demo-frame__canvas { position:relative; width:calc(1280px * var(--frame-scale)); height:calc(var(--frame-height) * 1px * var(--frame-scale)); margin-inline:auto; }
 .demo-frame--fit .demo-frame__canvas { width:min(100%,1280px); height:auto; aspect-ratio:1280 / var(--frame-height); }
 .demo-frame iframe { position:absolute; top:0; left:0; display:block; width:1280px; max-width:none; height:calc(var(--frame-height) * 1px); border:0; transform:scale(var(--frame-scale)); transform-origin:top left; }
+.demo-frame--showcase.demo-frame--fit .demo-frame__canvas { min-height:clamp(440px,58svh,560px); }
+.demo-frame--showcase.demo-frame--fit iframe { width:100%; height:100%; }
 .demo-frame--minimal { margin:0; border:0; border-radius:0; }
 .demo-frame__outcome { display:flex; gap:10px; padding:12px 18px; border-top:1px solid var(--vp-c-divider); color:var(--vp-c-text-2); font-size:12px; line-height:1.6; }
 .demo-frame__outcome p { margin:0; }

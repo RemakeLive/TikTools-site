@@ -1,6 +1,4 @@
 /* Shared documentation palette and published release cards. */
-:root { --vp-c-brand-1:#3858d8; --vp-c-brand-2:#2947bd; --vp-c-brand-3:#3858d8; --vp-c-brand-soft:#3858d80d; }
-.dark { --vp-c-brand-1:#a6b8ff; --vp-c-brand-2:#c4d0ff; --vp-c-brand-3:#4665df; --vp-c-brand-soft:#93aaff0a; }
 .release-list { margin:28px 0; }
 .release-list__toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; font-size:13px; }
 .release-list__filters { display:flex; gap:4px; padding:3px; border:1px solid var(--vp-c-divider); border-radius:7px; }

@@ -7,40 +7,31 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "f1c9f304d47d9196565d8ba89088874003c59948e6891bab6d0c7aec3e3694f8"
-translationRevision: "87f73434d24f7109931a7b96d85c51b4d66ac6de01a4ba3d6089bdbe8fa17e3b"
+sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
+translationRevision: "a759fc4bbc9a14b92fcf87481bc8c2fcb81174747aacfc2fec66cbd6085e59f8"
 layout: page
 order: 0
 ---
 
-<SiteLanding>
-
-<template #eyebrow>
-
-TikTools / LIVE ツールキット
-
-</template>
+<DocsHome>
 
 <template #intro>
 
-# あなたの LIVE を、<br />思いどおりに。 {#tiktools-documentation}
+# TikTools ドキュメント {#tiktools-documentation}
 
-TikTok LIVE に接続し、視聴者への対応を自動化し、OBS オーバーレイをデザイン。架空のデータで実際の画面を試せます。
+初めての配信設定から、チャットイベントの自動化、プラグインの開発まで。
 
 </template>
 
 <template #actions="{ demoHref }">
 
 <a :href="demoHref" target="_self">TikTools を試す</a>
-[TikTools をダウンロード](https://github.com/RemakeLive/TikTools-app/releases)
 
 </template>
 
 <template #start>
 
-## 次の LIVE で使ってみる {#start-here}
-
-配信に取り入れる準備ができたら、Windows または Linux に TikTools をインストール。クリエイターに接続して、視聴者から届く最初のイベントを確認しましょう。
+## はじめに {#start-here}
 
 1. [**動作要件を確認** <span>自分の環境に合う構成を探します。</span>](./user/requirements.md)
 2. [**TikTools をインストール** <span>公開済みバイナリを取得して開きます。</span>](./user/installation.md)
@@ -50,9 +41,7 @@ TikTok LIVE に接続し、視聴者への対応を自動化し、OBS オーバ�
 
 <template #directory>
 
-## 自分らしい配信環境へ {#explore-the-guides}
-
-配信環境を整える手順から、独自プラグインでの拡張まで。
+## ガイド一覧 {#explore-the-guides}
 
 </template>
 
@@ -82,7 +71,7 @@ Rust ホスト、Vue フロントエンド、型付き Control API を扱いま�
 
 <template #resources>
 
-## 使い続けるためのリソース {#resources}
+## リソース {#resources}
 
 - [**UI コンポーネントリファレンス** <span>17系統の操作例、表示状態、ソースコード。</span>](./developer/components/index.md)
 - [**トラブルシューティング** <span>診断を見つけ、よくある問題から復旧します。</span>](./user/preferences/troubleshooting.md)
@@ -98,4 +87,4 @@ Rust ホスト、Vue フロントエンド、型付き Control API を扱いま�
 
 </template>
 
-</SiteLanding>
+</DocsHome>

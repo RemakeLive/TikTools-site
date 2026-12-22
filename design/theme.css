@@ -1,0 +1,40 @@
+@import './font.css';
+
+:root {
+  --vp-font-family-base: "Public Sans", system-ui, sans-serif;
+  --vp-c-brand-1: #ab1d3c;
+  --vp-c-brand-2: #921533;
+  --vp-c-brand-3: #bf1c3d;
+  --vp-c-brand-soft: #fa365312;
+  --vp-c-bg: #fff;
+  --vp-c-bg-soft: #f6f7f9;
+  --vp-c-text-1: #14151a;
+  --vp-c-text-2: #50535f;
+  --vp-c-text-3: #666975;
+  --vp-c-divider: #e0e2e8;
+  --accent: #e81c47;
+  --aqua: #007a78;
+}
+html.dark {
+  color-scheme: dark;
+  --vp-c-brand-1: #ff849e;
+  --vp-c-brand-2: #ffb9c5;
+  --vp-c-brand-3: #ae1f43;
+  --vp-c-brand-soft: #ff688521;
+  --vp-c-bg: #0b0c10;
+  --vp-c-bg-soft: #15161d;
+  --vp-c-text-1: #f8f8fa;
+  --vp-c-text-2: #c1c3cf;
+  --vp-c-text-3: #a4a8b9;
+  --vp-c-divider: #30313c;
+  --accent: #ff5675;
+  --aqua: #58dfda;
+}
+.landing-header__brand::before, .VPNavBarTitle .title::before {
+  content: "";
+  flex: none;
+  width: 1.26em;
+  height: 1.26em;
+  margin-right: .34em;
+  background: url('./signal.svg') center / contain no-repeat;
+}

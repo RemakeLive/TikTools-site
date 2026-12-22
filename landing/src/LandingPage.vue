@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { mountWaves } from '../../design/waves.ts';
+import GiftAlert from './GiftAlert.vue';
+import IconRefresh from '../../docs/.vizepress/theme/components/icons/IconRefresh.vue';
+import { withBase } from './vizepress-shim.ts';
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { docCopy, docLocales, type DocLocale } from '../../docs/locales.ts';
 import { experienceCopy } from '../../docs/experience/copy.ts';
 import { landingCopy } from '../../docs/experience/landing/index.ts';
 import { userGuidePath } from '../../docs/experience/landing/guides.ts';
-import { siteConfig } from '../../scripts/lib/site-config.ts';
 import DemoFrame from '../../docs/.vizepress/theme/components/DemoFrame.vue';
 import { toolbarCopy } from '../../docs/.vizepress/theme/demo/toolbar-copy.ts';
 import type { DemoFrameState, ShowcaseFrameState } from '../../docs/.vizepress/theme/demo/frame-messages.ts';
 import { showcaseSteps, type ShowcaseStepId } from '../../docs/.vizepress/theme/demo/catalog.ts';
 import { stageTestId } from '../../docs/.vizepress/theme/demo/test-ids.ts';
+import IconLayers from '../../docs/.vizepress/theme/components/icons/IconLayers.vue';
 import IconEye from '../../docs/.vizepress/theme/components/icons/IconEye.vue';
 import IconPlay from '../../docs/.vizepress/theme/components/icons/IconPlay.vue';
 import IconPause from '../../docs/.vizepress/theme/components/icons/IconPause.vue';
@@ -19,9 +23,9 @@ import IconCoins from '../../docs/.vizepress/theme/components/icons/IconCoins.vu
 import { landingContent } from './content.ts';
 
 const props = defineProps<{ locale: DocLocale }>();
-const base = siteConfig().base;
-const landingBase = `${base}landing/`;
-const content = computed(() => landingContent[props.locale] ?? landingContent.en!);
+const base = withBase('/');
+const landingBase = import.meta.env.BASE_URL;
+const content = computed(() => landingContent[props.locale]);
 const copy = computed(() => experienceCopy[props.locale]);
 const landing = computed(() => landingCopy[props.locale]);
 const player = computed(() => toolbarCopy[props.locale]);
@@ -33,10 +37,10 @@ const guideHref = (key: ShowcaseStepId): string => `${docsHref(`user/${userGuide
 const releasesUrl = 'https://github.com/RemakeLive/TikTools-app/releases';
 
 function changeLocale(value: string): void {
-  window.location.href = `${landingBase}${value}/`;
+  window.location.href = value === 'en' ? base : `${landingBase}${value}/`;
 }
 
-function toggleTheme(): void {
+function applyTheme(): void {
   dark.value = !dark.value;
   document.documentElement.classList.toggle('dark', dark.value);
   try {
@@ -44,7 +48,71 @@ function toggleTheme(): void {
   } catch { /* private mode: theme applies for this visit only */ }
 }
 
-// Showcase stage (the demo section that used to live on the docs home).
+const menuOpen = ref(false);
+const menuButton = ref<HTMLButtonElement>();
+const menu = ref<HTMLElement>();
+const waveCanvas = ref<HTMLCanvasElement>();
+const paused = ref(false);
+let waves: ReturnType<typeof mountWaves>;
+
+function toggleTheme(event: MouseEvent) {
+  if (!document.startViewTransition || paused.value || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    applyTheme();
+    return;
+  }
+  const button = (event.currentTarget as HTMLButtonElement).getBoundingClientRect();
+  const origin = `${button.left + button.width / 2}px ${button.top + button.height / 2}px`;
+  document.documentElement.style.setProperty('--theme-origin', origin);
+  document.startViewTransition(() => {
+    applyTheme();
+    return nextTick();
+  });
+}
+
+onMounted(() => {
+  if (waveCanvas.value) waves = mountWaves(waveCanvas.value);
+});
+function toggleMotion() {
+  paused.value = !paused.value;
+  waves?.pause(paused.value);
+}
+
+const replay = ref(0);
+const replayed = ref(false);
+let replayTimer: number | undefined;
+function playSample() {
+  replay.value++;
+  waves?.pulse();
+  replayed.value = true;
+  clearTimeout(replayTimer);
+  replayTimer = window.setTimeout(() => { replayed.value = false; }, 1100);
+}
+onUnmounted(() => {
+  clearTimeout(replayTimer);
+  waves?.dispose();
+});
+const viewer = ref('Luna');
+const displayName = computed(() => viewer.value.trim() || 'Luna');
+const roses = ref(5);
+const rate = ref(2);
+
+function resetAlert() {
+  viewer.value = 'Luna';
+  roses.value = 5;
+}
+
+async function toggleMenu() {
+  menuOpen.value = !menuOpen.value;
+  await nextTick();
+  if (menuOpen.value) menu.value?.querySelector('a')?.focus();
+}
+
+function closeMenu() {
+  if (!menuOpen.value) return;
+  menuOpen.value = false;
+  menuButton.value?.focus();
+}
+
 const steps = showcaseSteps.map((step) => step.id);
 const stepIcons: Record<string, unknown> = { feed: IconChat, inspector: IconEye, automation: IconFlow, points: IconCoins };
 const tour = ref<InstanceType<typeof DemoFrame> | null>(null);
@@ -69,116 +137,191 @@ const toggleTour = (): void => {
 
 <template>
   <div class="landing">
-    <header class="landing-header">
-      <a class="landing-header__brand" :href="landingBase">TikTools</a>
-      <nav class="landing-header__nav" :aria-label="docCopy[props.locale].navigation">
-        <a :href="docsHref('user/')">{{ docCopy[props.locale].user }}</a>
+    <header class="landing-header" @keydown.esc="closeMenu">
+      <a class="landing-header__brand" :href="base" rel="home">TikTools</a>
+      <nav ref="menu" id="navigation" class="landing-header__nav landing-links" :class="{ expanded: menuOpen }"
+        :aria-label="docCopy[props.locale].navigation" @click="menuOpen = false">
+        <a :href="docsHref('')">{{ content.docs }}</a>
+        <a href="#features">{{ content.featuresNav }}</a>
+        <a href="#demo">{{ docCopy[props.locale].demo }}</a>
         <a :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
-        <a :href="`${base}demo/`">{{ docCopy[props.locale].demo }}</a>
         <a href="https://github.com/RemakeLive/TikTools-app" target="_blank" rel="noreferrer">GitHub</a>
       </nav>
       <div class="landing-header__tools">
-        <select
-          class="landing-language"
-          :value="props.locale"
-          :aria-label="docCopy[props.locale].language"
-          @change="changeLocale(($event.target as HTMLSelectElement).value)"
-        >
-          <option v-for="option in languageOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-        </select>
-        <button
-          type="button"
-          class="landing-theme-toggle"
+        <label class="language-tool">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+          <select class="landing-language" :value="props.locale" :aria-label="docCopy[props.locale].language"
+            @change="changeLocale(($event.target as HTMLSelectElement).value)">
+            <option v-for="option in languageOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+          </select>
+        </label>
+        <button type="button" class="landing-theme-toggle"
           :aria-label="dark ? docCopy[props.locale].lightTitle : docCopy[props.locale].darkTitle"
-          :title="dark ? docCopy[props.locale].lightTitle : docCopy[props.locale].darkTitle"
-          @click="toggleTheme"
-        >
-          <span aria-hidden="true">{{ dark ? '☀' : '☾' }}</span>
+          :title="dark ? docCopy[props.locale].lightTitle : docCopy[props.locale].darkTitle" @click="toggleTheme">
+          <svg v-if="dark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14a9.3 9.3 0 0 1-11-11 9.4 9.4 0 1 0 11 11Z"/></svg>
+        </button>
+        <button ref="menuButton" type="button" class="menu-toggle" :aria-expanded="menuOpen" aria-controls="navigation"
+          :aria-label="docCopy[props.locale].mobileMenu" @click="toggleMenu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="menuOpen ? 'M5 5l14 14M19 5 5 19' : 'M2 6h20M2 12h20M2 18h20'"/></svg>
         </button>
       </div>
     </header>
-
-    <main>
+    <main @click="menuOpen = false">
       <section class="landing-hero">
-        <p class="landing-hero__eyebrow">{{ content.eyebrow }}</p>
-        <h1>{{ content.title }}</h1>
-        <p class="landing-hero__subtitle">{{ content.subtitle }}</p>
-        <div class="landing-hero__actions">
-          <a class="landing-button landing-button--primary" href="#demo">{{ content.tryDemo }}</a>
-          <a class="landing-button" :href="releasesUrl" target="_blank" rel="noreferrer">{{ content.download }}</a>
-          <a class="landing-button landing-button--ghost" :href="docsHref('')">{{ content.readDocs }}</a>
-          <a class="landing-button landing-button--ghost" :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
+        <div class="hero-copy">
+          <h1 class="ts-title">{{ content.title }} <span>{{ content.accent }}</span></h1>
+          <p>{{ content.subtitle }}</p>
+          <div class="landing-hero__actions action">
+            <a class="ts-button" href="#demo"><IconPlay aria-hidden="true" />{{ content.tryDemo }}</a>
+            <a class="download-link" :href="releasesUrl" target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>
+              {{ content.download }}
+            </a>
+          </div>
+        </div>
+        <div class="signal" :class="{ paused }">
+          <canvas ref="waveCanvas" aria-hidden="true"></canvas>
+          <div class="signals" :key="replay" :class="{ burst: replay > 0 }" aria-hidden="true">
+            <i class="chat"></i><i class="heart"></i><i class="heart small"></i><i class="chat small"></i>
+          </div>
+          <button class="alert-replay" type="button" @click="playSample">
+            <span class="alert-flight" :key="replay" :class="{ received: replay > 0 }">
+              <GiftAlert :name="displayName" :message="content.sent" :count="roses" />
+            </span>
+            <span class="replay-caption">
+              <svg v-if="replayed" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 6 6L21 6" stroke="currentColor" stroke-width="3" fill="none"/></svg>
+              <IconRefresh v-else aria-hidden="true" />{{ content.replay }}
+            </span>
+          </button>
+          <button class="motion-toggle" type="button" :aria-label="paused ? content.resumeMotion : content.pauseMotion"
+            :title="paused ? content.resumeMotion : content.pauseMotion" @click="toggleMotion">
+            <IconPlay v-if="paused" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
+          </button>
         </div>
       </section>
 
-      <section class="landing-features" :aria-label="content.featuresTitle">
-        <h2>{{ content.featuresTitle }}</h2>
-        <div class="landing-features__grid">
-          <a v-for="feature in content.features" :key="feature.guide" class="landing-feature" :href="docsHref(`user/${feature.guide}`)">
-            <h3>{{ feature.title }}</h3>
-            <p>{{ feature.text }}</p>
-          </a>
-        </div>
-      </section>
+      <div class="product-sections">
+        <section id="demo" class="landing-showcase" :aria-label="content.showcaseTitle">
+          <div class="landing-showcase__heading">
+            <div>
+              <h2>{{ content.showcaseTitle }}</h2>
+              <p>{{ content.showcaseText }}</p>
+            </div>
+            <div class="landing-showcase__lesson" :key="activeStep">
+              <h3>{{ stepTitle(activeStep) }}</h3>
+              <p>{{ activeText }}</p>
+            </div>
+          </div>
+          <div class="landing-stage__controls">
+            <button
+              type="button"
+              class="landing-stage__toggle"
+              :data-testid="stageTestId.tourToggle"
+              :aria-label="showcase.paused ? player.play : player.pause"
+              :title="showcase.paused ? player.play : player.pause"
+              :aria-pressed="!showcase.paused"
+              @click="toggleTour"
+            ><IconPlay v-if="showcase.paused" aria-hidden="true" /><IconPause v-else aria-hidden="true" />{{ showcase.paused ? player.play : player.pause }}</button>
+            <ol class="landing-stage__steps" :aria-label="copy.interactive">
+              <li v-for="(step, index) in steps" :key="step">
+                <button
+                  type="button"
+                  class="landing-stage__step"
+                  :aria-current="index === showcase.step ? 'step' : undefined"
+                  :data-testid="stageTestId.step(step)"
+                  @click="goto(index)"
+                ><component :is="stepIcons[step]" aria-hidden="true" /><span>{{ stepTitle(step) }}</span></button>
+              </li>
+            </ol>
+            <span class="landing-stage__context">{{ stepNumber }} / {{ stepCount }} · {{ copy.fictional }}</span>
+            <a class="landing-stage__guide" :href="guideHref(activeStep)">{{ copy.readGuide }} <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="landing-stage__window">
+            <div class="landing-stage__bar">
+              <span class="landing-stage__brand">TikTools</span>
+              <div id="product-stage-tools" class="landing-stage__tools"></div>
+            </div>
+            <DemoFrame :key="props.locale" ref="tour" scenario="feed" :locale="props.locale" :title="content.showcaseTitle" showcase autoload minimal @state="onTourState" />
+          </div>
+        </section>
 
-      <section id="demo" class="landing-showcase" :aria-label="content.showcaseTitle">
-        <div class="landing-showcase__heading">
+        <section class="example" id="features">
+          <div class="example-copy">
+            <h2>{{ content.previewTitle }}</h2>
+            <p>{{ content.previewText }}</p>
+            <label>{{ content.viewer }}
+              <input type="text" v-model="viewer" maxlength="16" placeholder="Luna" />
+            </label>
+            <label>{{ content.roses }}
+              <input type="range" v-model.number="roses" :aria-label="content.roses" min="1" max="20" />
+              <span aria-hidden="true">{{ roses }}</span>
+            </label>
+            <button class="reset-example" type="button" @click="resetAlert"><IconRefresh aria-hidden="true" />{{ content.reset }}</button>
+          </div>
+          <div class="sample-scene">
+            <span aria-hidden="true" class="sample-wave"></span>
+            <GiftAlert :name="displayName" :message="content.sent" :count="roses" />
+          </div>
+        </section>
+
+        <section class="example point-example">
+          <div class="example-copy">
+            <h2>{{ content.pointsTitle }}</h2>
+            <p>{{ content.pointsText }}</p>
+            <label>{{ content.rate }}
+              <input type="range" v-model.number="rate" :aria-label="content.rate" min="0" max="10" />
+              <span aria-hidden="true">{{ rate }}</span>
+            </label>
+            <a :href="guideHref('points')">{{ content.pointGuide }}</a>
+          </div>
+          <div class="points-sample">
+            <IconCoins aria-hidden="true" />
+            <span>{{ displayName }} · {{ content.messages }}</span>
+            <output>{{ 10 * rate }} {{ content.points }}</output>
+            <div class="point-meter" aria-hidden="true">
+              <i v-for="i in 10" :key="i" :class="{ earned: i <= rate }"></i>
+            </div>
+          </div>
+        </section>
+
+        <section class="detail-list">
+          <h2><a :href="docsHref('user/')">{{ content.featuresTitle }}</a></h2>
           <div>
-            <h2>{{ content.showcaseTitle }}</h2>
-            <p>{{ content.showcaseText }}</p>
+            <a v-for="(feature, index) in content.features" :key="feature.guide" class="guide-row" :href="docsHref(`user/${feature.guide}`)">
+              <component :is="[IconChat, IconFlow, IconLayers][index]" aria-hidden="true" />
+              <div><h3>{{ feature.title }}</h3><p>{{ feature.text }}</p></div>
+            </a>
           </div>
-          <div class="landing-showcase__lesson">
-            <h3>{{ stepTitle(activeStep) }}</h3>
-            <p>{{ activeText }}</p>
+        </section>
+        <section class="detail-list">
+          <h2>{{ content.faq }}</h2>
+          <div>
+            <details><summary>{{ content.demoQuestion }}</summary><p>{{ content.demoAnswer }}</p></details>
+            <details><summary>{{ content.obsQuestion }}</summary><p>{{ content.obsAnswer }}</p></details>
           </div>
-        </div>
-        <div class="landing-stage__controls">
-          <button
-            type="button"
-            class="landing-stage__toggle"
-            :data-testid="stageTestId.tourToggle"
-            :aria-label="showcase.paused ? player.play : player.pause"
-            :title="showcase.paused ? player.play : player.pause"
-            :aria-pressed="!showcase.paused"
-            @click="toggleTour"
-          ><IconPlay v-if="showcase.paused" /><IconPause v-else /></button>
-          <ol class="landing-stage__steps" :aria-label="copy.interactive">
-            <li v-for="(step, index) in steps" :key="step">
-              <button
-                type="button"
-                class="landing-stage__step"
-                :aria-current="index === showcase.step ? 'step' : undefined"
-                :data-testid="stageTestId.step(step)"
-                @click="goto(index)"
-              ><component :is="stepIcons[step]" aria-hidden="true" /><span>{{ stepTitle(step) }}</span></button>
-            </li>
-          </ol>
-          <span class="landing-stage__context">{{ stepNumber }} / {{ stepCount }} · {{ copy.fictional }}</span>
-          <a class="landing-stage__guide" :href="guideHref(activeStep)">{{ copy.readGuide }} <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="landing-stage__window">
-          <div class="landing-stage__bar">
-            <span class="landing-stage__brand">TikTools<small>demo:showcase</small></span>
-            <div id="product-stage-tools" class="landing-stage__tools"></div>
-          </div>
-          <DemoFrame :key="props.locale" ref="tour" scenario="feed" :locale="props.locale" :title="content.showcaseTitle" showcase autoload minimal @state="onTourState" />
-        </div>
-      </section>
-
+        </section>
+        <section class="developer-links">
+          <div><h2>{{ content.build }}</h2><p>{{ content.buildText }}</p></div>
+          <a :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
+          <a :href="docsHref('developer/plugins/quickstart.html')">{{ copy.readGuide }}</a>
+        </section>
+      </div>
       <section class="landing-cta">
         <h2>{{ content.ctaTitle }}</h2>
         <p>{{ content.ctaText }}</p>
-        <div class="landing-hero__actions">
-          <a class="landing-button landing-button--primary" :href="releasesUrl" target="_blank" rel="noreferrer">{{ content.download }}</a>
-          <a class="landing-button" :href="docsHref('user/installation.html')">{{ content.readDocs }}</a>
+        <div class="action">
+          <a class="ts-button" :href="releasesUrl" target="_blank" rel="noreferrer">{{ content.download }}</a>
+          <a :href="docsHref('user/installation.html')">{{ content.install }}</a>
         </div>
       </section>
     </main>
 
     <footer class="landing-footer">
-      <span>TikTools</span>
+      <a class="landing-header__brand" :href="base">TikTools</a>
       <span>
         <a :href="docsHref('')">{{ content.readDocs }}</a>
+        · <a :href="`${base}docs/`">{{ docCopy[props.locale].language }}</a>
         · <a href="https://github.com/RemakeLive/TikTools-app" target="_blank" rel="noreferrer">GitHub</a>
       </span>
     </footer>

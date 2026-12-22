@@ -95,8 +95,8 @@ test('locale switching preserves the equivalent article and stable heading in al
   }
 });
 
-test('one language selector is available on the unlocalized root and switches locale homes', async ({ page }) => {
-  await page.goto('');
+test('one language selector is available on the docs directory and switches locale homes', async ({ page }) => {
+  await page.goto('docs/');
   const rootSelector = page.getByRole('combobox', { name: docCopy.en.language, exact: true });
   await expect(rootSelector).toBeVisible();
   await expect(rootSelector).toHaveValue('en');
@@ -358,3 +358,38 @@ for (const javaScriptEnabled of [false, true]) {
     });
   });
 }
+
+test('docs directories stay readable at 360px and link back to the localized product', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const locale of docLocales) {
+    await page.goto(`${locale}/`);
+    await expect(page.locator('.docs-home h1')).toHaveCount(1);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    await expect(page.locator('.docs-home__actions a')).toHaveAttribute('href', `${site.base}landing/${locale}/#demo`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
+test('the default landing and documentation share theme and navigation', async ({ page }) => {
+  await page.goto('');
+  await page.getByRole('button', { name: docCopy.en.darkTitle }).click();
+  await page.locator('.landing-links a').first().click();
+  await expect(page.locator('.docs-home')).toBeVisible();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+  await expect(page.locator('.VPNavBarTitle a')).toHaveAttribute('href', `${site.base}en/`);
+  await page.locator('.site-landing-link').click();
+  await expect(page.locator('.landing-hero')).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(1);
+});
+
+test('directory search opens localized results and returns focus on Escape', async ({ page }) => {
+  await page.goto('es/');
+  const trigger = page.locator('.directory-search');
+  await trigger.press('Enter');
+  const input = page.locator('#localsearch-input');
+  await expect(input).toBeFocused();
+  await input.fill('Respaldar');
+  await expect(page.locator('.VPLocalSearchBox a.result').first()).toHaveAttribute('href', /\/es\//);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});

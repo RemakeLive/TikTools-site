@@ -13,8 +13,8 @@ const INTERMEDIATE_WIDTH = 1058;
 /** Pixel tolerance for toolbar and shell edges. */
 const LAYOUT_TOLERANCE_PX = 2;
 /** Hero heading size: at least this on desktop, at most the second value on a phone. */
-const MIN_HERO_FONT_PX = 32;
-const MAX_MOBILE_HERO_FONT_PX = 56;
+const MIN_HERO_FONT_PX = 40;
+const MAX_MOBILE_HERO_FONT_PX = 36;
 
 test('demo toolbar shares real controls, contains menus and fits desktop and mobile', async ({ page }) => {
   const errors = trackPageErrors(page);
@@ -111,6 +111,57 @@ test('mobile shows one full-name language selector in the landing header', async
   await expect(languageSelector.locator('option:checked')).toHaveText('Español');
 });
 
+test('mobile showcase fits at native size and keeps manual desktop zoom available', async ({ page }) => {
+  await page.setViewportSize(viewport.mobile);
+  await page.goto('landing/es/#demo');
+  const iframe = page.locator(selector.stageFrame);
+  await expect(stageFrame(page).locator(selector.appLayout)).toBeVisible();
+  for (const width of [390, 320, 768]) {
+    await page.setViewportSize({ ...viewport.mobile, width });
+    await expect.poll(() => iframe.evaluate(node => {
+      const box = node.getBoundingClientRect();
+      return Math.abs(box.width - node.clientWidth) < 1 && box.width <= innerWidth &&
+        box.width >= innerWidth * .85 && box.height >= 440;
+    })).toBe(true);
+  }
+  const zoom = page.getByTestId(frameTestId.zoom);
+  await zoom.selectOption('0.5');
+  await expect(iframe).toHaveCSS('width', '1280px');
+  await zoom.selectOption('fit');
+  await expect.poll(() => iframe.evaluate(node => node.clientWidth)).toBeLessThan(768);
+  const points = page.getByTestId(stageTestId.step('points'));
+  await points.click();
+  await expect(points).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('iframe')).toHaveCount(1);
+});
+
+test('waves respond to pause, replay, visibility and reduced motion on mobile', async ({ page }) => {
+  await page.setViewportSize(viewport.mobile);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('landing/es/');
+  const canvas = page.locator('.signal canvas');
+  const pause = page.locator('.motion-toggle');
+  const pixels = () => canvas.evaluate(node => (node as HTMLCanvasElement).toDataURL());
+  await expect(canvas).toHaveAttribute('data-playing', 'true');
+  const first = await pixels();
+  await expect.poll(async () => (await pixels()) !== first).toBe(true);
+  await pause.press('Enter');
+  await expect(canvas).toHaveAttribute('data-playing', 'false');
+  const still = await pixels();
+  await page.locator('.alert-replay').click();
+  await expect(page.locator('.alert-flight.received')).toBeVisible();
+  expect((await pixels()) === still).toBe(true);
+  await pause.click();
+  await expect(canvas).toHaveAttribute('data-playing', 'true');
+  await page.locator('#features').scrollIntoViewIfNeeded();
+  await expect(canvas).toHaveAttribute('data-playing', 'false');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(canvas).toHaveAttribute('data-playing', 'true');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(canvas).toHaveAttribute('data-playing', 'false');
+  await expect(pause).toBeHidden();
+});
+
 test('the embedded demo follows the landing theme without reloading', async ({ page }) => {
   await page.goto('landing/');
   const frame = stageFrame(page);
@@ -142,24 +193,24 @@ test('the embedded demo hands vertical scroll back to the landing page', async (
 // Retired-selector / iframe-count / first-chat asserts live in
 // interactive-guides.spec.ts for the localized landings; the root page
 // keeps its own copies below.
-for (const route of ['landing/', ...docLocales.map((locale) => `landing/${locale}/`)]) {
+for (const route of ['', 'landing/', ...docLocales.map((locale) => `landing/${locale}/`)]) {
   test(`product landing page shows the real demo and fits every viewport: ${route || 'root'}`, async ({ page }) => {
     await page.goto(route);
     const title = page.locator('h1');
     await expect(title).toHaveCount(1);
     expect(await title.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(MIN_HERO_FONT_PX);
     await expect(page.locator('#choose-your-language')).toHaveCount(0);
-    await expect(page.locator('.landing-hero__eyebrow')).toHaveCSS('white-space', 'nowrap');
+    await expect(page.locator(".alert-replay")).toBeVisible();
     await expect(page.locator('main a[href*="/user/"]').first()).toBeVisible();
     await expect(page.locator('main a[href*="/developer/"]').first()).toBeVisible();
-    if (route === 'landing/') {
+    if (!route || route === 'landing/') {
       for (const retired of retiredLandingSelectors) {
         await expect(page.locator(retired)).toHaveCount(0);
       }
       await expect(page.locator('iframe')).toHaveCount(1);
       await expectFirstChatMessage(stageFrame(page));
     }
-    await page.setViewportSize(viewport.mobile);
+    await page.setViewportSize({ ...viewport.mobile, width: 360 });
     expect(await title.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeLessThanOrEqual(MAX_MOBILE_HERO_FONT_PX);
     const layout = await page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
@@ -184,4 +235,35 @@ test('product landing pages honor dark mode', async ({ page }) => {
   await page.goto('landing/es/');
   await expectFirstChatMessage(stageFrame(page));
   await qaScreenshot(page, 'tiktools-docs-design-es-dark.png', { fullPage: true });
+});
+
+test('the alert preview mirrors edits, resets, and leaves point rules independent', async ({ page }) => {
+  await page.goto('landing/es/');
+  const sample = page.locator('#features');
+  const hero = page.locator('.alert-replay');
+  await sample.getByRole('textbox').fill('Nora');
+  await sample.getByRole('slider').press('End');
+  for (const alert of [hero, sample.locator('.gift-alert')]) {
+    await expect(alert).toContainText('Nora');
+    await expect(alert).toContainText('×20');
+  }
+  await page.locator('.point-example input').press('End');
+  await expect(page.locator('.points-sample output')).toHaveText('100 puntos');
+  await sample.getByRole('button').click();
+  await expect(hero).toContainText('Luna');
+  await expect(hero).toContainText('×5');
+  await expect(page.locator('.points-sample output')).toHaveText('100 puntos');
+  await hero.press('Enter');
+  await expect(hero).toBeFocused();
+});
+
+test('mobile menu supports keyboard entry and return', async ({ page }) => {
+  await page.setViewportSize(viewport.mobile);
+  await page.goto('');
+  const toggle = page.locator('.menu-toggle');
+  await toggle.press('Enter');
+  await expect(page.locator('#navigation a').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('#navigation')).toBeHidden();
 });

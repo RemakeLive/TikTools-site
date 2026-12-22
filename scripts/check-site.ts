@@ -1,3 +1,4 @@
+import { docLocales } from '../docs/locales.ts';
 import { resolve } from 'node:path';
 import { sourceCommit } from './lib/git-tools.ts';
 import { siteConfig } from './lib/site-config.ts';
@@ -13,8 +14,7 @@ const artifact = await loadSiteArtifact(
   ownerManifestPath('site'),
   'site',
 );
-if (!artifact.files.has('index.html')) throw new Error('Assembled site is missing the docs root index.html.');
-if (!artifact.files.has('en/index.html')) throw new Error('Assembled site is missing the en docs home.');
-if (!artifact.files.has('landing/index.html')) throw new Error('Assembled site is missing the landing index.html.');
-if (!artifact.files.has('landing/en/index.html')) throw new Error('Assembled site is missing the en landing page.');
+for (const path of ['', 'docs/', 'landing/', ...docLocales.flatMap(locale => [`${locale}/`, `landing/${locale}/`])]) {
+  if (!artifact.files.has(`${path}index.html`)) throw new Error(`Missing entry: ${path}index.html`);
+}
 console.log(`Checked ${artifact.files.size} site files against ${ownerManifestPath('site')}.`);

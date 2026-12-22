@@ -7,14 +7,19 @@ contracts), pinned under `docs/contracts/`.
 
 ## Layout
 
+- `design/` contains the Canvas wave renderer, SVG mark, shared color
+  tokens and Public Sans with its SIL Open Font License. The landing animates
+  the waves when in view, while the documentation uses a static frame.
+  Both builds bundle these static assets independently.
+
 - `landing/` — a standalone landing page (own Vite + Vue build, own
-  design and copy in `landing/src/content.ts`) published only under
+  design and copy in `landing/src/content.ts`) published at `/` and
   `/landing/`. It embeds the interactive demo showcase and links into
   the docs; it shares no page structure with the docs home.
 - `docs/content/` — articles in six locales (source of truth: `en`),
   including the docs home (`DocsHome`, without the demo showcase, which
-  lives on the landing now). Docs keep the root and every
-  `/<locale>/...` route; the header links back to `/landing/`.
+  lives on the landing now). Docs serve the language picker at `/docs/` and every
+  `/<locale>/...` route; the header links back to the localized landing.
 - `docs/.vizepress/` — VizePress config and theme; the demo frame
   contract lives in `docs/.vizepress/theme/demo/` as a frozen, site-local
   copy driven by the pinned snapshot. Assembly fails on any path overlap

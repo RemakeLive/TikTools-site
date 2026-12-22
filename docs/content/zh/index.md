@@ -7,40 +7,31 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "f1c9f304d47d9196565d8ba89088874003c59948e6891bab6d0c7aec3e3694f8"
-translationRevision: "fb098ca91ec81ce64f61a7c6879ddbb684d2fbe072bed53935f289264d0dc38c"
+sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
+translationRevision: "f12d0d9b9a89f14b195af6e23de35bbaa645ecb20c4a1795f958300c90d94b58"
 layout: page
 order: 0
 ---
 
-<SiteLanding>
-
-<template #eyebrow>
-
-TikTools / 直播工具箱
-
-</template>
+<DocsHome>
 
 <template #intro>
 
-# 你的直播，<br />由你做主。 {#tiktools-documentation}
+# TikTools 文档 {#tiktools-documentation}
 
-连接 TikTok LIVE，自动回应观众并设计 OBS 叠加层。用虚构数据体验真实界面。
+设置首次直播、自动处理聊天事件或开发插件。
 
 </template>
 
 <template #actions="{ demoHref }">
 
 <a :href="demoHref" target="_self">试用 TikTools</a>
-[下载 TikTools](https://github.com/RemakeLive/TikTools-app/releases)
 
 </template>
 
 <template #start>
 
-## 下一场直播，用上 TikTools {#start-here}
-
-准备好开播了吗？安装适用于 Windows 或 Linux 的 TikTools，连接主播，查看第一批观众事件。
+## 快速入门 {#start-here}
 
 1. [**查看系统要求** <span>找到适合你的系统环境。</span>](./user/requirements.md)
 2. [**安装 TikTools** <span>下载并打开已发布的程序。</span>](./user/installation.md)
@@ -50,9 +41,7 @@ TikTools / 直播工具箱
 
 <template #directory>
 
-## 打造你的专属配置 {#explore-the-guides}
-
-完成直播配置，或编写自己的插件来扩展功能。
+## 浏览指南 {#explore-the-guides}
 
 </template>
 
@@ -82,7 +71,7 @@ TikTools / 直播工具箱
 
 <template #resources>
 
-## 继续探索所需的资源 {#resources}
+## 资源 {#resources}
 
 - [**UI 组件参考** <span>17 个组件族，附交互示例、状态与源码。</span>](./developer/components/index.md)
 - [**故障排查** <span>查找诊断信息，恢复常见故障。</span>](./user/preferences/troubleshooting.md)
@@ -98,4 +87,4 @@ TikTools / 直播工具箱
 
 </template>
 
-</SiteLanding>
+</DocsHome>
