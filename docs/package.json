@@ -10,7 +10,7 @@
   "devDependencies": {
     "@remakelive/ui": "https://github.com/RemakeLive/remake-ui/releases/download/v0.5.0-dev.5/remakelive-ui-0.5.0-dev.5.tgz",
     "@types/bun": "1.5.0",
-    "@remakelive/vizepress": "https://github.com/RemakeLive/vizepress/releases/download/v0.1.0-alpha.0/remakelive-vizepress-0.1.0-alpha.0.tar.gz",
+    "@remakelive/vizepress": "https://github.com/RemakeLive/vizepress/releases/download/v0.1.0-alpha.1/remakelive-vizepress-0.1.0-alpha.1.tar.gz",
     "@vue/devtools-api": "8.2.1",
     "@vueuse/core": "15.1.0",
     "github-slugger": "^2.0.0",

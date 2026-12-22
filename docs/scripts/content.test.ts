@@ -28,7 +28,7 @@ describe('public documentation metadata', () => {
     const source = await readFile(path, 'utf8');
     const md = await createMarkdownRenderer(contentRoot);
     const includes: string[] = [];
-    const env = { path, relativePath, includes };
+    const env = { path, relativePath, includes, projectRoot: resolve(contentRoot, '..') };
 
     expect(source).toContain('<!--@include: @/../.generated/components/buttons.en.md-->');
     expect(source).toContain('<<< @/../examples/buttons.vue');
