@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6c02029c6073690754d3dda71575f72e0e7aae40c2a5269c605c824155c45411"
-translationRevision: "0b1db989aebabc211377dc0d1abb89c4ee3edfe296c62408e1445441db8a9e7f"
+sourceRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
+translationRevision: "3a95ac5a73643f1d0b3aaab31861208e8095870eca54930b53f31212003a6ba8"
 order: 170
 ---
 
@@ -16,13 +16,13 @@ order: 170
 
 ## Objetivo e pré-requisitos {#goal-and-prerequisites}
 
-Crie um widget que compartilhe renderização entre prévia local e saída do OBS.
+Estas instruções se aplicam às versões de desktop com [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Versões anteriores podem manter o editor. Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
 
 ## Adicione um modelo {#add-a-template}
 
-No aplicativo para computador, abra **Gateway → Widgets**. O editor integrado oferece prévia local de modelos sem scripts, mesmo sem o Event Gateway. Para visualizar modelos com scripts e transmitir ao vivo pelo OBS, inicie o plugin.
+O editor do repositório do plugin é experimental. A fonte precisa do manifesto, do JavaScript compilado e do CSS. Iniciar o gateway não recupera documentos perdidos.
 
-Salve um modelo Vue e copie a URL do OBS. O navegador carrega o documento pelo ID. Para alterar um comportamento, edite `src/widgets/runtime/behavior/factory.ts` e seus exemplos no repositório de plugins. Execute estes comandos lá.
+Compile e teste os widgets no repositório do plugin. Os comportamentos ficam em `src/widgets/runtime/behavior/factory.ts`
 
 [RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
@@ -38,11 +38,13 @@ bun run test
 
 ## Resultado esperado e status {#expected-result-and-status}
 
-Antes de entrar ao vivo, teste no OBS a URL do documento salvo e as fontes de navegador existentes.
+Mantenha privadas as URLs antigas com tokens. No gateway atual de mesma origem, preserve o ID e remova o token do fragmento. Atualize a fonte existente e confira um evento de teste no OBS. Não inclua credenciais na URL nem nas capturas.
 
 ## Recuperação {#recovery}
 
-Para uma prévia local em branco, inspecione tempo de vida do controlador, padrões do esquema e dimensionamento do palco antes de enfraquecer a política de origem. Para saída ao vivo, inspecione integridade do gateway, credencial do widget e lacunas explícitas. Um teste Chromium sem interface gráfica não comprova aceitação da fonte de navegador do OBS. O [SDK de widgets](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/src/widgets) e os testes de protocolo compartilhado são as referências atuais da implementação.
+Antes de migrar, prepare todos os manifestos e arquivos JavaScript e CSS fora do diretório ativo. Criar o diretório privado muda a origem de todos os IDs de uma vez. Arquivos ausentes retornam 404 mesmo se estiverem no pacote anterior.
+
+Se a saída estiver vazia, confira a porta e restaure os arquivos de uma cópia confiável com o mesmo ID. Sem uma cópia, preserve os arquivos e colete diagnósticos.
 
 ## Detalhes de operação {#operational-details}
 

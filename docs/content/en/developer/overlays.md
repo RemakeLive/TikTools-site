@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6c02029c6073690754d3dda71575f72e0e7aae40c2a5269c605c824155c45411"
-translationRevision: "6c02029c6073690754d3dda71575f72e0e7aae40c2a5269c605c824155c45411"
+sourceRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
+translationRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
 order: 170
 ---
 
@@ -16,13 +16,13 @@ order: 170
 
 ## Goal and prerequisites {#goal-and-prerequisites}
 
-Build a widget that shares rendering between local preview and OBS output.
+Applies to desktop builds including [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Earlier releases may still include the editor. For OBS, install the optional Event Gateway plugin from Plugins and enable it. The desktop app has no built-in widget editor.
 
 ## Add a template {#add-a-template}
 
-Open **Gateway → Widgets** in the desktop app. The built-in editor previews templates without scripts locally, even without Event Gateway. Scripted previews and live OBS output require the plugin to be running.
+The editor in the plugin repository is experimental. An existing source needs its manifest, compiled JavaScript and CSS. A running gateway alone cannot recreate a missing document.
 
-Save a Vue template in the editor and copy its OBS URL. The runtime loads the saved document by ID. To change a behavior, edit `src/widgets/runtime/behavior/factory.ts` and its samples in the plugin repository. Run these commands there.
+Build and test the widget runtime in the plugin repository. The behavior factory is `src/widgets/runtime/behavior/factory.ts`
 
 [RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
@@ -38,11 +38,13 @@ bun run test
 
 ## Expected result and status {#expected-result-and-status}
 
-Test the saved document URL and any existing browser sources in OBS before going live.
+Keep legacy URLs with tokens private. For the current same-origin gateway, retain the document ID and remove the token from the fragment. Refresh the existing browser source and verify a test event in OBS. Keep credentials out of the URL and screenshots.
 
 ## Recovery {#recovery}
 
-For a blank local preview, inspect controller lifetime, schema defaults and stage sizing before weakening origin policy. For live output, inspect gateway health, widget credential and explicit gaps. A headless Chromium test does not prove OBS Browser Source acceptance. The [Widget SDK](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/src/widgets) and shared protocol tests are the current implementation references.
+Before switching from a legacy bundle, stage the complete set of manifests, JavaScript and CSS outside the active directory. Creating the private documents directory switches every ID at once. Missing files return 404 even if the old bundle contains them.
+
+If output is blank, check the port and restore the matching files from a trusted backup with the same ID. Without a backup, keep the original files and collect diagnostics.
 
 ## Operational details {#operational-details}
 

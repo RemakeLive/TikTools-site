@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5786f3ece3530187bed8c2cb6b5474c59d9de51e0a07b7a34d0f748ea1ba7fb5"
-translationRevision: "6c208c95eddccf052aa46ca50bcde5ccb7fbff85e34514eac777c297522dce14"
+sourceRevision: "145f3631c7362a8fd551316efb186b062bb2dc6309b4873863c37be5581dbb06"
+translationRevision: "ec7d0c1252595dd1bf2e4fed504d1c22e888db6f7610479dd205b57807ac0fbb"
 order: 10
 ---
 
@@ -24,13 +24,13 @@ Configura el idioma, localiza el área de ajustes correcta y utiliza cómodament
 2. Revisa los controles de actualización de General: canal, comprobaciones automáticas, notificaciones y consulta manual cuando sea compatible. Las comprobaciones automáticas son opcionales. La disponibilidad de actualizaciones firmadas depende de la configuración de firma publicada con la compilación.
 3. Usa **Account** para identidad de Cloud y diagnósticos. **Collaboration** configura acceso del propietario; **Teams** aparece cuando el host anuncia esa capacidad.
 4. Abre **Plugins** para preferencias generales de plugins y los paneles Settings/Connection de cada uno. Sus credenciales de servicio no pertenecen a los ajustes generales.
-5. Abre **Automations → Variables** para valores compartidos, **Points** para reglas de obtención y **Gateway → Widgets** para diseños. Estas superficies están junto a las funciones que configuran.
+5. Se aplica a las versiones de escritorio que incluyen [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Las anteriores pueden conservar el editor. Usa **Automatizaciones → Variables** para los valores compartidos y **Puntos** para las reglas de puntuación. Para OBS, instala el plugin opcional Event Gateway desde Plugins y actívalo. La app de escritorio no incluye un editor de widgets.
 
 La instalación automática es experimental y está desactivada por los controles de compilación del flujo de publicación actual. La opción de consultas automáticas no promete instalar automáticamente. Sigue el [proceso de actualización](../updates.md) y crea una [copia](backups.md) antes de cambiar de versión.
 
 ## Utilizar el teclado {#use-supported-keyboard-controls}
 
-Tab y Shift+Tab mueven el foco entre controles ordinarios; Enter/Espacio activan botones enfocados. En el inspector de diseños, Ctrl/Meta+Z deshace y Ctrl/Meta+Shift+Z o Ctrl/Meta+Y rehace. Los campos de texto conservan su propio deshacer. Son atajos del editor, no disparadores globales de automatización.
+Usa Tab y Mayús+Tab para mover el foco y Enter o Espacio para activar botones.
 
 Escape cierra el menú lateral estrecho si otro control no lo ha consumido. Los diálogos y editores pueden manejarlo primero, incluida una confirmación por cambios pendientes. Las automatizaciones con teclas globales requieren un plugin compatible y las capacidades anunciadas por su entorno.
 

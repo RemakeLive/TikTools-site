@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6c02029c6073690754d3dda71575f72e0e7aae40c2a5269c605c824155c45411"
-translationRevision: "6c05b4cd8e5b29acca1122aa4907e27a606fc8955f98c2c82cffb36b1c1620a1"
+sourceRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
+translationRevision: "dbc01d222947119868f591eb19e33ac29293af14305c7117172039a76d15aa57"
 order: 170
 ---
 
@@ -16,13 +16,13 @@ order: 170
 
 ## 目的と前提条件 {#goal-and-prerequisites}
 
-ローカルプレビューと OBS 出力で描画を共有するウィジェットを作ります。
+[#490](https://github.com/RemakeLive/TikTools-app/pull/490) を含むデスクトップ版が対象です。旧版にはエディターが残っている場合があります。 OBS を使うには、プラグイン一覧から任意の Event Gateway をインストールして有効にします。デスクトップアプリにウィジェットエディターは含まれていません。
 
 ## テンプレートを追加する {#add-a-template}
 
-デスクトップアプリで **ゲートウェイ → ウィジェット** を開きます。内蔵エディターでは、Event Gateway がなくてもスクリプトを含まないテンプレートをローカルでプレビューできます。スクリプトを含むプレビューと OBS へのライブ出力にはプラグインの起動が必要です。
+プラグインのリポジトリにあるエディターは実験段階です。既存のソースにはマニフェスト、コンパイル済みの JavaScript と CSS が必要です。起動だけでは復元できません。
 
-エディターで Vue テンプレートを保存し、OBS 用 URL をコピーします。ブラウザーは ID で文書を読み込みます。動作の変更にはプラグインリポジトリの `src/widgets/runtime/behavior/factory.ts` とサンプルを編集し、そこで次のコマンドを実行します。
+プラグインのリポジトリでウィジェットをビルドしてテストします。動作の定義ファイルは `src/widgets/runtime/behavior/factory.ts`
 
 [RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
@@ -38,11 +38,13 @@ bun run test
 
 ## 期待される結果と提供状況 {#expected-result-and-status}
 
-配信前に、保存したドキュメントの URL と既存のブラウザーソースを OBS で確認します。
+トークンを含む旧 URL は公開しないでください。現在の同一オリジンのゲートウェイでは ID を残し、フラグメントからトークンを削除します。 既存のソースを更新し、OBS でテストイベントを確認します。認証情報は URL やスクリーンショットに含めないでください。
 
 ## 問題が起きたとき {#recovery}
 
-ローカルプレビューが空ならオリジン方針を弱める前に、コントローラーの寿命、スキーマ既定値、ステージサイズを確認します。ライブ出力はゲートウェイの健全性、ウィジェット認証情報、明示的欠落を調べます。ヘッドレス Chromium の成功は OBS ブラウザーソースの受け入れを証明しません。[Widget SDK](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/src/widgets) と共有プロトコルテストが現行の根拠です。
+移行前にすべてのマニフェストと JavaScript、CSS を使用中のディレクトリの外に準備してください。非公開ディレクトリを作成すると全 ID が一斉に切り替わります。旧パッケージに残っていても不足ファイルは 404 になります。
+
+空白の場合はポートを確認し、信頼できるバックアップから同じ ID のファイルを復元します。バックアップがなければ元のファイルを保持し、診断情報を収集します。
 
 ## 運用の詳細 {#operational-details}
 

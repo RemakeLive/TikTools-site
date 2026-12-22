@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4c930fb75433509fc50dd5fd92807ad68feaade389d16082dc9edb554de4e493"
-translationRevision: "fdac72e241e3f5feb58f3525854ab58f3ec790911cc048e36cd0a2edea2584a3"
+sourceRevision: "68f9e740afa3d153e7e54bb74e8eb92611eb1e253b52cc0a73ee91802626cf21"
+translationRevision: "612fc4cc2a329687d979d305830d775b734ad7a2083114df9882fe19d951c149"
 order: 0
 ---
 
@@ -22,7 +22,7 @@ TikTools は Windows または Linux のデスクトップを TikTok LIVE に接
 2. [LIVE に接続](first-live.md) します。ゲスト参加できるルームなら TikTok Cookie なしで始めます。
 3. **ライブフィード** でイベントを確認します。**ポイント** は視聴者の合計、**分析** は統計を表示します。**自動化** はトリガーを設定済みアクションに結び付けます。
 4. **プラグイン** から任意の連携をインストールします。外部プラグインはアプリと別に配布されます。
-5. **ゲートウェイ → ウィジェット** で OBS のブラウザーソースを準備します。ライブ出力用の **Overlays**（`tiktools.event-gateway`）は **プラグイン** から確認できます。インストールは任意です。スキップしてもアプリは変更されません。
+5. [#490](https://github.com/RemakeLive/TikTools-app/pull/490) を含むデスクトップ版が対象です。旧版にはエディターが残っている場合があります。 OBS を使うには、プラグイン一覧から任意の Event Gateway をインストールして有効にします。デスクトップアプリにウィジェットエディターは含まれていません。
 
 ## 利用可能な機能と実験的な機能 {#available-and-experimental-features}
 

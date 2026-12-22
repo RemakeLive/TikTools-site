@@ -4,11 +4,11 @@ docId: "user.overlays.index"
 translationKey: "user.overlays.index"
 locale: "es"
 audience: "user"
-featureStatus: "available"
+featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b5e2c2f6b61fe57d427c7079e907ea9e393e9a7a8a1bbe9236a69c2c4a76c18c"
-translationRevision: "6df905f77f828bfdb410231d378df8d289317b07ce2ae63641c646bb6a4ebbc3"
+sourceRevision: "c0365c559df967699e4220ca7afe9235e9c5db7ba082f7d3f5e2b52a6f97cd57"
+translationRevision: "bddf1f340faf8fe412a58fdf6e74be52f8c9f22e80ce985b0d2b1a4304415e91"
 order: 10
 ---
 
@@ -16,57 +16,32 @@ order: 10
 
 ## Objetivo y requisitos {#goal-and-prerequisites}
 
-Diseña un widget legible, inspecciona su vista previa y conecta su fuente de navegador a OBS. Necesitas TikTools en ejecución, la capacidad de pasarela de overlays y OBS en el mismo equipo para la dirección de loopback predeterminada. La salida en directo también requiere el evento entrante pertinente o una fuente de ranking configurada.
-
-Para OBS, revisa **Overlays** (`tiktools.event-gateway`) en **Plugins**. La instalación es opcional. Omitir la recomendación no cambia la aplicación.
+Se aplica a las versiones de escritorio que incluyen [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Las anteriores pueden conservar el editor. Para OBS, instala el plugin opcional Event Gateway desde Plugins y actívalo. La app de escritorio no incluye un editor de widgets.
 
 ## Diseñar y previsualizar {#design-and-preview}
 
-Abre **Gateway → Widgets** en la aplicación de escritorio. El editor integrado permite previsualizar localmente las plantillas sin scripts, incluso sin Event Gateway. Las vistas previas con scripts y la salida en directo a OBS requieren que el plugin esté en ejecución.
+Para una fuente nueva necesitas el ID de un documento publicado por una herramienta compatible. El gateway distribuido no crea documentos. En OBS añade una fuente de navegador y usa la URL siguiente con tu ID en lugar de `<id>` y el puerto configurado. Si no tienes un documento, consulta los [requisitos del plugin](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/event-gateway#document-compatibility).
 
-<DocSteps>
+`http://127.0.0.1:17452/widgets/cloud-overlay/#doc=<id>`
 
-1. **Elige un documento de widget.** Abre **Gateway → Widgets**, lee el estado de la pasarela y elige un documento, o crea uno desde una plantilla inicial (seguidores, regalos, chat, compartidos, suscripciones, likes, ranking o revelación).
-2. **Hazlo legible.** Edita la plantilla — HTML con clases Tailwind y valores como `{{name}}` o `{{count}}` (los botones de inserción ayudan) — y las opciones de comportamiento (tiempo visible, límites o ranking). Comprueba el contraste y el tamaño del texto a la resolución real de tu emisión.
-3. **Inspecciona la vista previa y guarda.** La vista previa reproduce eventos de muestra con el renderizador real. **Guardar** valida y compila la plantilla; los problemas aparecen en el panel. Cambiar de documento con modificaciones sin guardar solicita descartarlas.
+Conserva el ID del documento y la URL original de la fuente de navegador. Ejecuta el gateway y OBS en el mismo equipo. Comprueba el servicio en `http://127.0.0.1:17452/health`
 
-</DocSteps>
-
-<DocSteps>
-
-1. **Copia la fuente.** En el panel de vista previa/fuente, usa el control de copia para obtener la URL de fuente utilizable. La URL mostrada oculta su credencial; mantén privada la URL copiada.
-2. **Añádela a OBS.** Crea una fuente de navegador en OBS y pega la URL copiada. Mantén TikTools abierto y verifica un evento pertinente antes de depender de ella durante una emisión.
-
-</DocSteps>
-
-La pasarela predeterminada es `127.0.0.1:17452`. Una URL de loopback se refiere al equipo que ejecuta la fuente de navegador, así que copiarla a otro equipo no llega automáticamente a este host. Los widgets de ranking también requieren un ID de ranking seleccionado; consulta el [estado de los rankings](../points/rankings.md).
+El editor del repositorio del plugin es experimental. Cada fuente necesita su manifiesto, JavaScript compilado y CSS. Iniciar el gateway no recupera un documento perdido.
 
 ## Respaldo en la nube {#use-the-cloud-library}
 
-La edición siempre ocurre en local. El botón **Respaldar en la nube** del editor guarda una copia del origen del documento (título, comportamiento y plantilla) como una revisión nueva en la nube. La nube nunca edita ni ejecuta plantillas; solo conserva respaldos que puedes restaurar en otro equipo desde la biblioteca Cloud.
-
-Restaurar un respaldo (desde **Mis overlays** en la biblioteca Cloud, directamente o mediante un paquete) crea un documento local nuevo con el mismo contenido. El host vuelve a validar la plantilla al restaurar, así que un respaldo que ya no compila se reporta en lugar de romperse en silencio.
-
-- **Imágenes** sube un archivo PNG, JPG o WebP de entre 1 byte y 512 KiB e indica el ID de la imagen nueva con su tamaño. En el editor, un elemento **Añadir imagen** toma ese ID y **Usar la última imagen subida** lo rellena por ti.
-- **Comprobación de paquete** recibe un ID de paquete y **Comprobar** lista cada plugin, plantilla, perfil u overlay que contiene como Listo, Falta, No instalable, Cambió desde que se empaquetó o Sin registro activo. Comprobar no aplica nada. Si indica que el paquete se puede aplicar en este PC, **Aplicar paquete** lo ejecuta paso a paso; **Detener tras este paso** lo detiene y **Progreso de aplicación** muestra cada paso como En espera, En curso, Hecho, Fallido, Omitido o Interrumpido. Tras una interrupción, comprueba antes de reintentar y luego usa **Borrar este registro** para eliminar el registro.
-- **Respaldar** copia solo el origen del documento. Las imágenes dentro de las plantillas son imágenes dinámicas del evento (arte de regalos y avatares), así que no hay nada más que subir.
+Antes de reinstalar, guarda una copia privada del documento y sus archivos. El plugin actual no permite gestionar revisiones en Cloud. Importar una copia con otro ID cambia la URL.
 
 ## Resultado esperado y estado {#expected-result-and-status}
 
-Están disponibles los documentos locales, los controles de la pasarela y los respaldos Cloud según las capacidades. Valida el widget en OBS y confirma la salida LIVE real en el sistema operativo previsto.
-
-El editor sigue disponible en la aplicación de escritorio. La demo pública no incluye el editor.
+Mantén privadas las URL antiguas con tokens. En el gateway actual del mismo origen, conserva el ID y elimina el token del fragmento. Actualiza la fuente existente y verifica un evento de prueba en OBS. Evita incluir credenciales en la URL o las capturas.
 
 ## Recuperación {#recovery}
 
-Si falta salida, revisa el estado de la pasarela, las credenciales, la URL de la fuente y el documento seleccionado. Si la vista previa está en blanco, guarda el documento otra vez para que el host lo recompile. Informa de los errores de la pasarela mediante los [diagnósticos](../preferences/troubleshooting.md).
+Antes de migrar un paquete antiguo, prepara todos los manifiestos y archivos JavaScript y CSS fuera del directorio activo. Al crear el directorio privado se cambia el origen de todos los ID. Los archivos ausentes devuelven 404 aunque sigan en el paquete anterior.
 
-<DocCallout title="La URL de la fuente contiene una credencial" tone="warning">
-
-No publiques su token en capturas ni en solicitudes de soporte. Usa la credencial del widget de la URL de fuente generada y verifica la recepción con un evento inocuo en la fuente de OBS prevista.
-
-</DocCallout>
+Si la salida está en blanco, revisa el puerto y restaura los archivos de una copia fiable con el mismo ID. Si no tienes copia, conserva los archivos originales y recopila diagnósticos.
 
 ## Detalles de operación {#operational-details}
 
-Abre **Gateway → Integraciones**, revisa e instala el plugin Event Gateway por separado, habilítalo y comprueba que esté en ejecución antes de añadir fuentes de OBS en directo. El estado del widget orienta la recuperación: missing → instalar; disabled → habilitar y revisar la disponibilidad; stopped → iniciar; credentialUnavailable → reiniciar la pasarela una vez; assetsMissing → reparar o reconstruir sus recursos de widgets empaquetados; starting → reintentar en breve; unreachable → revisar el puerto y el servicio de loopback. Un estado listo o una vista previa local no prueban ni un evento LIVE real ni la recepción en OBS.
+[RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)

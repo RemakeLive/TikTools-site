@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6c02029c6073690754d3dda71575f72e0e7aae40c2a5269c605c824155c45411"
-translationRevision: "87568c61b114fcb58e0489e7c104cc7f9ad801352c292921f67bc5865c00b9bf"
+sourceRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
+translationRevision: "2e9391ff61355ceeecdd35035648b45171213a6db1a96d519cf4466fc4bf988c"
 order: 170
 ---
 
@@ -16,13 +16,13 @@ order: 170
 
 ## 目标与前置条件 {#goal-and-prerequisites}
 
-构建在本地预览和 OBS 输出之间共享渲染的小组件。
+适用于包含 [#490](https://github.com/RemakeLive/TikTools-app/pull/490) 的桌面版本。旧版可能仍提供编辑器。 如需使用 OBS，请从插件列表中安装并启用可选插件 Event Gateway。桌面应用不含内置组件编辑器。
 
 ## 添加模板 {#add-a-template}
 
-在桌面应用中打开 **网关 → 组件**。即使未安装 Event Gateway，也可以在内置编辑器中本地预览不含脚本的模板。预览带脚本的模板或在 OBS 中实时显示内容时，需要运行该插件。
+插件仓库中的编辑器仍处于实验阶段。现有源需要清单、已编译的 JavaScript 和 CSS。仅启动网关无法恢复丢失的文档。
 
-在编辑器中保存 Vue 模板并复制 OBS 地址。浏览器按 ID 加载文档。要修改行为，请在插件仓库中编辑 `src/widgets/runtime/behavior/factory.ts` 和示例，然后在该仓库中执行以下命令。
+在插件仓库中构建并测试组件。行为定义文件位于 `src/widgets/runtime/behavior/factory.ts`
 
 [RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
@@ -38,11 +38,13 @@ bun run test
 
 ## 预期结果与状态 {#expected-result-and-status}
 
-直播前，请在 OBS 中测试已保存文档的网址和现有浏览器源。
+请勿公开含令牌的旧网址。对于当前同源网关，请保留文档 ID 并从网址片段中删除令牌。 刷新现有浏览器源，在 OBS 中验证测试事件。网址和截图中请勿包含凭据。
 
 ## 恢复方法 {#recovery}
 
-本地预览空白时，先检查控制器生命周期、schema 默认值及舞台尺寸，再考虑放宽来源策略。实时输出问题需检查网关健康、小组件凭据及明确缺口。无界面 Chromium 测试不能证明 OBS 浏览器源已通过验收。[小组件 SDK](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/src/widgets)及共享协议测试是当前实现参考。
+迁移前请在当前目录之外备齐全部清单、JavaScript 和 CSS 文件。创建私有文档目录会一次性切换全部 ID。即使旧包中仍有对应文件，缺失的文件也会返回 404。
+
+如显示空白，请检查端口并从可信备份中恢复相同 ID 的文件。如无备份，请保留原文件并收集诊断信息。
 
 ## 运行细节 {#operational-details}
 
