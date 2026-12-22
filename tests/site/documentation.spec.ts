@@ -110,6 +110,10 @@ test('one language selector is available on the docs directory and switches loca
 });
 
 test('local search opens an included generated RPC section', async ({ page }) => {
+  const families: string[] = [];
+  page.on('request', request => {
+    if (/\/chunks\/automation\.[^/]+\.js$/.test(request.url())) families.push(request.url());
+  });
   const method = 'automation.adoption.resolve';
   const heading = 'rpc-automation-adoption-resolve';
   const href = `${site.base}en/developer/control-api.html#${heading}`;
@@ -120,7 +124,15 @@ test('local search opens an included generated RPC section', async ({ page }) =>
   await expect(result).toBeVisible();
   await result.click();
   await expect(page).toHaveURL((url) => url.pathname + url.hash === href);
-  await expect(page.locator(`#${heading}`)).toContainText(method);
+  const section = page.locator(`#${heading}`);
+  await expect(section).toContainText(method);
+  expect(families).toHaveLength(0);
+  const details = section.locator('xpath=following-sibling::details');
+  await details.nth(0).locator('summary').click();
+  await expect(details.nth(0).locator('code')).toContainText('OwnerAdoptionEmpty');
+  await details.nth(1).locator('summary').click();
+  await expect(details.nth(1).locator('code')).toContainText('"type"');
+  expect(families).toHaveLength(1);
 });
 
 for (const locale of docLocales) {

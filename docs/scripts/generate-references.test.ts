@@ -15,12 +15,15 @@ test('generates references from a clean directory and reconciles stale fragments
     expect(await Bun.file(join(outputDirectory, 'components/buttons.en.md')).exists()).toBe(true);
     await generateReferences({ outputDirectory, check: true });
 
+    const obsoleteSchema = join(outputDirectory, 'rpc/retired.json');
+    await writeFile(obsoleteSchema, '{}');
     const obsolete = join(outputDirectory, 'cli-domain-obsolete.en.md');
     await writeFile(obsolete, 'Obsolete reference');
     await writeFile(controlReference, 'Stale reference');
     await expect(generateReferences({ outputDirectory, check: true })).rejects.toThrow('Stale generated reference');
     await generateReferences({ outputDirectory });
     expect(await Bun.file(obsolete).exists()).toBe(false);
+    expect(await Bun.file(obsoleteSchema).exists()).toBe(false);
     expect(await readFile(controlReference, 'utf8')).toBe(original);
     await generateReferences({ outputDirectory, check: true });
   } finally {

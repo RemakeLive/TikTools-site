@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { renderControlReference, type ReferenceMethod } from './control-reference.ts';
+import { renderControlReference, schemaFamilies, type ReferenceMethod } from './control-reference.ts';
 
 test('RPC summary links to complete contract metadata and schemas', () => {
   const method: ReferenceMethod = {
@@ -12,8 +12,13 @@ test('RPC summary links to complete contract metadata and schemas', () => {
   expect(text).toContain('### points.adjust {#rpc-points-adjust}');
   expect(text).toContain('"durableCommands":true');
   expect(text).toContain('"concurrency":"additive"');
-  expect(text).toContain(`\`\`\`json contract-schema\n${JSON.stringify(method.paramsSchema, null, 2)}\n\`\`\``);
-  expect(text).toContain(`\`\`\`json contract-schema\n${JSON.stringify(method.resultSchema, null, 2)}\n\`\`\``);
+  expect(text).toContain('<RpcSchemas method="points.adjust" params="Parámetros" result="Resultado" />');
+  expect(text).not.toContain('uniqueId');
+  expect(schemaFamilies([method]).get('points')?.[method.name]).toEqual({
+    params: method.paramsSchema, result: method.resultSchema,
+  });
+  expect(() => schemaFamilies([{ ...method, name: '../invalid' }])).toThrow();
+  expect(() => schemaFamilies([method, method])).toThrow();
   expect(text).toContain(method.description);
 });
 

@@ -46,7 +46,7 @@ export async function readArticles(paths?: readonly string[]): Promise<Article[]
   for (const path of paths ?? await markdownFiles(contentRoot)) {
     const source = await readFile(path, 'utf8');
     const relativePath = relative(contentRoot, path).replaceAll('\\', '/');
-    const env: { path: string; relativePath: string; content?: string; frontmatter?: Record<string, unknown> } = { path, relativePath };
+    const env: { path: string; relativePath: string; projectRoot: string; content?: string; frontmatter?: Record<string, unknown> } = { path, relativePath, projectRoot: resolve(contentRoot, '..') };
     // Read frontmatter from the render environment.
     md.render(source, env);
     const tokens = md.parse(env.content ?? articleBody(source), env);

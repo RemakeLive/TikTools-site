@@ -1,5 +1,9 @@
 # Automation profiles, history, and synchronization implementation plan
 
+See the [phase audit](plan-review.md) before starting work. The original
+proposal below predates the scoped history implementation. Keep this plan
+active until retention, redaction and restore coverage are established.
+
 ## Objective
 
 Implement non-global automation-profile semantics. A record's active profile is
@@ -122,7 +126,7 @@ Rules:
 
 ## Phase 5 — Cloud synchronization migration
 
-The current `automation_library_sync` document is global. Per-profile sync is
+The original `automation_library_sync` document was global. Per-profile sync is
 not greenfield and must be versioned.
 
 Define:

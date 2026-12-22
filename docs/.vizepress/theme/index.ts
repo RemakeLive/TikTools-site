@@ -18,6 +18,7 @@ import DocSteps from './components/DocSteps.vue';
 import DocCallout from './components/DocCallout.vue';
 import ReleaseList from './components/ReleaseList.vue';
 import DocRequirements from './components/DocRequirements.vue';
+import RpcSchemas from './components/RpcSchemas.vue';
 import DocTabs from './components/DocTabs.vue';
 
 export default {
@@ -34,6 +35,7 @@ export default {
     app.component('DocCallout', DocCallout);
     app.component('ReleaseList', ReleaseList);
     app.component('DocRequirements', DocRequirements);
+    app.component('RpcSchemas', RpcSchemas);
     app.component('DocTabs', DocTabs);
   },
 };

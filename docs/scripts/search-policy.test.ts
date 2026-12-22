@@ -13,18 +13,24 @@ test('indexes included reference sections and tracks their dependencies', async 
   const { join } = await import('node:path');
   const { createMarkdownRenderer } = await import('@remakelive/vizepress');
   const { renderDocSearch } = await import('./search-policy.ts');
-  const { contentRoot } = await import('./content.ts');
   const directory = await mkdtemp(join(tmpdir(), 'tiktools-search-'));
   try {
-    const path = join(directory, 'guide.md');
-    const fragment = join(directory, 'reference.md');
-    await writeFile(fragment, '## Generated reference\n\nSearchable content.\n');
-    // VizePress currently shares the first renderer root across calls (#440).
-    const renderer = await createMarkdownRenderer(contentRoot);
-    const env = { path, relativePath: 'guide.md', cleanUrls: false, frontmatter: { contentStatus: 'reviewed' }, includes: [] as string[] };
-    const html = await renderDocSearch('# Guide\n\n<!--@include: ./reference.md-->', env, renderer);
-    expect(html).toContain('Searchable content.');
-    expect(env.includes).toContain(fragment);
+    const first = await mkdtemp(join(directory, 'first-'));
+    const second = await mkdtemp(join(directory, 'second-'));
+    await writeFile(join(first, 'reference.md'), '## First reference\n\nFirst content.\n');
+    await writeFile(join(second, 'reference.md'), '## Second reference\n\nSecond content.\n');
+    const docs = await createMarkdownRenderer(first);
+    const renderer = await createMarkdownRenderer(second);
+    // Render only after creating both instances to catch shared mutable roots (#440).
+    for (const [root, md, expected] of [[first, docs, 'First content.'], [second, renderer, 'Second content.']] as const) {
+      const env = {
+        path: join(root, 'guide.md'), relativePath: 'guide.md', cleanUrls: false,
+        frontmatter: { contentStatus: 'reviewed' }, includes: [] as string[],
+      };
+      const html = await renderDocSearch('# Guide\n\n<!--@include: @/reference.md-->', env, md);
+      expect(html).toContain(expected);
+      expect(env.includes).toEqual([join(root, 'reference.md')]);
+    }
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
