@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f5761b4efc7a25cf09a376e18e68b273c05e0f50daf8e15c2ea4ae982682fe61"
-translationRevision: "1f19bc244b436560237e535810e6c8743942920bff300e8cf50ac8f63c306fe8"
+sourceRevision: "c0365c559df967699e4220ca7afe9235e9c5db7ba082f7d3f5e2b52a6f97cd57"
+translationRevision: "bddf1f340faf8fe412a58fdf6e74be52f8c9f22e80ce985b0d2b1a4304415e91"
 order: 10
 ---
 
@@ -16,9 +16,13 @@ order: 10
 
 ## Objetivo y requisitos {#goal-and-prerequisites}
 
-Para OBS, instala el plugin opcional Event Gateway desde Plugins y actívalo. La app de escritorio no incluye un editor de widgets.
+Se aplica a las versiones de escritorio que incluyen [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Las anteriores pueden conservar el editor. Para OBS, instala el plugin opcional Event Gateway desde Plugins y actívalo. La app de escritorio no incluye un editor de widgets.
 
 ## Diseñar y previsualizar {#design-and-preview}
+
+Para una fuente nueva necesitas el ID de un documento publicado por una herramienta compatible. El gateway distribuido no crea documentos. En OBS añade una fuente de navegador y usa la URL siguiente con tu ID en lugar de `<id>` y el puerto configurado. Si no tienes un documento, consulta los [requisitos del plugin](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/event-gateway#document-compatibility).
+
+`http://127.0.0.1:17452/widgets/cloud-overlay/#doc=<id>`
 
 Conserva el ID del documento y la URL original de la fuente de navegador. Ejecuta el gateway y OBS en el mismo equipo. Comprueba el servicio en `http://127.0.0.1:17452/health`
 
@@ -30,14 +34,14 @@ Antes de reinstalar, guarda una copia privada del documento y sus archivos. El p
 
 ## Resultado esperado y estado {#expected-result-and-status}
 
-Actualiza la fuente existente y verifica un evento de prueba en OBS. Evita incluir credenciales en la URL o las capturas.
+Mantén privadas las URL antiguas con tokens. En el gateway actual del mismo origen, conserva el ID y elimina el token del fragmento. Actualiza la fuente existente y verifica un evento de prueba en OBS. Evita incluir credenciales en la URL o las capturas.
 
 ## Recuperación {#recovery}
+
+Antes de migrar un paquete antiguo, prepara todos los manifiestos y archivos JavaScript y CSS fuera del directorio activo. Al crear el directorio privado se cambia el origen de todos los ID. Los archivos ausentes devuelven 404 aunque sigan en el paquete anterior.
 
 Si la salida está en blanco, revisa el puerto y restaura los archivos de una copia fiable con el mismo ID. Si no tienes copia, conserva los archivos originales y recopila diagnósticos.
 
 ## Detalles de operación {#operational-details}
 
 [RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
-
-`/widgets/cloud-overlay/#doc=<id>`

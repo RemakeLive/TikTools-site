@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "67c8c1532f4009f8735fad9308dae59f1af33348a7c5a95f2b795e8276424874"
-translationRevision: "6dbcbcd8b26f8300de9c19cb3d2eb5884b6cdc60e8c69c8ba37a47ae2b07f8a9"
+sourceRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
+translationRevision: "3a95ac5a73643f1d0b3aaab31861208e8095870eca54930b53f31212003a6ba8"
 order: 170
 ---
 
@@ -16,7 +16,7 @@ order: 170
 
 ## Objetivo e pré-requisitos {#goal-and-prerequisites}
 
-Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
+Estas instruções se aplicam às versões de desktop com [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Versões anteriores podem manter o editor. Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
 
 ## Adicione um modelo {#add-a-template}
 
@@ -38,9 +38,11 @@ bun run test
 
 ## Resultado esperado e status {#expected-result-and-status}
 
-Atualize a fonte existente e confira um evento de teste no OBS. Não inclua credenciais na URL nem nas capturas.
+Mantenha privadas as URLs antigas com tokens. No gateway atual de mesma origem, preserve o ID e remova o token do fragmento. Atualize a fonte existente e confira um evento de teste no OBS. Não inclua credenciais na URL nem nas capturas.
 
 ## Recuperação {#recovery}
+
+Antes de migrar, prepare todos os manifestos e arquivos JavaScript e CSS fora do diretório ativo. Criar o diretório privado muda a origem de todos os IDs de uma vez. Arquivos ausentes retornam 404 mesmo se estiverem no pacote anterior.
 
 Se a saída estiver vazia, confira a porta e restaure os arquivos de uma cópia confiável com o mesmo ID. Sem uma cópia, preserve os arquivos e colete diagnósticos.
 

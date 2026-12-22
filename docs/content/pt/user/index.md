@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8380c9595b3d5df2420fb1f060652d5ea3699ebbc182910ad8b30edebb015077"
-translationRevision: "1be289b61c91fd2da092394931f822547eed70a4285ecf3f826dca601edb440d"
+sourceRevision: "68f9e740afa3d153e7e54bb74e8eb92611eb1e253b52cc0a73ee91802626cf21"
+translationRevision: "ecdb91ebb47710a53c3b37362d648b25520e0e668b328e29db83a3f4372edd88"
 order: 0
 ---
 
@@ -22,7 +22,7 @@ O TikTools conecta um desktop Windows ou Linux a uma LIVE do TikTok, exibe seus 
 2. [Conecte-se a uma LIVE](first-live.md), começando sem cookie do TikTok quando a sala permitir acesso de visitante.
 3. Use **Live feed** para inspecionar eventos. **Points** mantém os totais dos espectadores; **Analytics** mostra estatísticas. **Automations** conecta acionadores a ações configuradas.
 4. Instale integrações opcionais em **Plugins**. Os pacotes de plugins externos são distribuídos separadamente do aplicativo.
-5. Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
+5. Estas instruções se aplicam às versões de desktop com [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Versões anteriores podem manter o editor. Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
 
 ## Recursos disponíveis e experimentais {#available-and-experimental-features}
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8380c9595b3d5df2420fb1f060652d5ea3699ebbc182910ad8b30edebb015077"
-translationRevision: "654e41e4cfc74dc80d97166562fbb5f04af0b41cd133d529dfa5a210d153c2c2"
+sourceRevision: "68f9e740afa3d153e7e54bb74e8eb92611eb1e253b52cc0a73ee91802626cf21"
+translationRevision: "71e717996c86be701f82ca0a1479947a4e6d06d64cac55e1aaaa32040f906d51"
 order: 0
 ---
 
@@ -22,7 +22,7 @@ TikTools conecta un escritorio Windows o Linux a un TikTok LIVE, muestra sus eve
 2. [Conecta con un LIVE](first-live.md), empezando sin cookie de TikTok cuando la sala permita acceso de invitado.
 3. Usa **Live feed** para inspeccionar eventos. **Points** conserva totales por espectador; **Analytics** muestra estadísticas. **Automations** relaciona disparadores con acciones configuradas.
 4. Instala integraciones opcionales desde **Plugins**. Los paquetes externos se distribuyen por separado de la aplicación.
-5. Para OBS, instala el plugin opcional Event Gateway desde Plugins y actívalo. La app de escritorio no incluye un editor de widgets.
+5. Se aplica a las versiones de escritorio que incluyen [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Las anteriores pueden conservar el editor. Para OBS, instala el plugin opcional Event Gateway desde Plugins y actívalo. La app de escritorio no incluye un editor de widgets.
 
 ## Funciones disponibles y experimentales {#available-and-experimental-features}
 

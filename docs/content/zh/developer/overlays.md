@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "67c8c1532f4009f8735fad9308dae59f1af33348a7c5a95f2b795e8276424874"
-translationRevision: "b32d0264ad2681f40a4e2c1936d56d84d18d82213427b29fb7925a55db516384"
+sourceRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
+translationRevision: "2e9391ff61355ceeecdd35035648b45171213a6db1a96d519cf4466fc4bf988c"
 order: 170
 ---
 
@@ -16,7 +16,7 @@ order: 170
 
 ## 目标与前置条件 {#goal-and-prerequisites}
 
-如需使用 OBS，请从插件列表中安装并启用可选插件 Event Gateway。桌面应用不含内置组件编辑器。
+适用于包含 [#490](https://github.com/RemakeLive/TikTools-app/pull/490) 的桌面版本。旧版可能仍提供编辑器。 如需使用 OBS，请从插件列表中安装并启用可选插件 Event Gateway。桌面应用不含内置组件编辑器。
 
 ## 添加模板 {#add-a-template}
 
@@ -38,9 +38,11 @@ bun run test
 
 ## 预期结果与状态 {#expected-result-and-status}
 
-刷新现有浏览器源，在 OBS 中验证测试事件。网址和截图中请勿包含凭据。
+请勿公开含令牌的旧网址。对于当前同源网关，请保留文档 ID 并从网址片段中删除令牌。 刷新现有浏览器源，在 OBS 中验证测试事件。网址和截图中请勿包含凭据。
 
 ## 恢复方法 {#recovery}
+
+迁移前请在当前目录之外备齐全部清单、JavaScript 和 CSS 文件。创建私有文档目录会一次性切换全部 ID。即使旧包中仍有对应文件，缺失的文件也会返回 404。
 
 如显示空白，请检查端口并从可信备份中恢复相同 ID 的文件。如无备份，请保留原文件并收集诊断信息。
 

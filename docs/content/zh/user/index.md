@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8380c9595b3d5df2420fb1f060652d5ea3699ebbc182910ad8b30edebb015077"
-translationRevision: "9455ac57122a35773e01af594d335e20b6abbade111a50cbedf19883a7577aed"
+sourceRevision: "68f9e740afa3d153e7e54bb74e8eb92611eb1e253b52cc0a73ee91802626cf21"
+translationRevision: "73d4fcb966de1e04070c978b4839ddb91b6044e511212879b82030bb156e1121"
 order: 0
 ---
 
@@ -22,7 +22,7 @@ TikTools 可将 Windows 或 Linux 桌面连接到 TikTok LIVE，显示直播事�
 2. [连接直播](first-live.md)。如果直播间允许访客访问，先尝试不提供 TikTok Cookie。
 3. 使用 **实时动态** 查看事件。**积分** 记录观众总积分，**数据分析** 显示统计数据，**自动化** 将触发条件与已配置的操作关联起来。
 4. 在 **插件** 中安装可选集成。外部插件包与应用程序分别分发。
-5. 如需使用 OBS，请从插件列表中安装并启用可选插件 Event Gateway。桌面应用不含内置组件编辑器。
+5. 适用于包含 [#490](https://github.com/RemakeLive/TikTools-app/pull/490) 的桌面版本。旧版可能仍提供编辑器。 如需使用 OBS，请从插件列表中安装并启用可选插件 Event Gateway。桌面应用不含内置组件编辑器。
 
 ## 可用功能与实验性功能 {#available-and-experimental-features}
 

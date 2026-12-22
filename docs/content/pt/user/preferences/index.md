@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1b80a8cd390cdf82cef126951a2c0af285b597b5b9c0ee329c4b646e558d6fab"
-translationRevision: "32146c6f3d3fefda705e9148af437e839f582b77f86c19e00e1f514f64a6d546"
+sourceRevision: "145f3631c7362a8fd551316efb186b062bb2dc6309b4873863c37be5581dbb06"
+translationRevision: "5d03af1f2d9065d013ec5d0559a32efc326c2638ee734aeb71f4f27323b96f95"
 order: 10
 ---
 
@@ -24,7 +24,7 @@ Defina o idioma do aplicativo, encontre a área de configuração correta e use 
 2. Revise os controles do atualizador em General: canal, verificações automáticas, notificações e verificação manual quando compatível. Verificações automáticas são opcionais. A disponibilidade de atualizações assinadas depende da configuração de assinatura publicada da compilação.
 3. Use **Account** para identidade do Cloud e seus diagnósticos. Use **Collaboration** para configurar o acesso do proprietário e **Teams** quando o host expuser essa capacidade.
 4. Abra **Plugins** para preferências gerais de plugins e os painéis Settings/Connection de cada plugin. As credenciais de serviço de um plugin não pertencem às configurações de General.
-5. Use **Automações → Variáveis** para valores compartilhados e **Pontos** para as regras de pontuação. Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
+5. Estas instruções se aplicam às versões de desktop com [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Versões anteriores podem manter o editor. Use **Automações → Variáveis** para valores compartilhados e **Pontos** para as regras de pontuação. Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
 
 A instalação automática é experimental e está desativada pelos controles de compilação do fluxo de lançamento atual. Uma preferência visível de verificação automática não promete instalação automática. Use o [processo de atualização](../updates.md) documentado e faça um [backup](backups.md) antes de mudar de versão.
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "67c8c1532f4009f8735fad9308dae59f1af33348a7c5a95f2b795e8276424874"
-translationRevision: "be9705fb6b9e5baa7c75b363dc6e3d9caf7796e4a1a1bf2d501b9630628565e8"
+sourceRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
+translationRevision: "a0eda2e4c6cf1bb49322d29938c92bba762820f29eca540a86803f223c0ceb0c"
 order: 170
 ---
 
@@ -16,7 +16,7 @@ order: 170
 
 ## Objectif et prérequis {#goal-and-prerequisites}
 
-Pour OBS, installez le plugin facultatif Event Gateway depuis Plugins et activez-le. L’application de bureau ne comporte pas d’éditeur de widgets.
+Ces instructions concernent les versions de bureau intégrant [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Les versions antérieures peuvent conserver l’éditeur. Pour OBS, installez le plugin facultatif Event Gateway depuis Plugins et activez-le. L’application de bureau ne comporte pas d’éditeur de widgets.
 
 ## Ajouter un modèle {#add-a-template}
 
@@ -38,9 +38,11 @@ bun run test
 
 ## Résultat attendu et état {#expected-result-and-status}
 
-Actualisez la source existante et vérifiez un événement de test dans OBS. Évitez toute donnée d’authentification dans l’URL et les captures.
+Gardez les anciennes URL contenant des jetons confidentielles. Pour la passerelle actuelle de même origine, conservez l’identifiant et retirez le jeton du fragment. Actualisez la source existante et vérifiez un événement de test dans OBS. Évitez toute donnée d’authentification dans l’URL et les captures.
 
 ## Récupération {#recovery}
+
+Avant la migration, préparez tous les manifestes et fichiers JavaScript et CSS hors du répertoire actif. La création du répertoire privé bascule tous les identifiants à la fois. Tout fichier absent renvoie une erreur 404 même s’il reste dans l’ancien paquet.
 
 Si la source reste vide, vérifiez le port et restaurez les fichiers depuis une sauvegarde fiable avec le même identifiant. Sinon, conservez les fichiers et recueillez les diagnostics.
 
