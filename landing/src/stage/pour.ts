@@ -1,0 +1,78 @@
+import { giftPose, giftShape } from './gifts.ts';
+import { TAU, add, chain, mixVec, random, slerp, times, turn, vec, type Quat, type Vec3 } from './math.ts';
+import { Body, World } from './physics.ts';
+import type { Instance } from './renderer.ts';
+
+export interface Pour {
+  batches: number[];
+  at(time: number): Instance[];
+}
+
+interface Frame { position: Vec3; rotation: Quat }
+
+const STEP = 1 / 60;
+const BATCH = 4;
+const BATCHES = 3;
+const EVERY = 11;
+const COIN = .86 / 1.7;
+const tray = { z: 50, floor: 14, radius: 38.5 };
+const mouth = { front: 52.5, sill: 28.5, lintel: 47.5 };
+const slope = .62;
+const down = vec(0, -Math.sin(slope), Math.cos(slope));
+const up = vec(0, Math.cos(slope), Math.sin(slope));
+
+export function pourCoins(): Pour {
+  const next = random(23);
+  const world = new World();
+  world.gravity = 900;
+  world.floor = tray.floor;
+  world.depth = 1000;
+  world.walls = [
+    (_x, y, z) => {
+      const over = (y - mouth.sill) * up.y + (z - mouth.front) * up.z;
+      return over > z - mouth.front ? { away: up, gap: over } : { away: vec(0, 0, 1), gap: z - mouth.front };
+    },
+    (_x, y, z) => {
+      const under = (mouth.lintel - y) * up.y - (z - mouth.front) * up.z;
+      return under > z - mouth.front ? { away: times(up, -1), gap: under } : { away: vec(0, 0, 1), gap: z - mouth.front };
+    },
+    (x, _y, z) => {
+      const ahead = Math.max(z - tray.z, 0);
+      const r = Math.hypot(x, ahead) || 1;
+      return { away: vec(-x / r, 0, -ahead / r), gap: tray.radius - r };
+    },
+  ];
+  const tracks: Array<{ from: number; frames: Frame[] }> = [];
+  const batches: number[] = [];
+  let step = 0;
+  for (let batch = 0; batch < BATCHES; batch++) {
+    const start = step;
+    while (step - start < BATCH * EVERY || !world.asleep) {
+      const count = (step - start) / EVERY;
+      if (Number.isInteger(count) && count < BATCH) {
+        const body = new Body(giftShape('coin', COIN), add(vec((next() - .5) * 38, 38, mouth.front), times(down, -52)));
+        body.rotation = chain(turn(vec(1, 0, 0), slope), turn(vec(0, 1, 0), next() * TAU));
+        Object.assign(body.velocity, add(times(down, 150 + next() * 50), vec((next() - .5) * 60)));
+        Object.assign(body.spin, vec(0, (next() - .5) * 8, (next() - .5) * 4));
+        world.bodies.push(body);
+        world.wake();
+        tracks.push({ from: step, frames: [] });
+      }
+      world.step(STEP);
+      world.bodies.forEach(({ position, rotation }, i) => tracks[i]!.frames.push({ position: { ...position }, rotation }));
+      step++;
+    }
+    batches.push(step * STEP);
+  }
+  return {
+    batches,
+    at: (time) => tracks.flatMap(({ from, frames }) => {
+      const t = time / STEP - from;
+      if (t < 0) return [];
+      const a = frames[Math.min(Math.floor(t), frames.length - 1)]!;
+      const b = frames[Math.min(Math.floor(t) + 1, frames.length - 1)]!;
+      const k = t % 1;
+      return [{ at: giftPose('coin', mixVec(a.position, b.position, k), slerp(a.rotation, b.rotation, k), COIN) }];
+    }),
+  };
+}

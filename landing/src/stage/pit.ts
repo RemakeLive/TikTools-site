@@ -1,0 +1,280 @@
+import { clamp, damp, random, rotate, times, vec, type Vec3 } from './math.ts';
+import { giftKinds, giftPose, giftShape, type GiftKind } from './gifts.ts';
+import { hex, studioLight } from './look.ts';
+import type { ModelPack } from './models.ts';
+import { dark } from './motion.ts';
+import { Body, World, tumble, type Box } from './physics.ts';
+import type { Camera, Draw, Shot } from './renderer.ts';
+import type { Progress, Scene, Size } from './studio.ts';
+
+interface Gift {
+  kind: GiftKind;
+  size: number;
+  body: Body;
+  age: number;
+  leaving: number;
+  scale: number;
+}
+
+export interface PitLayout {
+  boxes: Box[];
+  floor: number;
+  size: number;
+  closed?: boolean;
+}
+
+const DISTANCE = 2600;
+const STEP = 1 / 60;
+const EXIT = .28;
+const TOPPLE = 16;
+const PASSAGE = 96;
+
+function topple(kind: GiftKind, { rotation, spin }: Body, dt: number): void {
+  if (kind !== 'coin' && kind !== 'rose') return;
+  const axis = rotate(rotation, vec(0, 1, 0));
+  const lean = Math.hypot(axis.x, axis.z) || 1;
+  const push = (kind === 'coin' ? -Math.sign(axis.y || 1) : axis.y / lean) * TOPPLE * dt;
+  spin.x += axis.z * push;
+  spin.z -= axis.x * push;
+}
+
+/** Looks straight at the page from far away, so one unit at depth zero covers one CSS pixel. */
+export function pageCamera({ width, height }: Size): Camera {
+  const target = vec(width / 2, height / 2);
+  return {
+    target, eye: vec(target.x, target.y, DISTANCE), fov: 2 * Math.atan(height / 2 / DISTANCE), near: DISTANCE - 420, far: DISTANCE + 420,
+  };
+}
+
+export class Pit implements Scene {
+  private readonly world = new World();
+  private readonly next: () => number;
+  private gifts: Gift[] = [];
+  private size: Size = { width: 0, height: 0 };
+  private layout: PitLayout = { boxes: [], floor: 0, size: 1 };
+  private held: { gift: Gift; x: number; y: number } | undefined;
+  private rest = 0;
+
+  constructor(private readonly pack: ModelPack, private readonly options: { limit: number; floorColor: () => Vec3; seed?: number }) {
+    this.next = random(options.seed ?? 7);
+    this.world.gravity = 2700;
+  }
+
+  get count(): number {
+    return this.gifts.filter((gift) => !gift.leaving).length;
+  }
+
+  arrange(size: Size, given: PitLayout): void {
+    const passable = ({ left, right }: Box): boolean => !given.closed || Math.max(left, size.width - right) > PASSAGE * given.size;
+    const layout = { ...given, boxes: given.boxes.filter(passable) };
+    this.size = size;
+    this.layout = layout;
+    const { world } = this;
+    world.boxes = layout.boxes;
+    world.floor = layout.floor;
+    world.depth = 50 * layout.size;
+    const overhang = layout.closed ? 0 : 46 * layout.size;
+    world.left = -overhang;
+    world.right = size.width + overhang;
+    world.wake();
+  }
+
+  rain(kinds: GiftKind[], spread: number): void {
+    const { width, height } = this.size;
+    const high = this.layout.boxes.filter(({ top }) => top > height / 2);
+    const from = Math.min(width / 2, ...high.map(({ left }) => left));
+    const to = Math.max(width / 2, ...high.map(({ right }) => right));
+    kinds.forEach((kind, i) => {
+      let x = ((i * .618034 + this.next() * .08) % 1) * width;
+      if (i % 3 && x > from && x < to) {
+        const aside = 2 * (x - from) / (to - from) - 1;
+        x = aside < 0 ? from * -aside : to + (width - to) * aside;
+      }
+      const at = vec(x, height + (90 + this.next() * 160) * this.layout.size, (this.next() - .5) * 40);
+      this.add(kind, at, vec((this.next() - .5) * 160, -this.next() * 300), (i / kinds.length) * spread);
+    });
+  }
+
+  burst(kind: GiftKind, count: number, from: { x: number; y: number }): void {
+    for (let i = 0; i < count; i++) {
+      const side = i % 2 ? 1 : -1;
+      const fan = (.25 + .75 * this.next()) * side;
+      const velocity = vec(fan * this.size.width * .62, 760 + this.next() * 420, (this.next() - .5) * 90);
+      this.add(kind, vec(from.x + side * this.next() * 60, from.y, (this.next() - .5) * 30), velocity, i * .05);
+    }
+  }
+
+  keep(kind: GiftKind, count: number, spread = .5): void {
+    const present = this.gifts.filter((gift) => !gift.leaving);
+    for (const gift of present) if (gift.kind !== kind) gift.leaving = STEP;
+    const same = present.filter((gift) => gift.kind === kind);
+    for (const gift of same.slice(count)) gift.leaving = STEP;
+    const missing = Math.max(0, count - same.length);
+    if (missing) this.rain(Array.from({ length: missing }, () => kind), Math.min(spread, missing * .06));
+    this.world.wake();
+  }
+
+  shake(): void {
+    for (const { body, age } of this.gifts) {
+      if (age < 0) continue;
+      body.velocity.y += 420 + this.next() * 420;
+      body.velocity.x += (this.next() - .5) * 260;
+      body.spin.z += (this.next() - .5) * 9;
+      body.spin.x += (this.next() - .5) * 9;
+    }
+    this.world.wake();
+  }
+
+  stir(x: number, y: number, dx: number, dy: number): boolean {
+    const reach = 78 * this.layout.size;
+    const pace = Math.hypot(dx, dy);
+    if (pace < 1) return false;
+    let touched = false;
+    for (const { body, age } of this.gifts) {
+      if (age < 0 || body.held) continue;
+      const gap = Math.hypot(body.position.x - x, body.position.y - y);
+      if (gap > reach) continue;
+      const force = (1 - gap / reach) * Math.min(18, 1300 / Math.max(pace, 40));
+      body.velocity.x += dx * force;
+      body.velocity.y += dy * force + pace * force * .35;
+      body.spin.z -= dx * force * .02;
+      body.spin.x += dy * force * .02;
+      touched = true;
+    }
+    if (touched) this.world.wake();
+    return touched;
+  }
+
+  grab(x: number, y: number): boolean {
+    const gift = this.at(x, y);
+    if (!gift) return false;
+    gift.body.held = true;
+    this.held = { gift, x, y };
+    this.world.wake();
+    return true;
+  }
+
+  drag(x: number, y: number): void {
+    if (!this.held) return;
+    this.held.x = x;
+    this.held.y = y;
+  }
+
+  release(): void {
+    if (this.held) this.held.gift.body.held = false;
+    this.held = undefined;
+    this.world.wake();
+  }
+
+  pop(x: number, y: number): boolean {
+    const gift = this.at(x, y);
+    if (!gift) return false;
+    const { velocity, spin } = gift.body;
+    velocity.x += (this.next() - .5) * 420;
+    velocity.y += 900 + this.next() * 300;
+    spin.x += (this.next() - .5) * 16;
+    spin.z += (this.next() - .5) * 16;
+    this.world.wake();
+    return true;
+  }
+
+  covers(x: number, y: number): boolean {
+    return this.at(x, y) !== undefined;
+  }
+
+  resize(size: Size): void {
+    this.size = size;
+  }
+
+  update(dt: number, calm: boolean): Progress {
+    if (calm) {
+      for (let i = 0; i < 10 && !this.settled; i++) this.advance(STEP, true);
+      return this.settled ? 'rest' : 'work';
+    }
+    this.rest = Math.min(this.rest + dt, STEP * 3);
+    while (this.rest >= STEP) {
+      this.advance(STEP, false);
+      this.rest -= STEP;
+    }
+    return this.settled ? 'rest' : 'move';
+  }
+
+  private get settled(): boolean {
+    return this.world.asleep && this.gifts.every((gift) => gift.age >= 0 && !gift.leaving && gift.scale > .995);
+  }
+
+  private at(x: number, y: number): Gift | undefined {
+    return this.gifts
+      .filter(({ age, body }) => age >= 0 && body.spots.some((s) => Math.hypot(body.position.x + s.x - x, body.position.y + s.y - y) < s.r))
+      .sort((a, b) => b.body.position.z - a.body.position.z)[0];
+  }
+
+  private add(kind: GiftKind, position: Vec3, velocity: Vec3, wait: number): void {
+    const size = this.layout.size * (.92 + this.next() * .16);
+    const body = new Body(giftShape(kind, size), position);
+    body.rotation = tumble(this.next);
+    Object.assign(body.velocity, velocity);
+    Object.assign(body.spin, vec((this.next() - .5) * 9, (this.next() - .5) * 9, (this.next() - .5) * 9));
+    this.gifts.push({ kind, size, body, age: -wait, leaving: 0, scale: 0 });
+    const extra = this.count - this.options.limit;
+    for (const gift of this.gifts.filter(({ leaving }) => !leaving).slice(0, Math.max(0, extra))) gift.leaving = STEP;
+    this.world.wake();
+  }
+
+  private advance(dt: number, calm: boolean): void {
+    const { world, held } = this;
+    for (const gift of this.gifts) {
+      const waited = gift.age < 0;
+      gift.age += dt;
+      if (waited && gift.age >= 0) {
+        world.bodies.push(gift.body);
+        world.wake();
+      }
+      if (gift.age >= 0) gift.scale = calm ? 1 : damp(gift.scale, 1, 22, dt);
+      if (gift.leaving) gift.leaving += dt;
+    }
+    const gone = this.gifts.filter(({ leaving }) => leaving > (calm ? 0 : EXIT));
+    if (gone.length) {
+      this.gifts = this.gifts.filter((gift) => !gone.includes(gift));
+      for (const { body } of gone) {
+        const at = world.bodies.indexOf(body);
+        if (at >= 0) world.bodies.splice(at, 1);
+      }
+      world.wake();
+    }
+    if (held) {
+      const { velocity, position, spin } = held.gift.body;
+      velocity.x = clamp((held.x - position.x) * 16, -2600, 2600);
+      velocity.y = clamp((held.y - position.y) * 16, -2600, 2600);
+      velocity.z = -position.z * 6;
+      Object.assign(spin, times(spin, .9));
+    }
+    for (const { kind, body } of this.gifts) topple(kind, body, dt);
+    if (world.bodies.length) world.step(dt);
+  }
+
+  shoot({ width, height }: Size): { shot: Shot; draws: Draw[] } {
+    const { pack } = this;
+    const { floor, size } = this.layout;
+    const middle = vec(width / 2, height / 2);
+    const bounce = this.options.floorColor();
+    const draws = giftKinds.map((kind): Draw => ({
+      pack,
+      mesh: pack.meshes.get(kind)!,
+      instances: this.gifts.filter((gift) => gift.kind === kind && gift.age >= 0).map(({ body, size: own, leaving, scale }) => ({
+        at: giftPose(kind, body.position, body.rotation, own * scale * (1 - clamp(leaving / EXIT))),
+      })),
+    }));
+    return {
+      draws,
+      shot: {
+        camera: pageCamera({ width, height }),
+        light: studioLight(bounce, dark.value, { softness: 9 * size }),
+        ground: {
+          y: floor, center: middle, radius: width * .75, color: hex('#5a1024'), strength: dark.value ? .6 : .42, depth: 105,
+        },
+        focus: { center: middle, radius: Math.max(width, height) * .54 + 60 },
+      },
+    };
+  }
+}
