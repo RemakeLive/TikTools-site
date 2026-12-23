@@ -1,0 +1,148 @@
+import { expect, test, type Page } from '@playwright/test';
+import { docLocales, trackPageErrors, viewport } from './support/index.ts';
+import { cartridgeIds, sectionsContent } from '../../landing/src/sections-content.ts';
+import { storyContent } from '../../landing/src/story-content.ts';
+
+/** Six stops of the story and the bench at its end. */
+const STORY_STEPS = 7;
+/** Painted pixels below this share mean that a scene came out empty. */
+const MIN_PAINTED_SHARE = .02;
+/** Shader compilation without a graphics card. */
+const SOFTWARE_RENDER_TIMEOUT = 20_000;
+
+const copy = storyContent.es;
+
+/** The landing keeps its pictures on a software renderer, which is all a test browser has. */
+async function pretendGraphicsCard(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const { getParameter } = WebGL2RenderingContext.prototype;
+    WebGL2RenderingContext.prototype.getParameter = function (name) {
+      const value = getParameter.call(this, name);
+      return typeof value === 'string' ? 'Graphics card' : value;
+    };
+  });
+}
+
+function trackModels(page: Page): string[] {
+  const models: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.endsWith('.bin')) models.push(request.url());
+  });
+  return models;
+}
+
+const paintedShare = (page: Page, canvas: string): Promise<number> =>
+  page.locator(canvas).evaluate((node) => {
+    if (!(node instanceof HTMLCanvasElement) || node.width < 2) return 0;
+    const pixels = node.getContext('2d')?.getImageData(0, 0, node.width, node.height).data ?? [];
+    let painted = 0;
+    for (let i = 3; i < pixels.length; i += 4) if (pixels[i]! > 200) painted++;
+    return painted / (node.width * node.height);
+  });
+
+test('without a graphics card every toy is a picture and no model is downloaded', async ({ page }) => {
+  const errors = trackPageErrors(page);
+  const models = trackModels(page);
+  await page.goto('landing/es/');
+  await expect(page.locator('.landing-hero .heap')).toBeVisible();
+  const stills = page.locator('.story-still');
+  await expect(stills).toHaveCount(STORY_STEPS);
+  const pictures = [...await stills.all(), ...await page.getByRole('tab').locator('img').all(), page.locator('.landing-cta .heap')];
+  for (const picture of pictures) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect.poll(() => picture.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0);
+  }
+  await expect(page.locator('.flat-stacks i')).toHaveCount(10);
+  await expect(page.locator('.gift-pit.loose img')).toHaveCount(5);
+  await expect(page.locator('main canvas')).toHaveCount(1);
+  expect(models).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('with a graphics card the gifts, coins and cartridges are drawn in 3D', async ({ page }) => {
+  test.slow();
+  const errors = trackPageErrors(page);
+  await pretendGraphicsCard(page);
+  await page.setViewportSize({ width: 760, height: 600 });
+  await page.goto('landing/es/');
+  for (const scene of ['.landing-hero > .gift-pit', '.points-sample canvas', '.shelf canvas']) {
+    await page.locator(scene).scrollIntoViewIfNeeded();
+    await expect.poll(() => paintedShare(page, scene), { message: `${scene} must not stay empty`, timeout: SOFTWARE_RENDER_TIMEOUT })
+      .toBeGreaterThan(MIN_PAINTED_SHARE);
+  }
+  await expect(page.locator('.heap, .flat-stacks')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('a rule built on the bench runs its actions and then rests', async ({ page }) => {
+  await page.goto('landing/es/');
+  const bench = page.locator('.bench');
+  const status = bench.locator('output');
+  const { bench: words } = copy;
+  await expect(status).toHaveText(words.status.ready);
+  await bench.getByText(words.events.comment, { exact: true }).click();
+  await bench.getByRole('switch', { name: words.actions.screen }).uncheck();
+  await bench.getByRole('button', { name: words.throw.comment, exact: true }).click();
+  await expect(status).toContainText(words.arrived.comment.replace('{name}', 'Luna'));
+  await expect(status).toContainText(words.results.coins.replace('{points}', '10'));
+  await expect(status).not.toContainText(words.results.screen);
+  await bench.getByRole('button', { name: words.throw.comment, exact: true }).click();
+  await expect(status).toHaveText(new RegExp(words.status.resting.replace('{seconds}', '[1-3]')));
+  await expect(status).toHaveText(words.status.ready);
+});
+
+test('a bench rule without actions says so instead of pretending to work', async ({ page }) => {
+  await page.goto('landing/es/');
+  const bench = page.locator('.bench');
+  for (const action of await bench.getByRole('switch').all()) await action.uncheck();
+  await bench.getByRole('button', { name: copy.bench.throw.gift, exact: true }).click();
+  await expect(bench.locator('output')).toHaveText(copy.bench.status.idle);
+});
+
+test('plugin cartridges are tabs for the keyboard', async ({ page }) => {
+  await page.goto('landing/en/');
+  const { cartridges } = sectionsContent.en.plugins;
+  const tabs = page.locator('.shelf').getByRole('tab');
+  const details = page.getByRole('tabpanel');
+  await expect(tabs).toHaveCount(cartridgeIds.length);
+  await tabs.first().focus();
+  for (const [key, id] of [['ArrowRight', 'minecraft'], ['End', 'own'], ['ArrowRight', 'hotkeys'], ['ArrowLeft', 'own'], ['Home', 'hotkeys']] as const) {
+    await page.keyboard.press(key);
+    const tab = page.locator(`#cartridge-${id}`);
+    await expect(tab).toBeFocused();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    await expect(details).toContainText(cartridges[id].does);
+  }
+  await expect(page.locator('.shelf [role="tab"][tabindex="0"]')).toHaveCount(1);
+});
+
+test('answers open one by one and stay open', async ({ page }) => {
+  await page.goto('landing/es/');
+  const [first, second] = sectionsContent.es.questions;
+  for (const { question, answer } of [first!, second!]) {
+    await expect(page.getByText(answer)).toBeHidden();
+    await page.getByText(question).click();
+    await expect(page.getByText(answer)).toBeVisible();
+  }
+  await expect(page.getByText(first!.answer)).toBeVisible();
+});
+
+for (const locale of docLocales) {
+  test(`${locale}: every guide linked from the landing exists and the page fits a small phone`, async ({ page }) => {
+    await page.setViewportSize({ ...viewport.mobile, width: 320 });
+    await page.goto(`landing/${locale}/`);
+    await expect(page.locator('.story-step')).toHaveCount(STORY_STEPS);
+    const origin = new URL(page.url()).origin;
+    const links = await page.locator('main a').evaluateAll((nodes) => nodes.map((node) => (node as HTMLAnchorElement).href));
+    const guides = [...new Set(links.filter((link) => link.startsWith(origin) && !link.includes('#')))];
+    expect(guides.length).toBeGreaterThan(10);
+    for (const guide of guides) {
+      const response = await page.request.get(guide);
+      expect(response.status(), guide).toBe(200);
+    }
+    const wide = await page.evaluate(() => [...document.querySelectorAll('main *')]
+      .filter((node) => node.getBoundingClientRect().right > innerWidth + 1 && !node.closest('[aria-hidden="true"], .heap'))
+      .map((node) => node.className || node.tagName));
+    expect(wide).toEqual([]);
+  });
+}

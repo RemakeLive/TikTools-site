@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   demoTestId, demoUrl, docLocales, eventCountText, expectFirstChatMessage, FIRST_CHAT_MESSAGE, frameTestId, guideLink,
-  guideTargetSelector, panelFrameFor, qaArtifacts, qaScreenshot, retiredLandingSelectors, selector, stageFrame, stageTestId,
+  guideTargetSelector, openStage, panelFrameFor, qaArtifacts, qaScreenshot, retiredLandingSelectors, selector, stageTestId,
   trackOutbound, trackPageErrors, viewport,
 } from './support/index.ts';
 import { defined } from '../shared/index.ts';
@@ -122,7 +122,7 @@ for (const locale of docLocales) {
       await expect(page.locator(retired)).toHaveCount(0);
     }
     await expect(page.locator('iframe')).toHaveCount(1);
-    const frame = stageFrame(page);
+    const frame = await openStage(page);
     await expectFirstChatMessage(frame);
     await expect(page.locator(selector.stageStep)).toHaveCount(showcaseSteps.length);
     // Events arrive by themselves; the first gift carries the same-origin Rose image.

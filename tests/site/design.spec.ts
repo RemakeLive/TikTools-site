@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
-  demoTestId, demoUrl, docLocales, expectFirstChatMessage, frameTestId, guideLink, qaArtifacts, qaScreenshot,
+  demoTestId, demoUrl, docLocales, expectFirstChatMessage, frameTestId, guideLink, openStage, qaArtifacts, qaScreenshot,
   retiredLandingSelectors, selector, stageFrame, stageTestId, trackPageErrors, viewport,
 } from './support/index.ts';
 import { defined } from '../shared/index.ts';
@@ -165,7 +165,7 @@ test('waves respond to pause, alert changes, visibility and reduced motion on mo
 
 test('the embedded demo follows the landing theme without reloading', async ({ page }) => {
   await page.goto('landing/');
-  const frame = stageFrame(page);
+  const frame = await openStage(page);
   await expect(frame.locator(selector.appLayout)).toBeVisible();
   const src = await page.locator(selector.stageFrame).getAttribute('src');
   await page.getByRole('button', { name: docCopy.en.darkTitle, exact: true }).click();
@@ -178,8 +178,9 @@ test('the embedded demo follows the landing theme without reloading', async ({ p
 
 test('the embedded demo hands vertical scroll back to the landing page', async ({ page }) => {
   await page.goto('landing/es/');
-  const frame = stageFrame(page);
+  const frame = await openStage(page);
   await expect(frame.locator(selector.appLayout)).toBeVisible();
+  const start = await page.evaluate(() => window.scrollY);
   const box = await page.locator(selector.stageFrame).boundingBox();
   const bounds = defined(box, 'the stage frame bounding box');
   // Aim at the visible top of the frame: its scaled canvas is taller than the viewport.
@@ -187,7 +188,7 @@ test('the embedded demo hands vertical scroll back to the landing page', async (
   // Chromium hands the delta to the article once the frame has nothing left to scroll.
   await page.mouse.wheel(0, 400);
   await page.mouse.wheel(0, 400);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(start);
 });
 
 // One generated test per route so locales parallelize and name failures.
@@ -209,7 +210,7 @@ for (const route of ['', 'landing/', ...docLocales.map((locale) => `landing/${lo
         await expect(page.locator(retired)).toHaveCount(0);
       }
       await expect(page.locator('iframe')).toHaveCount(1);
-      await expectFirstChatMessage(stageFrame(page));
+      await expectFirstChatMessage(await openStage(page));
     }
     await page.setViewportSize({ ...viewport.mobile, width: 360 });
     expect(await title.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeLessThanOrEqual(MAX_MOBILE_HERO_FONT_PX);
@@ -234,7 +235,7 @@ test('product landing pages honor dark mode', async ({ page }) => {
   await expect(page.locator('html')).toHaveClass(/dark/);
   await qaScreenshot(page, 'tiktools-docs-design-root-dark.png', { fullPage: true });
   await page.goto('landing/es/');
-  await expectFirstChatMessage(stageFrame(page));
+  await expectFirstChatMessage(await openStage(page));
   await qaScreenshot(page, 'tiktools-docs-design-es-dark.png', { fullPage: true });
 });
 

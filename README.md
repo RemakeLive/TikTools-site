@@ -16,6 +16,15 @@ contracts), pinned under `docs/contracts/`.
   design and copy in `landing/src/content.ts`) published at `/` and
   `/landing/`. It embeds the interactive demo showcase and links into
   the docs; it shares no page structure with the docs home.
+  The gift machine story and the other sections keep their copy in
+  `story-content.ts` and `sections-content.ts`.
+- `landing/src/stage/` — the 3D toys of the landing: a small WebGL 2
+  renderer, the physics of the gifts and one module per scene, loaded
+  when the first scene gets near the window. Without a graphics card or
+  with data saver on, every scene stays a picture from
+  `landing/src/pictures/`, rendered from the same models.
+  `stage/models/*.bin` are compressed meshes of original models made for
+  this site; `stage/models.ts` reads them.
 - `docs/content/` — articles in six locales (source of truth: `en`),
   including the docs home (`DocsHome`, without the demo showcase, which
   lives on the landing now). Docs serve the language picker at `/docs/` and every
