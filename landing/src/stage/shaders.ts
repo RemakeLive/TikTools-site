@@ -73,6 +73,7 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
   flat in int v_material;
   uniform sampler2DShadow u_shadowMap;
   uniform sampler2D u_picture;
+  uniform bool u_hasPicture;
   uniform vec4 u_pictureArea;
   uniform vec3 u_eye;
   uniform vec3 u_key;
@@ -145,8 +146,29 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
     float key = lit(v_shadow, u_softness);
     vec2 picture = clamp(v_picture, 0., 1.);
     vec3 base = v_base;
-    vec4 ink = texture(u_picture, u_pictureArea.xy + picture * u_pictureArea.zw);
+    // The picture flag is uniform across the draw, so implicit texture
+    // derivatives remain valid. The untextured draw uses the old blank value.
+    vec4 ink = u_hasPicture ? texture(u_picture, u_pictureArea.xy + picture * u_pictureArea.zw) : vec4(0.);
     if (v_material == 7) base = mix(base, pow(ink.rgb, vec3(2.2)), ink.a);
+
+    // Glass and the television overwrite the entire shaded color. Evaluate
+    // only the glossy term they actually use, with the same material/shadow.
+    if (v_material == 5 || v_material == 6) {
+      vec3 glossy = studio(mirrored, .06, key);
+      vec3 color;
+      float cover = 1.;
+      if (v_material == 5) {
+        color = glossy * (.05 + .95 * edge) + vec3(.05 * edge);
+        cover = clamp(.05 + .5 * edge + max(color.r, max(color.g, color.b)) * .55, 0., 1.);
+      } else {
+        vec2 centered = picture * 2. - 1.;
+        vec3 glass = pow(ink.rgb, vec3(2.2)) * (.82 + .18 * cos(picture.y * 6.2831853 * 58.));
+        glass *= (1. - smoothstep(.55, 1.5, length(centered * centered)));
+        color = glass * (.012 + v_glow) + glossy * (.05 + .95 * edge) * .8;
+      }
+      o_color = vec4(develop(color) * cover, cover);
+      return;
+    }
 
     float sheen = clamp(pow(facing + v_open, exp2(-16. * surface.x - 1.)) - 1. + v_open, 0., 1.);
     float toKey = dot(normal, u_key);
@@ -171,18 +193,24 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
     float coat = (.04 + .96 * edge) * surface.z;
     color = color * (1. - coat * .7) + glossy * coat * sheen;
     color += base * v_glow;
-    float cover = 1.;
+    o_color = vec4(develop(color), 1.);
+  }
+`;
 
-    if (v_material == 5) {
-      color = glossy * (.05 + .95 * edge) + vec3(.05 * edge);
-      cover = clamp(.05 + .5 * edge + max(color.r, max(color.g, color.b)) * .55, 0., 1.);
-    } else if (v_material == 6) {
-      vec2 centered = picture * 2. - 1.;
-      vec3 glass = pow(ink.rgb, vec3(2.2)) * (.82 + .18 * cos(picture.y * 6.2831853 * 58.));
-      glass *= (1. - smoothstep(.55, 1.5, length(centered * centered)));
-      color = glass * (.012 + v_glow) + glossy * (.05 + .95 * edge) * .8;
-    }
-    o_color = vec4(develop(color) * cover, cover);
+// The shadow pass only needs world-space position; no varying, normal,
+// color, picture, or material computations are needed by depthFragment.
+export const depthVertex = /* glsl */`#version 300 es
+  layout(location = 0) in vec3 a_position;
+  layout(location = 4) in vec4 i_x;
+  layout(location = 5) in vec4 i_y;
+  layout(location = 6) in vec4 i_z;
+  uniform mat4 u_viewProjection;
+  uniform vec3 u_min;
+  uniform vec3 u_size;
+  void main() {
+    vec4 local = vec4(a_position * u_size + u_min, 1.);
+    vec3 world = vec3(dot(i_x, local), dot(i_y, local), dot(i_z, local));
+    gl_Position = u_viewProjection * vec4(world, 1.);
   }
 `;
 

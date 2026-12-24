@@ -35,8 +35,8 @@ const points = ref(0);
 const outcome = ref<'ready' | 'ran' | 'idle' | 'resting' | 'busy'>('ready');
 const completed = ref<{ event: AlertKind; name: string; actions: Outcome; points: number }>();
 let alertFor: ((event: AlertKind) => () => void) | undefined;
-const loud = ref(false);
-const enablingSound = ref(false);
+const loud = sound.soundEnabled;
+const enablingSound = sound.soundEnabling;
 const status = computed(() => {
   const { status: copy, results } = props.content.bench;
   if (outcome.value === 'resting') return copy.resting.replace('{seconds}', String(rest.value));
@@ -107,6 +107,8 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   if (signal.aborted) return;
   toy.onNight = (value) => { night.value = Math.round(value * 100) / 100; };
   toy.onRing = () => playEffect(sound.ring);
+  toy.onGears = () => playEffect(sound.gears);
+  toy.onScreen = () => playEffect(sound.television);
   toy.onPour = () => playEffect(sound.clink);
   toy.onSwallow = () => playEffect(sound.gulp);
   machine = toy;
@@ -115,31 +117,62 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
     machine = undefined;
     stage = undefined;
     repaint = undefined;
-    sound.stop();
     alertFor = undefined;
   }, { once: true });
   wind();
+  measureStory();
   follow();
   toy.jump();
 }, '120% 0%');
 const flat = computed(() => unavailable.value || reduced.value);
 
-function follow(): void {
-  const steps = [...section.value!.querySelectorAll<HTMLElement>('.story-step')];
-  const covered = innerWidth < 900 && !flat.value ? canvas.value?.clientHeight ?? 0 : 0;
-  const middle = (covered + innerHeight) / 2;
-  const centers = steps.map((step) => {
+let followFrame = 0;
+let centers: number[] = [];
+let measuredSteps: HTMLElement[] = [];
+let covered = 0;
+
+// Step centers are invariant under scrolling. Refresh them after layout
+// changes; during scroll only read the section's position.
+function measureStory(): void {
+  const root = section.value;
+  if (!root) return;
+  measuredSteps = [...root.querySelectorAll<HTMLElement>('.story-step')];
+  const origin = root.getBoundingClientRect().top;
+  centers = measuredSteps.map(step => {
     const { top, height } = step.getBoundingClientRect();
-    return top + height / 2 - middle;
+    return top + height / 2 - origin;
   });
-  const next = centers.findIndex((center) => center > 0);
-  const at = next === 0 ? -centers[0]! / innerHeight
-    : next < 0 ? steps.length - 1
-    : next - centers[next]! / (centers[next]! - centers[next - 1]!);
+  covered = innerWidth < 900 && !flat.value ? canvas.value?.clientHeight ?? 0 : 0;
+}
+
+function follow(): void {
+  const root = section.value;
+  if (!root || !centers.length) return;
+  const middle = (covered + innerHeight) / 2 - root.getBoundingClientRect().top;
+  const next = centers.findIndex(center => center > middle);
+  const at = next === 0 ? (middle - centers[0]!) / innerHeight
+    : next < 0 ? centers.length - 1
+    : next - (centers[next]! - middle) / (centers[next]! - centers[next - 1]!);
   active.value = Math.max(0, Math.round(at));
   if (!machine) return;
-  machine.target = Math.max(-1, at);
+  const target = Math.max(-1, at);
+  if (machine.target === target) return;
+  machine.target = target;
   stage?.wake();
+}
+
+function scheduleFollow(): void {
+  if (followFrame) return;
+  followFrame = requestAnimationFrame(() => {
+    followFrame = 0;
+    follow();
+  });
+}
+
+let geometry: ResizeObserver | undefined;
+function refreshGeometry(): void {
+  measureStory();
+  scheduleFollow();
 }
 
 function wind(): void {
@@ -162,12 +195,11 @@ function tickCooldown(): void {
 }
 
 function playEffect(effect: () => void): void {
-  if (!loud.value) return;
-  try { effect(); } catch { loud.value = false; }
+  sound.effect(effect);
 }
 
 function send(): void {
-  playEffect(sound.click);
+  playEffect(sound.wood);
   tickCooldown();
   const act: Outcome | null = rest.value > 0 ? null : { bell: rule.bell, screen: rule.screen, coins: rule.coins };
   if (!act) {
@@ -184,7 +216,9 @@ function send(): void {
   // accepted actions play, after the visitor explicitly enables sound.
   if ((!machine || flat.value) && (act.bell || act.screen || act.coins)) {
     playEffect(sound.gulp);
+    playEffect(sound.gears);
     if (act.bell) playEffect(sound.ring);
+    if (act.screen) playEffect(sound.television);
     if (act.coins) playEffect(sound.clink);
   }
   if (act.coins) points.value += 10;
@@ -196,31 +230,28 @@ function send(): void {
   if (rule.wait) countdown = setInterval(tickCooldown, 250);
 }
 
-async function toggleSound(): Promise<void> {
-  if (loud.value) { sound.stop(); loud.value = false; return; }
-  if (enablingSound.value) return;
-  enablingSound.value = true;
-  try {
-    const enabled = await sound.enable();
-    if (!listening.signal.aborted) loud.value = enabled;
-  } finally { enablingSound.value = false; }
-}
+const toggleSound = sound.toggleSound;
 
 const listening = new AbortController();
 onMounted(() => {
   const { signal } = listening;
-  addEventListener('scroll', follow, { signal, passive: true });
-  addEventListener('resize', follow, { signal, passive: true });
+  measureStory();
+  geometry = new ResizeObserver(refreshGeometry);
+  geometry.observe(section.value!);
+  for (const step of measuredSteps) geometry.observe(step);
+  addEventListener('scroll', scheduleFollow, { signal, passive: true });
+  addEventListener('resize', refreshGeometry, { signal, passive: true });
   section.value!.addEventListener('pointermove', lean, { signal, passive: true });
   follow();
 });
 onUnmounted(() => {
   listening.abort();
-  sound.stop();
+  geometry?.disconnect();
+  cancelAnimationFrame(followFrame);
   clearInterval(countdown);
 });
 watch(() => [rule.event, props.draft.name, props.draft.messages, props.draft.roses], () => void repaint?.(), { deep: true });
-watch(flat, () => void nextTick(follow));
+watch(flat, () => void nextTick(refreshGeometry));
 watch([rest, () => rule.wait], wind);
 </script>
 
@@ -251,7 +282,7 @@ watch([rest, () => rule.wait], wind);
             <legend>{{ content.bench.when }}</legend>
             <div class="bench-events">
               <label v-for="kind in alertKinds" :key="kind">
-                <input v-model="rule.event" type="radio" name="event" :value="kind" />
+                <input v-model="rule.event" type="radio" name="event" :value="kind" @change="sound.effect(sound.wood)" />
                 <img :src="giftPictures[kind]" alt="" width="256" height="256" />{{ content.bench.events[kind] }}
               </label>
             </div>
@@ -259,13 +290,13 @@ watch([rest, () => rule.wait], wind);
           <fieldset>
             <legend>{{ content.bench.then }}</legend>
             <label v-for="action in (['bell', 'screen', 'coins'] as const)" :key="action" class="bench-switch">
-              <input v-model="rule[action]" type="checkbox" role="switch" />{{ content.bench.actions[action] }}
+              <input v-model="rule[action]" type="checkbox" role="switch" @change="sound.effect(sound.switchClick)" />{{ content.bench.actions[action] }}
             </label>
           </fieldset>
           <fieldset>
             <legend>{{ content.bench.wait }}</legend>
             <div class="bench-waits">
-              <label v-for="seconds in waits" :key="seconds"><input v-model="rule.wait" type="radio" name="wait" :value="seconds" />{{ seconds }} s</label>
+              <label v-for="seconds in waits" :key="seconds"><input v-model="rule.wait" type="radio" name="wait" :value="seconds" @change="sound.effect(sound.lever)" />{{ seconds }} s</label>
             </div>
           </fieldset>
           <div class="bench-go">

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue';
+import coinPicture from './pictures/coin.webp';
 import type { LandingContent } from './content.ts';
 import type { SectionsContent } from './sections-content.ts';
 import type { CoinStacks } from './stage/coins.ts';
 import type { Stage } from './stage/studio.ts';
+import * as sound from './stage/sounds.ts';
 import { useStage } from './stage/use-stage.ts';
 
 const props = defineProps<{ viewer: string; content: LandingContent; sections: SectionsContent; guide: string }>();
@@ -21,7 +23,8 @@ let stage: Stage | undefined;
 const { flat } = useStage(canvas, ['gifts'], async ({ packs, signal, mount }) => {
   const { CoinStacks } = await import('./stage/coins.ts');
   if (signal.aborted) return;
-  stacks = new CoinStacks(packs[0]!);
+  const compact = matchMedia('(max-width: 759px)');
+  stacks = new CoinStacks(packs[0]!, () => compact.matches);
   stage = mount(stacks);
   stack();
 }, '-12% 0%');
@@ -31,6 +34,11 @@ function stack(): void {
   stage?.wake();
 }
 watch([messages, rate], stack);
+let lastTotal = total.value;
+function confirmPoints(): void {
+  if (total.value > lastTotal) sound.effect(sound.clink);
+  lastTotal = total.value;
+}
 </script>
 
 <template>
@@ -41,9 +49,11 @@ watch([messages, rate], stack);
         <p>{{ content.pointsText }}</p>
       </div>
       <div class="points-sample">
-        <canvas v-if="!flat" ref="canvas" aria-hidden="true"></canvas>
-        <div v-else class="flat-stacks" aria-hidden="true">
-          <i v-for="message in messages" :key="message" :style="{ '--coins': rate }"></i>
+        <div class="coins-stage" aria-hidden="true">
+          <canvas v-if="!flat" ref="canvas"></canvas>
+          <div v-else class="flat-stacks">
+            <i v-for="message in messages" :key="message" :data-empty="rate === 0 || undefined" :style="{ '--coins': rate, '--coin-face': `url(${coinPicture})` }"></i>
+          </div>
         </div>
         <div class="score">
           <bdi>{{ viewer }}</bdi>
@@ -61,11 +71,11 @@ watch([messages, rate], stack);
       <div class="points-controls">
         <label>{{ content.rate }}
           <span aria-hidden="true">{{ rate }}</span>
-          <input v-model.number="rate" class="fader" type="range" :aria-label="content.rate" min="0" max="10" :style="{ '--at': rate / 10 }" />
+          <input v-model.number="rate" class="fader" type="range" @change="confirmPoints" :aria-label="content.rate" min="0" max="10" :style="{ '--at': rate / 10 }" />
         </label>
         <label>{{ content.messages }}
           <span aria-hidden="true">{{ messages }}</span>
-          <input v-model.number="messages" class="fader" type="range" :aria-label="content.messages" min="1" max="10"
+          <input v-model.number="messages" class="fader" type="range" @change="confirmPoints" :aria-label="content.messages" min="1" max="10"
             :style="{ '--at': (messages - 1) / 9 }" />
         </label>
         <p>{{ sections.levelNote }}</p>
@@ -89,6 +99,7 @@ watch([messages, rate], stack);
 .points p { color: var(--set-soft); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.52; text-wrap: pretty; }
 .points-copy p { margin-top: 16px; }
 .points-sample { grid-area: sample; position: relative; min-width: 0; min-height: clamp(480px, 52vw, 740px); }
+.coins-stage { position: absolute; inset: 0; }
 .points-sample canvas { position: absolute; inset: 0 -10% 0 -18%; width: 128%; height: 100%; }
 .score { position: relative; z-index: 1; display: grid; justify-items: start; gap: 2px; padding-top: clamp(48px, 7vw, 112px); }
 .score bdi { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(18px, 1.7vw, 25px); font-weight: 660; line-height: 1.2; }
@@ -117,10 +128,28 @@ watch([messages, rate], stack);
 }
 @media (max-width: 759px) {
   .points-inside { grid-template: "copy" "sample" "controls" / minmax(0, 1fr); }
-  .points-sample { min-height: 118vw; }
-  .points-sample canvas { inset: 0 -20px; width: calc(100% + 40px); }
+  .points-sample { display: flex; flex-direction: column-reverse; min-height: 0; gap: 10px; }
+  .coins-stage { position: relative; inset: auto; height: clamp(190px, 53vw, 280px); }
+  .points-sample canvas { inset: 0; width: 100%; height: 100%; }
+  .flat-stacks { inset: 0 4% 0; place-content: center; gap: 16px 9px; padding-top: 16px; }
+  .flat-stacks i {
+    --edge: clamp(4px, 1.35vw, 7px);
+    border-radius: 0 0 50% 50% / 0 0 9px 9px;
+    background: repeating-linear-gradient(to top, #956416 0 10%, #e9ae41 15% 26%, #ffd578 38% 63%, #bc7d20 80% 100%);
+    background-size: 100% var(--edge);
+    width: 90%; justify-self: center;
+    filter: drop-shadow(0 3px 2px #043a3544);
+  }
+  .flat-stacks i[data-empty] { filter: none; }
+  .flat-stacks i::before {
+    inset: -11px 0 auto; height: 23px;
+    background: var(--coin-face) center / 100% 100% no-repeat;
+    border-radius: 50%;
+  }
+  .score-level { gap: 8px; width: 100%; }
+  .score-level svg { flex: 1; min-width: 0; max-width: 300px; }
   .score { padding-top: 26px; }
-  .score output { font-size: 17vw; }
+  .score output { max-width: 100%; font-size: clamp(37px, 13vw, 76px); white-space: normal; overflow-wrap: anywhere; }
   .points-controls { margin-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {

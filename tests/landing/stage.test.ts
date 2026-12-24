@@ -76,3 +76,17 @@ test('pausing while holding a gift releases it and allows the scene to settle', 
   for (let i = 0; i < 90 && state !== 'rest'; i++) state = pit.update(1 / 60, true);
   expect(state).toBe('rest');
 });
+
+test('coin stack edits preserve pending and outgoing coins in deterministic order', async () => {
+  const { CoinStacks } = await import('../../landing/src/stage/coins.ts');
+  const { createHash } = await import('node:crypto');
+  const coins = new CoinStacks(pack);
+  const checkpoints = [];
+  const size = { width: 390, height: 220 };
+  for (const [stacks, levels, frames] of [[10, 2, 8], [10, 10, 10], [3, 1, 4], [10, 6, 5], [4, 0, 30], [10, 5, 50]] as const) {
+    coins.set(stacks, levels);
+    for (let i = 0; i < frames; i++) coins.update(1 / 60, false);
+    checkpoints.push(coins.shoot(size).draws[0]!.instances);
+  }
+  expect(createHash('sha256').update(JSON.stringify(checkpoints)).digest('hex')).toBe('3213680ebc8b26b16202c425c327b386072a75472112cf02e5c71ef76d57d8e3');
+});

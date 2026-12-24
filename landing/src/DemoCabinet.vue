@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import * as sound from './stage/sounds.ts';
 import { computed, ref, useTemplateRef, type Component } from 'vue';
 import type { DocLocale } from '../../docs/locales.ts';
 import { experienceCopy } from '../../docs/experience/copy.ts';
@@ -38,7 +39,12 @@ const playLabel = computed(() => (showcase.value.paused ? player.value.play : pl
 function follow(state: DemoFrameState): void {
   if (state.showcase) showcase.value = state.showcase;
 }
+function goTo(index: number): void {
+  sound.effect(sound.wood);
+  frame.value?.command({ action: 'showcase-goto', value: index });
+}
 function toggle(): void {
+  sound.effect(showcase.value.paused ? sound.motor : sound.switchClick);
   frame.value?.command({ action: showcase.value.paused ? 'showcase-play' : 'showcase-pause' });
 }
 </script>
@@ -58,7 +64,7 @@ function toggle(): void {
         <ol class="landing-stage__steps" :aria-label="copy.interactive">
           <li v-for="(step, index) in steps" :key="step">
             <button type="button" class="landing-stage__step" :aria-current="index === showcase.step ? 'step' : undefined"
-              :data-testid="stageTestId.step(step)" @click="frame?.command({ action: 'showcase-goto', value: index })">
+              :data-testid="stageTestId.step(step)" @click="goTo(index)">
               <component :is="icons[step]" aria-hidden="true" /><span>{{ breakable(title(step)) }}</span>
             </button>
           </li>

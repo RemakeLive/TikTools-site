@@ -15,9 +15,14 @@ function section(x: number, t: number, pulse: number): Band {
   ];
 }
 
-function at([a, b, c, d]: Band, v: number) {
+// The row's cubic weights do not change while the canvas is the same size.
+type Weights = { u: number; v: number; cubedU: number; cubedV: number };
+const weights = (v: number): Weights => {
   const u = 1 - v;
-  return a * u ** 3 + 3 * b * u * u * v + 3 * c * u * v * v + d * v ** 3;
+  return { u, v, cubedU: u ** 3, cubedV: v ** 3 };
+};
+function at([a, b, c, d]: Band, { u, v, cubedU, cubedV }: Weights) {
+  return a * cubedU + 3 * b * u * u * v + 3 * c * u * v * v + d * cubedV;
 }
 
 export function mountWaves(canvas: HTMLCanvasElement) {
@@ -34,15 +39,16 @@ export function mountWaves(canvas: HTMLCanvasElement) {
   let width = 0, height = 0;
   let ink: CanvasGradient;
   let dark = false;
+  let columns = 0, rows = 0, dx = 0;
+  let lines: { weight: Weights; opacity: number; lineWidth: number }[] = [];
+  let dots: { weight: Weights; size: number }[] = [];
+  const trails = Array.from({ length: 14 }, (_, n) => weights(((n * 13) % 17) / 17));
 
   function paint() {
     if (!width || !height) return;
     const t = elapsed * .74;
-    const columns = Math.ceil(width / 6);
-    const rows = width < 620 ? 42 : 66;
     const age = elapsed - fired;
     const bands: Band[] = [];
-    const dx = width / columns;
     for (let i = 0; i <= columns; i++) {
       const x = i / columns;
       const distance = Math.abs(x - .5);
@@ -53,22 +59,19 @@ export function mountWaves(canvas: HTMLCanvasElement) {
     ctx.strokeStyle = ink;
     ctx.fillStyle = ink;
     // A fine screen of spaced dots follows the folds, like a waveform display.
-    for (let row = 0; row <= rows; row++) {
-      const v = row / rows;
-      ctx.globalAlpha = (.32 + .37 * Math.sin(v * Math.PI)) * (dark ? 1 : .86);
-      ctx.lineWidth = row % 9 === 0 ? 1.2 : .65;
+    for (const { weight, opacity, lineWidth } of lines) {
+      ctx.globalAlpha = opacity * (dark ? 1 : .86);
+      ctx.lineWidth = lineWidth;
       ctx.beginPath();
       for (let i = 0; i <= columns; i++) {
-        ctx.lineTo(i * dx, height * at(bands[i]!, v));
+        ctx.lineTo(i * dx, height * at(bands[i]!, weight));
       }
       ctx.stroke();
     }
     ctx.globalAlpha = dark ? .72 : .56;
-    for (let row = -11; row <= rows + 11; row += 2) {
-      const v = row / rows;
-      const size = row < 0 || row > rows ? 1.1 : 1.5;
+    for (const { weight, size } of dots) {
       for (let i = 0; i <= columns; i++) {
-        const y = height * at(bands[i]!, v);
+        const y = height * at(bands[i]!, weight);
         ctx.fillRect(i * dx, y, size, size);
       }
     }
@@ -78,11 +81,11 @@ export function mountWaves(canvas: HTMLCanvasElement) {
     for (let n = 0; n < 14; n++) {
       const direction = n % 2 ? 1 : -1;
       const progress = (elapsed * (.10 + (n % 3) * .024) + n * .382) % 1;
-      const v = ((n * 13) % 17) / 17;
+      const weight = trails[n]!;
       ctx.beginPath();
       for (let j = 0; j <= 9; j++) {
         const x = .5 + direction * (.5 - progress * .5 + j * .0025);
-        const y = height * at(section(x, t, 0), v);
+        const y = height * at(section(x, t, 0), weight);
         if (j === 0) {
           ctx.arc(x * width, y, n % 3 === 0 ? 3.6 : 2.3, 0, 2 * Math.PI);
           ctx.fill();
@@ -98,6 +101,14 @@ export function mountWaves(canvas: HTMLCanvasElement) {
     const ratio = Math.min(devicePixelRatio, 2);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
+    columns = Math.ceil(width / 6);
+    rows = width < 620 ? 42 : 66;
+    dx = columns ? width / columns : 0;
+    lines = Array.from({ length: rows + 1 }, (_, row) => ({
+      weight: weights(row / rows), opacity: .32 + .37 * Math.sin(row / rows * Math.PI), lineWidth: row % 9 === 0 ? 1.2 : .65,
+    }));
+    dots = [];
+    for (let row = -11; row <= rows + 11; row += 2) dots.push({ weight: weights(row / rows), size: row < 0 || row > rows ? 1.1 : 1.5 });
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
