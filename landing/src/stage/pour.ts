@@ -5,6 +5,7 @@ import type { Instance } from './renderer.ts';
 
 export interface Pour {
   batches: number[];
+  contacts: number[];
   at(time: number): Instance[];
 }
 
@@ -45,6 +46,16 @@ export function pourCoins(): Pour {
   const tracks: Array<{ from: number; frames: Frame[] }> = [];
   const batches: number[] = [];
   let step = 0;
+  const contacts: number[] = [];
+  const landed = new Set<Body>();
+  const contact = (body: Body) => {
+    // Count the first floor or coin-to-coin contact, not contacts with
+    // the guiding mouth walls or later resting solver iterations.
+    if (landed.has(body)) return;
+    landed.add(body);
+    contacts.push((step + 1) * STEP);
+  };
+  world.onContact = (a, b) => { contact(a); if (b) contact(b); };
   for (let batch = 0; batch < BATCHES; batch++) {
     const start = step;
     while (step - start < BATCH * EVERY || !world.asleep) {
@@ -65,7 +76,7 @@ export function pourCoins(): Pour {
     batches.push(step * STEP);
   }
   return {
-    batches,
+    batches, contacts,
     at: (time) => tracks.flatMap(({ from, frames }) => {
       const t = time / STEP - from;
       if (t < 0) return [];

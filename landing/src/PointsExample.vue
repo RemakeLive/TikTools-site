@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch, nextTick } from 'vue';
 import coinPicture from './pictures/coin.webp';
 import type { LandingContent } from './content.ts';
 import type { SectionsContent } from './sections-content.ts';
 import type { CoinStacks } from './stage/coins.ts';
 import type { Stage } from './stage/studio.ts';
 import * as sound from './stage/sounds.ts';
+import { calm } from './stage/motion.ts';
 import { useStage } from './stage/use-stage.ts';
 
 const props = defineProps<{ viewer: string; content: LandingContent; sections: SectionsContent; guide: string }>();
@@ -25,20 +26,31 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, signal, mount }) =>
   if (signal.aborted) return;
   const compact = matchMedia('(max-width: 759px)');
   stacks = new CoinStacks(packs[0]!, () => compact.matches);
+  stacks.onContacts = count => sound.effect(() => sound.coinContacts(count));
   stage = mount(stacks);
-  stack();
+  stacks.set(messages.value, rate.value);
+  stage.wake();
+  signal.addEventListener('abort', () => { stacks = undefined; stage = undefined; }, { once: true });
 }, '-12% 0%');
 
-function stack(): void {
-  stacks?.set(messages.value, rate.value);
+watch(sound.soundEnabled, enabled => { if (!enabled) stacks?.silence(); });
+
+watch([messages, rate], async ([nextStacks, nextRate], [oldStacks, oldRate]) => {
+  if (stacks && !flat.value && !calm.value) {
+    stacks.set(nextStacks, nextRate, sound.soundEnabled.value && !document.hidden);
+    stage?.wake();
+    return;
+  }
+  stacks?.set(nextStacks, nextRate);
   stage?.wake();
-}
-watch([messages, rate], stack);
-let lastTotal = total.value;
-function confirmPoints(): void {
-  if (total.value > lastTotal) sound.effect(sound.clink);
-  lastTotal = total.value;
-}
+  // The static/reduced-motion view updates in one paint. Count new physical
+  // positions rather than net points (a reshape may add and remove coins).
+  const count = nextStacks * nextRate - Math.min(nextStacks, oldStacks) * Math.min(nextRate, oldRate);
+  if (count > 0 && (flat.value || stacks)) {
+    await nextTick();
+    sound.coinContacts(count);
+  }
+});
 </script>
 
 <template>
@@ -71,11 +83,11 @@ function confirmPoints(): void {
       <div class="points-controls">
         <label>{{ content.rate }}
           <span aria-hidden="true">{{ rate }}</span>
-          <input v-model.number="rate" class="fader" type="range" @change="confirmPoints" :aria-label="content.rate" min="0" max="10" :style="{ '--at': rate / 10 }" />
+          <input v-model.number="rate" class="fader" type="range" :aria-label="content.rate" min="0" max="10" :style="{ '--at': rate / 10 }" />
         </label>
         <label>{{ content.messages }}
           <span aria-hidden="true">{{ messages }}</span>
-          <input v-model.number="messages" class="fader" type="range" @change="confirmPoints" :aria-label="content.messages" min="1" max="10"
+          <input v-model.number="messages" class="fader" type="range" :aria-label="content.messages" min="1" max="10"
             :style="{ '--at': (messages - 1) / 9 }" />
         </label>
         <p>{{ sections.levelNote }}</p>

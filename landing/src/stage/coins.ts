@@ -14,6 +14,8 @@ interface Coin {
   speed: number;
   resting: boolean;
   leaving: number;
+  contacted: boolean;
+  audible: boolean;
   twist: number;
   x: number;
   z: number;
@@ -28,11 +30,12 @@ const target = vec(0, 47, 0);
 
 export class CoinStacks implements Scene {
   private coins: Coin[] = [];
+  onContacts: ((count: number) => void) | undefined;
   private readonly next = random(11);
 
   constructor(private readonly pack: ModelPack, private readonly compact: () => boolean = () => false) {}
 
-  set(stacks: number, levels: number): void {
+  set(stacks: number, levels: number, audible = false): void {
     const present = new Set<number>();
     const falling = new Map<number, number>();
     for (const coin of this.coins) {
@@ -47,15 +50,18 @@ export class CoinStacks implements Scene {
         const fresh = falling.get(stack) ?? 0;
         falling.set(stack, fresh + 1);
         this.coins.push({
-          stack, level, wait: stack * .035 + fresh * .075, height: level * THICKNESS + DROP, speed: 0, resting: false, leaving: 0,
+          stack, level, wait: stack * .035 + fresh * .075, height: level * THICKNESS + DROP, speed: 0, resting: false, leaving: 0, contacted: false, audible,
           twist: next() * TAU, x: (next() - .5) * 1.7, z: (next() - .5) * 1.7,
         });
       }
     }
   }
 
+  silence(): void { for (const coin of this.coins) coin.audible = false; }
+
   update(dt: number, calm: boolean): Progress {
     let busy = false;
+    let contacts = 0;
     for (const coin of this.coins) {
       if (coin.leaving) {
         coin.leaving += calm ? 1 : dt;
@@ -69,12 +75,15 @@ export class CoinStacks implements Scene {
           coin.speed -= GRAVITY * dt;
           coin.height += coin.speed * dt;
           if (coin.height > floor) continue;
+          if (!coin.contacted && coin.audible) contacts++;
+          coin.contacted = true;
           coin.height = floor;
           coin.speed = coin.speed < -120 ? coin.speed * -.24 : 0;
           coin.resting = coin.speed === 0;
         }
       }
     }
+    if (contacts) this.onContacts?.(contacts);
     this.coins = this.coins.filter(({ leaving }) => leaving < EXIT);
     return busy ? 'move' : 'rest';
   }

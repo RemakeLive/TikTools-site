@@ -137,10 +137,19 @@ test.describe('mobile bench audio', () => {
           Object.defineProperty(window, 'AudioContext', { value: undefined });
           Object.defineProperty(AbortSignal, 'timeout', { value: undefined });
         }
+        let decoded = 0;
+        const context = (window.AudioContext ?? (window as any).webkitAudioContext).prototype;
+        const decode = context.decodeAudioData;
+        context.decodeAudioData = async function (...args: any[]) {
+          const buffer = await decode.apply(this, args);
+          document.documentElement.dataset.audioDecoded = String(++decoded);
+          return buffer;
+        };
         let starts = 0;
         const originalStart = AudioBufferSourceNode.prototype.start;
         document.addEventListener('DOMContentLoaded', () => {
           document.documentElement.dataset.audioStarts = '0';
+          document.documentElement.dataset.audioDecoded = '0';
         }, { once: true });
         AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
           originalStart.apply(this, args);
@@ -159,12 +168,13 @@ test.describe('mobile bench audio', () => {
       expect(await count()).toBe('0');
       await sound.tap();
       await expect(sound).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('html')).toHaveAttribute('data-audio-decoded', '25');
       await send.tap();
-      await expect.poll(count).toBe('6');
+      await expect.poll(count).toBe('15');
       await sound.tap();
       await expect(sound).toHaveAttribute('aria-pressed', 'false');
       await send.tap();
-      expect(await count()).toBe('6');
+      expect(await count()).toBe('15');
       expect(errors).toEqual([]);
     });
   }
@@ -259,6 +269,13 @@ test.describe('shared landing audio', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   test('header and bench share mute, and explicit interactions play effects', async ({ page }) => {
     await page.addInitScript(() => {
+      let decoded = 0;
+      const decode = AudioContext.prototype.decodeAudioData;
+      AudioContext.prototype.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+        const buffer = await decode.apply(this, args);
+        document.documentElement.dataset.audioDecoded = String(++decoded);
+        return buffer;
+      };
       let starts = 0;
       const original = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
@@ -276,6 +293,7 @@ test.describe('shared landing audio', () => {
     await header.tap();
     await expect(header).toHaveAttribute('aria-pressed', 'true');
     await expect(bench).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-audio-decoded', '25');
     await hero.tap();
     await expect.poll(count).toBe(1);
     await page.locator('.sample-scene').tap();
@@ -336,4 +354,211 @@ test('scroll bursts reuse geometry without remeasuring each story step', async (
   });
   expect(reads).toBeLessThan(STORY_STEPS * 2);
   await expect(page.locator('.story-step[data-active]')).toHaveCount(1);
+});
+
+test('one slow or failed optional audio clip does not block mobile opt-in or revive stale cues', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let releaseClip!: () => void;
+  const held = new Promise<void>(resolve => { releaseClip = resolve; });
+  let requested = false;
+  await page.route('**/tiktools-cartridge-*.mp3', async route => { requested = true; await held; await route.abort(); });
+  await page.addInitScript(() => {
+    let starts = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+      start.apply(this, args);
+      document.documentElement.dataset.starts = String(++starts);
+    };
+    const context = AudioContext.prototype;
+    const decode = context.decodeAudioData;
+    let decoded = 0;
+    context.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+      const buffer = await decode.apply(this, args);
+      document.documentElement.dataset.decoded = String(++decoded);
+      return buffer;
+    };
+  });
+  await page.goto('landing/es/');
+  const toggle = page.locator('.landing-sound-toggle');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true', { timeout: 1500 });
+  await expect(page.locator('html')).toHaveAttribute('data-decoded', '24');
+  await expect.poll(() => requested).toBe(true);
+  await page.locator('#cartridge-minecraft').click();
+  await expect(page.locator('#cartridge-minecraft')).toHaveAttribute('aria-selected', 'true');
+  expect(Number(await page.locator('html').getAttribute('data-starts'))).toBe(0);
+  const failed = page.waitForEvent('requestfailed', request => request.url().includes('tiktools-cartridge-'));
+  releaseClip();
+  await failed;
+  expect(Number(await page.locator('html').getAttribute('data-starts'))).toBe(0);
+  await page.locator('.alert-replay').click();
+  await expect(page.locator('html')).toHaveAttribute('data-starts', '1');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('.alert-replay').click();
+  await expect(page.locator('html')).toHaveAttribute('data-starts', '1');
+});
+
+test('flat points plays one voice for each newly visible coin and none for removals', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    let starts = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+      start.apply(this, args);
+      document.documentElement.dataset.starts = String(++starts);
+    };
+    let decoded = 0;
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+      const buffer = await decode.apply(this, args);
+      document.documentElement.dataset.decoded = String(++decoded);
+      return buffer;
+    };
+  });
+  await page.goto('landing/es/');
+  await expect(page.locator('.flat-stacks')).toBeVisible();
+  await page.locator('.landing-sound-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-decoded', '25');
+  const rate = page.locator('.point-example input').first();
+  await rate.fill('3');
+  await expect(page.locator('.point-example output')).toHaveText('30 puntos');
+  await expect(page.locator('html')).toHaveAttribute('data-starts', '10');
+  await rate.fill('2');
+  await expect(page.locator('html')).toHaveAttribute('data-starts', '10');
+});
+test('mobile live story plays mechanical cues on actual scroll motion', async ({ page }) => {
+  test.slow();
+  await pretendGraphicsCard(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    let starts = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+      start.apply(this, args);
+      if (this.buffer && this.buffer.duration < .5) document.documentElement.dataset.mechanicalStarts = String(++starts);
+    };
+    let decoded = 0;
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+      const buffer = await decode.apply(this, args);
+      document.documentElement.dataset.decoded = String(++decoded);
+      return buffer;
+    };
+  });
+  await page.goto('landing/es/');
+  await expect(page.locator('.story')).toHaveAttribute('data-mode', 'live');
+  await page.locator('.landing-sound-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-decoded', '25');
+  await page.locator('.story-step').first().scrollIntoViewIfNeeded();
+  await expect.poll(() => paintedShare(page, '.story-stage canvas'), { timeout: SOFTWARE_RENDER_TIMEOUT }).toBeGreaterThan(MIN_PAINTED_SHARE);
+  const count = async () => Number(await page.locator('html').getAttribute('data-mechanical-starts'));
+  // Wait for the first movement to finish, then require a new cue.
+  await expect.poll(async () => { const before = await count(); await page.waitForTimeout(500); return (await count()) === before; }, { timeout: 10000 }).toBe(true);
+  const before = await count();
+  await page.locator('.story-step').nth(2).scrollIntoViewIfNeeded();
+  await expect.poll(count).toBeGreaterThan(before);
+});
+
+
+test('a late cartridge decode after mute never starts its earlier cue', async ({ page }) => {
+  let releaseClip!: () => void;
+  const held = new Promise<void>(resolve => { releaseClip = resolve; });
+  await page.route('**/tiktools-cartridge-*.mp3', async route => { await held; await route.continue(); });
+  await page.addInitScript(() => {
+    let starts = 0, decoded = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+      start.apply(this, args);
+      document.documentElement.dataset.starts = String(++starts);
+    };
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+      const buffer = await decode.apply(this, args);
+      document.documentElement.dataset.decoded = String(++decoded);
+      return buffer;
+    };
+  });
+  await page.goto('landing/es/');
+  const toggle = page.locator('.landing-sound-toggle');
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-decoded', '24');
+  await page.locator('#cartridge-minecraft').click();
+  expect(Number(await page.locator('html').getAttribute('data-starts'))).toBe(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  releaseClip();
+  await expect(page.locator('html')).toHaveAttribute('data-decoded', '25');
+  expect(Number(await page.locator('html').getAttribute('data-starts'))).toBe(0);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#cartridge-hotkeys').click();
+  await expect(page.locator('html')).toHaveAttribute('data-starts', '1');
+});
+
+test('cabinet pause and shared-clip playback do not stop story audio', async ({ page }) => {
+  // Simulate only the iframe's acknowledged state via the real parent bridge.
+  // Audio starts/stops remain real Web Audio calls, scheduled later to avoid
+  // depending on clip duration or wall-clock timing of browser actions.
+  await page.route('**/demo/?**', route => route.fulfill({ contentType: 'text/html', body: `<script>
+    const instance = new URLSearchParams(location.search).get('instance');
+    let paused = true, step = 0;
+    const report = () => parent.postMessage({ type: 'tiktools.demo.state', instance, ready: true, paused, busy: false, events: 0, status: paused ? 'paused' : 'playing', connectionCase: 'normal', showcase: { step, count: 4, paused, done: false } }, location.origin);
+    addEventListener('message', event => { if (event.source !== parent || event.origin !== location.origin || event.data.instance !== instance) return;
+      if (event.data.action === 'showcase-play') paused = false;
+      if (event.data.action === 'showcase-pause') paused = true;
+      if (event.data.action === 'showcase-goto') step = event.data.value;
+      report();
+    });
+    report();
+  </script>` }));
+  await page.addInitScript(() => {
+    const sources = new Map<AudioBufferSourceNode, number>();
+    let started = 0, decoded = 0;
+    const stopped: number[] = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+      start.call(this, (args[0] ?? this.context.currentTime) + 60);
+      sources.set(this, ++started);
+      document.documentElement.dataset.starts = String(started);
+    };
+    const stop = AudioBufferSourceNode.prototype.stop;
+    AudioBufferSourceNode.prototype.stop = function (...args: Parameters<AudioBufferSourceNode['stop']>) {
+      stop.apply(this, args);
+      const id = sources.get(this);
+      if (id !== undefined) { stopped.push(id); document.documentElement.dataset.stopped = JSON.stringify(stopped); }
+    };
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+      const buffer = await decode.apply(this, args);
+      document.documentElement.dataset.decoded = String(++decoded);
+      return buffer;
+    };
+  });
+  await page.goto('landing/es/');
+  const sound = page.locator('.landing-sound-toggle');
+  await sound.click();
+  await expect(page.locator('html')).toHaveAttribute('data-decoded', '25');
+  const toggle = page.locator('#demo .landing-stage__toggle');
+  const starts = async () => Number(await page.locator('html').getAttribute('data-starts'));
+  const stopped = async () => JSON.parse(await page.locator('html').getAttribute('data-stopped') ?? '[]') as number[];
+  await toggle.scrollIntoViewIfNeeded();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  expect(await starts()).toBe(0); // the first paused snapshot is not a transition
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(starts).toBe(1); // cabinet motor
+  await page.locator('.bench input[name=event][value=follow]').check();
+  await expect.poll(starts).toBe(2); // story wood
+  await page.locator('#demo .landing-stage__step').nth(1).click();
+  await expect.poll(starts).toBe(4); // cabinet wood and detent
+  expect(await stopped()).not.toContain(2); // identical URL, different scene
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect.poll(starts).toBe(5);
+  expect(await stopped()).toEqual(expect.arrayContaining([1, 3, 4]));
+  expect(await stopped()).not.toContain(2);
+  await sound.click();
+  expect(await stopped()).toEqual(expect.arrayContaining([2, 5]));
 });

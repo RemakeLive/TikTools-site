@@ -77,6 +77,8 @@ export class Machine implements Scene {
   onGears: (() => void) | undefined;
   onScreen: (() => void) | undefined;
   onPour: (() => void) | undefined;
+  onContacts: ((count: number) => void) | undefined;
+  onMotion: ((cue: 'tooth' | 'detent' | 'slide' | 'start' | 'stop') => void) | undefined;
   onNight: ((night: number) => void) | undefined;
   private seen = -.5;
   private sway = { x: 0, y: 0 };
@@ -90,11 +92,14 @@ export class Machine implements Scene {
   private submittedVisible = false;
   private shown = 0;
   private spin = 0;
+  private moving = false;
+  private lastTooth = -Infinity;
+  private clock = 0;
   private pace = 0;
   private poured = 0;
   private knob = 0;
   private pourUntil = 0;
-  private queue: Array<{ in: number; run: () => void }> = [];
+  private queue: Array<{ in: number; run: (calm: boolean) => void }> = [];
   private readonly pour: Pour = pourCoins();
 
   constructor(private readonly pack: ModelPack, private readonly gifts: ModelPack) {}
@@ -105,6 +110,7 @@ export class Machine implements Scene {
 
   jump(): void {
     this.seen = this.target;
+    this.moving = false;
   }
 
   /** Keep accepted submissions in order; illustrative drops never replace work. */
@@ -115,7 +121,7 @@ export class Machine implements Scene {
     return true;
   }
 
-  private after(seconds: number, run: () => void): void {
+  private after(seconds: number, run: (calm: boolean) => void): void {
     this.queue.push({ in: seconds, run });
   }
 
@@ -132,19 +138,22 @@ export class Machine implements Scene {
     this.onPour?.();
   }
 
-  private swallow(kind: GiftKind, outcome: Outcome | null): void {
+  private swallow(kind: GiftKind, outcome: Outcome | null, calm: boolean): void {
     this.gulp = 0;
+    if (!calm) this.onSwallow?.(kind);
     if (!outcome) return;
-    this.onSwallow?.(kind);
     this.pace = 15;
-    this.onGears?.();
-    if (outcome.bell) this.after(.55, () => this.strike());
-    if (outcome.screen) this.after(.7, () => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; this.onScreen?.(); });
+    if (!calm) this.onGears?.();
+    if (outcome.bell) this.after(.55, runCalm => this.strike(!calm && !runCalm));
+    if (outcome.screen) this.after(.7, runCalm => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; if (!calm && !runCalm) this.onScreen?.(); });
     if (outcome.coins) this.after(.85, () => this.pourBatch());
   }
 
   update(dt: number, calm: boolean): Progress {
     const before = this.seen;
+    const beforeCrank = before * TAU * .85 + this.spin;
+    const beforeKnob = this.knob;
+    this.clock += dt;
     this.seen = calm ? this.target : damp(this.seen, this.target, 8, dt);
     if (Math.abs(this.seen - this.target) < 5e-4) this.seen = this.target;
     this.sway.x = calm ? this.look.x : damp(this.sway.x, this.look.x, 5, dt);
@@ -156,7 +165,7 @@ export class Machine implements Scene {
     for (const wait of this.queue) wait.in -= step;
     const due = this.queue.filter((wait) => wait.in <= 0);
     this.queue = this.queue.filter((wait) => wait.in > 0);
-    for (const { run } of due) run();
+    for (const { run } of due) run(calm);
     if (!this.falling && this.queue.length === 0 && this.incoming.length) {
       const next = this.incoming.shift()!;
       this.falling = { ...next, since: 0, from: vec(horn.x, 520, 30), submitted: true };
@@ -166,7 +175,7 @@ export class Machine implements Scene {
       const { since, kind, outcome } = this.falling;
       if (since > FALL_TIME) {
         this.falling = undefined;
-        this.swallow(kind, outcome);
+        this.swallow(kind, outcome, calm);
       }
     }
     if (this.gulp !== null) this.gulp += step;
@@ -177,9 +186,33 @@ export class Machine implements Scene {
     this.shown = calm ? Number(lit) : damp(this.shown, Number(lit), 9, dt);
     this.pace = calm ? 0 : this.pace * Math.exp(-1.7 * dt);
     this.spin += this.pace * dt;
+    const beforePour = this.poured;
     this.poured = Math.min(this.pourUntil, this.poured + step);
+    if (!calm && this.poured > beforePour) {
+      // This is the same simulation clock used by the visible coin tracks.
+      let contacts = 0;
+      for (const time of this.pour.contacts) if (time > beforePour && time <= this.poured) contacts++;
+      if (contacts) this.onContacts?.(contacts);
+    }
     this.knob = calm ? this.rest : damp(this.knob, this.rest, 16, dt);
     this.onNight?.(this.night);
+
+    // Drive the Foley from actual rendered gear rotation, not scroll events.
+    // Skip historical crossings if a frame stalls; cue at most once per frame.
+    if (!calm && dt > 0) {
+      const crank = this.seen * TAU * .85 + this.spin;
+      const speed = Math.abs(crank - beforeCrank) / dt;
+      const moving = speed > (this.moving ? .12 : .3);
+      if (moving && !this.moving && this.pace < .1) this.onMotion?.('start');
+      if (!moving && this.moving) this.onMotion?.('stop');
+      if (moving && Math.floor(crank / .4) !== Math.floor(beforeCrank / .4) && this.clock - this.lastTooth >= .065) {
+        this.lastTooth = this.clock;
+        this.onMotion?.('tooth');
+      }
+      if (this.seen > BENCH - .6 && Math.round(beforeKnob) !== Math.round(this.knob)) this.onMotion?.('detent');
+      if (before < BENCH - .6 && this.seen >= BENCH - .6) this.onMotion?.('slide');
+      this.moving = moving;
+    } else this.moving = false;
 
     busy ||= Math.abs(this.knob - this.rest) > .01 || this.queue.length > 0 || this.incoming.length > 0 || this.falling !== undefined || this.pace > .04 || this.poured < this.pourUntil
       || (this.gulp !== null && this.gulp < 1.4) || (this.ring !== null && this.ring < 2.4)
@@ -198,10 +231,11 @@ export class Machine implements Scene {
     if (at > BENCH - .5) return;
     this.submittedVisible = false;
     if (at < RING_FROM - .3 || at > SHOW_FROM) this.ring = null;
-    else if (at > RING_FROM && this.ring === null) this.strike(false);
+    else if (at > RING_FROM && this.ring === null) this.strike(!calm);
     const lit = at > SHOW_FROM && at < SHOW_UNTIL;
-    if (lit) this.show ??= 0;
-    else this.show = null;
+    if (lit) {
+      if (this.show === null) { this.show = 0; if (!calm) this.onScreen?.(); }
+    } else this.show = null;
     if (at < POUR_FROM - .3) this.poured = this.pourUntil = 0;
     else if (at > POUR_FROM && this.pourUntil === 0) {
       this.pourUntil = this.pour.batches[1]!;

@@ -110,6 +110,7 @@ const REST_AFTER = 5.6;
 
 export class World {
   readonly bodies: Body[] = [];
+  onContact?: (a: Body, b: Body | null) => void;
   boxes: Box[] = [];
   gravity = 2500;
   floor = 0;
@@ -224,6 +225,7 @@ export class World {
         const gap = x * x + y * y + z * z;
         if (gap >= room * room || gap === 0) continue;
         const distance = Math.sqrt(gap);
+        this.onContact?.(a, b);
         this.push(a, b, i, j, x / distance, y / distance, z / distance, room - distance);
       }
     }
@@ -234,7 +236,10 @@ export class World {
     for (const spot of body.spots) {
       const { r } = spot;
       const down = this.floor + r - p.y - spot.y;
-      if (down > 0) this.press(body, spot, 0, 1, 0, down);
+      if (down > 0) {
+        this.onContact?.(body, null);
+        this.press(body, spot, 0, 1, 0, down);
+      }
       const back = r - this.depth - p.z - spot.z;
       if (back > 0) this.press(body, spot, 0, 0, 1, back);
       const front = p.z + spot.z + r - this.depth;

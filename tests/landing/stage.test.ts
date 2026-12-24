@@ -90,3 +90,129 @@ test('coin stack edits preserve pending and outgoing coins in deterministic orde
   }
   expect(createHash('sha256').update(JSON.stringify(checkpoints)).digest('hex')).toBe('3213680ebc8b26b16202c425c327b386072a75472112cf02e5c71ef76d57d8e3');
 });
+
+test('each newly added audible coin contacts once, never on initial population or removal', async () => {
+  const { CoinStacks } = await import('../../landing/src/stage/coins.ts');
+  const scene = new CoinStacks(pack);
+  let count = 0;
+  scene.onContacts = contacts => { count += contacts; };
+  scene.set(2, 2);
+  for (let i = 0; i < 100; i++) scene.update(1 / 60, false);
+  expect(count).toBe(0);
+  scene.set(3, 3, true);
+  for (let i = 0; i < 100; i++) scene.update(1 / 60, false);
+  expect(count).toBe(5);
+  scene.set(1, 1, true);
+  for (let i = 0; i < 100; i++) scene.update(1 / 60, false);
+  expect(count).toBe(5);
+  scene.set(3, 3, true);
+  scene.update(1 / 60, true);
+  for (let i = 0; i < 100; i++) scene.update(1 / 60, false);
+  expect(count).toBe(5);
+});
+
+test('machine pour precomputes one actual contact per coin in each batch', async () => {
+  const { pourCoins } = await import('../../landing/src/stage/pour.ts');
+  const pour = pourCoins();
+  expect(pour.contacts).toHaveLength(12);
+  expect(pour.contacts).toEqual([...pour.contacts].sort((a, b) => a - b));
+  let previous = 0;
+  for (const end of pour.batches) {
+    const contacts = pour.contacts.filter(time => time > previous && time <= end);
+    expect(contacts).toHaveLength(4);
+    for (const time of contacts) expect(pour.at(time).length).toBeGreaterThan(0);
+    previous = end;
+  }
+});
+
+test('scroll motion cues follow actual rotation and never catch up after a calm jump', () => {
+  const machine = new Machine(pack, pack);
+  const cues: string[] = [];
+  machine.onMotion = cue => cues.push(cue);
+  machine.target = 2;
+  for (let i = 0; i < 200; i++) machine.update(1 / 60, false);
+  expect(cues.filter(cue => cue === 'start')).toHaveLength(1);
+  expect(cues.filter(cue => cue === 'stop')).toHaveLength(1);
+  expect(cues.filter(cue => cue === 'tooth').length).toBeGreaterThan(0);
+  cues.length = 0;
+  machine.target = BENCH;
+  machine.update(1 / 60, true);
+  for (let i = 0; i < 180; i++) machine.update(1 / 60, false);
+  expect(cues).toEqual([]);
+});
+
+test('calm updates settle accepted outcomes without replaying automatic sound', () => {
+  const machine = new Machine(pack, pack);
+  machine.target = BENCH;
+  machine.jump();
+  const audio: string[] = [];
+  const applied: string[] = [];
+  machine.onSwallow = () => audio.push('gulp');
+  machine.onGears = () => audio.push('gears');
+  machine.onRing = () => audio.push('bell');
+  machine.onScreen = () => audio.push('screen');
+  machine.onContacts = () => audio.push('coins');
+  machine.onPour = () => applied.push('pour');
+  expect(machine.throw('rose', { bell: true, screen: true, coins: true, showAlert: () => applied.push('alert') })).toBe(true);
+  for (let i = 0; i < 100 && audio.length === 0; i++) machine.update(.025, false);
+  expect(audio).toEqual(['gulp', 'gears']);
+  audio.length = 0;
+  for (let i = 0; i < 5; i++) machine.update(.025, true);
+  expect(applied).toEqual(['alert', 'pour']);
+  for (let i = 0; i < 200; i++) machine.update(.025, false);
+  expect(audio).toEqual([]);
+});
+
+test('calm scroll completion does not sound the illustrative rose', () => {
+  const machine = new Machine(pack, pack);
+  let gulps = 0;
+  machine.onSwallow = () => gulps++;
+  machine.target = 1.5;
+  for (let i = 0; i < 100; i++) {
+    machine.update(.01, false);
+    if (machine['falling']) break;
+  }
+  expect(machine['falling']).toBeDefined();
+  machine.update(.01, true);
+  expect(gulps).toBe(0);
+  machine.update(.01, false);
+  expect(gulps).toBe(0);
+});
+
+test('timer detents require the visible timer and never replay hidden crossings', () => {
+  const machine = new Machine(pack, pack);
+  const cues: string[] = [];
+  machine.onMotion = cue => cues.push(cue);
+  machine.rest = 3;
+  for (let i = 0; i < 180; i++) machine.update(1 / 60, false);
+  expect(cues).not.toContain('detent');
+  machine.target = BENCH;
+  machine.jump();
+  for (let i = 0; i < 180; i++) machine.update(1 / 60, false);
+  expect(cues).not.toContain('detent');
+  machine.rest = 0;
+  for (let i = 0; i < 180; i++) machine.update(1 / 60, false);
+  expect(cues).toContain('detent');
+});
+
+
+test('a submitted gift completed during calm cannot emit deferred bell or screen cues on resume', () => {
+  const machine = new Machine(pack, pack);
+  machine.target = BENCH;
+  machine.jump();
+  const audio: string[] = [];
+  const applied: string[] = [];
+  machine.onRing = () => audio.push('bell');
+  machine.onScreen = () => audio.push('screen');
+  machine.onGears = () => audio.push('gears');
+  machine.onSwallow = () => audio.push('gulp');
+  expect(machine.throw('rose', { bell: true, screen: true, coins: false, showAlert: () => applied.push('rose') })).toBe(true);
+  machine.update(.025, true);
+  for (let i = 0; i < 100; i++) machine.update(.025, false);
+  expect(applied).toEqual(['rose']);
+  expect(audio).toEqual([]);
+  expect(machine.throw('heart', { bell: true, screen: true, coins: false, showAlert: () => applied.push('heart') })).toBe(true);
+  for (let i = 0; i < 150; i++) machine.update(.025, false);
+  expect(applied).toEqual(['rose', 'heart']);
+  expect(audio).toEqual(['gulp', 'gears', 'bell', 'screen']);
+});
