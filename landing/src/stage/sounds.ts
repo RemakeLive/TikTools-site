@@ -3,19 +3,34 @@ import clickUrl from './audio/click.mp3?no-inline';
 import gulpUrl from './audio/gulp.mp3?no-inline';
 
 let speaker: AudioContext | undefined;
+const audioConstructor = (): typeof AudioContext | undefined =>
+  window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+
+export const supported = (): boolean => typeof window !== 'undefined' && Boolean(audioConstructor());
 const buffers = new Map<string, AudioBuffer>();
 const active = new Map<string, AudioBufferSourceNode>();
+const voices = new Set<OscillatorNode>();
 
 async function load(audio: AudioContext, url: string): Promise<void> {
   if (buffers.has(url)) return;
-  const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
-  if (!response.ok) throw new Error('Could not load effect');
-  buffers.set(url, await audio.decodeAudioData(await response.arrayBuffer()));
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 8000);
+  let bytes: ArrayBuffer;
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error('Could not load effect');
+    bytes = await response.arrayBuffer();
+  } finally {
+    window.clearTimeout(timeout);
+  }
+  buffers.set(url, await audio.decodeAudioData(bytes));
 }
 
 export async function enable(): Promise<boolean> {
   try {
-    const audio = speaker ??= new AudioContext();
+    const Context = audioConstructor();
+    if (!Context) return false;
+    const audio = speaker ??= new Context();
     await Promise.all([audio.resume(), ...[bellUrl, clickUrl, gulpUrl].map(url => load(audio, url))]);
     return audio.state === 'running';
   } catch { return false; }
@@ -24,6 +39,8 @@ export async function enable(): Promise<boolean> {
 export function stop(): void {
   for (const source of active.values()) source.stop();
   active.clear();
+  for (const tone of voices) tone.stop();
+  voices.clear();
 }
 
 function play(url: string): void {
@@ -53,6 +70,8 @@ function voice(frequency: number, start: number, length: number, volume: number,
   level.gain.setValueAtTime(0, start);
   level.gain.linearRampToValueAtTime(volume, start + .004);
   level.gain.exponentialRampToValueAtTime(1e-4, start + length);
+  voices.add(tone);
+  tone.onended = () => { voices.delete(tone); tone.disconnect(); level.disconnect(); };
   tone.connect(level).connect(audio.destination);
   tone.start(start);
   tone.stop(start + length);

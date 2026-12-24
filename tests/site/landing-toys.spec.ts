@@ -122,7 +122,52 @@ test('bench results stay tied to the submitted event and insert viewer text lite
   await expect(status).toContainText('Nova followed you');
   await expect(status).toContainText('20 points');
   await expect(status).not.toContainText(words.results.screen);
-  await expect(bench.getByRole('button', { name: words.sound })).toHaveCount(0);
+  await expect(bench.getByRole('button', { name: words.sound })).toHaveAttribute('aria-pressed', 'false');
+});
+
+test.describe('mobile bench audio', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  for (const legacy of [false, true]) {
+    test(`flat rendering plays opted-in effects and respects mute (${legacy ? 'legacy audio APIs' : 'standard audio APIs'})`, async ({ page }) => {
+      const errors = trackPageErrors(page);
+      await page.addInitScript((legacy) => {
+        if (legacy) {
+          Object.defineProperty(window, 'webkitAudioContext', { value: window.AudioContext });
+          Object.defineProperty(window, 'AudioContext', { value: undefined });
+          Object.defineProperty(AbortSignal, 'timeout', { value: undefined });
+        }
+        let starts = 0;
+        const originalStart = AudioBufferSourceNode.prototype.start;
+        document.addEventListener('DOMContentLoaded', () => {
+          document.documentElement.dataset.audioStarts = '0';
+        }, { once: true });
+        AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+          originalStart.apply(this, args);
+          if (this.buffer && this.buffer.duration > 0) starts++;
+          document.documentElement.dataset.audioStarts = String(starts);
+        };
+      }, legacy);
+      await page.goto('landing/es/');
+      await expect(page.locator('.story')).toHaveAttribute('data-mode', 'flat');
+      const bench = page.locator('.bench');
+      const sound = bench.getByRole('button', { name: copy.bench.sound });
+      const send = bench.getByRole('button', { name: copy.bench.throw.gift });
+      const count = () => page.locator('html').getAttribute('data-audio-starts');
+      await bench.getByText('0 s', { exact: true }).tap();
+      await send.tap();
+      expect(await count()).toBe('0');
+      await sound.tap();
+      await expect(sound).toHaveAttribute('aria-pressed', 'true');
+      await send.tap();
+      await expect.poll(count).toBe('3');
+      await sound.tap();
+      await expect(sound).toHaveAttribute('aria-pressed', 'false');
+      await send.tap();
+      expect(await count()).toBe('3');
+      expect(errors).toEqual([]);
+    });
+  }
 });
 
 test('plugin cartridges are tabs for the keyboard', async ({ page }) => {
