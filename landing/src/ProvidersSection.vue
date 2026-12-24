@@ -141,12 +141,18 @@ defineProps<{ locale: DocLocale }>();
 .provider-console:has(.twitch:is(:hover,:focus-visible)) .wire-violet { stroke:#e3c7ff; stroke-width:8; }
 .provider-console:has(.expansion:is(:hover,:focus-visible)) .wire-expand { stroke:#ead9ff; }
 .provider-console:has(.provider-key:is(:hover,:focus-visible)) .output-socket { border-color:#fff1b9; }
-.provider-console:has(.tiktok:is(:hover,:focus-visible), .twitch:is(:hover,:focus-visible)) .output-meter i {
-  animation: meter-response 650ms cubic-bezier(.2,.75,.25,1) var(--meter-delay,0ms) both;
+.provider-console:has(.tiktok:is(:hover,:focus-visible)) .output-meter i {
+  animation: meter-response-tiktok 650ms cubic-bezier(.2,.75,.25,1) var(--meter-delay,0ms) both;
+}
+/* Focus takes priority over a lingering mouse hover on the other key. */
+.provider-console:has(.twitch:hover):not(:has(.tiktok:focus-visible)) .output-meter i,
+.provider-console:has(.twitch:focus-visible) .output-meter i {
+  animation: meter-response-twitch 650ms cubic-bezier(.2,.75,.25,1) var(--meter-delay,0ms) both;
 }
 .output-meter i:nth-child(2n) { --meter-delay:35ms; }
 .output-meter i:nth-child(3n) { --meter-delay:70ms; }
-@keyframes meter-response { 0%,100% { transform:scaleY(1); } 42% { transform:scaleY(.45); } 68% { transform:scaleY(1.15); } }
+@keyframes meter-response-tiktok { 0%,100% { transform:scaleY(1); } 42% { transform:scaleY(.45); } 68% { transform:scaleY(1.15); } }
+@keyframes meter-response-twitch { 0%,100% { transform:scaleY(1); } 42% { transform:scaleY(.45); } 68% { transform:scaleY(1.15); } }
 .provider-output { min-width: 0; position: relative; display: grid; align-content: center; gap: 16px; padding: 17px 10px; border-radius: 18px; background: linear-gradient(165deg, #ffe8bd 0%, #f5d49c 100%); box-shadow: inset 0 2px 0 #fff, 0 4px 0 #a7864d; }
 .output-socket { position: absolute; width: 18px; height: 18px; top: calc(50% - 9px); left: -8px; border-radius: 50%; background: #251c35; border: 4px solid #e2b95e; box-shadow: 0 0 0 2px #392b4a; }
 .output-badge { display: grid; justify-items: center; gap: 8px; padding: 14px 4px; border-radius: 12px; color: #fff7e7; background: #1d1a33; box-shadow: inset 0 2px 3px #090515, 0 1px 0 #fff7d7; }
