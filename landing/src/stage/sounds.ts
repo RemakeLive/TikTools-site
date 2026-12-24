@@ -31,7 +31,8 @@ const audioConstructor = (): typeof AudioContext | undefined =>
 
 export const supported = (): boolean => typeof window !== 'undefined' && Boolean(audioConstructor());
 const buffers = new Map<string, AudioBuffer>();
-const active = new Set<AudioBufferSourceNode>();
+type Scene = 'landing' | 'cabinet';
+const active = new Map<AudioBufferSourceNode, Scene>();
 const exclusive = new Map<string, AudioBufferSourceNode>();
 const loading = new Map<string, Promise<void>>();
 const coinUrls = [pennyUrl, nickelUrl, edgeUrl, silverUrl, heavyUrl];
@@ -70,17 +71,22 @@ export async function enable(): Promise<boolean> {
   } catch { return false; }
 }
 
-export function stop(): void {
-  for (const source of active) { try { source.stop(); } catch { /* already ended */ } }
-  active.clear();
-  exclusive.clear();
+export function stop(scene?: Scene): void {
+  for (const [source, owner] of active) {
+    if (scene !== undefined && owner !== scene) continue;
+    try { source.stop(); } catch { /* already ended */ }
+    active.delete(source);
+  }
+  for (const [key, source] of exclusive) if (!active.has(source)) exclusive.delete(key);
 }
 
-function play(url: string, options: { overlap?: boolean; volume?: number } = {}): void {
+function play(url: string, options: { overlap?: boolean; volume?: number; scene?: Scene } = {}): void {
   const buffer = buffers.get(url);
   if (!buffer || speaker?.state !== 'running' || !optedIn.value || document.hidden) return;
+  const scene = options.scene ?? 'landing';
+  const key = `${scene}:${url}`;
   if (!options.overlap) {
-    const previous = exclusive.get(url);
+    const previous = exclusive.get(key);
     if (previous) { previous.stop(); active.delete(previous); }
   }
   const source = speaker.createBufferSource();
@@ -91,12 +97,12 @@ function play(url: string, options: { overlap?: boolean; volume?: number } = {})
   gain.connect(speaker.destination);
   source.onended = () => {
     active.delete(source);
-    if (exclusive.get(url) === source) exclusive.delete(url);
+    if (exclusive.get(key) === source) exclusive.delete(key);
     source.disconnect();
     gain.disconnect();
   };
-  active.add(source);
-  if (!options.overlap) exclusive.set(url, source);
+  active.set(source, scene);
+  if (!options.overlap) exclusive.set(key, source);
   source.start(speaker.currentTime);
 }
 
@@ -130,6 +136,14 @@ export const bounce = () => play(bounceUrl);
 export const motor = () => play(motorUrl);
 export const replay = () => play(replayUrl);
 export const switchClick = () => play(toggleUrl);
+// Cabinet playback must not interrupt another scene even if it uses the same clip.
+export const cabinet = {
+  stop: () => stop('cabinet'),
+  detent: () => play(detentUrl, { scene: 'cabinet' }),
+  wood: () => play(woodUrl, { scene: 'cabinet' }),
+  motor: () => play(motorUrl, { scene: 'cabinet' }),
+  switchClick: () => play(toggleUrl, { scene: 'cabinet' }),
+};
 export const alert = (kind: 'gift' | 'follow' | 'comment') => effect(kind === 'gift' ? rose : kind === 'follow' ? follow : chat);
 
 // One opt-in preference shared by all landing components. No audio is loaded

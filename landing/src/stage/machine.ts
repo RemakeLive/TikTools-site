@@ -99,7 +99,7 @@ export class Machine implements Scene {
   private poured = 0;
   private knob = 0;
   private pourUntil = 0;
-  private queue: Array<{ in: number; run: () => void }> = [];
+  private queue: Array<{ in: number; run: (calm: boolean) => void }> = [];
   private readonly pour: Pour = pourCoins();
 
   constructor(private readonly pack: ModelPack, private readonly gifts: ModelPack) {}
@@ -121,7 +121,7 @@ export class Machine implements Scene {
     return true;
   }
 
-  private after(seconds: number, run: () => void): void {
+  private after(seconds: number, run: (calm: boolean) => void): void {
     this.queue.push({ in: seconds, run });
   }
 
@@ -138,14 +138,14 @@ export class Machine implements Scene {
     this.onPour?.();
   }
 
-  private swallow(kind: GiftKind, outcome: Outcome | null): void {
+  private swallow(kind: GiftKind, outcome: Outcome | null, calm: boolean): void {
     this.gulp = 0;
-    this.onSwallow?.(kind);
+    if (!calm) this.onSwallow?.(kind);
     if (!outcome) return;
     this.pace = 15;
-    this.onGears?.();
-    if (outcome.bell) this.after(.55, () => this.strike());
-    if (outcome.screen) this.after(.7, () => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; this.onScreen?.(); });
+    if (!calm) this.onGears?.();
+    if (outcome.bell) this.after(.55, calm => this.strike(!calm));
+    if (outcome.screen) this.after(.7, calm => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; if (!calm) this.onScreen?.(); });
     if (outcome.coins) this.after(.85, () => this.pourBatch());
   }
 
@@ -165,7 +165,7 @@ export class Machine implements Scene {
     for (const wait of this.queue) wait.in -= step;
     const due = this.queue.filter((wait) => wait.in <= 0);
     this.queue = this.queue.filter((wait) => wait.in > 0);
-    for (const { run } of due) run();
+    for (const { run } of due) run(calm);
     if (!this.falling && this.queue.length === 0 && this.incoming.length) {
       const next = this.incoming.shift()!;
       this.falling = { ...next, since: 0, from: vec(horn.x, 520, 30), submitted: true };
@@ -175,7 +175,7 @@ export class Machine implements Scene {
       const { since, kind, outcome } = this.falling;
       if (since > FALL_TIME) {
         this.falling = undefined;
-        this.swallow(kind, outcome);
+        this.swallow(kind, outcome, calm);
       }
     }
     if (this.gulp !== null) this.gulp += step;
@@ -209,7 +209,7 @@ export class Machine implements Scene {
         this.lastTooth = this.clock;
         this.onMotion?.('tooth');
       }
-      if (Math.round(beforeKnob) !== Math.round(this.knob)) this.onMotion?.('detent');
+      if (this.seen > BENCH - .6 && Math.round(beforeKnob) !== Math.round(this.knob)) this.onMotion?.('detent');
       if (before < BENCH - .6 && this.seen >= BENCH - .6) this.onMotion?.('slide');
       this.moving = moving;
     } else this.moving = false;
