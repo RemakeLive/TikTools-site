@@ -162,6 +162,7 @@ for (const locale of docLocales) {
     await expect(provider.getByRole('link', { name: new RegExp(providerContent[locale].sdk) })).toHaveAttribute('href', providers.sdk);
     const keys = provider.getByRole('link');
     await expect(keys).toHaveCount(3);
+    await expect(provider.getByRole('button')).toHaveCount(0);
     for (const key of await keys.all()) {
       const box = await key.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
@@ -169,18 +170,7 @@ for (const locale of docLocales) {
     }
     await keys.first().focus();
     await page.keyboard.press('Tab');
-    const tiktokTest = provider.getByRole('button', { name: providerContent[locale].sample + ' · TikTok LIVE' });
-    await expect(tiktokTest).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(provider.getByRole('status')).toContainText('TikTok LIVE');
-    await page.keyboard.press('Tab');
     await expect(keys.nth(1)).toBeFocused();
-    await page.keyboard.press('Tab');
-    const twitchTest = provider.getByRole('button', { name: providerContent[locale].sample + ' · Twitch' });
-    await expect(twitchTest).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(provider.getByRole('status')).toContainText('Twitch');
-    await expect(provider.getByRole('status')).toContainText('(2)');
     await page.keyboard.press('Tab');
     await expect(keys.nth(2)).toBeFocused();
     await expect(page.locator('[data-fact="missing"] dd')).toContainText('Termux');
