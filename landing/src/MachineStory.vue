@@ -80,7 +80,7 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
       submittedScreen = studio.renderer.picture(pictures.broadcast({
         name, message, count: event === 'gift' ? roses : undefined, icon, tone: tones[event],
       }), submittedScreen);
-      toy.screen = { texture: submittedScreen, ...Machine.screenMap };
+      toy.submittedScreen = { texture: submittedScreen, ...Machine.screenMap };
     };
   };
   repaint = async () => {

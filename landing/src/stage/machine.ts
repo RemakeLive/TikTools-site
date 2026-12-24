@@ -69,6 +69,7 @@ const swing = (since: Since, rate: number, speed: number): number => (since === 
 export class Machine implements Scene {
   target = -.5;
   screen: Picture | undefined;
+  submittedScreen: Picture | undefined;
   label: Picture | undefined;
   rest = 0;
   onSwallow: ((kind: GiftKind) => void) | undefined;
@@ -84,6 +85,7 @@ export class Machine implements Scene {
   private gulp: Since = null;
   private ring: Since = null;
   private show: Since = null;
+  private submittedVisible = false;
   private shown = 0;
   private spin = 0;
   private pace = 0;
@@ -134,7 +136,7 @@ export class Machine implements Scene {
     if (!outcome) return;
     this.pace = 15;
     if (outcome.bell) this.after(.55, () => this.strike());
-    if (outcome.screen) this.after(.7, () => { outcome.showAlert?.(); this.show = 0; });
+    if (outcome.screen) this.after(.7, () => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; });
     if (outcome.coins) this.after(.85, () => this.pourBatch());
   }
 
@@ -168,7 +170,7 @@ export class Machine implements Scene {
     if (this.ring !== null) this.ring += step;
     if (this.show !== null) this.show += dt;
     const lit = this.show !== null && (this.seen < BENCH - .5 || this.show < 5);
-    if (!lit) this.show = null;
+    if (!lit) { this.show = null; this.submittedVisible = false; }
     this.shown = calm ? Number(lit) : damp(this.shown, Number(lit), 9, dt);
     this.pace = calm ? 0 : this.pace * Math.exp(-1.7 * dt);
     this.spin += this.pace * dt;
@@ -191,6 +193,7 @@ export class Machine implements Scene {
       if (!calm && at < 2 && !this.falling && !this.incoming.length) this.falling = { kind: 'rose', since: 0, from: this.hover(at).position, outcome: null, submitted: false };
     }
     if (at > BENCH - .5) return;
+    this.submittedVisible = false;
     if (at < RING_FROM - .3 || at > SHOW_FROM) this.ring = null;
     else if (at > RING_FROM && this.ring === null) this.strike();
     const lit = at > SHOW_FROM && at < SHOW_UNTIL;
@@ -263,7 +266,7 @@ export class Machine implements Scene {
     const nod = hinge(televisionNeck, chain(turn(vec(0, 0, 1), swing(show, 3.2, 15) * .07 - wobble * .5), turn(televisionRight, swing(show, 3, 12) * .05)));
     put('tv', nod);
     const flicker = show !== null && show < .4 ? .6 + .4 * Math.sin(show * 90) : 1;
-    put('tv_screen', nod, { picture: this.shown > .01 ? this.screen : undefined, glow: this.shown * flicker * 1.15 });
+    put('tv_screen', nod, { picture: this.shown > .01 ? (this.submittedVisible ? this.submittedScreen : this.screen) : undefined, glow: this.shown * flicker * 1.15 });
     put('cartridge');
     put('cartridge_label', still, { picture: this.label });
     const landing = smooth(BENCH - .6, BENCH - .16, seen);

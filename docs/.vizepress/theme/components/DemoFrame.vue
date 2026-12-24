@@ -77,7 +77,7 @@ function measureHeight(): void {
   if (height >= logicalHeights.min && Math.abs(height - measuredHeight.value) > 8) measuredHeight.value = height;
 }
 function receiveState(event: MessageEvent) {
-  if (event.origin !== location.origin || event.source !== iframe.value?.contentWindow || !isDemoFrameState(event.data)) return;
+  if (event.origin !== location.origin || event.source !== iframe.value?.contentWindow || !isDemoFrameState(event.data) || event.data.instance !== instance.value) return;
   runtime.value = event.data;
   emit('state', event.data);
   measureHeight();
@@ -137,7 +137,7 @@ const fullUrl = computed(() => {
 /** A step chosen before the demo is ready would be ignored by it; keep the latest and send it on ready. */
 let queuedStep: FrameAction | null = null;
 function command(action: FrameAction) {
-  if (!runtime.value?.ready) {
+  if (!runtime.value?.ready || (action.action.startsWith('showcase-') && !runtime.value.showcase)) {
     if (action.action === 'showcase-goto') queuedStep = action;
     return;
   }
@@ -145,10 +145,10 @@ function command(action: FrameAction) {
   if (action.action === 'reset') { ready.value = false; runtime.value = null; }
 }
 defineExpose({ command });
-watch([() => runtime.value?.ready, isDark], ([frameReady, dark]) => {
+watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDark], ([frameReady, showcaseReady, dark]) => {
   if (!frameReady) return;
   command({ action: 'theme', value: dark ? 'dark' : 'light' });
-  if (queuedStep) { const queued = queuedStep; queuedStep = null; command(queued); }
+  if (queuedStep && showcaseReady) { const queued = queuedStep; queuedStep = null; command(queued); }
 });
 </script>
 
