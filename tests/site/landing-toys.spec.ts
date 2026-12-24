@@ -159,7 +159,19 @@ for (const locale of docLocales) {
     await expect(provider.getByRole('heading')).toHaveText(providerContent[locale].title);
     await expect(provider.getByRole('link', { name: /TikTok LIVE/ })).toHaveAttribute('href', providers.tiktok);
     await expect(provider.getByRole('link', { name: /Twitch/ })).toHaveAttribute('href', providers.twitch);
-    await expect(provider.getByRole('link', { name: new RegExp(providerContent[locale].extensible) })).toHaveAttribute('href', providers.sdk);
+    await expect(provider.getByRole('link', { name: new RegExp(providerContent[locale].sdk) })).toHaveAttribute('href', providers.sdk);
+    const keys = provider.getByRole('link');
+    await expect(keys).toHaveCount(3);
+    for (const key of await keys.all()) {
+      const box = await key.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(321);
+    }
+    await keys.first().focus();
+    await page.keyboard.press('Tab');
+    await expect(keys.nth(1)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(keys.nth(2)).toBeFocused();
     const origin = new URL(page.url()).origin;
     const links = await page.locator('main a').evaluateAll((nodes) => nodes.map((node) => (node as HTMLAnchorElement).href));
     const guides = [...new Set(links.filter((link) => link.startsWith(origin) && !link.includes('#')))];
