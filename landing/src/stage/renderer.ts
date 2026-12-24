@@ -3,7 +3,7 @@ import {
   type Affine, type Matrix, type Vec3,
 } from './math.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
-import { depthFragment, groundFragment, groundVertex, solidFragment, solidVertex } from './shaders.ts';
+import { depthVertex, depthFragment, groundFragment, groundVertex, solidFragment, solidVertex } from './shaders.ts';
 
 export interface Camera {
   eye: Vec3;
@@ -132,7 +132,7 @@ export class Renderer {
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
     const taps = options.detailed ? 14 : 8;
     this.solid = new Program(gl, solidVertex, solidFragment(taps));
-    this.depth = new Program(gl, solidVertex, depthFragment);
+    this.depth = new Program(gl, depthVertex, depthFragment);
     this.ground = new Program(gl, groundVertex, groundFragment(taps));
     this.instances = gl.createBuffer();
     this.corners = gl.createVertexArray();

@@ -197,6 +197,23 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
   }
 `;
 
+// The shadow pass only needs world-space position; no varying, normal,
+// color, picture, or material computations are needed by depthFragment.
+export const depthVertex = /* glsl */`#version 300 es
+  layout(location = 0) in vec3 a_position;
+  layout(location = 4) in vec4 i_x;
+  layout(location = 5) in vec4 i_y;
+  layout(location = 6) in vec4 i_z;
+  uniform mat4 u_viewProjection;
+  uniform vec3 u_min;
+  uniform vec3 u_size;
+  void main() {
+    vec4 local = vec4(a_position * u_size + u_min, 1.);
+    vec3 world = vec3(dot(i_x, local), dot(i_y, local), dot(i_z, local));
+    gl_Position = u_viewProjection * vec4(world, 1.);
+  }
+`;
+
 export const depthFragment = /* glsl */`#version 300 es
   precision mediump float;
   void main() {}

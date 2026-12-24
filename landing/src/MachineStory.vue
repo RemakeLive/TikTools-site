@@ -199,7 +199,7 @@ function playEffect(effect: () => void): void {
 }
 
 function send(): void {
-  playEffect(sound.click);
+  playEffect(sound.wood);
   tickCooldown();
   const act: Outcome | null = rest.value > 0 ? null : { bell: rule.bell, screen: rule.screen, coins: rule.coins };
   if (!act) {
@@ -282,7 +282,7 @@ watch([rest, () => rule.wait], wind);
             <legend>{{ content.bench.when }}</legend>
             <div class="bench-events">
               <label v-for="kind in alertKinds" :key="kind">
-                <input v-model="rule.event" type="radio" name="event" :value="kind" />
+                <input v-model="rule.event" type="radio" name="event" :value="kind" @change="sound.effect(sound.wood)" />
                 <img :src="giftPictures[kind]" alt="" width="256" height="256" />{{ content.bench.events[kind] }}
               </label>
             </div>
@@ -290,13 +290,13 @@ watch([rest, () => rule.wait], wind);
           <fieldset>
             <legend>{{ content.bench.then }}</legend>
             <label v-for="action in (['bell', 'screen', 'coins'] as const)" :key="action" class="bench-switch">
-              <input v-model="rule[action]" type="checkbox" role="switch" />{{ content.bench.actions[action] }}
+              <input v-model="rule[action]" type="checkbox" role="switch" @change="sound.effect(sound.switchClick)" />{{ content.bench.actions[action] }}
             </label>
           </fieldset>
           <fieldset>
             <legend>{{ content.bench.wait }}</legend>
             <div class="bench-waits">
-              <label v-for="seconds in waits" :key="seconds"><input v-model="rule.wait" type="radio" name="wait" :value="seconds" />{{ seconds }} s</label>
+              <label v-for="seconds in waits" :key="seconds"><input v-model="rule.wait" type="radio" name="wait" :value="seconds" @change="sound.effect(sound.lever)" />{{ seconds }} s</label>
             </div>
           </fieldset>
           <div class="bench-go">

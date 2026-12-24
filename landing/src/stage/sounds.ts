@@ -9,6 +9,13 @@ import cartridgeUrl from './audio/tiktools-cartridge.mp3?no-inline';
 import tvUrl from './audio/tiktools-tv.mp3?no-inline';
 import gearsUrl from './audio/tiktools-gears.mp3?no-inline';
 import coinsUrl from './audio/tiktools-coins.mp3?no-inline';
+import toggleUrl from './audio/tiktools-toggle.mp3?no-inline';
+import woodUrl from './audio/tiktools-wood.mp3?no-inline';
+import leverUrl from './audio/tiktools-lever.mp3?no-inline';
+import cableUrl from './audio/tiktools-cable.mp3?no-inline';
+import bounceUrl from './audio/tiktools-bounce.mp3?no-inline';
+import motorUrl from './audio/tiktools-motor.mp3?no-inline';
+import replayUrl from './audio/tiktools-replay.mp3?no-inline';
 
 let speaker: AudioContext | undefined;
 const audioConstructor = (): typeof AudioContext | undefined =>
@@ -17,7 +24,7 @@ const audioConstructor = (): typeof AudioContext | undefined =>
 export const supported = (): boolean => typeof window !== 'undefined' && Boolean(audioConstructor());
 const buffers = new Map<string, AudioBuffer>();
 const active = new Map<string, AudioBufferSourceNode>();
-const effectUrls = [bellUrl, clickUrl, gulpUrl, roseUrl, followUrl, chatUrl, cartridgeUrl, tvUrl, gearsUrl, coinsUrl];
+const effectUrls = [bellUrl, clickUrl, gulpUrl, roseUrl, followUrl, chatUrl, cartridgeUrl, tvUrl, gearsUrl, coinsUrl, toggleUrl, woodUrl, leverUrl, cableUrl, bounceUrl, motorUrl, replayUrl];
 
 async function load(audio: AudioContext, url: string): Promise<void> {
   if (buffers.has(url)) return;
@@ -78,6 +85,13 @@ export const cartridge = () => play(cartridgeUrl);
 export const television = () => play(tvUrl);
 export const gears = () => play(gearsUrl);
 export const clink = () => play(coinsUrl);
+export const wood = () => play(woodUrl);
+export const lever = () => play(leverUrl);
+export const cable = () => play(cableUrl);
+export const bounce = () => play(bounceUrl);
+export const motor = () => play(motorUrl);
+export const replay = () => play(replayUrl);
+export const switchClick = () => play(toggleUrl);
 export const alert = (kind: 'gift' | 'follow' | 'comment') => effect(kind === 'gift' ? rose : kind === 'follow' ? follow : chat);
 
 // One opt-in preference shared by all landing components. No audio is loaded

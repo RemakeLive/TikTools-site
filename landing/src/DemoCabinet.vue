@@ -40,11 +40,11 @@ function follow(state: DemoFrameState): void {
   if (state.showcase) showcase.value = state.showcase;
 }
 function goTo(index: number): void {
-  sound.effect(sound.click);
+  sound.effect(sound.wood);
   frame.value?.command({ action: 'showcase-goto', value: index });
 }
 function toggle(): void {
-  sound.effect(sound.click);
+  sound.effect(showcase.value.paused ? sound.motor : sound.switchClick);
   frame.value?.command({ action: showcase.value.paused ? 'showcase-play' : 'showcase-pause' });
 }
 </script>

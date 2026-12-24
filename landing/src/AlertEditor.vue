@@ -26,7 +26,7 @@ function choose(kind: AlertKind): void {
 }
 
 function replay(): void {
-  sound.effect(sound.television);
+  sound.effect(sound.replay);
   replays.value++;
   pit.value?.shake();
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef, watch } from 'vue';
+import * as sound from './stage/sounds.ts';
 import { calm } from './stage/motion.ts';
 import { giftIcons } from './gift-pictures.ts';
 import heap from './pictures/pile.webp';
@@ -75,7 +76,7 @@ function invite(host: HTMLElement, frame: HTMLElement, pile: Pit, wake: () => vo
   host.addEventListener('click', (event) => {
     if (calm.value || onControl(event) || travelled > 6) return;
     const at = locate(event);
-    if (pile.pop(at.x, at.y)) wake();
+    if (pile.pop(at.x, at.y)) { sound.effect(sound.bounce); wake(); }
   }, { signal });
 }
 

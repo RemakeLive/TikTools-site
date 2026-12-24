@@ -18,7 +18,7 @@ defineProps<{ locale: DocLocale }>();
         <div class="provider-deck">
           <ul class="provider-inputs">
             <li>
-              <a class="provider-key tiktok" :href="providers.tiktok" @click="sound.effect(sound.click)">
+              <a class="provider-key tiktok" :href="providers.tiktok" @click="sound.effect(sound.cable)">
                 <span class="provider-icon" aria-hidden="true">
                   <svg viewBox="0 0 48 48" focusable="false">
                     <path d="M25 9h7c0 7 3 10 10 11v7c-4 0-8-2-10-4v13a12 12 0 1 1-12-12v7a5 5 0 1 0 5 5Z" fill="#25f4ee" transform="translate(-2 1)"/>
@@ -31,7 +31,7 @@ defineProps<{ locale: DocLocale }>();
               </a>
             </li>
             <li>
-              <a class="provider-key twitch" :href="providers.twitch" @click="sound.effect(sound.click)">
+              <a class="provider-key twitch" :href="providers.twitch" @click="sound.effect(sound.cable)">
                 <span class="provider-icon" aria-hidden="true">
                   <svg viewBox="0 0 48 48" focusable="false"><path fill="white" d="M9 5h34v25L31 42H22l-6 6v-6H9V5Zm5 5v22h7v7l7-7h8l2-3V10H14Z"/><path d="M23 15h4v11h-4zm10 0h4v11h-4z" fill="white"/></svg>
                 </span>
@@ -40,7 +40,7 @@ defineProps<{ locale: DocLocale }>();
               </a>
             </li>
             <li>
-              <a class="provider-key expansion" :href="providers.sdk" @click="sound.effect(sound.click)">
+              <a class="provider-key expansion" :href="providers.sdk" @click="sound.effect(sound.cable)">
                 <span class="provider-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" focusable="false"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3" stroke-dasharray="5 5"/><path d="M24 15v18M15 24h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
                 <span class="provider-label"><strong>Provider SDK</strong><span>{{ providerContent[locale].sdk }}</span></span>
                 <span class="provider-jack" aria-hidden="true"></span>
