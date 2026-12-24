@@ -162,7 +162,8 @@ body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 
 @media (max-width: 370px) {
   :root { --page-width: calc(100% - 32px); }
   .landing-header__brand { font-size: 19px; }
-  .landing-language { font-size: 13px; }
+  .landing-language { font-size: 13px; max-width: 76px; }
+  .landing-header__tools button { width: 40px; height: 44px; }
   .action a { font-size: 14px; padding-inline: 14px; gap: 6px; }
 }
 @media (min-width: 760px) {

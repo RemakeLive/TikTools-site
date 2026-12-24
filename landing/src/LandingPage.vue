@@ -20,6 +20,7 @@ import RatingPlate from './RatingPlate.vue';
 import RecipeBox from './RecipeBox.vue';
 import { sectionsContent } from './sections-content.ts';
 import { paused } from './stage/motion.ts';
+import * as sound from './stage/sounds.ts';
 import type { GiftKind } from './stage/gifts.ts';
 import { storyContent } from './story-content.ts';
 import StreamAlert from './StreamAlert.vue';
@@ -76,7 +77,7 @@ function toggleMotion() {
   waves?.pause(paused.value);
 }
 
-onUnmounted(() => waves?.dispose());
+onUnmounted(() => { waves?.dispose(); sound.quiet(); });
 
 const draft = createAlertDraft(content.value);
 const heroPit = ref<InstanceType<typeof GiftPit>>();
@@ -90,6 +91,7 @@ const farewellGifts = handful(54);
 function nextAlert() {
   draft.kind = alertKinds[(alertKinds.indexOf(draft.kind) + 1) % alertKinds.length]!;
   waves?.pulse();
+  sound.effect(draft.kind === 'gift' ? sound.gulp : draft.kind === 'follow' ? sound.ring : sound.click);
   heroPit.value?.burst(giftOf[draft.kind], 7, heroAlert.value!);
 }
 
@@ -119,6 +121,14 @@ function closeMenu() {
         <a href="https://github.com/RemakeLive/TikTools-app" target="_blank" rel="noreferrer">GitHub</a>
       </nav>
       <div class="landing-header__tools">
+        <button v-if="sound.supported()" type="button" class="landing-sound-toggle"
+          :aria-label="storyContent[props.locale].bench.sound" :title="storyContent[props.locale].bench.sound"
+          :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path v-if="sound.soundEnabled.value" d="M16 8a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14"/>
+            <path v-else d="m16 9 5 6m0-6-5 6"/>
+          </svg>
+        </button>
         <label class="language-tool">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
           <select class="landing-language" :value="props.locale" :aria-label="docCopy[props.locale].language"

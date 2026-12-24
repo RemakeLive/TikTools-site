@@ -254,3 +254,57 @@ test('switching provider focus restarts its meter animation without new controls
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect.poll(() => bar.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
 });
+
+test.describe('shared landing audio', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test('header and bench share mute, and explicit interactions play effects', async ({ page }) => {
+    await page.addInitScript(() => {
+      let starts = 0;
+      const original = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+        original.apply(this, args);
+        if (this.buffer?.duration) document.documentElement.dataset.audioStarts = String(++starts);
+      };
+    });
+    await page.goto('landing/es/');
+    const header = page.locator('.landing-sound-toggle');
+    const bench = page.locator('.bench-sound');
+    const hero = page.locator('.alert-replay');
+    const count = async () => Number(await page.locator('html').getAttribute('data-audio-starts'));
+    await hero.tap();
+    expect(await count()).toBe(0);
+    await header.tap();
+    await expect(header).toHaveAttribute('aria-pressed', 'true');
+    await expect(bench).toHaveAttribute('aria-pressed', 'true');
+    await hero.tap();
+    await expect.poll(count).toBe(1);
+    await page.locator('.sample-scene').tap();
+    await expect.poll(count).toBe(2);
+    await page.locator('#cartridge-minecraft').tap();
+    await expect.poll(count).toBe(3);
+    await bench.tap();
+    await expect(header).toHaveAttribute('aria-pressed', 'false');
+    await hero.tap();
+    expect(await count()).toBe(3);
+  });
+});
+
+for (const width of [320, 390, 540]) {
+  test(`mobile points at ${width}px keep ten full stacks below the score`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('landing/es/');
+    const section = page.locator('.point-example');
+    await section.locator('input[type=range]').first().fill('10');
+    await expect(section.locator('output')).toHaveText('100 puntos');
+    const layout = await section.evaluate(el => {
+      const score = el.querySelector('.score')!.getBoundingClientRect();
+      const stage = el.querySelector('.coins-stage')!.getBoundingClientRect();
+      const stacks = el.querySelector('.flat-stacks')!.getBoundingClientRect();
+      const section = el.getBoundingClientRect();
+      return { separated: score.bottom <= stage.top, fits: stacks.top - 10 >= stage.top && stacks.bottom <= stage.bottom,
+        contained: stage.left >= section.left && stage.right <= section.right,
+        count: el.querySelectorAll('.flat-stacks i').length };
+    });
+    expect(layout).toEqual({ separated: true, fits: true, contained: true, count: 10 });
+  });
+}

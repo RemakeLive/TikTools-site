@@ -117,9 +117,9 @@ export class Machine implements Scene {
     this.queue.push({ in: seconds, run });
   }
 
-  private strike(): void {
+  private strike(audible = true): void {
     this.ring = 0;
-    this.onRing?.();
+    if (audible) this.onRing?.();
   }
 
   private pourBatch(): void {
@@ -132,8 +132,8 @@ export class Machine implements Scene {
 
   private swallow(kind: GiftKind, outcome: Outcome | null): void {
     this.gulp = 0;
-    this.onSwallow?.(kind);
     if (!outcome) return;
+    this.onSwallow?.(kind);
     this.pace = 15;
     if (outcome.bell) this.after(.55, () => this.strike());
     if (outcome.screen) this.after(.7, () => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; });
@@ -195,14 +195,13 @@ export class Machine implements Scene {
     if (at > BENCH - .5) return;
     this.submittedVisible = false;
     if (at < RING_FROM - .3 || at > SHOW_FROM) this.ring = null;
-    else if (at > RING_FROM && this.ring === null) this.strike();
+    else if (at > RING_FROM && this.ring === null) this.strike(false);
     const lit = at > SHOW_FROM && at < SHOW_UNTIL;
     if (lit) this.show ??= 0;
     else this.show = null;
     if (at < POUR_FROM - .3) this.poured = this.pourUntil = 0;
     else if (at > POUR_FROM && this.pourUntil === 0) {
       this.pourUntil = this.pour.batches[1]!;
-      this.onPour?.();
     }
   }
 

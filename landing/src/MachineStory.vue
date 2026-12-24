@@ -35,8 +35,8 @@ const points = ref(0);
 const outcome = ref<'ready' | 'ran' | 'idle' | 'resting' | 'busy'>('ready');
 const completed = ref<{ event: AlertKind; name: string; actions: Outcome; points: number }>();
 let alertFor: ((event: AlertKind) => () => void) | undefined;
-const loud = ref(false);
-const enablingSound = ref(false);
+const loud = sound.soundEnabled;
+const enablingSound = sound.soundEnabling;
 const status = computed(() => {
   const { status: copy, results } = props.content.bench;
   if (outcome.value === 'resting') return copy.resting.replace('{seconds}', String(rest.value));
@@ -115,7 +115,6 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
     machine = undefined;
     stage = undefined;
     repaint = undefined;
-    sound.stop();
     alertFor = undefined;
   }, { once: true });
   wind();
@@ -162,8 +161,7 @@ function tickCooldown(): void {
 }
 
 function playEffect(effect: () => void): void {
-  if (!loud.value) return;
-  try { effect(); } catch { loud.value = false; }
+  sound.effect(effect);
 }
 
 function send(): void {
@@ -196,15 +194,7 @@ function send(): void {
   if (rule.wait) countdown = setInterval(tickCooldown, 250);
 }
 
-async function toggleSound(): Promise<void> {
-  if (loud.value) { sound.stop(); loud.value = false; return; }
-  if (enablingSound.value) return;
-  enablingSound.value = true;
-  try {
-    const enabled = await sound.enable();
-    if (!listening.signal.aborted) loud.value = enabled;
-  } finally { enablingSound.value = false; }
-}
+const toggleSound = sound.toggleSound;
 
 const listening = new AbortController();
 onMounted(() => {
@@ -216,7 +206,6 @@ onMounted(() => {
 });
 onUnmounted(() => {
   listening.abort();
-  sound.stop();
   clearInterval(countdown);
 });
 watch(() => [rule.event, props.draft.name, props.draft.messages, props.draft.roses], () => void repaint?.(), { deep: true });

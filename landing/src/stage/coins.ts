@@ -74,7 +74,10 @@ export class CoinStacks implements Scene {
 
   shoot({ width, height }: Size): { shot: Shot; draws: Draw[] } {
     const { pack } = this;
-    const reach = width / height > 1.2 ? 88 * 1.65 * height / width : 104;
+    const aspect = width / height;
+    // A portrait or narrow stage still needs to fit all five columns.
+    // Preserve the desktop camera for wider stages.
+    const reach = aspect > 1.2 ? 88 * 1.65 / aspect : Math.max(104, 128 / Math.max(aspect, .1));
     const distance = Math.max(reach, 74) / Math.tan(FOV / 2);
     const eye = add(target, vec(-.34 * distance, .6 * distance, .74 * distance));
     return {

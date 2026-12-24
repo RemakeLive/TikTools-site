@@ -4,6 +4,7 @@ import type { LandingContent } from './content.ts';
 import type { SectionsContent } from './sections-content.ts';
 import type { CoinStacks } from './stage/coins.ts';
 import type { Stage } from './stage/studio.ts';
+import * as sound from './stage/sounds.ts';
 import { useStage } from './stage/use-stage.ts';
 
 const props = defineProps<{ viewer: string; content: LandingContent; sections: SectionsContent; guide: string }>();
@@ -41,9 +42,11 @@ watch([messages, rate], stack);
         <p>{{ content.pointsText }}</p>
       </div>
       <div class="points-sample">
-        <canvas v-if="!flat" ref="canvas" aria-hidden="true"></canvas>
-        <div v-else class="flat-stacks" aria-hidden="true">
-          <i v-for="message in messages" :key="message" :style="{ '--coins': rate }"></i>
+        <div class="coins-stage" aria-hidden="true">
+          <canvas v-if="!flat" ref="canvas"></canvas>
+          <div v-else class="flat-stacks">
+            <i v-for="message in messages" :key="message" :style="{ '--coins': rate }"></i>
+          </div>
         </div>
         <div class="score">
           <bdi>{{ viewer }}</bdi>
@@ -61,11 +64,11 @@ watch([messages, rate], stack);
       <div class="points-controls">
         <label>{{ content.rate }}
           <span aria-hidden="true">{{ rate }}</span>
-          <input v-model.number="rate" class="fader" type="range" :aria-label="content.rate" min="0" max="10" :style="{ '--at': rate / 10 }" />
+          <input v-model.number="rate" class="fader" type="range" @change="sound.effect(sound.ring)" :aria-label="content.rate" min="0" max="10" :style="{ '--at': rate / 10 }" />
         </label>
         <label>{{ content.messages }}
           <span aria-hidden="true">{{ messages }}</span>
-          <input v-model.number="messages" class="fader" type="range" :aria-label="content.messages" min="1" max="10"
+          <input v-model.number="messages" class="fader" type="range" @change="sound.effect(sound.ring)" :aria-label="content.messages" min="1" max="10"
             :style="{ '--at': (messages - 1) / 9 }" />
         </label>
         <p>{{ sections.levelNote }}</p>
@@ -89,6 +92,7 @@ watch([messages, rate], stack);
 .points p { color: var(--set-soft); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.52; text-wrap: pretty; }
 .points-copy p { margin-top: 16px; }
 .points-sample { grid-area: sample; position: relative; min-width: 0; min-height: clamp(480px, 52vw, 740px); }
+.coins-stage { position: absolute; inset: 0; }
 .points-sample canvas { position: absolute; inset: 0 -10% 0 -18%; width: 128%; height: 100%; }
 .score { position: relative; z-index: 1; display: grid; justify-items: start; gap: 2px; padding-top: clamp(48px, 7vw, 112px); }
 .score bdi { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(18px, 1.7vw, 25px); font-weight: 660; line-height: 1.2; }
@@ -117,10 +121,18 @@ watch([messages, rate], stack);
 }
 @media (max-width: 759px) {
   .points-inside { grid-template: "copy" "sample" "controls" / minmax(0, 1fr); }
-  .points-sample { min-height: 118vw; }
-  .points-sample canvas { inset: 0 -20px; width: calc(100% + 40px); }
+  .points-sample { display: flex; flex-direction: column-reverse; min-height: 0; gap: 16px; }
+  .coins-stage { position: relative; inset: auto; height: clamp(216px, 68vw, 340px); }
+  .points-sample canvas { inset: 0; width: 100%; height: 100%; }
+  .flat-stacks { inset: auto 0 20%; gap: 18px 8px; }
+  .flat-stacks i { --edge: clamp(5px, 1.6vw, 8px); border-radius: 0 0 50% 50% / 0 0 10px 10px;
+    background: repeating-linear-gradient(to top, #b97a12 0 12%, #ffcf5a 20% 66%, #f0a92c 72% 85%, #b97a12 92% 100%);
+    background-size: 100% var(--edge); }
+  .flat-stacks i::before { inset: -10px 0 auto; height: 20px; }
+  .score-level { gap: 8px; width: 100%; }
+  .score-level svg { flex: 1; min-width: 0; max-width: 300px; }
   .score { padding-top: 26px; }
-  .score output { font-size: 17vw; }
+  .score output { max-width: 100%; font-size: clamp(37px, 13vw, 76px); white-space: normal; overflow-wrap: anywhere; }
   .points-controls { margin-top: 0; }
 }
 @media (prefers-reduced-motion: no-preference) {

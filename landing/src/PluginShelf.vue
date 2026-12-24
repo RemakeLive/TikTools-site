@@ -3,6 +3,7 @@ import { ref, useTemplateRef } from 'vue';
 import { cartridgeIds, type CartridgeId, type SectionsContent } from './sections-content.ts';
 import type { Shelf } from './stage/shelf.ts';
 import type { Stage } from './stage/studio.ts';
+import * as sound from './stage/sounds.ts';
 import { useStage } from './stage/use-stage.ts';
 
 defineProps<{ content: SectionsContent['plugins']; docs: (path: string) => string }>();
@@ -55,6 +56,7 @@ const { flat } = useStage(canvas, ['shelf'], async ({ studio, packs, canvas: fra
 });
 
 function choose(index: number, focus = false): void {
+  if (chosen.value !== cartridgeIds[index]) sound.effect(sound.click);
   chosen.value = cartridgeIds[index]!;
   if (focus) tabs.value![index]!.focus();
   if (shelf) shelf.chosen = index;

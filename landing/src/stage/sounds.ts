@@ -1,3 +1,4 @@
+import { ref, readonly } from 'vue';
 import bellUrl from './audio/bell.mp3?no-inline';
 import clickUrl from './audio/click.mp3?no-inline';
 import gulpUrl from './audio/gulp.mp3?no-inline';
@@ -89,4 +90,38 @@ export function clink(): void {
     voice(3100 + i % 3 * 420, start, .16, .05);
     voice(5230 + i % 2 * 610, start, .1, .03);
   }
+}
+
+// One opt-in preference shared by all landing components. No audio is loaded
+// until the first explicit toggle, and leaving the page stops all effects.
+const optedIn = ref(false);
+const enabling = ref(false);
+let generation = 0;
+export const soundEnabled = readonly(optedIn);
+export const soundEnabling = readonly(enabling);
+
+export async function toggleSound(): Promise<void> {
+  if (optedIn.value) {
+    optedIn.value = false;
+    stop();
+    return;
+  }
+  if (enabling.value) return;
+  enabling.value = true;
+  const ticket = generation;
+  try {
+    const ready = await enable();
+    if (generation === ticket) optedIn.value = ready;
+  } finally { enabling.value = false; }
+}
+
+export function effect(play: () => void): void {
+  if (!optedIn.value || document.hidden) return;
+  try { play(); } catch { optedIn.value = false; stop(); }
+}
+
+export function quiet(): void {
+  generation++;
+  optedIn.value = false;
+  stop();
 }

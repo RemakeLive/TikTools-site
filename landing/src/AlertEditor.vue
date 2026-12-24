@@ -6,6 +6,7 @@ import { alertKinds, type AlertKind, type LandingContent } from './content.ts';
 import { giftPictures } from './gift-pictures.ts';
 import GiftPit from './GiftPit.vue';
 import television from './pictures/television.webp';
+import * as sound from './stage/sounds.ts';
 import StreamAlert from './StreamAlert.vue';
 
 const props = defineProps<{ draft: AlertDraft; content: LandingContent }>();
@@ -18,7 +19,14 @@ const contents = computed(() => ({
 
 const bounces: Record<AlertKind, string> = { gift: '#ff9cc0', follow: '#ffb48a', comment: '#8fe9f0' };
 
+function choose(kind: AlertKind): void {
+  if (kind === props.draft.kind) return;
+  props.draft.kind = kind;
+  sound.effect(kind === 'gift' ? sound.gulp : kind === 'follow' ? sound.ring : sound.click);
+}
+
 function replay(): void {
+  sound.effect(props.draft.kind === 'gift' ? sound.gulp : props.draft.kind === 'follow' ? sound.ring : sound.click);
   replays.value++;
   pit.value?.shake();
 }
@@ -32,7 +40,7 @@ function replay(): void {
     </div>
     <div class="editor-controls">
       <div class="alert-types" role="group" aria-labelledby="alert-title">
-        <button v-for="kind in alertKinds" :key="kind" type="button" :data-kind="kind" :aria-pressed="draft.kind === kind" @click="draft.kind = kind">
+        <button v-for="kind in alertKinds" :key="kind" type="button" :data-kind="kind" :aria-pressed="draft.kind === kind" @click="choose(kind)">
           <img :src="giftPictures[kind]" alt="" width="256" height="256" loading="lazy" />{{ content.alertTypes[kind] }}
         </button>
       </div>
