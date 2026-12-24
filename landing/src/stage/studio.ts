@@ -1,5 +1,6 @@
 import { watch } from 'vue';
-import { loadPack, type ModelPack } from './models.ts';
+import type { ModelPack } from './models.ts';
+import { loadPack } from './model-loader.ts';
 import { calm, dark } from './motion.ts';
 import { Renderer, type Draw, type Shot } from './renderer.ts';
 import giftsUrl from './models/gifts.bin?url';
@@ -122,8 +123,11 @@ export class Studio {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const ratio = Math.min(devicePixelRatio, MAX_RATIO) * slot.quality;
-    canvas.width = Math.max(1, Math.round(width * ratio));
-    canvas.height = Math.max(1, Math.round(height * ratio));
+    const pixelsWide = Math.max(1, Math.round(width * ratio));
+    const pixelsHigh = Math.max(1, Math.round(height * ratio));
+    // Setting either dimension clears the canvas, even if unchanged.
+    if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+    if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
     slot.dirty = true;
     if (width === size.width && height === size.height) return;
     slot.size = { width, height };

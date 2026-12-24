@@ -30,13 +30,24 @@ export const POSITION_STEPS = 16383;
 
 const unzigzag = (n: number): number => (n >>> 1) ^ -(n & 1);
 
-function unpackNormal(u: number, v: number): Vec3 {
+// Octahedral normals repeat across the model packs; decode each 8-bit
+// coordinate pair at most once without changing its original rounding.
+const normalCache = new Int8Array(256 * 256 * 3);
+const normalKnown = new Uint8Array(256 * 256);
+function unpackNormal(u: number, v: number): number {
+  const key = u * 256 + v;
+  const offset = key * 3;
+  if (normalKnown[key]) return offset;
   let x = u / 127.5 - 1;
   let y = v / 127.5 - 1;
   const z = 1 - Math.abs(x) - Math.abs(y);
   if (z < 0) [x, y] = [(1 - Math.abs(y)) * Math.sign(x || 1), (1 - Math.abs(x)) * Math.sign(y || 1)];
   const scale = 127 / Math.hypot(x, y, z);
-  return vec(x * scale, y * scale, z * scale);
+  normalCache[offset] = x * scale;
+  normalCache[offset + 1] = y * scale;
+  normalCache[offset + 2] = z * scale;
+  normalKnown[key] = 1;
+  return offset;
 }
 
 export function decodePack(buffer: ArrayBuffer): ModelPack {
@@ -87,9 +98,9 @@ export function decodePack(buffer: ArrayBuffer): ModelPack {
         out.setUint16(at + 4, z, true);
         out.setUint8(at + 6, material);
         out.setUint8(at + 7, occlusion);
-        out.setInt8(at + 8, normal.x);
-        out.setInt8(at + 9, normal.y);
-        out.setInt8(at + 10, normal.z);
+        out.setInt8(at + 8, normalCache[normal]!);
+        out.setInt8(at + 9, normalCache[normal + 1]!);
+        out.setInt8(at + 10, normalCache[normal + 2]!);
         out.setUint8(at + 12, rgb >> 16);
         out.setUint8(at + 13, (rgb >> 8) & 255);
         out.setUint8(at + 14, rgb & 255);
@@ -103,7 +114,7 @@ export function decodePack(buffer: ArrayBuffer): ModelPack {
   return { meshes, vertices, indices };
 }
 
-export async function loadPack(url: string): Promise<ModelPack> {
+export async function loadPackOnMain(url: string): Promise<ModelPack> {
   const response = await fetch(url, { priority: 'low' });
   if (!response.ok || !response.body) throw new Error(`${url}: ${response.status}`);
   const unpacked = response.body.pipeThrough(new DecompressionStream('gzip'));
