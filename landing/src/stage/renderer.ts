@@ -120,6 +120,7 @@ export class Renderer {
   private readonly shadowSize: number;
   private readonly blank: WebGLTexture;
   private data = new Float32Array(INSTANCE_FLOATS * 64);
+  private offsets: number[] = [];
 
   constructor(options: { detailed: boolean; onLost: () => void }) {
     this.canvas = document.createElement('canvas');
@@ -309,14 +310,18 @@ export class Renderer {
     const { gl } = this;
     const total = draws.reduce((sum, draw) => sum + draw.instances.length, 0);
     if (this.data.length < total * INSTANCE_FLOATS) this.data = new Float32Array(total * INSTANCE_FLOATS * 2);
-    const offsets: number[] = [];
+    const offsets = this.offsets;
+    offsets.length = 0;
     let o = 0;
     for (const { instances } of draws) {
       offsets.push(o * 4);
       for (const { at: m, tint = WHITE, glow = 0 } of instances) {
-        this.data.set([
-          m.xx, m.xy, m.xz, m.x, m.yx, m.yy, m.yz, m.y, m.zx, m.zy, m.zz, m.z, tint.x, tint.y, tint.z, glow,
-        ], o);
+        // Direct writes avoid allocating a temporary array for every visible instance.
+        const data = this.data;
+        data[o] = m.xx; data[o + 1] = m.xy; data[o + 2] = m.xz; data[o + 3] = m.x;
+        data[o + 4] = m.yx; data[o + 5] = m.yy; data[o + 6] = m.yz; data[o + 7] = m.y;
+        data[o + 8] = m.zx; data[o + 9] = m.zy; data[o + 10] = m.zz; data[o + 11] = m.z;
+        data[o + 12] = tint.x; data[o + 13] = tint.y; data[o + 14] = tint.z; data[o + 15] = glow;
         o += INSTANCE_FLOATS;
       }
     }

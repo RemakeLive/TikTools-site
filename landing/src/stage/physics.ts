@@ -119,7 +119,8 @@ export class World {
   walls: Array<(x: number, y: number, z: number) => { away: Vec3; gap: number }> = [];
   private age = 0;
   private calm = 0;
-  private hot: Array<[Body, Body]> = [];
+  private hot: Body[] = [];
+  private sweep: Array<{ body: Body; left: number; travel: number }> = [];
 
   get asleep(): boolean {
     return !this.bodies.some((body) => body.held) && (this.calm > .3 || this.age > REST_AFTER);
@@ -141,18 +142,31 @@ export class World {
   }
 
   private pair(dt: number): void {
-    const sorted = [...this.bodies].sort((a, b) => (a.position.x - a.shape.reach) - (b.position.x - b.shape.reach));
-    this.hot = [];
-    sorted.forEach((a, i) => {
-      const own = a.shape.reach + 3 + a.speed * dt;
+    // Positions and velocities cannot change until substeps begin. Cache
+    // each sweep bound and speed once rather than evaluating Math.hypot
+    // for every candidate pair; preserve the original stable sweep order.
+    const sorted = this.sweep;
+    for (let i = 0; i < this.bodies.length; i++) {
+      const body = this.bodies[i]!;
+      const left = body.position.x - body.shape.reach;
+      const travel = body.speed * dt;
+      const cached = sorted[i];
+      if (cached) { cached.body = body; cached.left = left; cached.travel = travel; }
+      else sorted.push({ body, left, travel });
+    }
+    sorted.length = this.bodies.length;
+    sorted.sort((a, b) => a.left - b.left);
+    this.hot.length = 0;
+    sorted.forEach(({ body: a, travel }, i) => {
+      const own = a.shape.reach + 3 + travel;
       for (let j = i + 1; j < sorted.length; j++) {
-        const b = sorted[j]!;
-        if (b.position.x - b.shape.reach > a.position.x + own + b.speed * dt) break;
-        const room = own + b.shape.reach + b.speed * dt;
+        const { body: b, left, travel: otherTravel } = sorted[j]!;
+        if (left > a.position.x + own + otherTravel) break;
+        const room = own + b.shape.reach + otherTravel;
         const x = a.position.x - b.position.x;
         const y = a.position.y - b.position.y;
         const z = a.position.z - b.position.z;
-        if (x * x + y * y + z * z < room * room) this.hot.push([a, b]);
+        if (x * x + y * y + z * z < room * room) this.hot.push(a, b);
       }
     });
   }
@@ -172,7 +186,7 @@ export class World {
       body.spinBy(s.x * h, s.y * h, s.z * h);
       body.refresh();
     }
-    for (const [a, b] of this.hot) this.collide(a, b);
+    for (let i = 0; i < this.hot.length; i += 2) this.collide(this.hot[i]!, this.hot[i + 1]!);
     for (const body of this.bodies) this.contain(body);
     for (const { position: p, velocity: v, spin: s, before, turned, hit } of this.bodies) {
       v.x = (p.x - before.x) / h * drag;

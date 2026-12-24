@@ -63,6 +63,8 @@ test('without a graphics card every toy is a picture and no model is downloaded'
 test('with a graphics card the gifts, coins and cartridges are drawn in 3D', async ({ page }) => {
   test.slow();
   const errors = trackPageErrors(page);
+  const workers: string[] = [];
+  page.on('worker', worker => workers.push(worker.url()));
   await pretendGraphicsCard(page);
   await page.setViewportSize({ width: 760, height: 600 });
   await page.goto('landing/es/');
@@ -72,6 +74,7 @@ test('with a graphics card the gifts, coins and cartridges are drawn in 3D', asy
       .toBeGreaterThan(MIN_PAINTED_SHARE);
   }
   await expect(page.locator('.heap, .flat-stacks')).toHaveCount(0);
+  expect(workers.some(url => url.includes('model-worker'))).toBe(true);
   expect(errors).toEqual([]);
 });
 
