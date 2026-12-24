@@ -48,7 +48,10 @@ export function useStage(
       if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
       near.disconnect();
       void start(element, visit.signal).catch(() => {
-        if (!visit.signal.aborted) missing.value = true;
+        if (!visit.signal.aborted) {
+          missing.value = true;
+          visit.abort();
+        }
       });
     }, { rootMargin: margin });
     near.observe(element);

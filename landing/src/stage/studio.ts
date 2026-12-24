@@ -83,11 +83,13 @@ export class Studio {
     if (!context) throw new Error('2D canvas is not available');
     const slot: Slot = { canvas, context, scene, size: { width: 0, height: 0 }, quality: 1, visible: false, dirty: true, onFailure };
     this.slots.set(canvas, slot);
-    this.fit(slot);
+    try { this.fit(slot); }
+    catch (error) { this.unmount(slot); throw error; }
     this.sizes.observe(canvas);
     this.views.observe(canvas);
     return {
       wake: () => {
+        if (this.slots.get(canvas) !== slot) return;
         slot.dirty = true;
         this.wake();
       },

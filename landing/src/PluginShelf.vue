@@ -28,9 +28,15 @@ let stage: Stage | undefined;
 const { flat } = useStage(canvas, ['shelf'], async ({ studio, packs, canvas: frame, signal, mount }) => {
   const [{ Shelf }, { cartridgeLabel }] = await Promise.all([import('./stage/shelf.ts'), import('./stage/pictures.ts')]);
   if (signal.aborted) return;
-  const set = shelf = new Shelf(packs[0]!, cartridgeIds.map((id) => ({
+  const labels = cartridgeIds.map((id) => ({
     color: looks[id].color, label: studio.renderer.picture(cartridgeLabel(id, looks[id].tone)),
-  })));
+  }));
+  signal.addEventListener('abort', () => {
+    labels.forEach(({ label }) => studio.renderer.deletePicture(label));
+    shelf = undefined;
+    stage = undefined;
+  }, { once: true });
+  const set = shelf = new Shelf(packs[0]!, labels);
   set.chosen = cartridgeIds.indexOf(chosen.value);
   stage = mount(set);
   const arrange = (): void => {

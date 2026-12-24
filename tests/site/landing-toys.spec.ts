@@ -172,6 +172,8 @@ for (const locale of docLocales) {
     await expect(keys.nth(1)).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(keys.nth(2)).toBeFocused();
+    await expect(page.locator('[data-fact="missing"] dd')).toContainText('Termux');
+    await expect(page.locator('.provider-key.expansion')).toContainText('Provider SDK');
     const origin = new URL(page.url()).origin;
     const links = await page.locator('main a').evaluateAll((nodes) => nodes.map((node) => (node as HTMLAnchorElement).href));
     const guides = [...new Set(links.filter((link) => link.startsWith(origin) && !link.includes('#')))];

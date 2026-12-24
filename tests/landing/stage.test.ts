@@ -62,3 +62,17 @@ test('a single zero-delay gift moves and eventually settles', () => {
   expect(pit.count).toBe(1);
   expect(state).toBe('rest');
 });
+
+test('pausing while holding a gift releases it and allows the scene to settle', () => {
+  const pit = new Pit(pack, { limit: 8, floorColor: () => vec() });
+  pit.arrange({ width: 300, height: 240 }, { boxes: [], floor: 0, size: 1 });
+  pit.rain(['rose'], 0);
+  for (let i = 0; i < 400; i++) pit.update(1 / 60, false);
+  let grabbed = false;
+  for (let y = 0; y < 240 && !grabbed; y += 4)
+    for (let x = 0; x < 300 && !grabbed; x += 4) grabbed = pit.grab(x, y);
+  expect(grabbed).toBe(true);
+  let state = pit.update(1 / 60, true);
+  for (let i = 0; i < 90 && state !== 'rest'; i++) state = pit.update(1 / 60, true);
+  expect(state).toBe('rest');
+});

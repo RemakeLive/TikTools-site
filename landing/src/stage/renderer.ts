@@ -217,6 +217,10 @@ export class Renderer {
     return texture;
   }
 
+  deletePicture(texture: WebGLTexture | undefined): void {
+    if (texture) this.gl.deleteTexture(texture);
+  }
+
   render(shot: Shot, draws: Draw[], width: number, height: number): void {
     const { gl } = this;
     if (this.lost) return;

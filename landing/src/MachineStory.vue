@@ -63,6 +63,11 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   let screen: WebGLTexture | undefined;
   let repaintVersion = 0;
   let submittedScreen: WebGLTexture | undefined;
+  signal.addEventListener('abort', () => {
+    studio.renderer.deletePicture(toy.label?.texture);
+    studio.renderer.deletePicture(screen);
+    studio.renderer.deletePicture(submittedScreen);
+  }, { once: true });
   const icons = {} as Partial<Record<AlertKind, HTMLImageElement>>;
   for (const event of alertKinds) {
     const icon = new Image();

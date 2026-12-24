@@ -146,6 +146,7 @@ export class Pit implements Scene {
   }
 
   grab(x: number, y: number): boolean {
+    if (this.held) return false;
     const gift = this.at(x, y);
     if (!gift) return false;
     gift.body.held = true;
@@ -188,6 +189,7 @@ export class Pit implements Scene {
 
   update(dt: number, calm: boolean): Progress {
     if (calm) {
+      if (this.held) this.release();
       for (let i = 0; i < 10 && !this.settled; i++) this.advance(STEP, true);
       return this.settled ? 'rest' : 'work';
     }
@@ -223,7 +225,7 @@ export class Pit implements Scene {
   }
 
   private advance(dt: number, calm: boolean): void {
-    const { world, held } = this;
+    const { world } = this;
     for (const gift of this.gifts) {
       const waited = gift.age < 0;
       gift.age += dt;
@@ -236,6 +238,7 @@ export class Pit implements Scene {
     }
     const gone = this.gifts.filter(({ leaving }) => leaving > (calm ? 0 : EXIT));
     if (gone.length) {
+      if (this.held && gone.includes(this.held.gift)) this.release();
       this.gifts = this.gifts.filter((gift) => !gone.includes(gift));
       for (const { body } of gone) {
         const at = world.bodies.indexOf(body);
@@ -243,6 +246,7 @@ export class Pit implements Scene {
       }
       world.wake();
     }
+    const held = this.held;
     if (held) {
       const { velocity, position, spin } = held.gift.body;
       velocity.x = clamp((held.x - position.x) * 16, -2600, 2600);

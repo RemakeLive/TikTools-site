@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef, watch } from 'vue';
+import { calm } from './stage/motion.ts';
 import { giftIcons } from './gift-pictures.ts';
 import heap from './pictures/pile.webp';
 import type { GiftKind } from './stage/gifts.ts';
@@ -27,6 +28,7 @@ const onControl = (event: Event): boolean => (event.target as Element).closest('
 function invite(host: HTMLElement, frame: HTMLElement, pile: Pit, wake: () => void, signal: AbortSignal): void {
   let last: { x: number; y: number } | undefined;
   let travelled = 0;
+  let pointer: number | undefined;
   const locate = (event: MouseEvent): { x: number; y: number } => {
     const { left, bottom } = frame.getBoundingClientRect();
     return { x: event.clientX - left, y: bottom - event.clientY };
@@ -34,10 +36,14 @@ function invite(host: HTMLElement, frame: HTMLElement, pile: Pit, wake: () => vo
   const drop = (): void => {
     pile.release();
     host.removeAttribute('data-holding');
+    host.removeAttribute('data-reach');
+    const captured = pointer;
+    pointer = undefined;
+    if (captured !== undefined && host.hasPointerCapture(captured)) host.releasePointerCapture(captured);
     wake();
   };
   host.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch') return;
+    if (calm.value || event.pointerType === 'touch' || (pointer !== undefined && pointer !== event.pointerId)) return;
     const at = locate(event);
     if (host.hasAttribute('data-holding')) {
       if (last) travelled += Math.hypot(at.x - last.x, at.y - last.y);
@@ -50,19 +56,24 @@ function invite(host: HTMLElement, frame: HTMLElement, pile: Pit, wake: () => vo
     last = at;
   }, { signal, passive: true });
   host.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'touch' || event.button !== 0 || onControl(event)) return;
+    if (calm.value || pointer !== undefined || event.pointerType === 'touch' || event.button !== 0 || onControl(event)) return;
     const at = locate(event);
     if (!pile.grab(at.x, at.y)) return;
     travelled = 0;
+    pointer = event.pointerId;
     host.setPointerCapture(event.pointerId);
     host.setAttribute('data-holding', '');
     wake();
   }, { signal });
-  host.addEventListener('pointerup', drop, { signal });
-  host.addEventListener('pointercancel', drop, { signal });
+  const finish = (event: PointerEvent): void => { if (pointer === event.pointerId) drop(); };
+  host.addEventListener('pointerup', finish, { signal });
+  host.addEventListener('pointercancel', finish, { signal });
+  host.addEventListener('lostpointercapture', finish, { signal });
+  const stop = watch(calm, (value) => { if (value) { drop(); last = undefined; } });
+  signal.addEventListener('abort', () => { stop(); drop(); }, { once: true });
   host.addEventListener('pointerleave', () => { last = undefined; }, { signal });
   host.addEventListener('click', (event) => {
-    if (onControl(event) || travelled > 6) return;
+    if (calm.value || onControl(event) || travelled > 6) return;
     const at = locate(event);
     if (pile.pop(at.x, at.y)) wake();
   }, { signal });
