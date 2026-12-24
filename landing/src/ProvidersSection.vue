@@ -93,13 +93,13 @@ defineProps<{ locale: DocLocale }>();
     var(--rivet) right 12px top 12px / 18px 18px no-repeat,
     var(--rivet) left 12px bottom 12px / 18px 18px no-repeat,
     var(--rivet) right 12px bottom 12px / 18px 18px no-repeat,
-    linear-gradient(155deg, #49d8ce, #12b7b3 42%, #07827f);
-  box-shadow: inset 0 3px 2px #b5fff4, inset 0 -6px 0 #087b79, 0 8px 0 #076a68, 0 23px 30px -17px #4a12299e;
+    linear-gradient(160deg, #72e5d6, #20bdb3 38%, #088e86 85%);
+  box-shadow: inset 0 2px 0 #c6fff4, inset 0 -5px 0 #087b79, 0 7px 0 #076a68, 0 14px 18px -16px #4a1229a0;
 }
 .provider-deck {
-  min-width: 0; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(35px, .45fr) minmax(0, .9fr);
+  min-width: 0; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(40px, .45fr) minmax(0, .9fr);
   align-items: stretch; padding: clamp(10px, 1.5vw, 20px); border-radius: 24px;
-  background: linear-gradient(160deg, #352849, #1d1a33);
+  background: linear-gradient(160deg, #342b49, #231d37);
   box-shadow: inset 0 3px 6px #090613, inset 0 -1px 1px #766487, 0 2px 2px #93e6df;
 }
 .provider-inputs { min-width: 0; display: grid; gap: 13px; margin: 0; padding: 0; list-style: none; }
@@ -109,7 +109,7 @@ defineProps<{ locale: DocLocale }>();
   grid-template-columns: 54px minmax(0, 1fr) 17px; align-items: center; gap: 10px; padding: 10px 9px;
   border-radius: 14px; color: var(--ink-dark); background: linear-gradient(170deg, #fff8e9, #efdbb5);
   box-shadow: inset 0 2px 0 #fff, 0 4px 0 #b79864, 0 6px 8px #10091f90;
-  transition: translate .15s, box-shadow .15s;
+  transition: translate .18s cubic-bezier(.2,.75,.25,1), box-shadow .18s, background .18s;
 }
 .provider-key.twitch { --port: #b88aff; }
 .provider-key.expansion { --port: #b9a9c8; background: #f1e3cd; box-shadow: inset 0 0 0 2px #c4a97e, 0 4px 0 #a68b62, 0 6px 8px #10091f90; }
@@ -122,23 +122,44 @@ defineProps<{ locale: DocLocale }>();
 .provider-label > span { font-size: 13px; color: #49364a; line-height: 1.2; overflow-wrap: anywhere; }
 .provider-jack { width: 16px; height: 16px; border-radius: 50%; background: var(--port); border: 3px solid #392b4a; box-shadow: 0 0 0 2px #bb9a67, inset 0 1px 1px #ffffff80; }
 .expansion .provider-jack { background: #3c304d; border: 2px dashed #e2c292; box-shadow: none; }
-.provider-key:hover { translate: 0 -2px; }
-.provider-key:hover .provider-label strong { text-decoration: underline; text-underline-offset: 3px; }
+/* The three original keys are the only interactive surfaces. The lights
+   follow the focused/hovered key; they are decorative, not live status. */
+.provider-key:is(:hover,:focus-visible) { translate: 0 -2px; box-shadow: inset 0 2px 0 #fff, 0 6px 0 #b79864, 0 8px 9px #10091f75; }
+.provider-key:is(:hover,:focus-visible) .provider-label strong { text-decoration: underline; text-underline-offset: 3px; }
+.provider-key:active { translate: 0 3px; box-shadow: inset 0 2px 0 #fff, 0 1px 0 #a68b62; }
+.provider-key:is(:hover,:focus-visible) .provider-jack { box-shadow:0 0 0 2px #bb9a67, 0 0 10px var(--port), inset 0 1px 1px #ffffff80; }
+.provider-key.expansion:is(:hover,:focus-visible) .provider-jack { box-shadow:none; border-color:#fff1d8; }
 .provider-key:focus-visible { outline: 3px solid #fff9ee; outline-offset: 4px; }
 .patch-wires { display: grid; place-items: center; margin-inline: -6px; pointer-events: none; }
 .patch-wires svg { width: 100%; height: 100%; min-height: 260px; overflow: visible; }
-.patch-wires path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 6; vector-effect: non-scaling-stroke; }
+.patch-wires path { transition:stroke .2s, stroke-width .2s; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 6; vector-effect: non-scaling-stroke; }
 .patch-wires .wire-shadow { stroke: #090614; stroke-width: 12; }
 .wire-coral { stroke: #fa5270; }
 .wire-violet { stroke: #bc8fff; }
 .wire-expand { stroke: #aa96ba; stroke-dasharray: 5 7; }
+.provider-console:has(.tiktok:is(:hover,:focus-visible)) .wire-coral { stroke:#ff97a7; stroke-width:8; }
+.provider-console:has(.twitch:is(:hover,:focus-visible)) .wire-violet { stroke:#e3c7ff; stroke-width:8; }
+.provider-console:has(.expansion:is(:hover,:focus-visible)) .wire-expand { stroke:#ead9ff; }
+.provider-console:has(.provider-key:is(:hover,:focus-visible)) .output-socket { border-color:#fff1b9; }
+.provider-console:has(.tiktok:is(:hover,:focus-visible)) .output-meter i {
+  animation: meter-response-tiktok 650ms cubic-bezier(.2,.75,.25,1) var(--meter-delay,0ms) both;
+}
+/* Focus takes priority over a lingering mouse hover on the other key. */
+.provider-console:has(.twitch:hover):not(:has(.tiktok:focus-visible)) .output-meter i,
+.provider-console:has(.twitch:focus-visible) .output-meter i {
+  animation: meter-response-twitch 650ms cubic-bezier(.2,.75,.25,1) var(--meter-delay,0ms) both;
+}
+.output-meter i:nth-child(2n) { --meter-delay:35ms; }
+.output-meter i:nth-child(3n) { --meter-delay:70ms; }
+@keyframes meter-response-tiktok { 0%,100% { transform:scaleY(1); } 42% { transform:scaleY(.45); } 68% { transform:scaleY(1.15); } }
+@keyframes meter-response-twitch { 0%,100% { transform:scaleY(1); } 42% { transform:scaleY(.45); } 68% { transform:scaleY(1.15); } }
 .provider-output { min-width: 0; position: relative; display: grid; align-content: center; gap: 16px; padding: 17px 10px; border-radius: 18px; background: linear-gradient(165deg, #ffe8bd 0%, #f5d49c 100%); box-shadow: inset 0 2px 0 #fff, 0 4px 0 #a7864d; }
 .output-socket { position: absolute; width: 18px; height: 18px; top: calc(50% - 9px); left: -8px; border-radius: 50%; background: #251c35; border: 4px solid #e2b95e; box-shadow: 0 0 0 2px #392b4a; }
 .output-badge { display: grid; justify-items: center; gap: 8px; padding: 14px 4px; border-radius: 12px; color: #fff7e7; background: #1d1a33; box-shadow: inset 0 2px 3px #090515, 0 1px 0 #fff7d7; }
 .output-badge img { width: 40px; height: 40px; }
 .output-badge strong { font-size: clamp(14px, 1.5vw, 21px); font-weight: 780; }
 .output-meter { display: flex; justify-content: center; gap: 3px; align-items: end; height: 25px; padding: 4px; border-radius: 7px; background: #2b203f; }
-.output-meter i { width: 9%; height: 36%; border-radius: 3px; background: #14b9b0; }
+.output-meter i { width: 9%; height: 36%; border-radius: 3px; background: #14b9b0; transform-origin:bottom; }
 .output-meter i:nth-child(2n) { height: 65%; }
 .output-meter i:nth-child(3n) { height: 95%; background: #fb5573; }
 .output-vents { display: flex; justify-content: center; gap: 6px; }
@@ -154,11 +175,16 @@ defineProps<{ locale: DocLocale }>();
   .provider-output { padding: 10px; grid-template-columns: minmax(0, 1fr) 45%; align-items: center; gap: 6px; }
   .output-badge { grid-row: span 2; grid-template-columns: 28px minmax(0, 1fr); align-items: center; padding: 8px 6px; gap: 4px; }
   .output-badge img { width: 28px; height: 28px; }
+  .provider-key:is(:hover,:focus-visible) { translate:0; }
   .output-socket { display: none; }
   .output-meter { height: 20px; }
   .output-vents i { height: 9px; }
 }
-@media (prefers-reduced-motion: reduce) { .provider-key { transition: none; } .provider-key:hover { translate: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .provider-key, .patch-wires path { transition:none; }
+  .provider-key:is(:hover,:focus-visible,:active) { translate:none; }
+  .provider-console .output-meter i { animation:none !important; }
+}
 @media (forced-colors: active) {
   .providers, .provider-console, .provider-deck, .provider-key, .provider-output, .output-badge { color: CanvasText; background: Canvas; box-shadow: none; border: 1px solid CanvasText; }
   .provider-copy p, .provider-label > span { color: CanvasText; }

@@ -162,6 +162,7 @@ for (const locale of docLocales) {
     await expect(provider.getByRole('link', { name: new RegExp(providerContent[locale].sdk) })).toHaveAttribute('href', providers.sdk);
     const keys = provider.getByRole('link');
     await expect(keys).toHaveCount(3);
+    await expect(provider.getByRole('button')).toHaveCount(0);
     for (const key of await keys.all()) {
       const box = await key.boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
@@ -188,3 +189,20 @@ for (const locale of docLocales) {
     expect(wide).toEqual([]);
   });
 }
+
+
+test('switching provider focus restarts its meter animation without new controls', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('landing/en/');
+  const provider = page.locator('#providers');
+  const tiktok = provider.getByRole('link', { name: /TikTok LIVE/ });
+  const twitch = provider.getByRole('link', { name: /Twitch/ });
+  const bar = provider.locator('.output-meter i').first();
+  await tiktok.focus();
+  await expect.poll(() => bar.evaluate(el => getComputedStyle(el).animationName)).toContain('meter-response-tiktok');
+  await page.keyboard.press('Tab');
+  await expect(twitch).toBeFocused();
+  await expect.poll(() => bar.evaluate(el => getComputedStyle(el).animationName)).toContain('meter-response-twitch');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => bar.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+});
