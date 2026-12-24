@@ -22,11 +22,11 @@ const bounces: Record<AlertKind, string> = { gift: '#ff9cc0', follow: '#ffb48a',
 function choose(kind: AlertKind): void {
   if (kind === props.draft.kind) return;
   props.draft.kind = kind;
-  sound.effect(kind === 'gift' ? sound.gulp : kind === 'follow' ? sound.ring : sound.click);
+  sound.effect(sound.click);
 }
 
 function replay(): void {
-  sound.effect(props.draft.kind === 'gift' ? sound.gulp : props.draft.kind === 'follow' ? sound.ring : sound.click);
+  sound.effect(sound.click);
   replays.value++;
   pit.value?.shake();
 }
