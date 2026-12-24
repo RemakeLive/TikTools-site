@@ -137,10 +137,19 @@ test.describe('mobile bench audio', () => {
           Object.defineProperty(window, 'AudioContext', { value: undefined });
           Object.defineProperty(AbortSignal, 'timeout', { value: undefined });
         }
+        let decoded = 0;
+        const context = (window.AudioContext ?? (window as any).webkitAudioContext).prototype;
+        const decode = context.decodeAudioData;
+        context.decodeAudioData = async function (...args: any[]) {
+          const buffer = await decode.apply(this, args);
+          document.documentElement.dataset.audioDecoded = String(++decoded);
+          return buffer;
+        };
         let starts = 0;
         const originalStart = AudioBufferSourceNode.prototype.start;
         document.addEventListener('DOMContentLoaded', () => {
           document.documentElement.dataset.audioStarts = '0';
+          document.documentElement.dataset.audioDecoded = '0';
         }, { once: true });
         AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
           originalStart.apply(this, args);
@@ -159,12 +168,13 @@ test.describe('mobile bench audio', () => {
       expect(await count()).toBe('0');
       await sound.tap();
       await expect(sound).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('html')).toHaveAttribute('data-audio-decoded', '25');
       await send.tap();
-      await expect.poll(count).toBe('6');
+      await expect.poll(count).toBe('15');
       await sound.tap();
       await expect(sound).toHaveAttribute('aria-pressed', 'false');
       await send.tap();
-      expect(await count()).toBe('6');
+      expect(await count()).toBe('15');
       expect(errors).toEqual([]);
     });
   }
@@ -259,6 +269,13 @@ test.describe('shared landing audio', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   test('header and bench share mute, and explicit interactions play effects', async ({ page }) => {
     await page.addInitScript(() => {
+      let decoded = 0;
+      const decode = AudioContext.prototype.decodeAudioData;
+      AudioContext.prototype.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+        const buffer = await decode.apply(this, args);
+        document.documentElement.dataset.audioDecoded = String(++decoded);
+        return buffer;
+      };
       let starts = 0;
       const original = AudioBufferSourceNode.prototype.start;
       AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
@@ -276,6 +293,7 @@ test.describe('shared landing audio', () => {
     await header.tap();
     await expect(header).toHaveAttribute('aria-pressed', 'true');
     await expect(bench).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('html')).toHaveAttribute('data-audio-decoded', '25');
     await hero.tap();
     await expect.poll(count).toBe(1);
     await page.locator('.sample-scene').tap();
@@ -336,4 +354,94 @@ test('scroll bursts reuse geometry without remeasuring each story step', async (
   });
   expect(reads).toBeLessThan(STORY_STEPS * 2);
   await expect(page.locator('.story-step[data-active]')).toHaveCount(1);
+});
+
+test('one slow or failed optional audio clip does not block mobile opt-in or revive stale cues', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/tiktools-cartridge-*.mp3', async route => { await new Promise(resolve => setTimeout(resolve, 2000)); await route.abort(); });
+  await page.addInitScript(() => {
+    let starts = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+      start.apply(this, args);
+      document.documentElement.dataset.starts = String(++starts);
+    };
+    const context = AudioContext.prototype;
+    const decode = context.decodeAudioData;
+    let decoded = 0;
+    context.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+      const buffer = await decode.apply(this, args);
+      document.documentElement.dataset.decoded = String(++decoded);
+      return buffer;
+    };
+  });
+  await page.goto('landing/es/');
+  const toggle = page.locator('.landing-sound-toggle');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true', { timeout: 1500 });
+  await expect(page.locator('html')).toHaveAttribute('data-decoded', '24');
+  await page.locator('.alert-replay').click();
+  await expect(page.locator('html')).toHaveAttribute('data-starts', '1');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await page.locator('.alert-replay').click();
+  await expect(page.locator('html')).toHaveAttribute('data-starts', '1');
+});
+
+test('flat points plays one voice for each newly visible coin and none for removals', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    let starts = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+      start.apply(this, args);
+      document.documentElement.dataset.starts = String(++starts);
+    };
+    let decoded = 0;
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+      const buffer = await decode.apply(this, args);
+      document.documentElement.dataset.decoded = String(++decoded);
+      return buffer;
+    };
+  });
+  await page.goto('landing/es/');
+  await expect(page.locator('.flat-stacks')).toBeVisible();
+  await page.locator('.landing-sound-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-decoded', '25');
+  const rate = page.locator('.point-example input').first();
+  await rate.fill('3');
+  await expect(page.locator('.point-example output')).toHaveText('30 puntos');
+  await expect(page.locator('html')).toHaveAttribute('data-starts', '10');
+  await rate.fill('2');
+  await expect(page.locator('html')).toHaveAttribute('data-starts', '10');
+});
+test('mobile live story plays mechanical cues on actual scroll motion', async ({ page }) => {
+  test.slow();
+  await pretendGraphicsCard(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    let starts = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
+      start.apply(this, args);
+      if (this.buffer && this.buffer.duration < .5) document.documentElement.dataset.mechanicalStarts = String(++starts);
+    };
+    let decoded = 0;
+    const decode = AudioContext.prototype.decodeAudioData;
+    AudioContext.prototype.decodeAudioData = async function (...args: Parameters<AudioContext['decodeAudioData']>) {
+      const buffer = await decode.apply(this, args);
+      document.documentElement.dataset.decoded = String(++decoded);
+      return buffer;
+    };
+  });
+  await page.goto('landing/es/');
+  await expect(page.locator('.story')).toHaveAttribute('data-mode', 'live');
+  await page.locator('.landing-sound-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-decoded', '25');
+  await page.locator('.story-step').first().scrollIntoViewIfNeeded();
+  await expect.poll(() => paintedShare(page, '.story-stage canvas'), { timeout: SOFTWARE_RENDER_TIMEOUT }).toBeGreaterThan(MIN_PAINTED_SHARE);
+  await page.locator('.story-step').nth(2).scrollIntoViewIfNeeded();
+  await expect.poll(async () => Number(await page.locator('html').getAttribute('data-mechanical-starts'))).toBeGreaterThan(0);
 });

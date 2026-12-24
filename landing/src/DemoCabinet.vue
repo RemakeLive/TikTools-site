@@ -27,6 +27,7 @@ const steps = showcaseSteps.map((step) => step.id);
 const icons: Record<ShowcaseStepId, Component> = { feed: IconChat, inspector: IconEye, automation: IconFlow, points: IconCoins };
 
 const frame = useTemplateRef('frame');
+const cabinet = useTemplateRef('cabinet');
 const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused: false, done: false });
 const active = computed<ShowcaseStepId>(() => steps[Math.min(showcase.value.step, steps.length - 1)]!);
 const title = (step: ShowcaseStepId): string =>
@@ -37,20 +38,29 @@ const lesson = computed(() =>
 const playLabel = computed(() => (showcase.value.paused ? player.value.play : player.value.pause));
 
 function follow(state: DemoFrameState): void {
-  if (state.showcase) showcase.value = state.showcase;
+  if (!state.showcase) return;
+  // Use acknowledged frame state, not an optimistic click or scroll.
+  const previous = showcase.value;
+  showcase.value = state.showcase;
+  if (previous.paused === state.showcase.paused && previous.step === state.showcase.step) return;
+  const bounds = cabinet.value?.getBoundingClientRect();
+  if (!bounds || bounds.bottom <= 0 || bounds.top >= innerHeight) return;
+  if (previous.paused !== state.showcase.paused) {
+    if (state.showcase.paused) sound.stop();
+    sound.effect(state.showcase.paused ? sound.switchClick : sound.motor);
+  } else if (previous.step !== state.showcase.step && !state.showcase.paused) sound.effect(sound.detent);
 }
 function goTo(index: number): void {
   sound.effect(sound.wood);
   frame.value?.command({ action: 'showcase-goto', value: index });
 }
 function toggle(): void {
-  sound.effect(showcase.value.paused ? sound.motor : sound.switchClick);
   frame.value?.command({ action: showcase.value.paused ? 'showcase-play' : 'showcase-pause' });
 }
 </script>
 
 <template>
-  <section id="demo" class="demo" :aria-label="label">
+  <section id="demo" ref="cabinet" class="demo" :aria-label="label">
     <div class="demo-heading">
       <h2>{{ content.title }}</h2>
       <p>{{ content.text }}</p>

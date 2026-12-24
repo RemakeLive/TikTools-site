@@ -90,3 +90,53 @@ test('coin stack edits preserve pending and outgoing coins in deterministic orde
   }
   expect(createHash('sha256').update(JSON.stringify(checkpoints)).digest('hex')).toBe('3213680ebc8b26b16202c425c327b386072a75472112cf02e5c71ef76d57d8e3');
 });
+
+test('each newly added audible coin contacts once, never on initial population or removal', async () => {
+  const { CoinStacks } = await import('../../landing/src/stage/coins.ts');
+  const scene = new CoinStacks(pack);
+  let count = 0;
+  scene.onContacts = contacts => { count += contacts; };
+  scene.set(2, 2);
+  for (let i = 0; i < 100; i++) scene.update(1 / 60, false);
+  expect(count).toBe(0);
+  scene.set(3, 3, true);
+  for (let i = 0; i < 100; i++) scene.update(1 / 60, false);
+  expect(count).toBe(5);
+  scene.set(1, 1, true);
+  for (let i = 0; i < 100; i++) scene.update(1 / 60, false);
+  expect(count).toBe(5);
+  scene.set(3, 3, true);
+  scene.update(1 / 60, true);
+  for (let i = 0; i < 100; i++) scene.update(1 / 60, false);
+  expect(count).toBe(5);
+});
+
+test('machine pour precomputes one actual contact per coin in each batch', async () => {
+  const { pourCoins } = await import('../../landing/src/stage/pour.ts');
+  const pour = pourCoins();
+  expect(pour.contacts).toHaveLength(12);
+  expect(pour.contacts).toEqual([...pour.contacts].sort((a, b) => a - b));
+  let previous = 0;
+  for (const end of pour.batches) {
+    const contacts = pour.contacts.filter(time => time > previous && time <= end);
+    expect(contacts).toHaveLength(4);
+    for (const time of contacts) expect(pour.at(time).length).toBeGreaterThan(0);
+    previous = end;
+  }
+});
+
+test('scroll motion cues follow actual rotation and never catch up after a calm jump', () => {
+  const machine = new Machine(pack, pack);
+  const cues: string[] = [];
+  machine.onMotion = cue => cues.push(cue);
+  machine.target = 2;
+  for (let i = 0; i < 200; i++) machine.update(1 / 60, false);
+  expect(cues.filter(cue => cue === 'start')).toHaveLength(1);
+  expect(cues.filter(cue => cue === 'stop')).toHaveLength(1);
+  expect(cues.filter(cue => cue === 'tooth').length).toBeGreaterThan(0);
+  cues.length = 0;
+  machine.target = BENCH;
+  machine.update(1 / 60, true);
+  for (let i = 0; i < 180; i++) machine.update(1 / 60, false);
+  expect(cues).toEqual([]);
+});

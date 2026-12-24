@@ -109,7 +109,12 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   toy.onRing = () => playEffect(sound.ring);
   toy.onGears = () => playEffect(sound.gears);
   toy.onScreen = () => playEffect(sound.television);
-  toy.onPour = () => playEffect(sound.clink);
+  toy.onContacts = count => sound.effect(() => sound.coinContacts(count));
+  const motionCues = {
+    tooth: sound.gearTooth, detent: sound.detent, slide: sound.slide,
+    start: sound.mechanismStart, stop: sound.mechanismStop,
+  };
+  toy.onMotion = cue => playEffect(motionCues[cue]);
   toy.onSwallow = () => playEffect(sound.gulp);
   machine = toy;
   stage = mount(toy);
@@ -219,7 +224,7 @@ function send(): void {
     playEffect(sound.gears);
     if (act.bell) playEffect(sound.ring);
     if (act.screen) playEffect(sound.television);
-    if (act.coins) playEffect(sound.clink);
+    if (act.coins) playEffect(() => sound.coinContacts(10));
   }
   if (act.coins) points.value += 10;
   completed.value = { event: rule.event, name: props.draft.name, actions: { bell: act.bell, screen: act.screen, coins: act.coins }, points: points.value };

@@ -75,6 +75,7 @@ onMounted(() => {
 function toggleMotion() {
   paused.value = !paused.value;
   waves?.pause(paused.value);
+  if (paused.value) sound.stop();
 }
 
 onUnmounted(() => { waves?.dispose(); sound.quiet(); });
