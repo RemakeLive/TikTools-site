@@ -34,7 +34,7 @@ const points = ref(0);
 const outcome = ref<'ready' | 'ran' | 'idle' | 'resting' | 'busy'>('ready');
 const completed = ref<{ event: AlertKind; name: string; actions: Outcome; points: number }>();
 const soundReady = ref(false);
-let enableSound: (() => Promise<boolean>) | undefined;
+let sound: typeof import('./stage/sounds.ts') | undefined;
 let alertFor: ((event: AlertKind) => () => void) | undefined;
 const loud = ref(false);
 const enablingSound = ref(false);
@@ -113,13 +113,14 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   toy.onSwallow = () => play(sounds.gulp);
   machine = toy;
   stage = mount(toy);
-  enableSound = sounds.enable;
+  sound = sounds;
   soundReady.value = true;
   signal.addEventListener('abort', () => {
     machine = undefined;
     stage = undefined;
     repaint = undefined;
-    enableSound = undefined;
+    sounds.stop();
+    sound = undefined;
     alertFor = undefined;
     soundReady.value = false;
     loud.value = false;
@@ -168,6 +169,7 @@ function tickCooldown(): void {
 }
 
 function send(): void {
+  if (loud.value) sound?.click();
   tickCooldown();
   const act: Outcome | null = rest.value > 0 ? null : { bell: rule.bell, screen: rule.screen, coins: rule.coins };
   if (!act) {
@@ -190,11 +192,11 @@ function send(): void {
 }
 
 async function toggleSound(): Promise<void> {
-  if (loud.value) { loud.value = false; return; }
+  if (loud.value) { sound?.stop(); loud.value = false; return; }
   if (enablingSound.value) return;
   enablingSound.value = true;
   try {
-    const enabled = await enableSound?.();
+    const enabled = await sound?.enable();
     if (soundReady.value && !flat.value) loud.value = enabled === true;
   } finally { enablingSound.value = false; }
 }

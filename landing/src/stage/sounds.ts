@@ -1,4 +1,48 @@
+import bellUrl from './audio/bell.mp3?no-inline';
+import clickUrl from './audio/click.mp3?no-inline';
+import gulpUrl from './audio/gulp.mp3?no-inline';
+
 let speaker: AudioContext | undefined;
+const buffers = new Map<string, AudioBuffer>();
+const active = new Map<string, AudioBufferSourceNode>();
+
+async function load(audio: AudioContext, url: string): Promise<void> {
+  if (buffers.has(url)) return;
+  const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!response.ok) throw new Error('Could not load effect');
+  buffers.set(url, await audio.decodeAudioData(await response.arrayBuffer()));
+}
+
+export async function enable(): Promise<boolean> {
+  try {
+    const audio = speaker ??= new AudioContext();
+    await Promise.all([audio.resume(), ...[bellUrl, clickUrl, gulpUrl].map(url => load(audio, url))]);
+    return audio.state === 'running';
+  } catch { return false; }
+}
+
+export function stop(): void {
+  for (const source of active.values()) source.stop();
+  active.clear();
+}
+
+function play(url: string): void {
+  const buffer = buffers.get(url);
+  if (!buffer || speaker?.state !== 'running') return;
+  active.get(url)?.stop();
+  const source = speaker.createBufferSource();
+  source.buffer = buffer;
+  source.connect(speaker.destination);
+  source.onended = () => {
+    if (active.get(url) === source) active.delete(url);
+  };
+  active.set(url, source);
+  source.start(now());
+}
+
+export const ring = () => play(bellUrl);
+export const click = () => play(clickUrl);
+export const gulp = () => play(gulpUrl);
 
 function voice(frequency: number, start: number, length: number, volume: number, bend = 1): void {
   const audio = speaker!;
@@ -14,24 +58,8 @@ function voice(frequency: number, start: number, length: number, volume: number,
   tone.stop(start + length);
 }
 
-export async function enable(): Promise<boolean> {
-  try {
-    speaker ??= new AudioContext();
-    await speaker.resume();
-    return speaker.state === 'running';
-  } catch { return false; }
-}
-
 function now(): number | undefined {
   return speaker?.state === 'running' ? speaker.currentTime + .01 : undefined;
-}
-
-export function ring(): void {
-  const at = now();
-  if (at === undefined) return;
-  for (const [ratio, volume, length] of [[1, .2, 1.9], [2.76, .12, 1.2], [5.4, .07, .7], [8.93, .035, .35]] as const) {
-    voice(1318 * ratio, at, length, volume);
-  }
 }
 
 export function clink(): void {
@@ -42,9 +70,4 @@ export function clink(): void {
     voice(3100 + i % 3 * 420, start, .16, .05);
     voice(5230 + i % 2 * 610, start, .1, .03);
   }
-}
-
-export function gulp(): void {
-  const at = now();
-  if (at !== undefined) voice(210, at, .2, .22, .45);
 }
