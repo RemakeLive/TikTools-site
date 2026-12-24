@@ -342,6 +342,7 @@ export class Renderer {
     if (program === this.solid) {
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, picture?.texture ?? this.blank);
+      gl.uniform1i(program.at('u_hasPicture'), picture ? 1 : 0);
       if (picture) {
         gl.uniform4f(program.at('u_across'), ...picture.across);
         gl.uniform4f(program.at('u_upward'), ...picture.upward);

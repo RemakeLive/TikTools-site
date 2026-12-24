@@ -33,12 +33,19 @@ export class CoinStacks implements Scene {
   constructor(private readonly pack: ModelPack, private readonly compact: () => boolean = () => false) {}
 
   set(stacks: number, levels: number): void {
-    for (const coin of this.coins) if (!coin.leaving && (coin.stack >= stacks || coin.level >= levels)) coin.leaving = 1e-3;
+    const present = new Set<number>();
+    const falling = new Map<number, number>();
+    for (const coin of this.coins) {
+      if (!coin.leaving && (coin.stack >= stacks || coin.level >= levels)) coin.leaving = 1e-3;
+      if (!coin.leaving) present.add(coin.stack * levels + coin.level);
+      if (!coin.resting) falling.set(coin.stack, (falling.get(coin.stack) ?? 0) + 1);
+    }
     const { next } = this;
     for (let stack = 0; stack < stacks; stack++) {
       for (let level = 0; level < levels; level++) {
-        if (this.coins.some((coin) => !coin.leaving && coin.stack === stack && coin.level === level)) continue;
-        const fresh = this.coins.filter((coin) => coin.stack === stack && !coin.resting).length;
+        if (present.has(stack * levels + level)) continue;
+        const fresh = falling.get(stack) ?? 0;
+        falling.set(stack, fresh + 1);
         this.coins.push({
           stack, level, wait: stack * .035 + fresh * .075, height: level * THICKNESS + DROP, speed: 0, resting: false, leaving: 0,
           twist: next() * TAU, x: (next() - .5) * 1.7, z: (next() - .5) * 1.7,

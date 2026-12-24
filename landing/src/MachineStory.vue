@@ -118,27 +118,59 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
     alertFor = undefined;
   }, { once: true });
   wind();
+  measureStory();
   follow();
   toy.jump();
 }, '120% 0%');
 const flat = computed(() => unavailable.value || reduced.value);
 
-function follow(): void {
-  const steps = [...section.value!.querySelectorAll<HTMLElement>('.story-step')];
-  const covered = innerWidth < 900 && !flat.value ? canvas.value?.clientHeight ?? 0 : 0;
-  const middle = (covered + innerHeight) / 2;
-  const centers = steps.map((step) => {
+let followFrame = 0;
+let centers: number[] = [];
+let measuredSteps: HTMLElement[] = [];
+let covered = 0;
+
+// Step centers are invariant under scrolling. Refresh them after layout
+// changes; during scroll only read the section's position.
+function measureStory(): void {
+  const root = section.value;
+  if (!root) return;
+  measuredSteps = [...root.querySelectorAll<HTMLElement>('.story-step')];
+  const origin = root.getBoundingClientRect().top;
+  centers = measuredSteps.map(step => {
     const { top, height } = step.getBoundingClientRect();
-    return top + height / 2 - middle;
+    return top + height / 2 - origin;
   });
-  const next = centers.findIndex((center) => center > 0);
-  const at = next === 0 ? -centers[0]! / innerHeight
-    : next < 0 ? steps.length - 1
-    : next - centers[next]! / (centers[next]! - centers[next - 1]!);
+  covered = innerWidth < 900 && !flat.value ? canvas.value?.clientHeight ?? 0 : 0;
+}
+
+function follow(): void {
+  const root = section.value;
+  if (!root || !centers.length) return;
+  const middle = (covered + innerHeight) / 2 - root.getBoundingClientRect().top;
+  const next = centers.findIndex(center => center > middle);
+  const at = next === 0 ? (middle - centers[0]!) / innerHeight
+    : next < 0 ? centers.length - 1
+    : next - (centers[next]! - middle) / (centers[next]! - centers[next - 1]!);
   active.value = Math.max(0, Math.round(at));
   if (!machine) return;
-  machine.target = Math.max(-1, at);
+  const target = Math.max(-1, at);
+  if (machine.target === target) return;
+  machine.target = target;
   stage?.wake();
+}
+
+function scheduleFollow(): void {
+  if (followFrame) return;
+  followFrame = requestAnimationFrame(() => {
+    followFrame = 0;
+    follow();
+  });
+}
+
+let geometry: ResizeObserver | undefined;
+function refreshGeometry(): void {
+  measureStory();
+  scheduleFollow();
 }
 
 function wind(): void {
@@ -199,17 +231,23 @@ const toggleSound = sound.toggleSound;
 const listening = new AbortController();
 onMounted(() => {
   const { signal } = listening;
-  addEventListener('scroll', follow, { signal, passive: true });
-  addEventListener('resize', follow, { signal, passive: true });
+  measureStory();
+  geometry = new ResizeObserver(refreshGeometry);
+  geometry.observe(section.value!);
+  for (const step of measuredSteps) geometry.observe(step);
+  addEventListener('scroll', scheduleFollow, { signal, passive: true });
+  addEventListener('resize', refreshGeometry, { signal, passive: true });
   section.value!.addEventListener('pointermove', lean, { signal, passive: true });
   follow();
 });
 onUnmounted(() => {
   listening.abort();
+  geometry?.disconnect();
+  cancelAnimationFrame(followFrame);
   clearInterval(countdown);
 });
 watch(() => [rule.event, props.draft.name, props.draft.messages, props.draft.roses], () => void repaint?.(), { deep: true });
-watch(flat, () => void nextTick(follow));
+watch(flat, () => void nextTick(refreshGeometry));
 watch([rest, () => rule.wait], wind);
 </script>
 

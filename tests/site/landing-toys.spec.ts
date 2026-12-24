@@ -308,3 +308,32 @@ for (const width of [320, 390, 540]) {
     expect(layout).toEqual({ separated: true, fits: true, contained: true, count: 10 });
   });
 }
+
+test('scroll bursts reuse geometry without remeasuring each story step', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this.classList.contains('story-step')) {
+        const { dataset } = document.documentElement;
+        dataset.storyReads = String(Number(dataset.storyReads ?? 0) + 1);
+      }
+      return original.call(this);
+    };
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('landing/es/');
+  await expect(page.locator('.story-still')).toHaveCount(STORY_STEPS);
+  await page.locator('.story-step').nth(2).scrollIntoViewIfNeeded();
+  const reads = await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    const before = Number(document.documentElement.dataset.storyReads ?? 0);
+    for (let i = 0; i < 40; i++) window.dispatchEvent(new Event('scroll'));
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    return Number(document.documentElement.dataset.storyReads ?? 0) - before;
+  });
+  expect(reads).toBeLessThan(STORY_STEPS * 2);
+  await expect(page.locator('.story-step[data-active]')).toHaveCount(1);
+});
