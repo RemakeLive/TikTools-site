@@ -77,7 +77,7 @@ function measureHeight(): void {
   if (height >= logicalHeights.min && Math.abs(height - measuredHeight.value) > 8) measuredHeight.value = height;
 }
 function receiveState(event: MessageEvent) {
-  if (event.origin !== location.origin || event.source !== iframe.value?.contentWindow || !isDemoFrameState(event.data) || event.data.instance !== instance.value) return;
+  if (event.origin !== location.origin || event.source !== iframe.value?.contentWindow || !isDemoFrameState(event.data)) return;
   runtime.value = event.data;
   emit('state', event.data);
   measureHeight();
