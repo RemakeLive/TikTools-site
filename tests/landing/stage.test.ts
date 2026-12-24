@@ -194,3 +194,25 @@ test('timer detents require the visible timer and never replay hidden crossings'
   for (let i = 0; i < 180; i++) machine.update(1 / 60, false);
   expect(cues).toContain('detent');
 });
+
+
+test('a submitted gift completed during calm cannot emit deferred bell or screen cues on resume', () => {
+  const machine = new Machine(pack, pack);
+  machine.target = BENCH;
+  machine.jump();
+  const audio: string[] = [];
+  const applied: string[] = [];
+  machine.onRing = () => audio.push('bell');
+  machine.onScreen = () => audio.push('screen');
+  machine.onGears = () => audio.push('gears');
+  machine.onSwallow = () => audio.push('gulp');
+  expect(machine.throw('rose', { bell: true, screen: true, coins: false, showAlert: () => applied.push('rose') })).toBe(true);
+  machine.update(.025, true);
+  for (let i = 0; i < 100; i++) machine.update(.025, false);
+  expect(applied).toEqual(['rose']);
+  expect(audio).toEqual([]);
+  expect(machine.throw('heart', { bell: true, screen: true, coins: false, showAlert: () => applied.push('heart') })).toBe(true);
+  for (let i = 0; i < 150; i++) machine.update(.025, false);
+  expect(applied).toEqual(['rose', 'heart']);
+  expect(audio).toEqual(['gulp', 'gears', 'bell', 'screen']);
+});

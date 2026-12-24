@@ -144,8 +144,8 @@ export class Machine implements Scene {
     if (!outcome) return;
     this.pace = 15;
     if (!calm) this.onGears?.();
-    if (outcome.bell) this.after(.55, calm => this.strike(!calm));
-    if (outcome.screen) this.after(.7, calm => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; if (!calm) this.onScreen?.(); });
+    if (outcome.bell) this.after(.55, runCalm => this.strike(!calm && !runCalm));
+    if (outcome.screen) this.after(.7, runCalm => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; if (!calm && !runCalm) this.onScreen?.(); });
     if (outcome.coins) this.after(.85, () => this.pourBatch());
   }
 
