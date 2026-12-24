@@ -13,9 +13,17 @@ const voices = new Set<OscillatorNode>();
 
 async function load(audio: AudioContext, url: string): Promise<void> {
   if (buffers.has(url)) return;
-  const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
-  if (!response.ok) throw new Error('Could not load effect');
-  buffers.set(url, await audio.decodeAudioData(await response.arrayBuffer()));
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 8000);
+  let bytes: ArrayBuffer;
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) throw new Error('Could not load effect');
+    bytes = await response.arrayBuffer();
+  } finally {
+    window.clearTimeout(timeout);
+  }
+  buffers.set(url, await audio.decodeAudioData(bytes));
 }
 
 export async function enable(): Promise<boolean> {
