@@ -53,6 +53,7 @@ const status = computed(() => {
 let machine: Machine | undefined;
 let stage: Stage | undefined;
 let countdown: ReturnType<typeof setInterval> | undefined;
+let cooldownUntil = 0;
 let repaint: (() => Promise<void>) | undefined;
 
 const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ studio, packs, signal, mount }) => {
@@ -159,7 +160,15 @@ function lean(event: PointerEvent): void {
   stage?.wake();
 }
 
+function tickCooldown(): void {
+  rest.value = Math.max(0, Math.ceil((cooldownUntil - performance.now()) / 1000));
+  if (rest.value > 0) return;
+  clearInterval(countdown);
+  if (outcome.value === 'resting') outcome.value = 'ready';
+}
+
 function send(): void {
+  tickCooldown();
   const act: Outcome | null = rest.value > 0 ? null : { bell: rule.bell, screen: rule.screen, coins: rule.coins };
   if (!act) {
     outcome.value = 'resting';
@@ -174,15 +183,10 @@ function send(): void {
   if (act.coins) points.value += 10;
   completed.value = { event: rule.event, name: props.draft.name, actions: { bell: act.bell, screen: act.screen, coins: act.coins }, points: points.value };
   outcome.value = act.bell || act.screen || act.coins ? 'ran' : 'idle';
+  cooldownUntil = performance.now() + rule.wait * 1000;
   rest.value = rule.wait;
   clearInterval(countdown);
-  if (rule.wait) {
-    countdown = setInterval(() => {
-      if (--rest.value > 0) return;
-      clearInterval(countdown);
-      if (outcome.value === 'resting') outcome.value = 'ready';
-    }, 1000);
-  }
+  if (rule.wait) countdown = setInterval(tickCooldown, 250);
 }
 
 async function toggleSound(): Promise<void> {
