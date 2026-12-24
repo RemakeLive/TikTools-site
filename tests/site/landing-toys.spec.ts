@@ -299,9 +299,9 @@ for (const width of [320, 390, 540]) {
     const layout = await section.evaluate(el => {
       const score = el.querySelector('.score')!.getBoundingClientRect();
       const stage = el.querySelector('.coins-stage')!.getBoundingClientRect();
-      const stacks = el.querySelector('.flat-stacks')!.getBoundingClientRect();
+      const stacks = [...el.querySelectorAll('.flat-stacks i')].map(node => node.getBoundingClientRect());
       const section = el.getBoundingClientRect();
-      return { separated: score.bottom <= stage.top, fits: stacks.top - 10 >= stage.top && stacks.bottom <= stage.bottom,
+      return { separated: score.bottom <= stage.top, fits: stacks.every(stack => stack.top - 11 >= stage.top && stack.bottom <= stage.bottom && stack.left >= stage.left && stack.right <= stage.right),
         contained: stage.left >= section.left && stage.right <= section.right,
         count: el.querySelectorAll('.flat-stacks i').length };
     });

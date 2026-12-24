@@ -30,7 +30,7 @@ export class CoinStacks implements Scene {
   private coins: Coin[] = [];
   private readonly next = random(11);
 
-  constructor(private readonly pack: ModelPack) {}
+  constructor(private readonly pack: ModelPack, private readonly compact: () => boolean = () => false) {}
 
   set(stacks: number, levels: number): void {
     for (const coin of this.coins) if (!coin.leaving && (coin.stack >= stacks || coin.level >= levels)) coin.leaving = 1e-3;
@@ -77,7 +77,8 @@ export class CoinStacks implements Scene {
     const aspect = width / height;
     // A portrait or narrow stage still needs to fit all five columns.
     // Preserve the desktop camera for wider stages.
-    const reach = aspect > 1.2 ? 88 * 1.65 / aspect : Math.max(104, 128 / Math.max(aspect, .1));
+    const compact = this.compact();
+    const reach = compact ? Math.max(80, 105 / Math.max(aspect, .1)) : aspect > 1.2 ? 88 * 1.65 / aspect : 104;
     const distance = Math.max(reach, 74) / Math.tan(FOV / 2);
     const eye = add(target, vec(-.34 * distance, .6 * distance, .74 * distance));
     return {
@@ -91,7 +92,7 @@ export class CoinStacks implements Scene {
         }),
       }],
       shot: {
-        camera: { eye, target, fov: FOV, near: distance * .4, far: distance * 2.4 },
+        camera: { eye, target, fov: FOV, near: distance * .4, far: distance * 2.4, shift: compact ? { x: 0, y: .12 } : undefined },
         light: studioLight(hex('#ffe2ac'), dark.value, { softness: 3.2 }),
         ground: { y: 0, center: vec(), radius: 420, color: hex('#04403f'), strength: dark.value ? .7 : .55 },
         focus: { center: target, radius: 150 },

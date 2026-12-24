@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue';
+import coinPicture from './pictures/coin.webp';
 import type { LandingContent } from './content.ts';
 import type { SectionsContent } from './sections-content.ts';
 import type { CoinStacks } from './stage/coins.ts';
@@ -22,7 +23,8 @@ let stage: Stage | undefined;
 const { flat } = useStage(canvas, ['gifts'], async ({ packs, signal, mount }) => {
   const { CoinStacks } = await import('./stage/coins.ts');
   if (signal.aborted) return;
-  stacks = new CoinStacks(packs[0]!);
+  const compact = matchMedia('(max-width: 759px)');
+  stacks = new CoinStacks(packs[0]!, () => compact.matches);
   stage = mount(stacks);
   stack();
 }, '-12% 0%');
@@ -45,7 +47,7 @@ watch([messages, rate], stack);
         <div class="coins-stage" aria-hidden="true">
           <canvas v-if="!flat" ref="canvas"></canvas>
           <div v-else class="flat-stacks">
-            <i v-for="message in messages" :key="message" :style="{ '--coins': rate }"></i>
+            <i v-for="message in messages" :key="message" :data-empty="rate === 0 || undefined" :style="{ '--coins': rate, '--coin-face': `url(${coinPicture})` }"></i>
           </div>
         </div>
         <div class="score">
@@ -121,14 +123,24 @@ watch([messages, rate], stack);
 }
 @media (max-width: 759px) {
   .points-inside { grid-template: "copy" "sample" "controls" / minmax(0, 1fr); }
-  .points-sample { display: flex; flex-direction: column-reverse; min-height: 0; gap: 16px; }
-  .coins-stage { position: relative; inset: auto; height: clamp(216px, 68vw, 340px); }
+  .points-sample { display: flex; flex-direction: column-reverse; min-height: 0; gap: 10px; }
+  .coins-stage { position: relative; inset: auto; height: clamp(190px, 53vw, 280px); }
   .points-sample canvas { inset: 0; width: 100%; height: 100%; }
-  .flat-stacks { inset: auto 0 20%; gap: 18px 8px; }
-  .flat-stacks i { --edge: clamp(5px, 1.6vw, 8px); border-radius: 0 0 50% 50% / 0 0 10px 10px;
-    background: repeating-linear-gradient(to top, #b97a12 0 12%, #ffcf5a 20% 66%, #f0a92c 72% 85%, #b97a12 92% 100%);
-    background-size: 100% var(--edge); }
-  .flat-stacks i::before { inset: -10px 0 auto; height: 20px; }
+  .flat-stacks { inset: 0 4% 0; place-content: center; gap: 16px 9px; padding-top: 16px; }
+  .flat-stacks i {
+    --edge: clamp(4px, 1.35vw, 7px);
+    border-radius: 0 0 50% 50% / 0 0 9px 9px;
+    background: repeating-linear-gradient(to top, #956416 0 10%, #e9ae41 15% 26%, #ffd578 38% 63%, #bc7d20 80% 100%);
+    background-size: 100% var(--edge);
+    width: 90%; justify-self: center;
+    filter: drop-shadow(0 3px 2px #043a3544);
+  }
+  .flat-stacks i[data-empty] { filter: none; }
+  .flat-stacks i::before {
+    inset: -11px 0 auto; height: 23px;
+    background: var(--coin-face) center / 100% 100% no-repeat;
+    border-radius: 50%;
+  }
   .score-level { gap: 8px; width: 100%; }
   .score-level svg { flex: 1; min-width: 0; max-width: 300px; }
   .score { padding-top: 26px; }
