@@ -9,6 +9,7 @@ import type { Machine, Outcome } from './stage/machine.ts';
 import type { GiftKind } from './stage/gifts.ts';
 import type { Stage } from './stage/studio.ts';
 import { useStage } from './stage/use-stage.ts';
+import * as sound from './stage/sounds.ts';
 
 const pictures = import.meta.glob<string>('./pictures/story/*.webp', { eager: true, import: 'default' });
 const stills = ['rose', 'horn', 'gears', 'bell', 'television', 'tray', 'machine'].map((name) => pictures[`./pictures/story/${name}.webp`]);
@@ -33,8 +34,6 @@ const rest = ref(0);
 const points = ref(0);
 const outcome = ref<'ready' | 'ran' | 'idle' | 'resting' | 'busy'>('ready');
 const completed = ref<{ event: AlertKind; name: string; actions: Outcome; points: number }>();
-const soundReady = ref(false);
-let sound: typeof import('./stage/sounds.ts') | undefined;
 let alertFor: ((event: AlertKind) => () => void) | undefined;
 const loud = ref(false);
 const enablingSound = ref(false);
@@ -57,7 +56,7 @@ let cooldownUntil = 0;
 let repaint: (() => Promise<void>) | undefined;
 
 const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ studio, packs, signal, mount }) => {
-  const [{ Machine }, pictures, sounds] = await Promise.all([import('./stage/machine.ts'), import('./stage/pictures.ts'), import('./stage/sounds.ts')]);
+  const [{ Machine }, pictures] = await Promise.all([import('./stage/machine.ts'), import('./stage/pictures.ts')]);
   if (signal.aborted) return;
   const toy = new Machine(packs[0]!, packs[1]!);
   toy.label = { texture: studio.renderer.picture(pictures.cartridgeLabel('brand', '#ffbf3a', 'TikTools')), ...Machine.labelMap };
@@ -107,23 +106,17 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   await repaint();
   if (signal.aborted) return;
   toy.onNight = (value) => { night.value = Math.round(value * 100) / 100; };
-  const play = (effect: () => void) => { if (loud.value) { try { effect(); } catch { loud.value = false; } } };
-  toy.onRing = () => play(sounds.ring);
-  toy.onPour = () => play(sounds.clink);
-  toy.onSwallow = () => play(sounds.gulp);
+  toy.onRing = () => playEffect(sound.ring);
+  toy.onPour = () => playEffect(sound.clink);
+  toy.onSwallow = () => playEffect(sound.gulp);
   machine = toy;
   stage = mount(toy);
-  sound = sounds;
-  soundReady.value = true;
   signal.addEventListener('abort', () => {
     machine = undefined;
     stage = undefined;
     repaint = undefined;
-    sounds.stop();
-    sound = undefined;
+    sound.stop();
     alertFor = undefined;
-    soundReady.value = false;
-    loud.value = false;
   }, { once: true });
   wind();
   follow();
@@ -168,8 +161,13 @@ function tickCooldown(): void {
   if (outcome.value === 'resting') outcome.value = 'ready';
 }
 
+function playEffect(effect: () => void): void {
+  if (!loud.value) return;
+  try { effect(); } catch { loud.value = false; }
+}
+
 function send(): void {
-  if (loud.value) sound?.click();
+  playEffect(sound.click);
   tickCooldown();
   const act: Outcome | null = rest.value > 0 ? null : { bell: rule.bell, screen: rule.screen, coins: rule.coins };
   if (!act) {
@@ -182,6 +180,13 @@ function send(): void {
     return;
   }
   stage?.wake();
+  // Flat rendering is a visual fallback, not a silent simulation. Only
+  // accepted actions play, after the visitor explicitly enables sound.
+  if ((!machine || flat.value) && (act.bell || act.screen || act.coins)) {
+    playEffect(sound.gulp);
+    if (act.bell) playEffect(sound.ring);
+    if (act.coins) playEffect(sound.clink);
+  }
   if (act.coins) points.value += 10;
   completed.value = { event: rule.event, name: props.draft.name, actions: { bell: act.bell, screen: act.screen, coins: act.coins }, points: points.value };
   outcome.value = act.bell || act.screen || act.coins ? 'ran' : 'idle';
@@ -192,12 +197,12 @@ function send(): void {
 }
 
 async function toggleSound(): Promise<void> {
-  if (loud.value) { sound?.stop(); loud.value = false; return; }
+  if (loud.value) { sound.stop(); loud.value = false; return; }
   if (enablingSound.value) return;
   enablingSound.value = true;
   try {
-    const enabled = await sound?.enable();
-    if (soundReady.value && !flat.value) loud.value = enabled === true;
+    const enabled = await sound.enable();
+    if (!listening.signal.aborted) loud.value = enabled;
   } finally { enablingSound.value = false; }
 }
 
@@ -211,6 +216,7 @@ onMounted(() => {
 });
 onUnmounted(() => {
   listening.abort();
+  sound.stop();
   clearInterval(countdown);
 });
 watch(() => [rule.event, props.draft.name, props.draft.messages, props.draft.roses], () => void repaint?.(), { deep: true });
@@ -264,7 +270,7 @@ watch([rest, () => rule.wait], wind);
           </fieldset>
           <div class="bench-go">
             <button type="submit">{{ content.bench.throw[rule.event] }}</button>
-            <button type="button" v-if="!flat && soundReady" class="bench-sound" :aria-pressed="loud" :disabled="enablingSound" @click="toggleSound">{{ content.bench.sound }}</button>
+            <button type="button" v-if="sound.supported()" class="bench-sound" :aria-pressed="loud" :disabled="enablingSound" @click="toggleSound">{{ content.bench.sound }}</button>
           </div>
           <output aria-live="polite">{{ status }}</output>
         </form>
