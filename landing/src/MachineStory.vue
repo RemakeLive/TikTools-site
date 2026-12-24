@@ -107,6 +107,8 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   if (signal.aborted) return;
   toy.onNight = (value) => { night.value = Math.round(value * 100) / 100; };
   toy.onRing = () => playEffect(sound.ring);
+  toy.onGears = () => playEffect(sound.gears);
+  toy.onScreen = () => playEffect(sound.television);
   toy.onPour = () => playEffect(sound.clink);
   toy.onSwallow = () => playEffect(sound.gulp);
   machine = toy;
@@ -214,7 +216,9 @@ function send(): void {
   // accepted actions play, after the visitor explicitly enables sound.
   if ((!machine || flat.value) && (act.bell || act.screen || act.coins)) {
     playEffect(sound.gulp);
+    playEffect(sound.gears);
     if (act.bell) playEffect(sound.ring);
+    if (act.screen) playEffect(sound.television);
     if (act.coins) playEffect(sound.clink);
   }
   if (act.coins) points.value += 10;

@@ -91,7 +91,7 @@ const farewellGifts = handful(54);
 function nextAlert() {
   draft.kind = alertKinds[(alertKinds.indexOf(draft.kind) + 1) % alertKinds.length]!;
   waves?.pulse();
-  // No bell or machine intake sound for generic alert previews.
+  sound.alert(draft.kind);
   heroPit.value?.burst(giftOf[draft.kind], 7, heroAlert.value!);
 }
 

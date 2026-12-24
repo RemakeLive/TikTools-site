@@ -56,7 +56,7 @@ const { flat } = useStage(canvas, ['shelf'], async ({ studio, packs, canvas: fra
 });
 
 function choose(index: number, focus = false): void {
-  if (chosen.value !== cartridgeIds[index]) sound.effect(sound.click);
+  if (chosen.value !== cartridgeIds[index]) sound.effect(sound.cartridge);
   chosen.value = cartridgeIds[index]!;
   if (focus) tabs.value![index]!.focus();
   if (shelf) shelf.chosen = index;

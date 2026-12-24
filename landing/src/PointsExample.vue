@@ -34,6 +34,11 @@ function stack(): void {
   stage?.wake();
 }
 watch([messages, rate], stack);
+let lastTotal = total.value;
+function confirmPoints(): void {
+  if (total.value > lastTotal) sound.effect(sound.clink);
+  lastTotal = total.value;
+}
 </script>
 
 <template>
@@ -66,11 +71,11 @@ watch([messages, rate], stack);
       <div class="points-controls">
         <label>{{ content.rate }}
           <span aria-hidden="true">{{ rate }}</span>
-          <input v-model.number="rate" class="fader" type="range" @change="sound.effect(sound.clink)" :aria-label="content.rate" min="0" max="10" :style="{ '--at': rate / 10 }" />
+          <input v-model.number="rate" class="fader" type="range" @change="confirmPoints" :aria-label="content.rate" min="0" max="10" :style="{ '--at': rate / 10 }" />
         </label>
         <label>{{ content.messages }}
           <span aria-hidden="true">{{ messages }}</span>
-          <input v-model.number="messages" class="fader" type="range" @change="sound.effect(sound.clink)" :aria-label="content.messages" min="1" max="10"
+          <input v-model.number="messages" class="fader" type="range" @change="confirmPoints" :aria-label="content.messages" min="1" max="10"
             :style="{ '--at': (messages - 1) / 9 }" />
         </label>
         <p>{{ sections.levelNote }}</p>

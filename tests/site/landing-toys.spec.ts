@@ -160,11 +160,11 @@ test.describe('mobile bench audio', () => {
       await sound.tap();
       await expect(sound).toHaveAttribute('aria-pressed', 'true');
       await send.tap();
-      await expect.poll(count).toBe('3');
+      await expect.poll(count).toBe('6');
       await sound.tap();
       await expect(sound).toHaveAttribute('aria-pressed', 'false');
       await send.tap();
-      expect(await count()).toBe('3');
+      expect(await count()).toBe('6');
       expect(errors).toEqual([]);
     });
   }
@@ -277,15 +277,15 @@ test.describe('shared landing audio', () => {
     await expect(header).toHaveAttribute('aria-pressed', 'true');
     await expect(bench).toHaveAttribute('aria-pressed', 'true');
     await hero.tap();
-    expect(await count()).toBe(0);
-    await page.locator('.sample-scene').tap();
     await expect.poll(count).toBe(1);
-    await page.locator('#cartridge-minecraft').tap();
+    await page.locator('.sample-scene').tap();
     await expect.poll(count).toBe(2);
+    await page.locator('#cartridge-minecraft').tap();
+    await expect.poll(count).toBe(3);
     await bench.tap();
     await expect(header).toHaveAttribute('aria-pressed', 'false');
     await hero.tap();
-    expect(await count()).toBe(2);
+    expect(await count()).toBe(3);
   });
 });
 

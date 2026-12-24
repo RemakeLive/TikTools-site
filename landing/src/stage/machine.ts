@@ -74,6 +74,8 @@ export class Machine implements Scene {
   rest = 0;
   onSwallow: ((kind: GiftKind) => void) | undefined;
   onRing: (() => void) | undefined;
+  onGears: (() => void) | undefined;
+  onScreen: (() => void) | undefined;
   onPour: (() => void) | undefined;
   onNight: ((night: number) => void) | undefined;
   private seen = -.5;
@@ -135,8 +137,9 @@ export class Machine implements Scene {
     if (!outcome) return;
     this.onSwallow?.(kind);
     this.pace = 15;
+    this.onGears?.();
     if (outcome.bell) this.after(.55, () => this.strike());
-    if (outcome.screen) this.after(.7, () => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; });
+    if (outcome.screen) this.after(.7, () => { this.submittedScreen = undefined; outcome.showAlert?.(); this.submittedVisible = true; this.show = 0; this.onScreen?.(); });
     if (outcome.coins) this.after(.85, () => this.pourBatch());
   }
 
