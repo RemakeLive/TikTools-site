@@ -1,88 +1,132 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import type { LandingContent } from './content.ts';
+import type { SectionsContent } from './sections-content.ts';
+import type { CoinStacks } from './stage/coins.ts';
+import type { Stage } from './stage/studio.ts';
+import { useStage } from './stage/use-stage.ts';
 
-defineProps<{ viewer: string; content: LandingContent; guide: string }>();
+const props = defineProps<{ viewer: string; content: LandingContent; sections: SectionsContent; guide: string }>();
+
+const POINTS_PER_LEVEL = 25;
 const rate = ref(2);
 const messages = ref(10);
 const total = computed(() => rate.value * messages.value);
+const level = computed(() => props.sections.level.replace('{level}', String(1 + Math.floor(total.value / POINTS_PER_LEVEL))));
+
+const canvas = useTemplateRef('canvas');
+let stacks: CoinStacks | undefined;
+let stage: Stage | undefined;
+
+const { flat } = useStage(canvas, ['gifts'], async ({ packs, signal, mount }) => {
+  const { CoinStacks } = await import('./stage/coins.ts');
+  if (signal.aborted) return;
+  stacks = new CoinStacks(packs[0]!);
+  stage = mount(stacks);
+  stack();
+}, '-12% 0%');
+
+function stack(): void {
+  stacks?.set(messages.value, rate.value);
+  stage?.wake();
+}
+watch([messages, rate], stack);
 </script>
 
 <template>
-  <section class="example point-example">
-    <div class="example-copy">
-      <h2>{{ content.pointsTitle }}</h2>
-      <p>{{ content.pointsText }}</p>
-      <label>{{ content.rate }}
-        <span aria-hidden="true">{{ rate }}</span>
-        <input type="range" v-model.number="rate" :aria-label="content.rate" min="0" max="10" :style="{ '--fill': rate * 10 + '%' }" />
-      </label>
-      <label>{{ content.messages }}
-        <span aria-hidden="true">{{ messages }}</span>
-        <input type="range" v-model.number="messages" :aria-label="content.messages" min="1" max="10" :style="{ '--fill': (messages - 1) / 9 * 100 + '%' }" />
-      </label>
-      <a :href="guide">{{ content.pointGuide }} <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="points-sample">
-      <div class="point-dial">
-        <svg viewBox="0 0 320 244" aria-hidden="true">
-          <defs>
-            <linearGradient id="reward" x2="1" y2="0">
-              <stop stop-color="#ff8846" /><stop offset=".54" stop-color="#ffce52" /><stop offset="1" stop-color="#fff3a7" />
-            </linearGradient>
-            <path id="dial" d="M45.685 214 A132 132 0 1 1 274.315 214" pathLength="100" />
-          </defs>
-          <g fill="none" stroke-width="9" stroke-linecap="round">
-            <use href="#dial" stroke="#ffffff20" />
-            <use class="earned" href="#dial" stroke="url(#reward)" stroke-dasharray="100" :stroke-dashoffset="100 - total" />
-            <use href="#dial" transform="translate(160 148) scale(.88) translate(-160 -148)"
-              stroke="#ffe9c270" stroke-width="7" stroke-linecap="butt" stroke-dasharray=".32 1.68" />
-          </g>
-          <circle class="needle" :style="{ transform: 'rotate(' + total * 2.4 + 'deg)' }"
-            cx="45.685" cy="214" r="6" stroke="#fff9db" fill="#ffb332" stroke-width="3" />
-          <g fill="#ecdbd2" font-size="12" text-anchor="middle">
-            <text x="46" y="239">0</text><text x="274" y="239">100</text>
-          </g>
-        </svg>
-        <output :key="total">{{ total }} {{ total === 1 ? content.point : content.points }}</output>
-        <span><bdi>{{ viewer }}</bdi> · {{ messages }} × {{ rate }}</span>
+  <section class="points point-example">
+    <div class="points-inside">
+      <div class="points-copy">
+        <h2>{{ content.pointsTitle }}</h2>
+        <p>{{ content.pointsText }}</p>
+      </div>
+      <div class="points-sample">
+        <canvas v-if="!flat" ref="canvas" aria-hidden="true"></canvas>
+        <div v-else class="flat-stacks" aria-hidden="true">
+          <i v-for="message in messages" :key="message" :style="{ '--coins': rate }"></i>
+        </div>
+        <div class="score">
+          <bdi>{{ viewer }}</bdi>
+          <output>{{ total }} {{ total === 1 ? content.point : content.points }}</output>
+          <div class="score-level">
+            <span>{{ level }}</span>
+            <svg viewBox="0 0 400 18" aria-hidden="true">
+              <path class="track" d="M9 9H391" />
+              <path class="earned" d="M9 9H391" pathLength="100" stroke-dasharray="100" :stroke-dashoffset="100 - total" />
+              <path class="ticks" d="M104.5 3v12M200 3v12M295.5 3v12" />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="points-controls">
+        <label>{{ content.rate }}
+          <span aria-hidden="true">{{ rate }}</span>
+          <input v-model.number="rate" class="fader" type="range" :aria-label="content.rate" min="0" max="10" :style="{ '--at': rate / 10 }" />
+        </label>
+        <label>{{ content.messages }}
+          <span aria-hidden="true">{{ messages }}</span>
+          <input v-model.number="messages" class="fader" type="range" :aria-label="content.messages" min="1" max="10"
+            :style="{ '--at': (messages - 1) / 9 }" />
+        </label>
+        <p>{{ sections.levelNote }}</p>
+        <a :href="guide">{{ content.pointGuide }}</a>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.points-sample {
-  background: radial-gradient(ellipse at 50% 78%, #6e3b21a1, transparent 65%),
-    radial-gradient(ellipse at 50% 0%, #473623, transparent 74%), #15141b;
-  color: #ffeed2; container-type: inline-size;
+.points {
+  --set: #11b5b1; --set-ink: #04211f; --set-soft: #053f3d; --groove: #04211f; --level: #ffd25e;
+  background: radial-gradient(ellipse 60% 74% at 34% 72%, color-mix(in oklab, var(--set), white 34%), transparent), var(--set);
+  color: var(--set-ink); overflow: clip;
 }
-.point-dial {
-  position: relative; width: min(86cqw, 398px); aspect-ratio: 320/244;
-  display: grid; place-items: center; font-size: min(3.9cqw, 18px);
+.points-inside {
+  display: grid; grid-template: "sample copy" auto "sample controls" 1fr / minmax(0, 7fr) minmax(0, 5fr); gap: 0 5%;
+  width: var(--page-width); margin-inline: auto;
 }
-.point-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.earned { filter: drop-shadow(0 0 7px #ffac4066); }
-.needle { transform-origin: 160px 148px; filter: drop-shadow(0 0 4px #fff3ae); }
-.point-dial output {
-  position: absolute; top: 49%; font-weight: 710; letter-spacing: -.045em; line-height: 1.06;
-  font-size: 2.34em; font-variant-numeric: tabular-nums;
+.points-copy { grid-area: copy; padding-top: clamp(48px, 7vw, 112px); }
+.points p { color: var(--set-soft); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.52; text-wrap: pretty; }
+.points-copy p { margin-top: 16px; }
+.points-sample { grid-area: sample; position: relative; min-width: 0; min-height: clamp(480px, 52vw, 740px); }
+.points-sample canvas { position: absolute; inset: 0 -10% 0 -18%; width: 128%; height: 100%; }
+.score { position: relative; z-index: 1; display: grid; justify-items: start; gap: 2px; padding-top: clamp(48px, 7vw, 112px); }
+.score bdi { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(18px, 1.7vw, 25px); font-weight: 660; line-height: 1.2; }
+.score output { font-size: clamp(50px, 7.4vw, 116px); font-weight: 780; letter-spacing: -.055em; line-height: .94; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score-level { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: clamp(16px, 1.35vw, 20px); font-weight: 680; }
+.score-level svg { width: clamp(170px, 21vw, 300px); height: auto; }
+.score-level path { fill: none; stroke-width: 14; stroke-linecap: round; }
+.score-level .track { stroke: #04211f3d; }
+.score-level .earned { stroke: #ffd25e; }
+.score-level .ticks { stroke: var(--set-ink); stroke-width: 2.5; stroke-linecap: butt; opacity: .55; }
+.points-controls { grid-area: controls; display: grid; align-content: start; justify-items: start; gap: 22px; margin-top: 30px; padding-bottom: clamp(48px, 7vw, 112px); }
+.points-controls label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px; width: 100%; font-size: 17px; font-weight: 640; }
+.points-controls label span { font-size: 26px; font-weight: 760; font-variant-numeric: tabular-nums; line-height: 1; }
+.points-controls input { grid-column: 1 / -1; }
+.points-controls a { display: inline-flex; align-items: center; min-height: 44px; margin-top: -10px; font-weight: 660; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.points-controls a:hover { text-decoration-thickness: 4px; }
+.flat-stacks { position: absolute; inset: auto 0 9%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 26px 10px; }
+.flat-stacks i {
+  --edge: 13px;
+  position: relative; height: calc(var(--coins) * var(--edge)); border-radius: 0 0 50% 50% / 0 0 18px 18px;
+  background: repeating-linear-gradient(to top, #b97a12 0 2px, #ffcf5a 3px 8px, #f0a92c 9px 11px, #b97a12 12px 13px);
 }
-.point-dial output::before {
-  content: ""; position: absolute; bottom: 122%; left: 50%; translate: -50%; width: 1.68em; aspect-ratio: 1;
-  background: url('./token.svg') center/contain no-repeat; filter: drop-shadow(0 4px 12px #ffb83e55);
+.flat-stacks i::before {
+  content: ""; position: absolute; inset: -17px 0 auto; height: 34px; border-radius: 50%;
+  background: radial-gradient(ellipse, #ffd874 52%, #f2ac30 54% 60%, #ffe29a 62% 92%, #c98a1c); opacity: min(1, var(--coins));
 }
-.point-dial span {
-  position: absolute; top: 70%; font-size: .95em; display: flex; align-items: center; gap: .42em;
-  max-width: 62%; white-space: nowrap; font-variant-numeric: tabular-nums;
+@media (max-width: 759px) {
+  .points-inside { grid-template: "copy" "sample" "controls" / minmax(0, 1fr); }
+  .points-sample { min-height: 118vw; }
+  .points-sample canvas { inset: 0 -20px; width: calc(100% + 40px); }
+  .score { padding-top: 26px; }
+  .score output { font-size: 17vw; }
+  .points-controls { margin-top: 0; }
 }
-.point-dial bdi { overflow: hidden; text-overflow: ellipsis; }
 @media (prefers-reduced-motion: no-preference) {
-  .earned { transition: stroke-dashoffset .45s ease-out; }
-  .needle { transition: transform .45s ease-out; }
-  .point-dial output { animation: update-score .36s ease-out; }
-  .point-dial output::before { animation: toss .52s cubic-bezier(.22,.78,.35,1.2); }
-  @keyframes update-score { 30% { transform: translateY(-.07em) scale(1.045); } }
-  @keyframes toss { from { transform: rotateY(-180deg) rotate(-20deg); } 45% { transform: translateY(-12%) rotateY(-90deg); } }
+  .score-level .earned { transition: stroke-dashoffset .4s ease-out; }
 }
+html.dark .points { --groove: #7fb9b5; --set: #07393b; --set-ink: #e9fffb; --set-soft: #a5dcd8; }
+html.dark .points { background: radial-gradient(ellipse 60% 74% at 34% 72%, #0f5f60, transparent), var(--set); }
+html.dark .points .track { stroke: #ffffff30; }
 </style>

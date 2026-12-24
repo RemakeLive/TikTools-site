@@ -1,0 +1,78 @@
+import { describe, expect, test } from 'bun:test';
+import { Body, shapeOf, World } from '../../landing/src/stage/physics.ts';
+import { vec } from '../../landing/src/stage/math.ts';
+
+describe('gift physics', () => {
+  test('held body remains active beyond the normal rest limit', () => {
+    const world = new World();
+    const body = new Body(shapeOf([{ x: 0, y: 0, z: 0, r: 5 }]), vec(0, 20, 0));
+    world.bodies.push(body);
+    body.held = true;
+    for (let i = 0; i < 400; i++) world.step(1 / 60);
+    expect(world.asleep).toBe(false);
+    body.held = false;
+    world.wake();
+    for (let i = 0; i < 400; i++) world.step(1 / 60);
+    expect(world.asleep).toBe(true);
+  });
+});
+
+// The simulation's math is independent of DOM media-query observers.
+import { mock } from 'bun:test';
+mock.module('../../landing/src/stage/motion.ts', () => ({ dark: { value: false } }));
+const { Machine, BENCH } = await import('../../landing/src/stage/machine.ts');
+const { Pit } = await import('../../landing/src/stage/pit.ts');
+const pack = { meshes: new Map(), vertices: new ArrayBuffer(0), indices: new Uint32Array() };
+
+test('rapid accepted gifts retain their actions in order, even while scrolling away', () => {
+  const machine = new Machine(pack, pack);
+  machine.target = BENCH;
+  machine.jump();
+  const events: string[] = [];
+  machine.onSwallow = (kind) => events.push(kind);
+  machine.onRing = () => events.push('bell');
+  machine.onPour = () => events.push('coins');
+  expect(machine.throw('rose', { bell: true, screen: true, coins: true, showAlert: () => events.push('rose alert') })).toBe(true);
+  expect(machine.throw('heart', { bell: true, screen: true, coins: true, showAlert: () => events.push('heart alert') })).toBe(true);
+  for (let i = 0; i < 150; i++) {
+    // Jump out of the bench and back while the first gift is falling.
+    if (i === 1) { machine.target = -1; machine.jump(); }
+    if (i === 3) { machine.target = BENCH; machine.jump(); }
+    machine.update(.025, false);
+  }
+  expect(events.filter((e) => e === 'rose' || e === 'heart')).toEqual(['rose', 'heart']);
+  expect(events.filter((e) => e === 'bell')).toHaveLength(2);
+  expect(events.filter((e) => e === 'coins')).toHaveLength(2);
+  expect(events.filter((e) => e.endsWith(' alert'))).toEqual(['rose alert', 'heart alert']);
+});
+
+test('only accepted events enter the bounded machine queue', () => {
+  const machine = new Machine(pack, pack);
+  for (let i = 0; i < 16; i++) expect(machine.throw('rose', { bell: true, screen: false, coins: false })).toBe(true);
+  expect(machine.throw('heart', null)).toBe(true);
+  expect(machine.throw('heart', { bell: true, screen: false, coins: false })).toBe(false);
+});
+
+test('a single zero-delay gift moves and eventually settles', () => {
+  const pit = new Pit(pack, { limit: 8, floorColor: () => vec() });
+  pit.arrange({ width: 300, height: 240 }, { boxes: [], floor: 0, size: 1 });
+  pit.rain(['rose'], .5);
+  let state = pit.update(1 / 60, false);
+  for (let i = 0; i < 700 && state !== 'rest'; i++) state = pit.update(1 / 60, false);
+  expect(pit.count).toBe(1);
+  expect(state).toBe('rest');
+});
+
+test('pausing while holding a gift releases it and allows the scene to settle', () => {
+  const pit = new Pit(pack, { limit: 8, floorColor: () => vec() });
+  pit.arrange({ width: 300, height: 240 }, { boxes: [], floor: 0, size: 1 });
+  pit.rain(['rose'], 0);
+  for (let i = 0; i < 400; i++) pit.update(1 / 60, false);
+  let grabbed = false;
+  for (let y = 0; y < 240 && !grabbed; y += 4)
+    for (let x = 0; x < 300 && !grabbed; x += 4) grabbed = pit.grab(x, y);
+  expect(grabbed).toBe(true);
+  let state = pit.update(1 / 60, true);
+  for (let i = 0; i < 90 && state !== 'rest'; i++) state = pit.update(1 / 60, true);
+  expect(state).toBe('rest');
+});

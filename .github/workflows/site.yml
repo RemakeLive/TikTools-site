@@ -70,7 +70,7 @@ jobs:
         run: bun docs/scripts/check.ts
 
       - name: Run docs script tests
-        run: bun test docs/scripts tests/publish-site.test.ts tests/refresh-docs-releases.test.ts
+        run: bun test docs/scripts tests/publish-site.test.ts tests/refresh-docs-releases.test.ts tests/landing
 
       - name: Check documentation types
         run: bun docs/node_modules/typescript/bin/tsc --runExternalCode --noEmit -p docs/tsconfig.json
@@ -86,6 +86,15 @@ jobs:
 
       - name: Build and assemble the site artifact
         run: bun run site:build
+
+      # Keep release-test inputs together with the exact build without publishing them.
+      - name: Retain the release snapshot used by the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tiktools-release-snapshot-${{ github.sha }}
+          path: docs/experience/releases.json
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Retain assembled review artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -120,6 +129,12 @@ jobs:
         with:
           name: tiktools-site-${{ github.sha }}
           path: dist/site
+
+      - name: Restore the exact release test snapshot
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tiktools-release-snapshot-${{ github.sha }}
+          path: docs/experience
 
       # The demo bundle is owned by TikTools-app. Tests build it from the
       # app commit pinned in docs/contracts/api-provenance.json so the

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   demoTestId, demoUrl, docLocales, eventCountText, expectFirstChatMessage, FIRST_CHAT_MESSAGE, frameTestId, guideLink,
-  guideTargetSelector, panelFrameFor, qaArtifacts, qaScreenshot, retiredLandingSelectors, selector, stageFrame, stageTestId,
+  guideTargetSelector, openStage, panelFrameFor, qaArtifacts, qaScreenshot, retiredLandingSelectors, selector, stageTestId,
   trackOutbound, trackPageErrors, viewport,
 } from './support/index.ts';
 import { defined } from '../shared/index.ts';
@@ -122,7 +122,7 @@ for (const locale of docLocales) {
       await expect(page.locator(retired)).toHaveCount(0);
     }
     await expect(page.locator('iframe')).toHaveCount(1);
-    const frame = stageFrame(page);
+    const frame = await openStage(page);
     await expectFirstChatMessage(frame);
     await expect(page.locator(selector.stageStep)).toHaveCount(showcaseSteps.length);
     // Events arrive by themselves; the first gift carries the same-origin Rose image.
@@ -204,8 +204,14 @@ for (const locale of docLocales) {
   if (locale === 'en') test(`${locale}: release cards use published assets and filter by operating system`, async ({ page }) => {
     await page.goto(`${locale}/releases/`);
     await expect(page.locator('.release-card')).toHaveCount(snapshot.releases.length);
-    const first = page.locator('.release-card').first();
-    await expect(first).toContainText(defined(snapshot.releases[0], 'the first release').tag);
+    const cards = page.locator('.release-card');
+    for (const [index, release] of snapshot.releases.entries()) {
+      const card = cards.nth(index);
+      await expect(card.getByRole('heading', { level: 2 })).toHaveText(release.name);
+      await expect(card.locator('footer a').first()).toHaveAttribute('href', release.url);
+      await expect(card.locator('footer a').nth(1)).toHaveAttribute('href',
+        `https://github.com/RemakeLive/TikTools-app/tree/${encodeURIComponent(release.tag)}`);
+    }
     for (const system of ['Windows', 'Linux']) {
       await page.getByRole('button', { name: system, exact: true }).click();
       const links = page.locator('.release-card__assets a');

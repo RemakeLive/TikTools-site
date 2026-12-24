@@ -31,6 +31,12 @@ export const eventCountText = (played: number): string => `${played} / ${demoLim
 
 export const stageFrame = (page: Page): FrameLocator => page.frameLocator(selector.stageFrame);
 
+/** Scrolls to the landing's demo, which loads only once it gets near the window. */
+export async function openStage(page: Page): Promise<FrameLocator> {
+  await page.locator(selector.stageFrame).scrollIntoViewIfNeeded();
+  return stageFrame(page);
+}
+
 /** The landing's embedded demo shows its first scripted chat message. */
 export async function expectFirstChatMessage(frame: FrameLocator | Page): Promise<void> {
   await expect(frame.locator(selector.liveFeed)).toContainText(FIRST_CHAT_MESSAGE);

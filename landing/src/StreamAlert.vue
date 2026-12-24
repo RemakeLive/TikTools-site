@@ -1,17 +1,14 @@
 <script setup lang="ts">
 import type { AlertKind } from './content.ts';
-import rose from './rose.svg';
-import heart from './heart.svg';
-import chat from './chat.svg';
+import { giftPictures } from './gift-pictures.ts';
 
 defineProps<{ kind: AlertKind; name: string; message: string; count: number }>();
-const icons = { gift: rose, follow: heart, comment: chat };
 </script>
 
 <template>
   <span class="stream-alert" :data-kind="kind">
     <span class="alert-icon" aria-hidden="true">
-      <img :src="icons[kind]" alt="" width="76" height="76" />
+      <img :src="giftPictures[kind]" alt="" width="256" height="256" />
     </span>
     <span class="alert-copy">
       <b dir="auto">{{ name }}</b>
@@ -89,7 +86,7 @@ const icons = { gift: rose, follow: heart, comment: chat };
   }
   .alert-copy::after { left: auto; right: 18%; scale: -1 1; animation-delay: .3s; }
   [data-kind="follow"] .alert-copy::before, [data-kind="follow"] .alert-copy::after {
-    width: 1.4em; height: 1.4em; background: url('./heart.svg') center/contain no-repeat; box-shadow: none;
+    width: 1.4em; height: 1.4em; background: url('./pictures/heart.webp') center/contain no-repeat; box-shadow: none;
   }
   [data-kind="comment"] .alert-copy::before, [data-kind="comment"] .alert-copy::after {
     height: .45em; border-radius: 50%; box-shadow: .8em 0 #07bccf, 1.6em 0 #6abaff;
