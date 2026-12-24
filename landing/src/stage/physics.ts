@@ -122,7 +122,7 @@ export class World {
   private hot: Array<[Body, Body]> = [];
 
   get asleep(): boolean {
-    return this.calm > .3 || this.age > REST_AFTER;
+    return !this.bodies.some((body) => body.held) && (this.calm > .3 || this.age > REST_AFTER);
   }
 
   wake(): void {

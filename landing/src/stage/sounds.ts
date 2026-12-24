@@ -14,14 +14,21 @@ function voice(frequency: number, start: number, length: number, volume: number,
   tone.stop(start + length);
 }
 
-function now(): number {
-  speaker ??= new AudioContext();
-  void speaker.resume();
-  return speaker.currentTime + .01;
+export async function enable(): Promise<boolean> {
+  try {
+    speaker ??= new AudioContext();
+    await speaker.resume();
+    return speaker.state === 'running';
+  } catch { return false; }
+}
+
+function now(): number | undefined {
+  return speaker?.state === 'running' ? speaker.currentTime + .01 : undefined;
 }
 
 export function ring(): void {
   const at = now();
+  if (at === undefined) return;
   for (const [ratio, volume, length] of [[1, .2, 1.9], [2.76, .12, 1.2], [5.4, .07, .7], [8.93, .035, .35]] as const) {
     voice(1318 * ratio, at, length, volume);
   }
@@ -29,6 +36,7 @@ export function ring(): void {
 
 export function clink(): void {
   const at = now();
+  if (at === undefined) return;
   for (let i = 0; i < 6; i++) {
     const start = at + .25 + i * .11 + (i % 2) * .03;
     voice(3100 + i % 3 * 420, start, .16, .05);
@@ -37,5 +45,6 @@ export function clink(): void {
 }
 
 export function gulp(): void {
-  voice(210, now(), .2, .22, .45);
+  const at = now();
+  if (at !== undefined) voice(210, at, .2, .22, .45);
 }

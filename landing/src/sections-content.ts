@@ -96,7 +96,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
       facts: facts(
         ['Runs on', 'Windows and Linux, 64-bit (x86_64)'],
         ['Not made for', 'macOS, Android or iPhone'],
-        ['Connects with', 'Your TikTok username, no password'],
+        ['Connects with', 'Choose a provider in Connections; setup depends on the platform'],
         ['Session cookie', 'Off. Only if TikTok asks for it, and kept in memory'],
         ['Your data', 'On your computer, in a SQLite database'],
         ['Cloud account', 'Optional'],
@@ -118,7 +118,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     questions: questions(
       ['Do I need a TikTok account for the demo?', 'No. The browser demo uses fictional events. For a real session, connect to a LIVE you have permission to use.'],
       ['Does TikTools ask for my TikTok password?', 'No. You type the username of the LIVE and that is it. The session cookie is off; if TikTok asks for it on a particular LIVE, you paste it yourself and it stays in memory.'],
-      ['Do my viewers have to install anything?', 'No. They keep using TikTok as usual. TikTools reads what happens in the LIVE.'],
+      ['Do my viewers have to install anything?', 'No. They keep using their streaming platform as usual. TikTools receives the events exposed by the provider.'],
       ['What does OBS need?', 'A browser source with the address of the overlay. This part is experimental: you need the Event Gateway plugin and an overlay that is already published. Keep that address private.'],
       ['Where are my rules and points kept?', 'On your computer, in a SQLite database. To back them up, close TikTools and copy its data folder. Sounds are kept as paths to your files, so copy those separately.'],
       ['Is there a version for Mac or phones?', 'Not today. The published packages are for 64-bit Windows and Linux.'],
@@ -181,7 +181,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
       facts: facts(
         ['Funciona en', 'Windows y Linux de 64 bits (x86_64)'],
         ['No hay versión para', 'macOS, Android ni iPhone'],
-        ['Se conecta con', 'Tu usuario de TikTok, sin contraseña'],
+        ['Se conecta con', 'Elige un proveedor en Conexiones; la configuración depende de la plataforma'],
         ['Cookie de sesión', 'Apagada. Solo si TikTok la pide, y se queda en memoria'],
         ['Tus datos', 'En tu computadora, en una base SQLite'],
         ['Cuenta de Cloud', 'Opcional'],
@@ -203,7 +203,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     questions: questions(
       ['¿Necesito una cuenta de TikTok para probar la demo?', 'No. La demo usa eventos ficticios. Para una sesión real, conéctate a un LIVE que tengas permiso de usar.'],
       ['¿TikTools me pide la contraseña de TikTok?', 'No. Escribes el usuario del LIVE y ya está. La cookie de sesión viene apagada; si TikTok la pide en un directo concreto, la pegas tú y se queda en memoria.'],
-      ['¿Mi público tiene que instalar algo?', 'No. Siguen usando TikTok como siempre. TikTools lee lo que pasa en el LIVE.'],
+      ['¿Mi público tiene que instalar algo?', 'No. Siguen usando su plataforma como siempre. TikTools recibe los eventos que expone el proveedor.'],
       ['¿Qué necesita OBS?', 'Una fuente de navegador con la dirección del overlay. Esta parte es experimental: necesitas el plugin Event Gateway y un overlay ya publicado. No compartas esa dirección.'],
       ['¿Dónde se guardan mis reglas y mis puntos?', 'En tu computadora, en una base de datos SQLite. Para respaldarlos, cierra TikTools y copia su carpeta de datos. Los sonidos se guardan como rutas a tus archivos, así que cópialos aparte.'],
       ['¿Hay versión para Mac o para el móvil?', 'Por ahora no. Los paquetes publicados son para Windows y Linux de 64 bits.'],
@@ -266,7 +266,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
       facts: facts(
         ['Funciona em', 'Windows e Linux de 64 bits (x86_64)'],
         ['Sem versão para', 'macOS, Android ou iPhone'],
-        ['Conecta com', 'Seu usuário do TikTok, sem senha'],
+        ['Conecta com', 'Escolha um provedor em Conexões; a configuração depende da plataforma'],
         ['Cookie de sessão', 'Desligado. Só se o TikTok pedir, e fica na memória'],
         ['Seus dados', 'No seu computador, em um banco SQLite'],
         ['Conta Cloud', 'Opcional'],
@@ -288,7 +288,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     questions: questions(
       ['Preciso de uma conta no TikTok para testar?', 'Não. A demo usa eventos fictícios. Para uma sessão real, conecte-se a uma LIVE que você tem permissão para usar.'],
       ['O TikTools pede a minha senha do TikTok?', 'Não. Você digita o usuário da LIVE e pronto. O cookie de sessão vem desligado; se o TikTok pedir em alguma LIVE, você mesmo o cola e ele fica na memória.'],
-      ['Meu público precisa instalar alguma coisa?', 'Não. As pessoas continuam usando o TikTok normalmente. O TikTools lê o que acontece na LIVE.'],
+      ['Meu público precisa instalar alguma coisa?', 'Não. As pessoas continuam usando sua plataforma normalmente. O TikTools recebe os eventos oferecidos pelo provedor.'],
       ['Do que o OBS precisa?', 'De uma fonte de navegador com o endereço do overlay. Esta parte é experimental: você precisa do plugin Event Gateway e de um overlay já publicado. Não compartilhe esse endereço.'],
       ['Onde ficam minhas regras e meus pontos?', 'No seu computador, em um banco de dados SQLite. Para fazer backup, feche o TikTools e copie a pasta de dados. Os sons são guardados como caminhos para os seus arquivos, então copie-os à parte.'],
       ['Existe versão para Mac ou celular?', 'Por enquanto não. Os pacotes publicados são para Windows e Linux de 64 bits.'],
@@ -351,7 +351,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
       facts: facts(
         ['Fonctionne sur', 'Windows et Linux 64 bits (x86_64)'],
         ['Pas de version pour', 'macOS, Android ou iPhone'],
-        ['Se connecte avec', 'Votre nom d’utilisateur TikTok, sans mot de passe'],
+        ['Se connecte avec', 'Choisissez un fournisseur dans Connexions ; la configuration dépend de la plateforme'],
         ['Cookie de session', 'Désactivé. Seulement si TikTok le demande, et gardé en mémoire'],
         ['Vos données', 'Sur votre ordinateur, dans une base SQLite'],
         ['Compte Cloud', 'Facultatif'],
@@ -373,7 +373,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     questions: questions(
       ['Faut-il un compte TikTok pour la démo ?', 'Non. La démo utilise des événements fictifs. Pour une session réelle, connectez-vous à un LIVE que vous avez le droit d’utiliser.'],
       ['TikTools demande-t-il mon mot de passe TikTok ?', 'Non. Vous saisissez le nom d’utilisateur du LIVE, c’est tout. Le cookie de session est désactivé ; si TikTok le demande pour un LIVE précis, vous le collez vous-même et il reste en mémoire.'],
-      ['Mon public doit-il installer quelque chose ?', 'Non. Il utilise TikTok comme d’habitude. TikTools lit ce qui se passe dans le LIVE.'],
+      ['Mon public doit-il installer quelque chose ?', 'Non. Il utilise sa plateforme comme d’habitude. TikTools reçoit les événements exposés par le fournisseur.'],
       ['De quoi OBS a-t-il besoin ?', 'D’une source navigateur avec l’adresse de l’overlay. Cette partie est expérimentale : il faut le plugin Event Gateway et un overlay déjà publié. Gardez cette adresse pour vous.'],
       ['Où sont conservés mes règles et mes points ?', 'Sur votre ordinateur, dans une base de données SQLite. Pour les sauvegarder, fermez TikTools et copiez son dossier de données. Les sons sont enregistrés comme des chemins vers vos fichiers : copiez-les à part.'],
       ['Existe-t-il une version pour Mac ou mobile ?', 'Pas pour l’instant. Les paquets publiés sont pour Windows et Linux 64 bits.'],
@@ -436,7 +436,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
       facts: facts(
         ['运行于', '64 位 Windows 和 Linux（x86_64）'],
         ['暂无版本', 'macOS、Android、iPhone'],
-        ['连接方式', '你的 TikTok 用户名，无需密码'],
+        ['连接方式', '在连接中选择提供方；设置取决于平台'],
         ['会话 Cookie', '默认关闭。仅在 TikTok 要求时使用，只保存在内存中'],
         ['你的数据', '保存在你电脑上的 SQLite 数据库'],
         ['Cloud 账号', '可选'],
@@ -458,7 +458,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     questions: questions(
       ['演示需要 TikTok 账号吗？', '不需要。演示使用虚构事件。实际使用时，请连接你获准使用的直播。'],
       ['TikTools 会要我的 TikTok 密码吗？', '不会。输入直播的用户名就行。会话 Cookie 默认关闭；如果某场直播 TikTok 要求提供，由你自己粘贴，并且只保存在内存中。'],
-      ['观众需要安装什么吗？', '不需要。他们照常使用 TikTok，TikTools 读取直播中发生的事。'],
+      ['观众需要安装什么吗？', '不需要。他们照常使用直播平台，TikTools 接收提供方开放的事件。'],
       ['使用 OBS 需要什么？', '一个填入叠加层网址的浏览器源。这部分仍是实验性的：需要 Event Gateway 插件和已经发布的叠加层。请勿公开该网址。'],
       ['我的规则和积分存在哪里？', '存在你电脑上的 SQLite 数据库中。要备份时，先关闭 TikTools，再复制它的数据文件夹。声音以文件路径的形式保存，请另外复制这些文件。'],
       ['有 Mac 或手机版吗？', '目前没有。已发布的安装包适用于 64 位 Windows 和 Linux。'],
@@ -521,7 +521,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
       facts: facts(
         ['動作環境', '64 ビット版の Windows と Linux（x86_64）'],
         ['未対応', 'macOS、Android、iPhone'],
-        ['接続に使うもの', 'TikTok のユーザー名。パスワードは不要'],
+        ['接続に使うもの', '接続でプロバイダーを選択。設定はプラットフォームによって異なります'],
         ['セッション Cookie', '通常はオフ。TikTok が求めたときだけ使い、メモリにのみ保持'],
         ['データの保存先', 'パソコン上の SQLite データベース'],
         ['Cloud アカウント', '任意'],
@@ -543,7 +543,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     questions: questions(
       ['デモに TikTok アカウントは必要ですか？', '不要です。デモは架空のイベントを使います。実際の配信では、利用許可のある LIVE に接続してください。'],
       ['TikTok のパスワードを聞かれますか？', 'いいえ。LIVE のユーザー名を入力するだけです。セッション Cookie は通常オフで、特定の LIVE で TikTok が求めた場合だけ、自分で貼り付けます。メモリにのみ保持されます。'],
-      ['視聴者は何かインストールする必要がありますか？', 'いいえ。いつもどおり TikTok を使うだけです。TikTools は LIVE で起きたことを読み取ります。'],
+      ['視聴者は何かインストールする必要がありますか？', 'いいえ。いつもどおり配信プラットフォームを使うだけです。TikTools はプロバイダーが提供するイベントを受信します。'],
       ['OBS には何が必要ですか？', 'オーバーレイのアドレスを入れたブラウザソースです。この機能は実験的で、Event Gateway プラグインと公開済みのオーバーレイが必要です。アドレスは他人に教えないでください。'],
       ['ルールやポイントはどこに保存されますか？', 'パソコン上の SQLite データベースです。バックアップするときは、TikTools を終了してからデータフォルダーをコピーします。音声はファイルの場所だけを記録するので、ファイル自体は別にコピーしてください。'],
       ['Mac 版やスマホ版はありますか？', '今のところありません。公開しているパッケージは 64 ビット版の Windows と Linux 用です。'],

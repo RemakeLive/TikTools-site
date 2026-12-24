@@ -31,16 +31,23 @@ const rule = reactive({ event: 'gift' as AlertKind, bell: true, screen: true, co
 const waits = [0, 3, 10];
 const rest = ref(0);
 const points = ref(0);
-const outcome = ref<'ready' | 'ran' | 'idle' | 'resting'>('ready');
+const outcome = ref<'ready' | 'ran' | 'idle' | 'resting' | 'busy'>('ready');
+const completed = ref<{ event: AlertKind; name: string; actions: Outcome; points: number }>();
+const soundReady = ref(false);
+let enableSound: (() => Promise<boolean>) | undefined;
+let alertFor: ((event: AlertKind) => () => void) | undefined;
 const loud = ref(false);
+const enablingSound = ref(false);
 const status = computed(() => {
   const { status: copy, results } = props.content.bench;
   if (outcome.value === 'resting') return copy.resting.replace('{seconds}', String(rest.value));
   if (outcome.value !== 'ran') return copy[outcome.value];
-  const done = [rule.bell && results.bell, rule.screen && results.screen, rule.coins && results.coins.replace('{points}', String(points.value))]
+  const submitted = completed.value!;
+  const done = [submitted.actions.bell && results.bell, submitted.actions.screen && results.screen, submitted.actions.coins && results.coins.replace('{points}', String(submitted.points))]
     .filter((result): result is string => Boolean(result));
-  const arrived = props.content.bench.arrived[rule.event].replace('{name}', props.draft.name);
-  return props.content.bench.report.replace('{arrived}', arrived).replace('{results}', new Intl.ListFormat(props.locale, { type: 'conjunction' }).format(done));
+  const arrived = props.content.bench.arrived[submitted.event].replace('{name}', () => submitted.name);
+  const list = new Intl.ListFormat(props.locale, { type: 'conjunction' }).format(done);
+  return props.content.bench.report.replace(/\{arrived\}|\{results\}/g, (token) => token === '{arrived}' ? arrived : list);
 });
 
 let machine: Machine | undefined;
@@ -54,14 +61,39 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   const toy = new Machine(packs[0]!, packs[1]!);
   toy.label = { texture: studio.renderer.picture(pictures.cartridgeLabel('brand', '#ffbf3a', 'TikTools')), ...Machine.labelMap };
   let screen: WebGLTexture | undefined;
-  repaint = async () => {
-    const { event } = rule;
-    const { name, messages, roses } = props.draft;
+  let repaintVersion = 0;
+  let submittedScreen: WebGLTexture | undefined;
+  const icons = {} as Partial<Record<AlertKind, HTMLImageElement>>;
+  for (const event of alertKinds) {
     const icon = new Image();
     icon.src = giftPictures[event];
-    await icon.decode();
+    icons[event] = icon;
+    void icon.decode().catch(() => {});
+  }
+  alertFor = (event) => {
+    const { name, messages, defaults, roses } = props.draft;
+    const message = messages[event].trim() || defaults[event];
+    return () => {
+      if (signal.aborted) return;
+      const icon = icons[event];
+      if (!icon?.complete || !icon.naturalWidth) return;
+      submittedScreen = studio.renderer.picture(pictures.broadcast({
+        name, message, count: event === 'gift' ? roses : undefined, icon, tone: tones[event],
+      }), submittedScreen);
+      toy.screen = { texture: submittedScreen, ...Machine.screenMap };
+    };
+  };
+  repaint = async () => {
+    const version = ++repaintVersion;
+    const { event } = rule;
+    const { name, messages, defaults, roses } = props.draft;
+    const message = messages[event].trim() || defaults[event];
+    const icon = new Image();
+    icon.src = giftPictures[event];
+    try { await icon.decode(); } catch { return; }
+    if (signal.aborted || version !== repaintVersion) return;
     screen = studio.renderer.picture(pictures.broadcast({
-      name, message: messages[event], count: event === 'gift' ? roses : undefined, icon, tone: tones[event],
+      name, message, count: event === 'gift' ? roses : undefined, icon, tone: tones[event],
     }), screen);
     toy.screen = { texture: screen, ...Machine.screenMap };
     stage?.wake();
@@ -69,11 +101,23 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   await repaint();
   if (signal.aborted) return;
   toy.onNight = (value) => { night.value = Math.round(value * 100) / 100; };
-  toy.onRing = () => loud.value && sounds.ring();
-  toy.onPour = () => loud.value && sounds.clink();
-  toy.onSwallow = () => loud.value && sounds.gulp();
+  const play = (effect: () => void) => { if (loud.value) { try { effect(); } catch { loud.value = false; } } };
+  toy.onRing = () => play(sounds.ring);
+  toy.onPour = () => play(sounds.clink);
+  toy.onSwallow = () => play(sounds.gulp);
   machine = toy;
   stage = mount(toy);
+  enableSound = sounds.enable;
+  soundReady.value = true;
+  signal.addEventListener('abort', () => {
+    machine = undefined;
+    stage = undefined;
+    repaint = undefined;
+    enableSound = undefined;
+    alertFor = undefined;
+    soundReady.value = false;
+    loud.value = false;
+  }, { once: true });
   wind();
   follow();
   toy.jump();
@@ -105,21 +149,26 @@ function wind(): void {
 }
 
 function lean(event: PointerEvent): void {
-  if (!machine || event.pointerType === 'touch') return;
+  if (!machine || event.pointerType === 'touch' || flat.value) return;
   machine.lean(event.clientX / innerWidth * 2 - 1, event.clientY / innerHeight * 2 - 1);
   stage?.wake();
 }
 
 function send(): void {
   const act: Outcome | null = rest.value > 0 ? null : { bell: rule.bell, screen: rule.screen, coins: rule.coins };
-  machine?.throw(giftOf[rule.event], act);
-  stage?.wake();
   if (!act) {
     outcome.value = 'resting';
     return;
   }
-  if (rule.coins) points.value += 10;
-  outcome.value = rule.bell || rule.screen || rule.coins ? 'ran' : 'idle';
+  if (act.screen && alertFor) act.showAlert = alertFor(rule.event);
+  if ((act.bell || act.screen || act.coins) && machine && !flat.value && !machine.throw(giftOf[rule.event], act)) {
+    outcome.value = 'busy';
+    return;
+  }
+  stage?.wake();
+  if (act.coins) points.value += 10;
+  completed.value = { event: rule.event, name: props.draft.name, actions: { bell: act.bell, screen: act.screen, coins: act.coins }, points: points.value };
+  outcome.value = act.bell || act.screen || act.coins ? 'ran' : 'idle';
   rest.value = rule.wait;
   clearInterval(countdown);
   if (rule.wait) {
@@ -129,6 +178,16 @@ function send(): void {
       if (outcome.value === 'resting') outcome.value = 'ready';
     }, 1000);
   }
+}
+
+async function toggleSound(): Promise<void> {
+  if (loud.value) { loud.value = false; return; }
+  if (enablingSound.value) return;
+  enablingSound.value = true;
+  try {
+    const enabled = await enableSound?.();
+    if (soundReady.value && !flat.value) loud.value = enabled === true;
+  } finally { enablingSound.value = false; }
 }
 
 const listening = new AbortController();
@@ -194,7 +253,7 @@ watch([rest, () => rule.wait], wind);
           </fieldset>
           <div class="bench-go">
             <button type="submit">{{ content.bench.throw[rule.event] }}</button>
-            <button type="button" class="bench-sound" :aria-pressed="loud" @click="loud = !loud">{{ content.bench.sound }}</button>
+            <button type="button" v-if="!flat && soundReady" class="bench-sound" :aria-pressed="loud" :disabled="enablingSound" @click="toggleSound">{{ content.bench.sound }}</button>
           </div>
           <output aria-live="polite">{{ status }}</output>
         </form>

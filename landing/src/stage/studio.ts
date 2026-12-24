@@ -27,6 +27,7 @@ interface Slot {
   quality: number;
   visible: boolean;
   dirty: boolean;
+  onFailure: () => void;
 }
 
 export interface Stage {
@@ -52,7 +53,7 @@ export class Studio {
       const slot = this.slots.get(target);
       if (!slot || slot.visible === isIntersecting) continue;
       slot.visible = isIntersecting;
-      if (isIntersecting) this.fit(slot);
+      if (isIntersecting) this.trySlot(slot, () => this.fit(slot));
       else slot.canvas.width = slot.canvas.height = 1;
     }
     this.wake();
@@ -60,7 +61,7 @@ export class Studio {
   private readonly sizes = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       const slot = this.slots.get(target);
-      if (slot?.visible) this.fit(slot);
+      if (slot?.visible) this.trySlot(slot, () => this.fit(slot));
     }
     this.wake();
   });
@@ -77,10 +78,10 @@ export class Studio {
     return pack;
   }
 
-  mount(canvas: HTMLCanvasElement, scene: Scene): Stage {
+  mount(canvas: HTMLCanvasElement, scene: Scene, onFailure: () => void): Stage {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('2D canvas is not available');
-    const slot: Slot = { canvas, context, scene, size: { width: 0, height: 0 }, quality: 1, visible: false, dirty: true };
+    const slot: Slot = { canvas, context, scene, size: { width: 0, height: 0 }, quality: 1, visible: false, dirty: true, onFailure };
     this.slots.set(canvas, slot);
     this.fit(slot);
     this.sizes.observe(canvas);
@@ -90,12 +91,23 @@ export class Studio {
         slot.dirty = true;
         this.wake();
       },
-      dispose: () => {
-        this.slots.delete(canvas);
-        this.sizes.unobserve(canvas);
-        this.views.unobserve(canvas);
-      },
+      dispose: () => this.unmount(slot),
     };
+  }
+
+  private unmount(slot: Slot): void {
+    if (this.slots.get(slot.canvas) !== slot) return;
+    this.slots.delete(slot.canvas);
+    this.sizes.unobserve(slot.canvas);
+    this.views.unobserve(slot.canvas);
+  }
+
+  private trySlot(slot: Slot, run: () => void): void {
+    try { run(); }
+    catch {
+      this.unmount(slot);
+      slot.onFailure();
+    }
   }
 
   repaint(): void {
@@ -129,15 +141,17 @@ export class Studio {
     let busy = false;
     for (const slot of this.slots.values()) {
       if (!slot.visible || !slot.size.width) continue;
-      const progress = slot.scene.update(Math.min(elapsed, .05), calm.value);
-      const quality = progress === 'move' ? this.quality : 1;
-      if (quality !== slot.quality) {
-        slot.quality = quality;
-        this.fit(slot);
-      }
-      if (progress === 'move') slot.dirty = true;
-      if (slot.dirty && progress !== 'work') this.paint(slot);
-      busy ||= progress !== 'rest';
+      this.trySlot(slot, () => {
+        const progress = slot.scene.update(Math.min(elapsed, .05), calm.value);
+        const quality = progress === 'move' ? this.quality : 1;
+        if (quality !== slot.quality) {
+          slot.quality = quality;
+          this.fit(slot);
+        }
+        if (progress === 'move') slot.dirty = true;
+        if (slot.dirty && progress !== 'work') this.paint(slot);
+        busy ||= progress !== 'rest';
+      });
     }
     if (!busy || document.hidden) return;
     this.pace(elapsed);

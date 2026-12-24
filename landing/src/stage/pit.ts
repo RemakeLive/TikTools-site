@@ -216,6 +216,7 @@ export class Pit implements Scene {
     Object.assign(body.velocity, velocity);
     Object.assign(body.spin, vec((this.next() - .5) * 9, (this.next() - .5) * 9, (this.next() - .5) * 9));
     this.gifts.push({ kind, size, body, age: -wait, leaving: 0, scale: 0 });
+    if (wait === 0) this.world.bodies.push(body);
     const extra = this.count - this.options.limit;
     for (const gift of this.gifts.filter(({ leaving }) => !leaving).slice(0, Math.max(0, extra))) gift.leaving = STEP;
     this.world.wake();

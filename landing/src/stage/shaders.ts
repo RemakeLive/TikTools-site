@@ -99,7 +99,7 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
   float softbox(vec3 d, vec3 light, vec3 side, vec2 extent, float blur) {
     float facing = dot(d, light);
     vec2 p = vec2(dot(d, side), dot(d, cross(light, side))) / max(facing, .001);
-    vec2 edge = smoothstep(extent + blur, extent - blur, abs(p));
+    vec2 edge = (1. - smoothstep(extent - blur, extent + blur, abs(p)));
     return edge.x * edge.y * smoothstep(0., .25, facing);
   }
 
@@ -179,7 +179,7 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
     } else if (v_material == 6) {
       vec2 centered = picture * 2. - 1.;
       vec3 glass = pow(ink.rgb, vec3(2.2)) * (.82 + .18 * cos(picture.y * 6.2831853 * 58.));
-      glass *= smoothstep(1.5, .55, length(centered * centered));
+      glass *= (1. - smoothstep(.55, 1.5, length(centered * centered)));
       color = glass * (.012 + v_glow) + glossy * (.05 + .95 * edge) * .8;
     }
     o_color = vec4(develop(color) * cover, cover);
@@ -228,7 +228,7 @@ export const groundFragment = (taps: number): string => /* glsl */`#version 300 
       vec2 d = max(abs(v_place) - u_foot.xy, 0.);
       dark = 1. - (1. - dark) * (1. - u_foot.w * exp(-dot(d, d) / (u_foot.z * u_foot.z)));
     }
-    float cover = dark * u_shade.a * smoothstep(1., .4, length(v_corner)) * smoothstep(u_depth, u_depth * .6, abs(v_place.y));
+    float cover = dark * u_shade.a * (1. - smoothstep(.4, 1., length(v_corner))) * (1. - smoothstep(u_depth * .6, u_depth, abs(v_place.y)));
     o_color = vec4(pow(u_shade.rgb, vec3(1. / 2.2)) * cover, cover);
   }
 `;

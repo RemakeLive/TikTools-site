@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { docLocales, trackPageErrors, viewport } from './support/index.ts';
 import { cartridgeIds, sectionsContent } from '../../landing/src/sections-content.ts';
+import { providerContent, providers } from '../../landing/src/providers-content.ts';
 import { storyContent } from '../../landing/src/story-content.ts';
 
 /** Six stops of the story and the bench at its end. */
@@ -99,6 +100,28 @@ test('a bench rule without actions says so instead of pretending to work', async
   await expect(bench.locator('output')).toHaveText(copy.bench.status.idle);
 });
 
+test('bench results stay tied to the submitted event and insert viewer text literally', async ({ page }) => {
+  await page.goto('landing/en/');
+  const bench = page.locator('.bench');
+  const words = storyContent.en.bench;
+  const status = bench.locator('output');
+  await page.getByRole('textbox', { name: 'Viewer name' }).fill('$&{results}');
+  await bench.getByText('0 s', { exact: true }).click();
+  await bench.getByRole('button', { name: words.throw.gift }).click();
+  await expect(status).toContainText('$&{results} sent a rose');
+  await expect(status).toContainText('10 points');
+  const previous = await status.innerText();
+  await bench.getByText(words.events.follow, { exact: true }).click();
+  await bench.getByRole('switch', { name: words.actions.screen }).uncheck();
+  await page.getByRole('textbox', { name: 'Viewer name' }).fill('Nova');
+  await expect(status).toHaveText(previous);
+  await bench.getByRole('button', { name: words.throw.follow }).click();
+  await expect(status).toContainText('Nova followed you');
+  await expect(status).toContainText('20 points');
+  await expect(status).not.toContainText(words.results.screen);
+  await expect(bench.getByRole('button', { name: words.sound })).toHaveCount(0);
+});
+
 test('plugin cartridges are tabs for the keyboard', async ({ page }) => {
   await page.goto('landing/en/');
   const { cartridges } = sectionsContent.en.plugins;
@@ -132,6 +155,11 @@ for (const locale of docLocales) {
     await page.setViewportSize({ ...viewport.mobile, width: 320 });
     await page.goto(`landing/${locale}/`);
     await expect(page.locator('.story-step')).toHaveCount(STORY_STEPS);
+    const provider = page.locator('#providers');
+    await expect(provider.getByRole('heading')).toHaveText(providerContent[locale].title);
+    await expect(provider.getByRole('link', { name: /TikTok LIVE/ })).toHaveAttribute('href', providers.tiktok);
+    await expect(provider.getByRole('link', { name: /Twitch/ })).toHaveAttribute('href', providers.twitch);
+    await expect(provider.getByRole('link', { name: new RegExp(providerContent[locale].extensible) })).toHaveAttribute('href', providers.sdk);
     const origin = new URL(page.url()).origin;
     const links = await page.locator('main a').evaluateAll((nodes) => nodes.map((node) => (node as HTMLAnchorElement).href));
     const guides = [...new Set(links.filter((link) => link.startsWith(origin) && !link.includes('#')))];

@@ -12,7 +12,7 @@ import type { Progress, Scene, Size } from './studio.ts';
 
 export interface Stop { target: Vec3; reach: number; azimuth: number; elevation: number; side: 1 | -1 }
 
-export interface Outcome { bell: boolean; screen: boolean; coins: boolean }
+export interface Outcome { bell: boolean; screen: boolean; coins: boolean; showAlert?: () => void }
 
 /* Joints of the model, in its own millimeters. */
 const horn = vec(-49.7, 242, 1.7);
@@ -78,7 +78,8 @@ export class Machine implements Scene {
   private seen = -.5;
   private sway = { x: 0, y: 0 };
   private look = { x: 0, y: 0 };
-  private falling: { kind: GiftKind; since: number; from: Vec3; outcome: Outcome | null } | undefined;
+  private falling: { kind: GiftKind; since: number; from: Vec3; outcome: Outcome | null; submitted: boolean } | undefined;
+  private readonly incoming: Array<{ kind: GiftKind; outcome: Outcome }> = [];
   private swallowed = false;
   private gulp: Since = null;
   private ring: Since = null;
@@ -102,8 +103,12 @@ export class Machine implements Scene {
     this.seen = this.target;
   }
 
-  throw(kind: GiftKind, outcome: Outcome | null): void {
-    this.falling = { kind, since: 0, from: vec(horn.x, 520, 30), outcome };
+  /** Keep accepted submissions in order; illustrative drops never replace work. */
+  throw(kind: GiftKind, outcome: Outcome | null): boolean {
+    if (!outcome) return true;
+    if (this.incoming.length >= 16) return false;
+    this.incoming.push({ kind, outcome: { ...outcome } });
+    return true;
   }
 
   private after(seconds: number, run: () => void): void {
@@ -129,7 +134,7 @@ export class Machine implements Scene {
     if (!outcome) return;
     this.pace = 15;
     if (outcome.bell) this.after(.55, () => this.strike());
-    if (outcome.screen) this.after(.7, () => { this.show = 0; });
+    if (outcome.screen) this.after(.7, () => { outcome.showAlert?.(); this.show = 0; });
     if (outcome.coins) this.after(.85, () => this.pourBatch());
   }
 
@@ -137,8 +142,8 @@ export class Machine implements Scene {
     const before = this.seen;
     this.seen = calm ? this.target : damp(this.seen, this.target, 8, dt);
     if (Math.abs(this.seen - this.target) < 5e-4) this.seen = this.target;
-    this.sway.x = damp(this.sway.x, this.look.x, 5, dt);
-    this.sway.y = damp(this.sway.y, this.look.y, 5, dt);
+    this.sway.x = calm ? this.look.x : damp(this.sway.x, this.look.x, 5, dt);
+    this.sway.y = calm ? this.look.y : damp(this.sway.y, this.look.y, 5, dt);
     let busy = this.seen !== before || Math.abs(this.sway.x - this.look.x) + Math.abs(this.sway.y - this.look.y) > .002;
     this.follow(this.seen, calm);
 
@@ -147,6 +152,10 @@ export class Machine implements Scene {
     const due = this.queue.filter((wait) => wait.in <= 0);
     this.queue = this.queue.filter((wait) => wait.in > 0);
     for (const { run } of due) run();
+    if (!this.falling && this.queue.length === 0 && this.incoming.length) {
+      const next = this.incoming.shift()!;
+      this.falling = { ...next, since: 0, from: vec(horn.x, 520, 30), submitted: true };
+    }
     if (this.falling) {
       this.falling.since += step;
       const { since, kind, outcome } = this.falling;
@@ -157,7 +166,7 @@ export class Machine implements Scene {
     }
     if (this.gulp !== null) this.gulp += step;
     if (this.ring !== null) this.ring += step;
-    if (this.show !== null) this.show += step;
+    if (this.show !== null) this.show += dt;
     const lit = this.show !== null && (this.seen < BENCH - .5 || this.show < 5);
     if (!lit) this.show = null;
     this.shown = calm ? Number(lit) : damp(this.shown, Number(lit), 9, dt);
@@ -167,7 +176,7 @@ export class Machine implements Scene {
     this.knob = calm ? this.rest : damp(this.knob, this.rest, 16, dt);
     this.onNight?.(this.night);
 
-    busy ||= Math.abs(this.knob - this.rest) > .01 || this.queue.length > 0 || this.falling !== undefined || this.pace > .04 || this.poured < this.pourUntil
+    busy ||= Math.abs(this.knob - this.rest) > .01 || this.queue.length > 0 || this.incoming.length > 0 || this.falling !== undefined || this.pace > .04 || this.poured < this.pourUntil
       || (this.gulp !== null && this.gulp < 1.4) || (this.ring !== null && this.ring < 2.4)
       || (this.show !== null && this.show < 6) || Math.abs(this.shown - Number(lit)) > .004;
     return busy ? 'move' : 'rest';
@@ -176,10 +185,10 @@ export class Machine implements Scene {
   private follow(at: number, calm: boolean): void {
     if (at < DROP_FROM - .12) {
       this.swallowed = false;
-      this.falling = undefined;
+      if (!this.falling?.submitted) this.falling = undefined;
     } else if (at > DROP_FROM && !this.swallowed) {
       this.swallowed = true;
-      if (!calm && at < 2) this.falling = { kind: 'rose', since: 0, from: this.hover(at).position, outcome: null };
+      if (!calm && at < 2 && !this.falling && !this.incoming.length) this.falling = { kind: 'rose', since: 0, from: this.hover(at).position, outcome: null, submitted: false };
     }
     if (at > BENCH - .5) return;
     if (at < RING_FROM - .3 || at > SHOW_FROM) this.ring = null;

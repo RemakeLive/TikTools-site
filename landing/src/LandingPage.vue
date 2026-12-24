@@ -14,6 +14,7 @@ import GiftPit from './GiftPit.vue';
 import MachineStory from './MachineStory.vue';
 import PluginShelf from './PluginShelf.vue';
 import PointsExample from './PointsExample.vue';
+import ProvidersSection from './ProvidersSection.vue';
 import QuestionThread from './QuestionThread.vue';
 import RatingPlate from './RatingPlate.vue';
 import RecipeBox from './RecipeBox.vue';
@@ -167,6 +168,7 @@ function closeMenu() {
         <GiftPit ref="heroPit" :limit="64" :opening="heroGifts" :floor="29" playful />
       </section>
 
+      <ProvidersSection :locale="props.locale" />
       <MachineStory :content="storyContent[props.locale]" :locale="props.locale" :draft="draft" :guide="(path) => docsHref(`user/${path}`)" />
       <DemoCabinet :locale="props.locale" :content="sections.stage" :label="content.showcaseTitle" :docs="docsHref" />
       <AlertEditor :draft="draft" :content="content" />

@@ -34,7 +34,7 @@ export function useStage(
     await open({
       studio, packs, signal, canvas: element,
       mount: (scene) => {
-        const stage = studio.mount(element, scene);
+        const stage = studio.mount(element, scene, () => { missing.value = true; });
         signal.addEventListener('abort', () => stage.dispose());
         return stage;
       },
@@ -47,9 +47,8 @@ export function useStage(
     const near = new IntersectionObserver((entries) => {
       if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
       near.disconnect();
-      void start(element, visit.signal).catch((error: unknown) => {
-        missing.value = true;
-        throw error;
+      void start(element, visit.signal).catch(() => {
+        if (!visit.signal.aborted) missing.value = true;
       });
     }, { rootMargin: margin });
     near.observe(element);
