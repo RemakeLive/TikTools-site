@@ -204,8 +204,14 @@ for (const locale of docLocales) {
   if (locale === 'en') test(`${locale}: release cards use published assets and filter by operating system`, async ({ page }) => {
     await page.goto(`${locale}/releases/`);
     await expect(page.locator('.release-card')).toHaveCount(snapshot.releases.length);
-    const first = page.locator('.release-card').first();
-    await expect(first).toContainText(defined(snapshot.releases[0], 'the first release').tag);
+    const cards = page.locator('.release-card');
+    for (const [index, release] of snapshot.releases.entries()) {
+      const card = cards.nth(index);
+      await expect(card.getByRole('heading', { level: 2 })).toHaveText(release.name);
+      await expect(card.locator('footer a').first()).toHaveAttribute('href', release.url);
+      await expect(card.locator('footer a').nth(1)).toHaveAttribute('href',
+        `https://github.com/RemakeLive/TikTools-app/tree/${encodeURIComponent(release.tag)}`);
+    }
     for (const system of ['Windows', 'Linux']) {
       await page.getByRole('button', { name: system, exact: true }).click();
       const links = page.locator('.release-card__assets a');
