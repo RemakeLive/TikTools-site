@@ -106,16 +106,18 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   await repaint();
   if (signal.aborted) return;
   toy.onNight = (value) => { night.value = Math.round(value * 100) / 100; };
-  toy.onRing = () => playEffect(sound.ring);
+  toy.lead = sound.lead;
+  toy.onRing = at => playEffect(() => sound.ring(at));
   toy.onGears = () => playEffect(sound.gears);
   toy.onScreen = () => playEffect(sound.television);
-  toy.onContacts = count => sound.effect(() => sound.coinContacts(count));
+  toy.onContact = at => playEffect(() => sound.coinContact(at));
+  toy.onTurn = speed => playEffect(() => sound.machinery(speed));
   const motionCues = {
-    tooth: sound.gearTooth, detent: sound.detent, slide: sound.slide,
+    tooth: sound.gearTooth, detent: sound.detent, slide: sound.slide, seat: sound.seat,
     start: sound.mechanismStart, stop: sound.mechanismStop,
   };
-  toy.onMotion = cue => playEffect(motionCues[cue]);
-  toy.onSwallow = () => playEffect(sound.gulp);
+  toy.onMotion = (cue, at) => playEffect(() => motionCues[cue](at));
+  toy.onSwallow = (_kind, at) => playEffect(() => sound.gulp(at));
   machine = toy;
   stage = mount(toy);
   signal.addEventListener('abort', () => {
@@ -221,9 +223,10 @@ function send(): void {
   if ((!machine || flat.value) && (act.bell || act.screen || act.coins)) {
     playEffect(sound.gulp);
     playEffect(sound.gears);
-    if (act.bell) playEffect(sound.ring);
-    if (act.screen) playEffect(sound.television);
-    if (act.coins) playEffect(() => sound.coinContacts(10));
+    // Keep the order and pace of the animated machine.
+    if (act.bell) playEffect(() => sound.ring({ in: .62 }));
+    if (act.screen) playEffect(() => sound.television({ in: .7 }));
+    if (act.coins) playEffect(() => sound.coinContacts(10, 1));
   }
   if (act.coins) points.value += 10;
   completed.value = { event: rule.event, name: props.draft.name, actions: { bell: act.bell, screen: act.screen, coins: act.coins }, points: points.value };

@@ -1,154 +1,221 @@
 import { ref, readonly } from 'vue';
-import bellUrl from './audio/bell.mp3?no-inline';
-import clickUrl from './audio/click.mp3?no-inline';
-import gulpUrl from './audio/gulp.mp3?no-inline';
-import roseUrl from './audio/tiktools-rose.mp3?no-inline';
-import followUrl from './audio/tiktools-follow.mp3?no-inline';
-import chatUrl from './audio/tiktools-chat.mp3?no-inline';
-import cartridgeUrl from './audio/tiktools-cartridge.mp3?no-inline';
-import tvUrl from './audio/tiktools-tv.mp3?no-inline';
-import pennyUrl from './audio/tt3-penny.mp3?no-inline';
-import nickelUrl from './audio/tt3-nickel.mp3?no-inline';
-import edgeUrl from './audio/tt3-edge.mp3?no-inline';
-import silverUrl from './audio/tt3-silver.mp3?no-inline';
-import heavyUrl from './audio/tt3-heavy.mp3?no-inline';
-import toothUrl from './audio/tt3-tooth.mp3?no-inline';
-import detentUrl from './audio/tt3-detent.mp3?no-inline';
-import slideUrl from './audio/tt3-slide.mp3?no-inline';
-import startUrl from './audio/tt3-start.mp3?no-inline';
-import stopUrl from './audio/tt3-stop.mp3?no-inline';
-import toggleUrl from './audio/tiktools-toggle.mp3?no-inline';
-import woodUrl from './audio/tiktools-wood.mp3?no-inline';
-import leverUrl from './audio/tiktools-lever.mp3?no-inline';
-import cableUrl from './audio/tiktools-cable.mp3?no-inline';
-import bounceUrl from './audio/tiktools-bounce.mp3?no-inline';
-import motorUrl from './audio/tiktools-motor.mp3?no-inline';
-import replayUrl from './audio/tiktools-replay.mp3?no-inline';
+import type { Cue } from './synthesis.ts';
 
 let speaker: AudioContext | undefined;
 const audioConstructor = (): typeof AudioContext | undefined =>
   window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
 export const supported = (): boolean => typeof window !== 'undefined' && Boolean(audioConstructor());
-const buffers = new Map<string, AudioBuffer>();
+let buffers: Map<Cue, AudioBuffer> | undefined;
 type Scene = 'landing' | 'cabinet';
-const active = new Map<AudioBufferSourceNode, Scene>();
+interface Voice { scene: Scene; gain: GainNode }
+const active = new Map<AudioBufferSourceNode, Voice>();
 const exclusive = new Map<string, AudioBufferSourceNode>();
-const loading = new Map<string, Promise<void>>();
-const coinUrls = [pennyUrl, nickelUrl, edgeUrl, silverUrl, heavyUrl];
+const coins = ['penny', 'nickel', 'edge', 'silver', 'heavy'] as const;
+const teeth = ['tooth', 'toothSoft', 'toothBright'] as const;
 let coinIndex = 0;
-const effectUrls = [bellUrl, clickUrl, gulpUrl, roseUrl, followUrl, chatUrl, cartridgeUrl, tvUrl, ...coinUrls, toothUrl, detentUrl, slideUrl, startUrl, stopUrl, toggleUrl, woodUrl, leverUrl, cableUrl, bounceUrl, motorUrl, replayUrl];
+let toothIndex = 0;
 
-async function load(audio: AudioContext, url: string): Promise<void> {
-  if (buffers.has(url)) return;
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 8000);
-  let bytes: ArrayBuffer;
-  try {
-    const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) throw new Error('Could not load effect');
-    bytes = await response.arrayBuffer();
-  } finally {
-    window.clearTimeout(timeout);
+/** When and how a cue belongs to the picture. "in" counts seconds from now to the visible event. */
+export interface Strike { in?: number; strength?: number; pan?: number; voice?: number }
+
+const RELEASE = .012;
+const MAX_VOICES = 64;
+/** Two frames: enough to hand every contact to the audio clock before it happens. */
+const LOOKAHEAD = .034;
+const MAX_LATENCY = .2;
+let bus: GainNode | undefined;
+
+const latency = (): number => Math.min(MAX_LATENCY, speaker?.outputLatency || speaker?.baseLatency || 0);
+/** How early a scene should announce a cue so that it is heard when it is seen. */
+export const lead = (): number => optedIn.value && speaker?.state === 'running' ? LOOKAHEAD + latency() : 0;
+
+/** All voices share a small room and a limiter, so bursts stay clear of clipping. */
+function mixer(audio: AudioContext): GainNode {
+  const input = audio.createGain();
+  const limiter = audio.createDynamicsCompressor();
+  limiter.threshold.value = -12;
+  limiter.knee.value = 8;
+  limiter.ratio.value = 8;
+  limiter.attack.value = .002;
+  limiter.release.value = .14;
+  const output = audio.createGain();
+  output.gain.value = .85;
+  const room = audio.createConvolver();
+  const impulse = audio.createBuffer(2, Math.round(audio.sampleRate * .45), audio.sampleRate);
+  for (let channel = 0; channel < 2; channel++) {
+    const samples = impulse.getChannelData(channel);
+    for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * Math.exp(-7 * i / samples.length);
   }
-  buffers.set(url, await audio.decodeAudioData(bytes));
+  room.buffer = impulse;
+  const wet = audio.createGain();
+  wet.gain.value = .16;
+  input.connect(limiter);
+  input.connect(room).connect(wet).connect(limiter);
+  limiter.connect(output).connect(audio.destination);
+  return input;
 }
 
 export async function enable(): Promise<boolean> {
   try {
     const Context = audioConstructor();
     if (!Context) return false;
+    // Tone's context adapter checks for the unprefixed constructor first.
+    window.AudioContext ??= Context;
     if (!speaker || speaker.state === 'closed') {
       speaker = new Context();
+      bus = mixer(speaker);
       speaker.addEventListener('statechange', () => {
         if (speaker?.state !== 'running') stop();
       });
     }
     const audio = speaker;
-    // Each optional clip is independent: a missing slow effect cannot disable audio.
-    const resume = audio.resume();
-    for (const url of effectUrls) {
-      if (buffers.has(url) || loading.has(url)) continue;
-      const pending = load(audio, url).catch(() => {}).finally(() => loading.delete(url));
-      loading.set(url, pending);
-    }
-    await resume;
+    // Unlock synchronously on mobile before loading the synthesis code.
+    const [, bank] = await Promise.all([
+      audio.resume(),
+      buffers ?? import('./synthesis.ts').then(module => module.synthesize(audio)),
+    ]);
+    buffers = bank;
     return audio.state === 'running';
   } catch { return false; }
 }
 
+function release(source: AudioBufferSourceNode): void {
+  const voice = active.get(source);
+  if (!voice) return;
+  active.delete(source);
+  const { gain } = voice.gain;
+  const now = voice.gain.context.currentTime;
+  gain.cancelScheduledValues(now);
+  gain.setTargetAtTime(0, now, RELEASE / 4);
+  try { source.stop(now + RELEASE); } catch { /* already ended */ }
+}
+
 export function stop(scene?: Scene): void {
-  for (const [source, owner] of active) {
-    if (scene !== undefined && owner !== scene) continue;
-    try { source.stop(); } catch { /* already ended */ }
-    active.delete(source);
-  }
+  for (const [source, voice] of active) if (scene === undefined || voice.scene === scene) release(source);
   for (const [key, source] of exclusive) if (!active.has(source)) exclusive.delete(key);
 }
 
-function play(url: string, options: { overlap?: boolean; volume?: number; scene?: Scene } = {}): void {
-  const buffer = buffers.get(url);
-  if (!buffer || speaker?.state !== 'running' || !optedIn.value || document.hidden) return;
-  const scene = options.scene ?? 'landing';
-  const key = `${scene}:${url}`;
-  if (!options.overlap) {
-    const previous = exclusive.get(key);
-    if (previous) { previous.stop(); active.delete(previous); }
-  }
+interface Options extends Strike {
+  overlap?: boolean;
+  volume?: number;
+  scene?: Scene;
+  /** Largest random change of pitch, so repeated cues do not sound stamped. */
+  vary?: number;
+}
+
+function open(cue: Cue, scene: Scene, volume: number, pan = 0): { source: AudioBufferSourceNode; gain: GainNode } | undefined {
+  const buffer = buffers?.get(cue);
+  if (!buffer || !bus || speaker?.state !== 'running' || !optedIn.value || document.hidden) return undefined;
   const source = speaker.createBufferSource();
   source.buffer = buffer;
   const gain = speaker.createGain();
-  gain.gain.value = options.volume ?? 1;
+  gain.gain.value = volume;
   source.connect(gain);
-  gain.connect(speaker.destination);
+  const panner = pan && typeof speaker.createStereoPanner === 'function' ? speaker.createStereoPanner() : undefined;
+  if (panner) {
+    panner.pan.value = Math.max(-1, Math.min(1, pan));
+    gain.connect(panner).connect(bus);
+  } else gain.connect(bus);
   source.onended = () => {
     active.delete(source);
-    if (exclusive.get(key) === source) exclusive.delete(key);
+    for (const [key, last] of exclusive) if (last === source) exclusive.delete(key);
     source.disconnect();
     gain.disconnect();
+    panner?.disconnect();
   };
-  active.set(source, scene);
-  if (!options.overlap) exclusive.set(key, source);
-  source.start(speaker.currentTime);
+  active.set(source, { scene, gain });
+  return { source, gain };
 }
 
-export const ring = () => play(bellUrl);
-export const click = () => play(clickUrl);
-export const gulp = () => play(gulpUrl);
-
-export const rose = () => play(roseUrl);
-export const follow = () => play(followUrl);
-export const chat = () => play(chatUrl);
-export const cartridge = () => play(cartridgeUrl);
-export const television = () => play(tvUrl);
-export const gears = () => play(startUrl);
-export const gearTooth = () => play(toothUrl, { overlap: true, volume: .38 });
-export const detent = () => play(detentUrl);
-export const slide = () => play(slideUrl);
-export const mechanismStart = () => play(startUrl);
-export const mechanismStop = () => play(stopUrl);
-// Simultaneous landings are separate voices; scale the mix, not the count.
-export function coinContacts(count = 1): void {
-  if (!optedIn.value || document.hidden || speaker?.state !== 'running') return;
-  const ready = coinUrls.filter(url => buffers.has(url));
-  if (!ready.length) return;
-  const volume = .75 / Math.sqrt(Math.max(1, count));
-  for (let i = 0; i < count; i++) play(ready[coinIndex++ % ready.length]!, { overlap: true, volume });
+function play(cue: Cue, options: Options = {}): void {
+  const { scene = 'landing', overlap, volume = 1, strength = 1, vary = 0, pan } = options;
+  if (overlap && active.size >= MAX_VOICES) return;
+  const voice = open(cue, scene, volume * strength, pan);
+  if (!voice) return;
+  const { source } = voice;
+  const key = scene + ':' + cue;
+  if (!overlap) {
+    const previous = exclusive.get(key);
+    if (previous) release(previous);
+    exclusive.set(key, source);
+  }
+  source.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary;
+  source.start(speaker!.currentTime + Math.max(0, (options.in ?? 0) - latency()));
 }
-export const wood = () => play(woodUrl);
-export const lever = () => play(leverUrl);
-export const cable = () => play(cableUrl);
-export const bounce = () => play(bounceUrl);
-export const motor = () => play(motorUrl);
-export const replay = () => play(replayUrl);
-export const switchClick = () => play(toggleUrl);
+
+export const ring = (at?: Strike) => play('bell', at);
+export const gulp = (at?: Strike) => play('gulp', at);
+
+export const rose = () => play('rose');
+export const follow = () => play('follow');
+export const chat = () => play('chat');
+export const cartridge = () => play('cartridge', { vary: .03 });
+export const television = (at?: Strike) => play('tv', at);
+export const gears = () => play('start');
+export const gearTooth = (at?: Strike) => play(teeth[toothIndex++ % teeth.length]!, { ...at, overlap: true, vary: .03 });
+export const detent = (at?: Strike) => play('detent', { ...at, overlap: true, vary: .02 });
+export const slide = () => play('slide');
+export const seat = () => play('seat');
+export const mechanismStart = () => play('start', { strength: .7 });
+export const mechanismStop = () => play('stop');
+
+let whir: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
+/** Keep the machinery running at the speed of the visible gears, in radians per second. */
+export function machinery(speed: number): void {
+  if (whir && !active.has(whir.source)) whir = undefined;
+  if (!speed) {
+    if (!whir) return;
+    const { source, gain } = whir;
+    whir = undefined;
+    const now = gain.context.currentTime;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0, now, .05);
+    source.stop(now + .3);
+    return;
+  }
+  if (!whir) {
+    whir = open('whir', 'landing', 0);
+    if (!whir) return;
+    whir.source.loop = true;
+    whir.source.start();
+  }
+  const { source, gain } = whir;
+  const now = gain.context.currentTime;
+  const drive = Math.min(1, speed / 15);
+  source.playbackRate.setTargetAtTime(.65 + drive * .85, now, .05);
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setTargetAtTime(.35 * drive ** .7, now, .04);
+  // Frames stop when the canvas sleeps. Never leave the loop running alone.
+  gain.gain.setTargetAtTime(0, now + .2, .06);
+}
+
+/** One voice per coin, on the side where it lands. */
+export function coinContact({ voice = coinIndex++, ...at }: Strike = {}): void {
+  play(coins[voice % coins.length]!, { ...at, volume: .55, overlap: true, vary: .025 });
+}
+/** Coins of a still picture: the same count, spaced like the animated ones. */
+export function coinContacts(count = 1, from = 0): void {
+  if (!optedIn.value) return;
+  const spacing = Math.min(.045, .9 / Math.max(1, count));
+  const strength = Math.max(.35, 1 / Math.sqrt(1 + count / 12));
+  for (let i = 0; i < count; i++) {
+    coinContact({ in: from + i * spacing, strength: strength * (.8 + Math.random() * .2), pan: (i % 5 - 2) * .16 });
+  }
+}
+export const wood = () => play('wood', { vary: .03 });
+export const lever = () => play('lever', { vary: .02 });
+export const cable = () => play('cable', { vary: .03 });
+export const bounce = () => play('bounce', { vary: .1 });
+export const replay = () => play('replay');
+export const switchClick = () => play('toggle');
 // Cabinet playback must not interrupt another scene even if it uses the same clip.
 export const cabinet = {
   stop: () => stop('cabinet'),
-  detent: () => play(detentUrl, { scene: 'cabinet' }),
-  wood: () => play(woodUrl, { scene: 'cabinet' }),
-  motor: () => play(motorUrl, { scene: 'cabinet' }),
-  switchClick: () => play(toggleUrl, { scene: 'cabinet' }),
+  detent: () => play('detent', { scene: 'cabinet' }),
+  wood: () => play('wood', { scene: 'cabinet' }),
+  motor: () => play('motor', { scene: 'cabinet' }),
+  switchClick: () => play('toggle', { scene: 'cabinet' }),
 };
 export const alert = (kind: 'gift' | 'follow' | 'comment') => effect(kind === 'gift' ? rose : kind === 'follow' ? follow : chat);
 

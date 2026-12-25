@@ -95,7 +95,7 @@ test('each newly added audible coin contacts once, never on initial population o
   const { CoinStacks } = await import('../../landing/src/stage/coins.ts');
   const scene = new CoinStacks(pack);
   let count = 0;
-  scene.onContacts = contacts => { count += contacts; };
+  scene.onContact = ({ strength }) => { if (strength === 1) count++; };
   scene.set(2, 2);
   for (let i = 0; i < 100; i++) scene.update(1 / 60, false);
   expect(count).toBe(0);
@@ -151,7 +151,7 @@ test('calm updates settle accepted outcomes without replaying automatic sound', 
   machine.onGears = () => audio.push('gears');
   machine.onRing = () => audio.push('bell');
   machine.onScreen = () => audio.push('screen');
-  machine.onContacts = () => audio.push('coins');
+  machine.onContact = () => audio.push('coins');
   machine.onPour = () => applied.push('pour');
   expect(machine.throw('rose', { bell: true, screen: true, coins: true, showAlert: () => applied.push('alert') })).toBe(true);
   for (let i = 0; i < 100 && audio.length === 0; i++) machine.update(.025, false);
@@ -224,7 +224,7 @@ test('reentering the story restores the current step without playing skipped cue
   machine.onSwallow = () => cues.push('gulp');
   machine.onRing = () => cues.push('bell');
   machine.onScreen = () => cues.push('screen');
-  machine.onContacts = () => cues.push('coin');
+  machine.onContact = () => cues.push('coin');
   machine.rest = 3;
   for (const target of [3, 0, 4, 5, BENCH, 0]) {
     machine.target = target;
@@ -250,4 +250,61 @@ test('small scroll reversals do not retrigger the bell and TV at different refre
     }
     expect(cues).toEqual(['bell', 'screen', 'bell', 'screen']);
   }
+});
+
+test('cues are announced ahead of the picture and land on the visible event at any frame rate', async () => {
+  const { pourCoins } = await import('../../landing/src/stage/pour.ts');
+  const { contacts, batches } = pourCoins();
+  for (const hz of [24, 30, 60, 120]) {
+    const machine = new Machine(pack, pack);
+    machine.lead = () => .06;
+    machine.target = BENCH;
+    machine.jump();
+    let now = 0;
+    let poured = 0;
+    const gulps: number[] = [];
+    const bells: number[] = [];
+    const coins: number[] = [];
+    machine.onSwallow = (_kind, at) => gulps.push(now + at.in!);
+    machine.onRing = at => bells.push(now + at.in!);
+    machine.onPour = () => { poured = now - 1 / hz; };
+    machine.onContact = at => coins.push(now + at.in!);
+    machine.throw('rose', { bell: true, screen: false, coins: true });
+    while (now < 4) { now += 1 / hz; machine.update(1 / hz, false); }
+    expect(gulps).toHaveLength(1);
+    expect(gulps[0]).toBeCloseTo(.62, 6);
+    expect(bells).toHaveLength(1);
+    const expected = contacts.filter(time => time <= batches[0]!);
+    expect(coins).toHaveLength(expected.length);
+    coins.forEach((time, i) => expect(Math.abs(time - poured - expected[i]!)).toBeLessThan(1e-6));
+  }
+});
+
+test('stacked coins sound once, on the frame that shows them touch down', async () => {
+  const { CoinStacks } = await import('../../landing/src/stage/coins.ts');
+  for (const hz of [30, 60, 120]) {
+    const scene = new CoinStacks(pack);
+    scene.lead = () => .08;
+    let now = 0;
+    const heard: number[] = [];
+    scene.onContact = at => { if (at.strength === 1) heard.push(now + at.in!); };
+    scene.set(1, 1, true);
+    while (now < 1.5) { now += 1 / hz; scene.update(1 / hz, false); }
+    expect(heard).toHaveLength(1);
+    expect(Math.abs(heard[0]! - Math.sqrt(2 * 175 / 1500))).toBeLessThan(1 / hz + .01);
+  }
+});
+
+test('gear teeth keep an even rhythm inside and across frames', () => {
+  const machine = new Machine(pack, pack);
+  let now = 0;
+  const teeth: number[] = [];
+  machine.target = BENCH;
+  machine.jump();
+  machine.onMotion = (cue, at) => { if (cue === 'tooth') teeth.push(now + at!.in!); };
+  machine.throw('rose', { bell: false, screen: false, coins: false });
+  while (now < 1.4) { machine.update(1 / 30, false); now += 1 / 30; }
+  const gaps = teeth.slice(1).map((time, i) => time - teeth[i]!);
+  expect(gaps.length).toBeGreaterThan(5);
+  for (let i = 1; i < gaps.length; i++) expect(gaps[i]! / gaps[i - 1]!).toBeWithin(.45, 2.1);
 });
