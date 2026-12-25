@@ -136,6 +136,35 @@ export function product(a: Matrix, b: Matrix): Matrix {
   return out;
 }
 
+/**
+ * Whether a posed box lies wholly beyond one side of the view. Never true for
+ * a box that could show, so skipping it leaves every pixel as it was.
+ */
+export function outside(m: Matrix, at: Affine, min: Vec3, size: Vec3): boolean {
+  const hx = size.x / 2;
+  const hy = size.y / 2;
+  const hz = size.z / 2;
+  const cx = min.x + hx;
+  const cy = min.y + hy;
+  const cz = min.z + hz;
+  const x = at.xx * cx + at.xy * cy + at.xz * cz + at.x;
+  const y = at.yx * cx + at.yy * cy + at.yz * cz + at.y;
+  const z = at.zx * cx + at.zy * cy + at.zz * cz + at.z;
+  for (let axis = 0; axis < 3; axis++) {
+    for (let side = -1; side <= 1; side += 2) {
+      const a = m[3]! + side * m[axis]!;
+      const b = m[7]! + side * m[axis + 4]!;
+      const c = m[11]! + side * m[axis + 8]!;
+      const d = m[15]! + side * m[axis + 12]!;
+      const reach = Math.abs(a * at.xx + b * at.yx + c * at.zx) * hx
+        + Math.abs(a * at.xy + b * at.yy + c * at.zy) * hy
+        + Math.abs(a * at.xz + b * at.yz + c * at.zz) * hz;
+      if (a * x + b * y + c * z + d < -reach * 1.001 - 1e-3) return true;
+    }
+  }
+  return false;
+}
+
 export function random(seed: number): () => number {
   let state = seed >>> 0;
   return () => {

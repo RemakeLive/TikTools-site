@@ -114,6 +114,8 @@ export type Cue = keyof typeof effects;
 
 const FADE = .004;
 const SEAM = .3;
+/** Milliseconds of set-up before the page gets a turn. */
+const SLICE = 48;
 
 /** The tail beyond the loop fades into its head, so the repeat has no edge. */
 function seamless(samples: Float32Array, rate: number): Float32Array<ArrayBuffer> {
@@ -127,6 +129,7 @@ function seamless(samples: Float32Array, rate: number): Float32Array<ArrayBuffer
 }
 
 type Random = () => number;
+const seeded = (seed: number): Random => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 /** Two seconds of repeatable noise, shared by every surface sound. */
 function whiteNoise(audio: AudioContext, random: Random): AudioBuffer {
@@ -190,9 +193,16 @@ async function render(audio: AudioContext, effect: Effect, hiss: AudioBuffer, ra
 // Render each effect once, in a context no longer than itself. A coin burst then
 // needs only cheap buffer sources, with no synthesis on the animation path.
 export async function synthesize(audio: AudioContext): Promise<Map<Cue, AudioBuffer>> {
-  let seed = 37;
-  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const hiss = whiteNoise(audio, random);
+  const hiss = whiteNoise(audio, seeded(37));
   const cues = Object.entries(effects) as [Cue, Effect][];
-  return new Map(await Promise.all(cues.map(async ([cue, effect]) => [cue, await render(audio, effect, hiss, random)] as const)));
+  const rendering: Promise<readonly [Cue, AudioBuffer]>[] = [];
+  let pause = performance.now() + SLICE;
+  for (const [at, [cue, effect]] of cues.entries()) {
+    rendering.push(render(audio, effect, hiss, seeded(at + 1)).then(buffer => [cue, buffer] as const));
+    // Building nodes is main-thread work; the rendering itself is not.
+    if (performance.now() < pause) continue;
+    await new Promise(resolve => setTimeout(resolve));
+    pause = performance.now() + SLICE;
+  }
+  return new Map(await Promise.all(rendering));
 }

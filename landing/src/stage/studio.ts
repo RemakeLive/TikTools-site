@@ -1,4 +1,5 @@
 import { watch } from 'vue';
+import { clamp } from './math.ts';
 import type { ModelPack } from './models.ts';
 import { loadPack } from './model-loader.ts';
 import { calm, dark } from './motion.ts';
@@ -49,6 +50,7 @@ const MAX_RATIO = 2;
 const SLOW_FRAME = 1 / 42;
 const TRIAL_FRAMES = 45;
 const BLANK_FRAMES = 6;
+const STRUGGLE = 1 / 20;
 
 export class Studio {
   readonly renderer: Renderer;
@@ -142,10 +144,8 @@ export class Studio {
     this.wake();
   }
 
-  private fit(slot: Slot): void {
+  private fit(slot: Slot, width = slot.canvas.clientWidth, height = slot.canvas.clientHeight): void {
     const { canvas, size } = slot;
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
     // Bound software rasterization even on a large high-DPI display.
     const limit = this.renderer.lightweight ? Math.min(1, 800 / Math.max(width, height)) : MAX_RATIO;
     const ratio = Math.min(devicePixelRatio, limit) * slot.quality;
@@ -180,7 +180,8 @@ export class Studio {
         const quality = progress === 'move' ? slot.motionQuality : 1;
         if (quality !== slot.quality) {
           slot.quality = quality;
-          this.fit(slot);
+          // The layout has not changed; measuring it here would force a reflow.
+          this.fit(slot, slot.size.width, slot.size.height);
         }
         if (progress === 'move') slot.dirty = true;
         if (slot.dirty && progress !== 'work') this.paint(slot);
@@ -216,13 +217,15 @@ export class Studio {
   }
 
   private pace(slot: Slot, elapsed: number): void {
-    if (!elapsed || elapsed > .2) return;
-    slot.trial++;
-    if (elapsed > SLOW_FRAME) slot.slow++;
+    if (!elapsed) return;
+    // Very slow frames count more, or a struggling device waits seconds for relief.
+    const weight = clamp(Math.floor(elapsed / STRUGGLE), 1, 5);
+    slot.trial += weight;
+    if (elapsed > SLOW_FRAME) slot.slow += weight;
     if (slot.trial < TRIAL_FRAMES) return;
     // Separate thresholds prevent frequent buffer reallocations near the limit.
-    if (slot.slow > TRIAL_FRAMES * .7) slot.motionQuality = Math.max(.5, slot.motionQuality - .25);
-    else if (slot.slow < TRIAL_FRAMES * .1) slot.motionQuality = Math.min(1, slot.motionQuality + .25);
+    if (slot.slow > slot.trial * .7) slot.motionQuality = Math.max(.5, slot.motionQuality - .25);
+    else if (slot.slow < slot.trial * .1) slot.motionQuality = Math.min(1, slot.motionQuality + .25);
     slot.trial = 0;
     slot.slow = 0;
   }

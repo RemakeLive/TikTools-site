@@ -6,7 +6,7 @@ import {
 } from './math.ts';
 import type { ModelPack } from './models.ts';
 import { dark } from './motion.ts';
-import { pourCoins, type Pour } from './pour.ts';
+import { recordPour, type Pour } from './pour.ts';
 import type { Draw, Instance, Light, Picture, Shot } from './renderer.ts';
 import type { Strike } from './sounds.ts';
 import type { Progress, Scene, Size } from './studio.ts';
@@ -117,9 +117,26 @@ export class Machine implements Scene {
   private knob = 0;
   private pourUntil = 0;
   private queue: Array<{ in: number; run: (calm: boolean) => void }> = [];
-  private readonly pour: Pour = pourCoins();
+  private readonly recording = recordPour();
+  private recorded: Pour | undefined;
 
   constructor(private readonly pack: ModelPack, private readonly gifts: ModelPack) {}
+
+  /** Record the coin pour for a few milliseconds; true once it is ready. */
+  prepare(milliseconds: number): boolean {
+    const until = performance.now() + milliseconds;
+    while (!this.recorded) {
+      const { done, value } = this.recording.next();
+      if (done) this.recorded = value;
+      else if (performance.now() >= until) return false;
+    }
+    return true;
+  }
+
+  private get pour(): Pour {
+    if (!this.recorded) this.prepare(Infinity);
+    return this.recorded!;
+  }
 
   lean(x: number, y: number): void {
     this.look = { x, y };
@@ -239,7 +256,7 @@ export class Machine implements Scene {
     this.poured = Math.min(this.pourUntil, this.poured + step);
     // The pour is recorded, so its contacts are known before they are drawn.
     const audible = calm ? this.poured : Math.min(this.pourUntil, this.poured + lead);
-    if (!calm) {
+    if (!calm && audible > this.heard) {
       this.pour.contacts.forEach((time, voice) => {
         if (time > this.heard && time <= audible) this.onContact?.({ in: Math.max(0, time - this.poured), voice, pan: (voice % 4 - 1.5) * .12 });
       });

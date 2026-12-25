@@ -1,5 +1,5 @@
 import {
-  add, cross, normalize, orthographic, perspective, product, times, vec, view,
+  add, cross, normalize, orthographic, outside, perspective, product, times, vec, view,
   type Affine, type Matrix, type Vec3,
 } from './math.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
@@ -102,6 +102,8 @@ class Program {
     this.gl.uniform3f(this.at(name), x, y, z);
   }
 }
+
+const shows = ({ mesh, instances }: Draw, view: Matrix): boolean => instances.some(({ at }) => !outside(view, at, mesh.min, mesh.size));
 
 function drawsInSoftware(gl: WebGL2RenderingContext): boolean {
   const names = [gl.RENDERER, gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL].map((key) => key && gl.getParameter(key));
@@ -262,7 +264,7 @@ export class Renderer {
     gl.useProgram(this.depth.handle);
     gl.uniformMatrix4fv(this.depth.at('u_viewProjection'), false, lightView);
     draws.forEach((draw, i) => {
-      if (!draw.glass && draw.casts !== false) this.instanced(this.depth, draw, offsets[i]!);
+      if (!draw.glass && draw.casts !== false && shows(draw, lightView)) this.instanced(this.depth, draw, offsets[i]!);
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
@@ -294,7 +296,7 @@ export class Renderer {
     solid.vector('u_lanternColor', light.lantern?.color ?? NOWHERE);
     gl.uniform1f(solid.at('u_lanternReach'), light.lantern?.reach ?? 1);
     draws.forEach((draw, i) => {
-      if (!draw.glass) this.instanced(solid, draw, offsets[i]!);
+      if (!draw.glass && shows(draw, viewProjection)) this.instanced(solid, draw, offsets[i]!);
     });
 
     gl.enable(gl.BLEND);
@@ -304,7 +306,7 @@ export class Renderer {
     if (draws.some(({ glass }) => glass)) {
       gl.useProgram(solid.handle);
       draws.forEach((draw, i) => {
-        if (draw.glass) this.instanced(solid, draw, offsets[i]!);
+        if (draw.glass && shows(draw, viewProjection)) this.instanced(solid, draw, offsets[i]!);
       });
     }
     gl.depthMask(true);
