@@ -91,6 +91,8 @@ test('a rule built on the bench runs its actions and then rests', async ({ page 
   const status = bench.locator('output');
   const { bench: words } = copy;
   await expect(status).toHaveText(words.status.ready);
+  await expect(bench.locator('input[name=wait][value="0"]')).toBeChecked();
+  await bench.getByText('3 s', { exact: true }).click();
   await bench.getByText(words.events.comment, { exact: true }).click();
   await bench.getByRole('switch', { name: words.actions.screen }).uncheck();
   await bench.getByRole('button', { name: words.throw.comment, exact: true }).click();
@@ -585,4 +587,18 @@ test('the story repaints on re-entry when strict WebGL 2 is rejected', async ({ 
     await page.locator('.points-sample').scrollIntoViewIfNeeded();
     await expect(page.locator(canvas)).toHaveAttribute('width', '1');
   }
+});
+
+test('large rose counts keep the static preview bounded and editable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('landing/es/#features');
+  const roses = page.locator('#rose-count');
+  await roses.fill('1000000');
+  await roses.press('Tab');
+  await expect(page.locator('.sample-scene strong')).toHaveText('×1000000');
+  await expect(page.locator('.gift-pit.loose img')).toHaveCount(20);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await roses.fill('2');
+  await roses.press('Tab');
+  await expect(page.locator('.gift-pit.loose img')).toHaveCount(2);
 });

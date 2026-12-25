@@ -25,6 +25,12 @@ function choose(kind: AlertKind): void {
   sound.alert(kind);
 }
 
+function setRoses(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  if (Number.isSafeInteger(input.valueAsNumber) && input.valueAsNumber > 0) props.draft.roses = input.valueAsNumber;
+  input.value = String(props.draft.roses);
+}
+
 function replay(): void {
   sound.effect(sound.replay);
   replays.value++;
@@ -47,11 +53,12 @@ function replay(): void {
       <label>{{ content.viewer }}
         <input v-model="draft.viewer" type="text" maxlength="16" placeholder="Luna" />
       </label>
-      <label v-if="draft.kind === 'gift'">{{ content.roses }}
-        <span aria-hidden="true">{{ draft.roses }}</span>
+      <div v-if="draft.kind === 'gift'" class="rose-controls">
+        <label for="rose-count">{{ content.roses }}</label>
+        <input id="rose-count" type="number" min="1" step="1" :value="draft.roses" @change="setRoses" />
         <input v-model.number="draft.roses" class="fader" type="range" :aria-label="content.roses" min="1" max="20"
-          :style="{ '--at': (draft.roses - 1) / 19 }" />
-      </label>
+          :style="{ '--at': Math.min(1, (draft.roses - 1) / 19) }" />
+      </div>
       <label v-else>{{ draft.kind === 'follow' ? content.welcome : content.alertTypes.comment }}
         <input v-model="draft.messages[draft.kind]" type="text" maxlength="36" :placeholder="draft.defaults[draft.kind]" />
       </label>
@@ -76,8 +83,8 @@ function replay(): void {
 .editor-copy { grid-area: copy; padding-top: clamp(0px, 5vw, 84px); }
 .editor-copy p { margin-top: 16px; color: var(--muted); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.52; text-wrap: pretty; }
 .editor-controls { grid-area: controls; container-type: inline-size; display: grid; align-content: start; gap: 18px; margin-top: 26px; }
-.editor-controls label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px; font-size: 16px; font-weight: 620; }
-.editor-controls label span { font-size: 24px; font-weight: 740; font-variant-numeric: tabular-nums; line-height: 1; }
+.editor-controls label, .rose-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px; font-size: 16px; font-weight: 620; }
+.editor-controls #rose-count { grid-column: 2; width: 8ch; text-align: right; color: inherit; background: transparent; font-size: 24px; font-weight: 740; font-variant-numeric: tabular-nums; line-height: 1; }
 .editor-controls input { grid-column: 1 / -1; }
 .alert-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .alert-types button {

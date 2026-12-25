@@ -53,15 +53,27 @@ export class Pit implements Scene {
   private size: Size = { width: 0, height: 0 };
   private layout: PitLayout = { boxes: [], floor: 0, size: 1 };
   private held: { gift: Gift; x: number; y: number } | undefined;
+  onImpact?: (x: number, y: number, strength: number) => void;
+  private quietFor = 0;
   private rest = 0;
+  private readonly bursts: Array<{ kind: GiftKind; x: number; y: number; remaining: number; side: number }> = [];
+  private refill: { kind: GiftKind; remaining: number } | undefined;
+  private untilNext = 0;
 
-  constructor(private readonly pack: ModelPack, private readonly options: { limit: number; floorColor: () => Vec3; seed?: number }) {
+  // Recycle the oldest visible gifts once the pile fills its available space.
+  private get capacity(): number {
+    return this.options.limit ?? clamp(Math.ceil(this.size.width / (10 * this.layout.size)), 48, 180);
+  }
+
+  constructor(private readonly pack: ModelPack, private readonly options: { limit?: number; floorColor: () => Vec3; seed?: number }) {
     this.next = random(options.seed ?? 7);
     this.world.gravity = 2700;
   }
 
   get count(): number {
-    return this.gifts.filter((gift) => !gift.leaving).length;
+    let count = 0;
+    for (const gift of this.gifts) if (!gift.leaving) count++;
+    return count;
   }
 
   arrange(size: Size, given: PitLayout): void {
@@ -96,21 +108,54 @@ export class Pit implements Scene {
   }
 
   burst(kind: GiftKind, count: number, from: { x: number; y: number }): void {
-    for (let i = 0; i < count; i++) {
-      const side = i % 2 ? 1 : -1;
+    if (!Number.isSafeInteger(count) || count <= 0) return;
+    const last = this.bursts.at(-1);
+    if (last && last.kind === kind && last.x === from.x && last.y === from.y) last.remaining += count;
+    else this.bursts.push({ kind, ...from, remaining: count, side: -1 });
+    this.world.wake();
+  }
+
+  // A batch stores a count. Only create a rigid body when its animation begins.
+  private emit(dt: number, calm: boolean): void {
+    if (calm) {
+      // Reduced motion shows the final pile without running a long animation.
+      const last = this.bursts.at(-1);
+      if (last) this.rain(Array.from({ length: Math.min(this.capacity, last.remaining) }, () => last.kind), 0);
+      this.bursts.length = 0;
+      this.refill = undefined;
+      this.untilNext = 0;
+      return;
+    }
+    this.untilNext = Math.max(0, this.untilNext - dt);
+    if (this.untilNext > 0) return;
+    const batch = this.bursts[0];
+    if (batch) {
+      const { kind, side, x, y } = batch;
       const fan = (.25 + .75 * this.next()) * side;
       const velocity = vec(fan * this.size.width * .62, 760 + this.next() * 420, (this.next() - .5) * 90);
-      this.add(kind, vec(from.x + side * this.next() * 60, from.y, (this.next() - .5) * 30), velocity, i * .05);
+      this.add(kind, vec(x + side * this.next() * 60, y, (this.next() - .5) * 30), velocity, 0);
+      batch.side *= -1;
+      if (--batch.remaining === 0) this.bursts.shift();
+      this.untilNext = this.bursts.length > 1 || batch.remaining > 10 ? STEP : .05;
+    } else if (this.refill) {
+      this.rain([this.refill.kind], 0);
+      if (--this.refill.remaining === 0) this.refill = undefined;
+      this.untilNext = .05;
     }
   }
 
   keep(kind: GiftKind, count: number, spread = .5): void {
+    if (!Number.isSafeInteger(count) || count < 0) return;
+    const extra = count - this.capacity;
+    this.refill = extra > 0 ? { kind, remaining: extra } : undefined;
+    count = Math.min(count, this.capacity);
     const present = this.gifts.filter((gift) => !gift.leaving);
     for (const gift of present) if (gift.kind !== kind) gift.leaving = STEP;
     const same = present.filter((gift) => gift.kind === kind);
     for (const gift of same.slice(count)) gift.leaving = STEP;
     const missing = Math.max(0, count - same.length);
     if (missing) this.rain(Array.from({ length: missing }, () => kind), Math.min(spread, missing * .06));
+    this.untilNext = spread;
     this.world.wake();
   }
 
@@ -202,7 +247,7 @@ export class Pit implements Scene {
   }
 
   private get settled(): boolean {
-    return this.world.asleep && this.gifts.every((gift) => gift.age >= 0 && !gift.leaving && gift.scale > .995);
+    return !this.bursts.length && !this.refill && this.world.asleep && this.gifts.every((gift) => gift.age >= 0 && !gift.leaving && gift.scale > .995);
   }
 
   private at(x: number, y: number): Gift | undefined {
@@ -219,12 +264,18 @@ export class Pit implements Scene {
     Object.assign(body.spin, vec((this.next() - .5) * 9, (this.next() - .5) * 9, (this.next() - .5) * 9));
     this.gifts.push({ kind, size, body, age: -wait, leaving: 0, scale: 0 });
     if (wait === 0) this.world.bodies.push(body);
-    const extra = this.count - this.options.limit;
-    for (const gift of this.gifts.filter(({ leaving }) => !leaving).slice(0, Math.max(0, extra))) gift.leaving = STEP;
+    let extra = this.count - this.capacity;
+    for (const gift of this.gifts) {
+      if (extra <= 0) break;
+      if (gift.leaving || gift.body.held) continue;
+      gift.leaving = STEP;
+      extra--;
+    }
     this.world.wake();
   }
 
   private advance(dt: number, calm: boolean): void {
+    this.emit(dt, calm);
     const { world } = this;
     for (const gift of this.gifts) {
       const waited = gift.age < 0;
@@ -236,14 +287,18 @@ export class Pit implements Scene {
       if (gift.age >= 0) gift.scale = calm ? 1 : damp(gift.scale, 1, 22, dt);
       if (gift.leaving) gift.leaving += dt;
     }
-    const gone = this.gifts.filter(({ leaving }) => leaving > (calm ? 0 : EXIT));
-    if (gone.length) {
-      if (this.held && gone.includes(this.held.gift)) this.release();
-      this.gifts = this.gifts.filter((gift) => !gone.includes(gift));
-      for (const { body } of gone) {
-        const at = world.bodies.indexOf(body);
-        if (at >= 0) world.bodies.splice(at, 1);
-      }
+    const exit = calm ? 0 : EXIT;
+    if (this.gifts.some(gift => gift.leaving > exit)) {
+      if (this.held && this.held.gift.leaving > exit) this.release();
+      const gone = new Set<Body>();
+      this.gifts = this.gifts.filter(gift => {
+        if (gift.leaving <= exit) return true;
+        gone.add(gift.body);
+        return false;
+      });
+      let kept = 0;
+      for (const body of world.bodies) if (!gone.has(body)) world.bodies[kept++] = body;
+      world.bodies.length = kept;
       world.wake();
     }
     const held = this.held;
@@ -255,7 +310,14 @@ export class Pit implements Scene {
       Object.assign(spin, times(spin, .9));
     }
     for (const { kind, body } of this.gifts) topple(kind, body, dt);
-    if (world.bodies.length) world.step(dt);
+    world.step(dt);
+    this.quietFor -= dt;
+    const { speed, x, y } = world.impact;
+    if (!calm && this.quietFor <= 0 && speed > 400 && x >= 0 && x <= this.size.width && y <= this.size.height) {
+      // A pile can produce hundreds of simultaneous contacts. Voice the strongest.
+      this.onImpact?.(x, y, clamp(speed / 1600));
+      this.quietFor = .09;
+    }
   }
 
   shoot({ width, height }: Size): { shot: Shot; draws: Draw[] } {
@@ -266,10 +328,15 @@ export class Pit implements Scene {
     const draws = giftKinds.map((kind): Draw => ({
       pack,
       mesh: pack.meshes.get(kind)!,
-      instances: this.gifts.filter((gift) => gift.kind === kind && gift.age >= 0).map(({ body, size: own, leaving, scale }) => ({
-        at: giftPose(kind, body.position, body.rotation, own * scale * (1 - clamp(leaving / EXIT))),
-      })),
+      instances: [],
     }));
+    for (const { age, body, kind, size: own, leaving, scale } of this.gifts) {
+      if (age < 0) continue;
+      const radius = body.shape.reach;
+      if (body.position.y - radius > height + 20) continue;
+      const at = giftPose(kind, body.position, body.rotation, own * scale * (1 - clamp(leaving / EXIT)));
+      draws[giftKinds.indexOf(kind)]!.instances.push({ at });
+    }
     return {
       draws,
       shot: {

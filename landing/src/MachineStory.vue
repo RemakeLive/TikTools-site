@@ -28,11 +28,11 @@ const night = ref(0);
 const giftOf: Record<AlertKind, GiftKind> = { gift: 'rose', follow: 'heart', comment: 'bubble' };
 const tones: Record<AlertKind, [string, string]> = { gift: ['#ff3f6b', '#5b1aa8'], follow: ['#ff7a45', '#c9155f'], comment: ['#16c7c1', '#1b4fae'] };
 
-const rule = reactive({ event: 'gift' as AlertKind, bell: true, screen: true, coins: true, wait: 3 });
+const rule = reactive({ event: 'gift' as AlertKind, bell: true, screen: true, coins: true, wait: 0 });
 const waits = [0, 3, 10];
 const rest = ref(0);
 const points = ref(0);
-const outcome = ref<'ready' | 'ran' | 'idle' | 'resting' | 'busy'>('ready');
+const outcome = ref<'ready' | 'ran' | 'idle' | 'resting'>('ready');
 const completed = ref<{ event: AlertKind; name: string; actions: Outcome; points: number }>();
 let alertFor: ((event: AlertKind) => () => void) | undefined;
 const loud = sound.soundEnabled;
@@ -112,6 +112,7 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   if (signal.aborted) return;
   toy.onNight = (value) => { night.value = Math.round(value * 100) / 100; };
   toy.lead = sound.lead;
+  toy.onView = sound.silenceHidden;
   toy.onRing = at => playEffect(() => sound.ring(at));
   toy.onGears = () => playEffect(sound.gears);
   toy.onScreen = () => playEffect(sound.television);
@@ -128,6 +129,7 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   const prepare = (): void => { if (!signal.aborted && !toy.prepare(6)) idle(prepare); };
   idle(prepare);
   signal.addEventListener('abort', () => {
+    toy.leave();
     machine = undefined;
     stage = undefined;
     repaint = undefined;
@@ -167,8 +169,16 @@ function follow(): void {
     : next < 0 ? centers.length - 1
     : next - (centers[next]! - middle) / (centers[next]! - centers[next - 1]!);
   active.value = Math.max(0, Math.round(at));
-  if (!machine) return;
+  if (!machine || !canvas.value) {
+    if (flat.value && active.value !== centers.length - 1) sound.silenceHidden(() => false);
+    return;
+  }
+  const frame = canvas.value.getBoundingClientRect();
+  machine.window = {
+    top: Math.min(1, Math.max(0, -frame.top / frame.height)), bottom: Math.min(1, Math.max(0, (innerHeight - frame.top) / frame.height)),
+  };
   const target = Math.max(-1, at);
+  if (machine.window.top >= machine.window.bottom) sound.silenceHidden(() => false);
   if (machine.target === target) return;
   machine.target = target;
   stage?.wake();
@@ -220,10 +230,7 @@ function send(): void {
     return;
   }
   if (act.screen && alertFor) act.showAlert = alertFor(rule.event);
-  if ((act.bell || act.screen || act.coins) && machine && !flat.value && !machine.throw(giftOf[rule.event], act)) {
-    outcome.value = 'busy';
-    return;
-  }
+  if ((act.bell || act.screen || act.coins) && machine && !flat.value) machine.throw(giftOf[rule.event], act);
   stage?.wake();
   // Flat rendering is a visual fallback, not a silent simulation. Only
   // accepted actions play, after the visitor explicitly enables sound.
@@ -266,6 +273,12 @@ onUnmounted(() => {
 });
 watch(() => [rule.event, props.draft.name, props.draft.messages, props.draft.roses], () => void repaint?.(), { deep: true });
 watch(flat, () => void nextTick(refreshGeometry));
+watch(() => rule.wait, wait => {
+  if (!wait) {
+    cooldownUntil = 0;
+    tickCooldown();
+  }
+});
 watch([rest, () => rule.wait], wind);
 </script>
 
