@@ -155,6 +155,8 @@ test.describe('mobile bench audio', () => {
           if (this.context instanceof OfflineAudioContext) return;
           if (this.buffer && this.buffer.duration > 0) starts++;
           document.documentElement.dataset.audioStarts = String(starts);
+          const waits = JSON.parse(document.documentElement.dataset.audioWaits ?? '[]') as number[];
+          document.documentElement.dataset.audioWaits = JSON.stringify([...waits, (args[0] ?? 0) - this.context.currentTime]);
         };
       }, legacy);
       await page.goto('landing/es/');
@@ -171,6 +173,12 @@ test.describe('mobile bench audio', () => {
       await expect(page.locator('.landing-sound-toggle')).toHaveAttribute('aria-pressed', 'true');
       await send.tap();
       await expect.poll(count).toBe('15');
+      // Wood, gulp and gears now; then the bell, the screen and ten separate coins.
+      const waits = JSON.parse(await page.locator('html').getAttribute('data-audio-waits') ?? '[]') as number[];
+      expect(Math.max(...waits.slice(0, 3))).toBeLessThan(.05);
+      expect(waits[3]!).toBeGreaterThan(.3);
+      expect(waits.slice(3)).toEqual([...waits.slice(3)].sort((a, b) => a - b));
+      expect(new Set(waits.slice(5)).size).toBe(10);
       await sound.tap();
       await expect(sound).toHaveAttribute('aria-pressed', 'false');
       await send.tap();

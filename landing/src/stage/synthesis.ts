@@ -105,7 +105,7 @@ const effects = {
   ] },
   /** Loops under the turning gears; playback follows their speed. */
   whir: { peak: .3, loop: true, parts: [
-    part(74, 1.3, 1, { steady: true, wave: 'triangle' }), part(111, 1.3, .4, { steady: true }), part(222, 1.3, .22, { steady: true }),
+    part(98, 1.3, .7, { steady: true, wave: 'triangle' }), part(147, 1.3, .35, { steady: true }), part(294, 1.3, .22, { steady: true }),
     noise(620, 1.3, 1.1, { steady: true, q: 1.6 }), noise(2400, 1.3, .3, { steady: true, q: 2 }),
   ] },
 } satisfies Record<string, Effect>;
@@ -126,75 +126,73 @@ function seamless(samples: Float32Array, rate: number): Float32Array<ArrayBuffer
   return loop;
 }
 
-// Render one mono timeline once. A coin burst then needs only cheap buffer
-// sources, with no synthesis or decoding on the animation path.
-export async function synthesize(audio: AudioContext): Promise<Map<Cue, AudioBuffer>> {
+type Random = () => number;
+
+/** Two seconds of repeatable noise, shared by every surface sound. */
+function whiteNoise(audio: AudioContext, random: Random): AudioBuffer {
+  const buffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = random() * 2 - 1;
+  return buffer;
+}
+
+async function render(audio: AudioContext, effect: Effect, hiss: AudioBuffer, random: Random): Promise<AudioBuffer> {
   const rate = audio.sampleRate;
-  let frames = 0;
-  const spans = (Object.entries(effects) as [Cue, Effect][]).map(([cue, effect]) => {
-    const from = frames;
-    const seconds = Math.max(...effect.parts.map(({ delay, seconds }) => delay + seconds));
-    const to = from + Math.ceil((seconds + (effect.loop ? 0 : FADE)) * rate);
-    frames = to + 128;
-    return { cue, effect, from, to };
-  });
-  const context = new OfflineContext(1, frames / rate, rate);
-  const hiss = context.createBuffer(1, rate * 2, rate);
-  const grain = hiss.getChannelData(0);
-  let seed = 37;
-  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for (let i = 0; i < grain.length; i++) grain[i] = random() * 2 - 1;
+  const length = Math.max(...effect.parts.map(({ delay, seconds }) => delay + seconds)) + (effect.loop ? 0 : FADE);
+  const context = new OfflineContext(1, length, rate);
   const nodes: (Gain | Oscillator)[] = [];
   try {
-    for (const { effect, from } of spans) {
-      for (const { hz, endHz, seconds, level, wave, delay, attack, q, steady } of effect.parts) {
-        const start = from / rate + delay;
-        const end = start + seconds;
-        const gain = new Gain({ context, gain: 0 }).toDestination();
-        nodes.push(gain);
-        if (steady) gain.gain.setValueAtTime(level, start);
-        else {
-          gain.gain.setValueAtTime(0, start);
-          gain.gain.linearRampToValueAtTime(level, start + attack);
-          gain.gain.exponentialRampToValueAtTime(level * .001, end);
-          gain.gain.linearRampToValueAtTime(0, end + FADE);
-        }
-        const until = steady ? end : end + FADE;
-        if (wave === 'noise') {
-          const source = context.createBufferSource();
-          source.buffer = hiss;
-          source.loop = true;
-          const filter = context.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.Q.value = q;
-          filter.frequency.setValueAtTime(hz, start);
-          filter.frequency.exponentialRampToValueAtTime(endHz, end);
-          source.connect(filter).connect(gain.input);
-          source.start(start, random() * 1.9);
-          source.stop(until);
-          continue;
-        }
-        const oscillator = new Oscillator({ context, type: wave, frequency: hz });
-        nodes.push(oscillator);
-        oscillator.frequency.setValueAtTime(hz, start);
-        oscillator.frequency.exponentialRampToValueAtTime(endHz, end);
-        oscillator.connect(gain).start(start).stop(until);
+    for (const { hz, endHz, seconds, level, wave, delay: start, attack, q, steady } of effect.parts) {
+      const end = start + seconds;
+      const gain = new Gain({ context, gain: 0 }).toDestination();
+      nodes.push(gain);
+      if (steady) gain.gain.setValueAtTime(level, start);
+      else {
+        gain.gain.setValueAtTime(0, start);
+        gain.gain.linearRampToValueAtTime(level, start + attack);
+        gain.gain.exponentialRampToValueAtTime(level * .001, end);
+        gain.gain.linearRampToValueAtTime(0, end + FADE);
       }
+      const until = steady ? end : end + FADE;
+      if (wave === 'noise') {
+        const source = context.createBufferSource();
+        source.buffer = hiss;
+        source.loop = true;
+        const filter = context.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = q;
+        filter.frequency.setValueAtTime(hz, start);
+        filter.frequency.exponentialRampToValueAtTime(endHz, end);
+        source.connect(filter).connect(gain.input);
+        source.start(start, random() * 1.9);
+        source.stop(until);
+        continue;
+      }
+      const oscillator = new Oscillator({ context, type: wave, frequency: hz });
+      nodes.push(oscillator);
+      oscillator.frequency.setValueAtTime(hz, start);
+      oscillator.frequency.exponentialRampToValueAtTime(endHz, end);
+      oscillator.connect(gain).start(start).stop(until);
     }
     const rendered = (await context.render()).getChannelData(0);
-    const buffers = new Map<Cue, AudioBuffer>();
-    for (const { cue, effect, from, to } of spans) {
-      const span = rendered.subarray(from, to);
-      const samples = effect.loop ? seamless(span, rate) : new Float32Array(span);
-      const loudest = samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 1e-6);
-      for (let i = 0; i < samples.length; i++) samples[i]! *= effect.peak / loudest;
-      const buffer = audio.createBuffer(1, samples.length, rate);
-      buffer.getChannelData(0).set(samples);
-      buffers.set(cue, buffer);
-    }
-    return buffers;
+    const samples = effect.loop ? seamless(rendered, rate) : new Float32Array(rendered);
+    const loudest = samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 1e-6);
+    for (let i = 0; i < samples.length; i++) samples[i]! *= effect.peak / loudest;
+    const buffer = audio.createBuffer(1, samples.length, rate);
+    buffer.getChannelData(0).set(samples);
+    return buffer;
   } finally {
     for (const node of nodes) node.dispose();
     context.dispose();
   }
+}
+
+// Render each effect once, in a context no longer than itself. A coin burst then
+// needs only cheap buffer sources, with no synthesis on the animation path.
+export async function synthesize(audio: AudioContext): Promise<Map<Cue, AudioBuffer>> {
+  let seed = 37;
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const hiss = whiteNoise(audio, random);
+  const cues = Object.entries(effects) as [Cue, Effect][];
+  return new Map(await Promise.all(cues.map(async ([cue, effect]) => [cue, await render(audio, effect, hiss, random)] as const)));
 }

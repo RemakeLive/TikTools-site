@@ -40,7 +40,7 @@ function mixer(audio: AudioContext): GainNode {
   limiter.attack.value = .002;
   limiter.release.value = .14;
   const output = audio.createGain();
-  output.gain.value = .62;
+  output.gain.value = .85;
   const room = audio.createConvolver();
   const impulse = audio.createBuffer(2, Math.round(audio.sampleRate * .45), audio.sampleRate);
   for (let channel = 0; channel < 2; channel++) {
@@ -185,7 +185,7 @@ export function machinery(speed: number): void {
   const drive = Math.min(1, speed / 15);
   source.playbackRate.setTargetAtTime(.65 + drive * .85, now, .05);
   gain.gain.cancelScheduledValues(now);
-  gain.gain.setTargetAtTime(.75 * drive ** .7, now, .04);
+  gain.gain.setTargetAtTime(.35 * drive ** .7, now, .04);
   // Frames stop when the canvas sleeps. Never leave the loop running alone.
   gain.gain.setTargetAtTime(0, now + .2, .06);
 }
