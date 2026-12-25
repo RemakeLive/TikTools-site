@@ -45,7 +45,13 @@ export function stop(scene?: Scene): void {
   for (const [key, source] of exclusive) if (!active.has(source)) exclusive.delete(key);
 }
 
-function play(cue: Cue, options: { overlap?: boolean; volume?: number; scene?: Scene } = {}): void {
+function play(cue: Cue, options: {
+  overlap?: boolean;
+  volume?: number;
+  scene?: Scene;
+  rate?: number;
+  delay?: number;
+} = {}): void {
   const buffer = buffers?.get(cue);
   if (!buffer || speaker?.state !== 'running' || !optedIn.value || document.hidden) return;
   const scene = options.scene ?? 'landing';
@@ -56,6 +62,7 @@ function play(cue: Cue, options: { overlap?: boolean; volume?: number; scene?: S
   }
   const source = speaker.createBufferSource();
   source.buffer = buffer;
+  source.playbackRate.value = options.rate ?? 1;
   const gain = speaker.createGain();
   gain.gain.value = options.volume ?? 1;
   source.connect(gain);
@@ -68,7 +75,7 @@ function play(cue: Cue, options: { overlap?: boolean; volume?: number; scene?: S
   };
   active.set(source, scene);
   if (!options.overlap) exclusive.set(key, source);
-  source.start(speaker.currentTime);
+  source.start(speaker.currentTime + (options.delay ?? 0));
 }
 
 export const ring = () => play('bell');
@@ -90,7 +97,13 @@ export const mechanismStop = () => play('stop');
 export function coinContacts(count = 1): void {
   if (!optedIn.value || document.hidden || speaker?.state !== 'running') return;
   const volume = .75 / Math.sqrt(Math.max(1, count));
-  for (let i = 0; i < count; i++) play(coins[coinIndex++ % coins.length]!, { overlap: true, volume });
+  // Spread simultaneous strikes within 18 ms so repeated samples don't add in phase.
+  const spacing = Math.min(.002, .018 / Math.max(1, count - 1));
+  for (let i = 0; i < count; i++) {
+    play(coins[coinIndex++ % coins.length]!, {
+      overlap: true, volume, delay: i * spacing, rate: 1 + (i % 5 - 2) * .012,
+    });
+  }
 }
 export const wood = () => play('wood');
 export const lever = () => play('lever');

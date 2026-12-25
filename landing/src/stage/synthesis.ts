@@ -2,37 +2,82 @@
 // uses the context already unlocked by the visitor's gesture.
 import { Gain, OfflineContext, Oscillator } from 'tone/build/esm/classes.js';
 
-type Wave = 'sine' | 'triangle' | 'square' | 'sawtooth';
-function tone(hz: number, seconds: number, level: number, endHz = hz, wave: Wave = 'sine', delay = 0) {
-  return { hz, seconds, level, endHz, wave, delay };
+type Wave = 'sine' | 'triangle' | 'noise';
+
+function tone(hz: number, seconds: number, level: number, endHz = hz, wave: Wave = 'sine', delay = 0, attack = .002) {
+  return { hz, seconds, level, endHz, wave, delay, attack };
 }
 
-function coin(hz: number) {
-  return [tone(hz, .18, .12), tone(hz * 2.37, .09, .045), tone(470, .03, .07, 170, 'triangle')];
+// Short filtered noise gives each contact a surface. Longer sweeps model friction.
+function friction(hz: number, seconds: number, level: number, delay = 0, endHz = hz, attack = .001) {
+  return tone(hz, seconds, level, endHz, 'noise', delay, attack);
+}
+
+function knock(hz: number, delay = 0) {
+  return [
+    friction(2150, .032, .2, delay),
+    tone(hz, .105, .19, hz * .73, 'sine', delay),
+    tone(hz * 2.72, .055, .065, hz * 2.53, 'sine', delay + .002),
+  ];
+}
+
+function coin(hz: number, decay: number) {
+  return [
+    friction(3800, .024, .16),
+    tone(390, .035, .07, 155),
+    tone(hz, decay, .105),
+    tone(hz * 1.47, decay * .64, .055),
+    tone(hz * 2.38, decay * .32, .032),
+    tone(hz * 1.015, decay * .46, .042, hz, 'sine', decay * .19),
+  ];
+}
+
+function chime(hz: number, delay = 0) {
+  return [
+    tone(hz, .42, .145, hz, 'sine', delay, .008),
+    tone(hz * 2.006, .21, .043, hz * 2, 'sine', delay),
+    tone(hz * 3, .085, .021, hz * 3, 'sine', delay),
+  ];
 }
 
 const effects = {
-  bell: [tone(830, .88, .18), tone(1664, .55, .085), tone(2237, .26, .05)],
-  click: [tone(1230, .039, .15, 330, 'triangle')],
-  gulp: [tone(300, .13, .23, 110), tone(125, .15, .21, 430, 'sine', .085)],
-  rose: [tone(523, .28, .16), tone(659, .26, .14, 659, 'sine', .07), tone(784, .36, .13, 784, 'sine', .14)],
-  follow: [tone(587, .2, .15, 740, 'triangle'), tone(880, .3, .15, 880, 'sine', .1)],
-  chat: [tone(480, .1, .22, 690), tone(810, .13, .13, 810, 'sine', .07)],
-  cartridge: [tone(210, .08, .22, 75, 'triangle'), tone(980, .06, .11, 510, 'triangle', .065)],
-  tv: [tone(220, .15, .08, 1320, 'square'), tone(880, .23, .12, 880, 'sine', .1)],
-  penny: coin(1430), nickel: coin(1720), edge: coin(2210), silver: coin(1975), heavy: coin(1120),
-  tooth: [tone(1400, .032, .18, 520, 'triangle'), tone(260, .04, .12)],
-  detent: [tone(820, .045, .17, 220, 'square')],
-  slide: [tone(170, .28, .11, 490, 'sawtooth'), tone(245, .08, .19, 90, 'triangle', .2)],
-  start: [tone(75, .32, .11, 260, 'sawtooth'), tone(190, .09, .19, 80)],
-  stop: [tone(190, .17, .12, 60, 'triangle'), tone(670, .055, .11, 250, 'triangle', .11)],
-  toggle: [tone(690, .045, .14, 310, 'triangle'), tone(1020, .03, .08, 630, 'triangle', .025)],
-  wood: [tone(360, .095, .21, 190, 'triangle'), tone(730, .045, .09, 530)],
-  lever: [tone(190, .14, .12, 72, 'square'), tone(460, .07, .11, 190, 'triangle', .09)],
-  cable: [tone(150, .12, .19, 70), tone(1360, .046, .08, 460, 'triangle', .04)],
-  bounce: [tone(380, .19, .2, 95, 'triangle')],
-  motor: [tone(64, .48, .09, 210, 'sawtooth'), tone(95, .45, .12, 315, 'triangle')],
-  replay: [tone(440, .18, .14, 660), tone(880, .21, .13, 880, 'triangle', .08)],
+  bell: [
+    friction(2850, .033, .21), tone(880, 1.12, .16), tone(884, .78, .065),
+    tone(1791, .54, .062), tone(2374, .32, .04), tone(3620, .12, .026),
+  ],
+  click: [friction(3200, .026, .24), tone(910, .048, .12, 490), tone(420, .035, .075, 220, 'sine', .016)],
+  gulp: [
+    tone(330, .105, .18, 108), tone(132, .14, .21, 570, 'sine', .07, .035),
+    friction(640, .145, .16, .045, 1250, .026), tone(390, .08, .09, 820, 'sine', .185),
+  ],
+  rose: [...chime(523), ...chime(659, .078), ...chime(784, .156), ...chime(1046, .25)],
+  follow: [...chime(587), ...chime(880, .115)],
+  chat: [tone(410, .102, .19, 760, 'sine', 0, .012), tone(720, .156, .15, 1060, 'sine', .078, .014)],
+  cartridge: [
+    friction(1850, .135, .19, 0, 620, .048), ...knock(178, .078),
+    friction(3400, .04, .25, .107), tone(912, .073, .11, 553, 'triangle', .108),
+  ],
+  tv: [
+    ...knock(215), friction(5400, .235, .13, .019, 1300, .03),
+    tone(270, .135, .078, 1430, 'sine', .03, .044), ...chime(784, .15),
+  ],
+  penny: coin(1397, .165), nickel: coin(1661, .19), edge: coin(2093, .125),
+  silver: coin(1865, .23), heavy: coin(1047, .255),
+  tooth: [friction(2450, .021, .23), tone(1350, .031, .105, 690), tone(305, .05, .14, 204)],
+  detent: [...knock(395), friction(3250, .027, .21, .024), tone(1075, .059, .082, 765, 'sine', .025)],
+  slide: [friction(610, .29, .25, 0, 2500, .105), tone(177, .24, .06, 345, 'triangle', 0, .091), ...knock(215, .218)],
+  start: [...knock(170), tone(85, .34, .102, 252, 'triangle', .018, .11), friction(460, .31, .13, .02, 1580, .1)],
+  stop: [tone(213, .188, .11, 62, 'triangle'), friction(1850, .164, .16, 0, 530), ...knock(224, .122)],
+  toggle: [friction(2800, .032, .25), tone(730, .051, .135, 350, 'triangle'), ...knock(510, .028)],
+  wood: [...knock(312), tone(508, .102, .087), tone(855, .054, .057)],
+  lever: [...knock(182), friction(750, .14, .19, .02, 1740, .055), ...knock(340, .128)],
+  cable: [friction(1600, .078, .22, 0, 3800), ...knock(195, .043), tone(1245, .054, .086, 630, 'sine', .06)],
+  bounce: [tone(425, .205, .19, 94, 'triangle'), tone(175, .123, .104, 344, 'sine', .106), friction(1130, .04, .17)],
+  motor: [
+    tone(71, .54, .109, 185, 'triangle', 0, .17), tone(142, .52, .078, 370, 'sine', 0, .156),
+    tone(284, .43, .046, 740, 'sine', .012, .142), friction(470, .5, .17, 0, 1960, .18),
+  ],
+  replay: [...chime(392), ...chime(523, .072), ...chime(784, .144)],
 };
 
 export type Cue = keyof typeof effects;
@@ -49,6 +94,14 @@ export async function synthesize(audio: AudioContext): Promise<Map<Cue, AudioBuf
     return { cue, from, to: frames };
   });
   const context = new OfflineContext(1, frames / rate, rate);
+  // Use one repeatable noise buffer for all surface sounds in this render.
+  const noise = context.createBuffer(1, frames, rate);
+  const data = noise.getChannelData(0);
+  let seed = 37;
+  for (let i = 0; i < data.length; i++) {
+    seed = (seed * 16807) % 2147483647;
+    data[i] = seed / 1073741824 - 1;
+  }
   const nodes: (Gain | Oscillator)[] = [];
   try {
     for (const { cue, from } of spans) {
@@ -56,11 +109,26 @@ export async function synthesize(audio: AudioContext): Promise<Map<Cue, AudioBuf
         const start = from / rate + part.delay;
         const end = start + part.seconds;
         const gain = new Gain({ context, gain: 0 }).toDestination();
-        const oscillator = new Oscillator({ context, type: part.wave, frequency: part.hz });
-        nodes.push(gain, oscillator);
+        nodes.push(gain);
+        const peak = start + part.attack;
         gain.gain.setValueAtTime(0, start);
-        gain.gain.linearRampToValueAtTime(part.level, start + .003);
+        gain.gain.linearRampToValueAtTime(part.level, peak);
+        gain.gain.exponentialRampToValueAtTime(part.level * .25, peak + (end - peak) * .35);
         gain.gain.exponentialRampToValueAtTime(.0001, end);
+        gain.gain.setValueAtTime(0, end + 1 / rate);
+        if (part.wave === 'noise') {
+          const source = context.createBufferSource();
+          source.buffer = noise;
+          const filter = context.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(part.hz, start);
+          filter.frequency.exponentialRampToValueAtTime(part.endHz, end);
+          source.connect(filter).connect(gain.input);
+          source.start(start, start, part.seconds);
+          continue;
+        }
+        const oscillator = new Oscillator({ context, type: part.wave, frequency: part.hz });
+        nodes.push(oscillator);
         oscillator.frequency.setValueAtTime(part.hz, start);
         oscillator.frequency.exponentialRampToValueAtTime(part.endHz, end);
         oscillator.connect(gain).start(start).stop(end);
