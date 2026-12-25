@@ -10,6 +10,7 @@ export interface Opening {
   mount(scene: Scene): Stage;
 }
 
+const OPENING_WAIT = 15_000;
 const unavailable = ref(false);
 const lightweight = ref(false);
 
@@ -52,7 +53,10 @@ export function useStage(
     const near = new IntersectionObserver((entries) => {
       if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
       near.disconnect();
-      void start(element, visit.signal).catch(() => {
+      // A step that never settles must not leave an empty stage behind.
+      const deadline = setTimeout(() => { missing.value = true; }, OPENING_WAIT);
+      visit.signal.addEventListener('abort', () => clearTimeout(deadline), { once: true });
+      void start(element, visit.signal).finally(() => clearTimeout(deadline)).catch(() => {
         if (!visit.signal.aborted) {
           missing.value = true;
           visit.abort();

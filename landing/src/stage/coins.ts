@@ -61,6 +61,8 @@ export class CoinStacks implements Scene {
     }
   }
 
+  solid(): boolean { return this.coins.some(({ resting }) => resting); }
+
   leave(): void { this.silence(); }
 
   silence(): void { for (const coin of this.coins) coin.audible = false; }

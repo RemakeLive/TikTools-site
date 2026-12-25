@@ -536,6 +536,36 @@ test.describe('mobile audio recovery', () => {
   });
 });
 
+for (const fault of ['shaders never report completion', 'every frame comes out empty']) {
+  test(`the story never stays blank when ${fault}`, async ({ page }) => {
+    test.slow();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.addInitScript((empty) => {
+      const gl = WebGL2RenderingContext.prototype;
+      if (empty) {
+        gl.drawElementsInstanced = () => {};
+        gl.drawArrays = () => {};
+        return;
+      }
+      const extension = gl.getExtension;
+      gl.getExtension = function (this: WebGL2RenderingContext, name: string) {
+        return name === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91b1 } : extension.call(this, name);
+      } as typeof extension;
+      const parameter = gl.getProgramParameter;
+      gl.getProgramParameter = function (program, name) { return name === 0x91b1 ? null : parameter.call(this, program, name); };
+    }, fault.includes('empty'));
+    await page.goto('landing/en/');
+    await page.locator('.story-step').first().scrollIntoViewIfNeeded();
+    const story = page.locator('.story');
+    if (fault.includes('empty')) {
+      await expect(story).toHaveAttribute('data-mode', 'flat', { timeout: SOFTWARE_RENDER_TIMEOUT });
+      await expect(page.locator('.story-still').first()).toBeVisible();
+    } else {
+      await expect.poll(() => paintedShare(page, '.story-stage canvas'), { timeout: SOFTWARE_RENDER_TIMEOUT }).toBeGreaterThan(MIN_PAINTED_SHARE);
+    }
+  });
+}
+
 test('the story repaints on re-entry when strict WebGL 2 is rejected', async ({ page }) => {
   test.slow();
   await page.emulateMedia({ reducedMotion: 'no-preference' });

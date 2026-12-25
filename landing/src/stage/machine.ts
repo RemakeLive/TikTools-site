@@ -157,6 +157,10 @@ export class Machine implements Scene {
     }
   }
 
+  solid(): boolean {
+    return this.seen > -.2;
+  }
+
   leave(): void {
     this.onTurn?.(0);
   }

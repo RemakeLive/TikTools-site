@@ -65,6 +65,7 @@ export interface Draw {
 }
 
 const INSTANCE_FLOATS = 16;
+const COMPILE_WAIT = 4000;
 const WHITE = vec(1, 1, 1);
 const NOWHERE = vec();
 
@@ -180,7 +181,10 @@ export class Renderer {
     const { gl } = this;
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const programs = [this.solid, this.depth, this.ground];
-    while (parallel && !programs.every(({ handle }) => gl.getProgramParameter(handle, parallel.COMPLETION_STATUS_KHR))) {
+    // Privacy settings and some drivers never report completion. Asking for the
+    // link status below waits for the compiler anyway.
+    const deadline = performance.now() + COMPILE_WAIT;
+    while (parallel && performance.now() < deadline && !programs.every(({ handle }) => gl.getProgramParameter(handle, parallel.COMPLETION_STATUS_KHR))) {
       await new Promise((resolve) => setTimeout(resolve, 16));
     }
     if (!programs.every((program) => program.ready)) throw new Error('Shaders did not link');

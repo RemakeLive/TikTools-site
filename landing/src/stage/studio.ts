@@ -15,6 +15,8 @@ export type Progress = 'move' | 'work' | 'rest';
 export interface Scene {
   update(dt: number, calm: boolean): Progress;
   shoot(size: Size): { shot: Shot; draws: Draw[] };
+  /** True when a correct picture of the scene cannot be empty. */
+  solid?(): boolean;
   enter?(): void;
   leave?(): void;
   resize?(size: Size): void;
@@ -34,6 +36,8 @@ interface Slot {
   trial: number;
   visible: boolean;
   dirty: boolean;
+  /** Painted frames that came out empty; undefined once one shows something. */
+  blank: number | undefined;
   onFailure: () => void;
 }
 
@@ -45,6 +49,7 @@ export interface Stage {
 const MAX_RATIO = 2;
 const SLOW_FRAME = 1 / 42;
 const TRIAL_FRAMES = 45;
+const BLANK_FRAMES = 6;
 const STRUGGLE = 1 / 20;
 
 export class Studio {
@@ -102,7 +107,7 @@ export class Studio {
     if (!context) throw new Error('2D canvas is not available');
     const slot: Slot = {
       canvas, context, scene, size: { width: 0, height: 0 }, quality: 1,
-      motionQuality: 1, slow: 0, trial: 0, visible: false, dirty: true, onFailure,
+      motionQuality: 1, slow: 0, trial: 0, visible: false, dirty: true, blank: 0, onFailure,
     };
     this.slots.set(canvas, slot);
     try { this.fit(slot); }
@@ -180,7 +185,7 @@ export class Studio {
         }
         if (progress === 'move') slot.dirty = true;
         if (slot.dirty && progress !== 'work') this.paint(slot);
-        busy ||= progress !== 'rest';
+        busy ||= progress !== 'rest' || slot.dirty;
       });
     }
     if (!busy || document.hidden) return;
@@ -188,11 +193,27 @@ export class Studio {
   };
 
   private paint(slot: Slot): void {
-    const { canvas: { width, height }, context, scene, size } = slot;
+    const { canvas, context, scene, size } = slot;
+    const { width, height } = canvas;
     const { shot, draws } = scene.shoot(size);
     this.renderer.render(shot, draws, width, height);
     this.renderer.present(context, width, height);
     slot.dirty = false;
+    if (slot.blank === undefined || !scene.solid?.()) return;
+    if (this.painted(canvas)) slot.blank = undefined;
+    else if (++slot.blank >= BLANK_FRAMES) throw new Error('The browser draws an empty scene');
+    else slot.dirty = true;
+  }
+
+  /** Some browsers accept every WebGL call and still hand back an empty picture. */
+  private painted(canvas: HTMLCanvasElement): boolean {
+    const probe = document.createElement('canvas');
+    probe.width = probe.height = 48;
+    const context = probe.getContext('2d', { willReadFrequently: true })!;
+    context.drawImage(canvas, 0, 0, 48, 48);
+    const { data } = context.getImageData(0, 0, 48, 48);
+    for (let i = 3; i < data.length; i += 4) if (data[i]! > 8) return true;
+    return false;
   }
 
   private pace(slot: Slot, elapsed: number): void {
