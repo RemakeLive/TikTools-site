@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
-import { Body, World } from '../../landing/src/stage/physics.ts';
+import { Body, World } from '../../landing/src/stage/engine/physics.ts';
 import { giftShape, giftKinds } from '../../landing/src/stage/gifts.ts';
-import { outside, perspective, pose, product, random, transform, vec, view } from '../../landing/src/stage/math.ts';
-import { decodePack } from '../../landing/src/stage/models.ts';
+import { outside, perspective, pose, product, random, transform, vec, view } from '../../landing/src/stage/engine/math.ts';
+import { decodePack } from '../../landing/src/stage/engine/models.ts';
 
 describe('rendering hot paths preserve baseline output', () => {
   // Baseline byte hashes from the committed meshes and decoder at cce3d77.

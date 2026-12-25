@@ -1,11 +1,13 @@
-import { clamp, damp, random, rotate, times, vec, type Vec3 } from './math.ts';
+import { FixedClock } from './engine/clock.ts';
+import { Queue } from './engine/queue.ts';
+import { clamp, damp, random, rotate, times, vec, type Vec3 } from './engine/math.ts';
 import { giftKinds, giftPose, giftShape, type GiftKind } from './gifts.ts';
 import { hex, studioLight } from './look.ts';
-import type { ModelPack } from './models.ts';
+import type { ModelPack } from './engine/models.ts';
 import { dark } from './motion.ts';
-import { Body, World, tumble, type Box } from './physics.ts';
-import type { Camera, Draw, Shot } from './renderer.ts';
-import type { Progress, Scene, Size } from './studio.ts';
+import { Body, World, tumble, type Box } from './engine/physics.ts';
+import type { Camera, Draw, Shot } from './engine/renderer.ts';
+import type { Progress, Scene, Size } from './engine/scene.ts';
 
 interface Gift {
   kind: GiftKind;
@@ -55,8 +57,8 @@ export class Pit implements Scene {
   private held: { gift: Gift; x: number; y: number } | undefined;
   onImpact?: (x: number, y: number, strength: number) => void;
   private quietFor = 0;
-  private rest = 0;
-  private readonly bursts: Array<{ kind: GiftKind; x: number; y: number; remaining: number; side: number }> = [];
+  private readonly clock = new FixedClock(STEP, 3);
+  private readonly bursts = new Queue<{ kind: GiftKind; x: number; y: number; remaining: number; side: number }>();
   private refill: { kind: GiftKind; remaining: number } | undefined;
   private untilNext = 0;
 
@@ -91,14 +93,14 @@ export class Pit implements Scene {
     world.wake();
   }
 
-  rain(kinds: GiftKind[], spread: number): void {
+  rain(kinds: GiftKind[], spread: number, offset = 0): void {
     const { width, height } = this.size;
     const high = this.layout.boxes.filter(({ top }) => top > height / 2);
     const from = Math.min(width / 2, ...high.map(({ left }) => left));
     const to = Math.max(width / 2, ...high.map(({ right }) => right));
     kinds.forEach((kind, i) => {
-      let x = ((i * .618034 + this.next() * .08) % 1) * width;
-      if (i % 3 && x > from && x < to) {
+      let x = (((i + offset) * .618034 + this.next() * .08) % 1) * width;
+      if ((i + offset) % 3 && x > from && x < to) {
         const aside = 2 * (x - from) / (to - from) - 1;
         x = aside < 0 ? from * -aside : to + (width - to) * aside;
       }
@@ -109,8 +111,8 @@ export class Pit implements Scene {
 
   burst(kind: GiftKind, count: number, from: { x: number; y: number }): void {
     if (!Number.isSafeInteger(count) || count <= 0) return;
-    const last = this.bursts.at(-1);
-    if (last && last.kind === kind && last.x === from.x && last.y === from.y) last.remaining += count;
+    const last = this.bursts.last;
+    if (last && last.kind === kind && last.x === from.x && last.y === from.y && Number.isSafeInteger(last.remaining + count)) last.remaining += count;
     else this.bursts.push({ kind, ...from, remaining: count, side: -1 });
     this.world.wake();
   }
@@ -119,16 +121,16 @@ export class Pit implements Scene {
   private emit(dt: number, calm: boolean): void {
     if (calm) {
       // Reduced motion shows the final pile without running a long animation.
-      const last = this.bursts.at(-1);
+      const last = this.bursts.last;
       if (last) this.rain(Array.from({ length: Math.min(this.capacity, last.remaining) }, () => last.kind), 0);
-      this.bursts.length = 0;
+      this.bursts.clear();
       this.refill = undefined;
       this.untilNext = 0;
       return;
     }
     this.untilNext = Math.max(0, this.untilNext - dt);
     if (this.untilNext > 0) return;
-    const batch = this.bursts[0];
+    const batch = this.bursts.first;
     if (batch) {
       const { kind, side, x, y } = batch;
       const fan = (.25 + .75 * this.next()) * side;
@@ -138,7 +140,7 @@ export class Pit implements Scene {
       if (--batch.remaining === 0) this.bursts.shift();
       this.untilNext = this.bursts.length > 1 || batch.remaining > 10 ? STEP : .05;
     } else if (this.refill) {
-      this.rain([this.refill.kind], 0);
+      this.rain([this.refill.kind], 0, this.refill.remaining % 4096);
       if (--this.refill.remaining === 0) this.refill = undefined;
       this.untilNext = .05;
     }
@@ -238,11 +240,8 @@ export class Pit implements Scene {
       for (let i = 0; i < 10 && !this.settled; i++) this.advance(STEP, true);
       return this.settled ? 'rest' : 'work';
     }
-    this.rest = Math.min(this.rest + dt, STEP * 3);
-    while (this.rest >= STEP) {
-      this.advance(STEP, false);
-      this.rest -= STEP;
-    }
+    const steps = this.clock.advance(dt);
+    for (let i = 0; i < steps; i++) this.advance(STEP, false);
     return this.settled ? 'rest' : 'move';
   }
 

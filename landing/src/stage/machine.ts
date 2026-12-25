@@ -1,15 +1,16 @@
+import { Queue } from './engine/queue.ts';
 import { giftFacing, giftPose, type GiftKind } from './gifts.ts';
 import { hex, studioLight } from './look.ts';
 import {
   TAU, add, chain, clamp, damp, dot, euler, hinge, identity, mix, mixVec, outside, place, pose, smooth, still, through, times, turn, vec,
   type Affine, type Matrix, type Vec3,
-} from './math.ts';
-import type { ModelPack } from './models.ts';
+} from './engine/math.ts';
+import type { ModelPack } from './engine/models.ts';
 import { dark } from './motion.ts';
 import { recordPour, type Pour } from './pour.ts';
-import type { Draw, Instance, Light, Picture, Shot } from './renderer.ts';
+import type { Draw, Instance, Light, Picture, Shot } from './engine/renderer.ts';
 import type { Part, Strike } from './sounds.ts';
-import type { Progress, Scene, Size } from './studio.ts';
+import type { Progress, Scene, Size } from './engine/scene.ts';
 
 export interface Stop { target: Vec3; reach: number; azimuth: number; elevation: number; side: 1 | -1 }
 
@@ -108,8 +109,7 @@ export class Machine implements Scene {
   private sway = { x: 0, y: 0 };
   private look = { x: 0, y: 0 };
   private falling: { kind: GiftKind; since: number; from: Vec3; outcome: Outcome | null; submitted: boolean; heard?: boolean } | undefined;
-  private head = 0;
-  private readonly incoming: Array<{ kind: GiftKind; outcome: Outcome }> = [];
+  private readonly incoming = new Queue<{ kind: GiftKind; outcome: Outcome }>();
   private swallowed = false;
   private gulp: Since = null;
   private ring: Since = null;
@@ -283,12 +283,7 @@ export class Machine implements Scene {
     for (const { run } of due) run(calm);
     // Let the next gift fall while the previous gift's delayed effects finish.
     if (!this.falling && this.incoming.length) {
-      const next = this.incoming[this.head++]!;
-      // Compact amortized O(1), without retaining every past alert closure.
-      if (this.head === this.incoming.length || (this.head >= 64 && this.head * 2 >= this.incoming.length)) {
-        this.incoming.splice(0, this.head);
-        this.head = 0;
-      }
+      const next = this.incoming.shift()!;
       this.falling = { ...next, since: 0, from: vec(horn.x, 520, 30), submitted: true };
     }
     if (this.falling) {

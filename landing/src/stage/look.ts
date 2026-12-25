@@ -1,5 +1,5 @@
-import { vec, type Vec3 } from './math.ts';
-import type { Light } from './renderer.ts';
+import { vec, type Vec3 } from './engine/math.ts';
+import type { Light } from './engine/renderer.ts';
 
 const linear = (channel: number): number => (channel / 255) ** 2.2;
 

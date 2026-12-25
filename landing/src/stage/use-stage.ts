@@ -1,6 +1,7 @@
 import { computed, ref, watch, type Ref } from 'vue';
-import type { ModelPack } from './models.ts';
-import type { PackName, Scene, Stage, Studio } from './studio.ts';
+import type { ModelPack } from './engine/models.ts';
+import type { Scene } from './engine/scene.ts';
+import type { PackName, Stage, Studio } from './studio.ts';
 
 export interface Opening {
   studio: Studio;

@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { loadPackOnMain } from './models.ts';
+import { loadPackOnMain } from './engine/models.ts';
 
 const context = self as unknown as DedicatedWorkerGlobalScope;
 context.onmessage = async (event: MessageEvent<string>) => {

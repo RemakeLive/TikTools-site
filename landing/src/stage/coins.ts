@@ -1,11 +1,11 @@
 import { giftPose } from './gifts.ts';
 import { hex, studioLight } from './look.ts';
-import { TAU, add, clamp, random, turn, vec } from './math.ts';
-import type { ModelPack } from './models.ts';
+import { TAU, add, clamp, random, turn, vec } from './engine/math.ts';
+import type { ModelPack } from './engine/models.ts';
 import { dark } from './motion.ts';
-import type { Draw, Shot } from './renderer.ts';
+import type { Draw, Shot } from './engine/renderer.ts';
 import type { Strike } from './sounds.ts';
-import type { Progress, Scene, Size } from './studio.ts';
+import type { Progress, Scene, Size } from './engine/scene.ts';
 
 interface Coin {
   stack: number;

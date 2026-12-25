@@ -1,9 +1,9 @@
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
-import { decodePack } from '../../landing/src/stage/models.ts';
+import { decodePack } from '../../landing/src/stage/engine/models.ts';
 import { describe, expect, test } from 'bun:test';
-import { Body, shapeOf, World } from '../../landing/src/stage/physics.ts';
-import { vec } from '../../landing/src/stage/math.ts';
+import { Body, shapeOf, World } from '../../landing/src/stage/engine/physics.ts';
+import { vec } from '../../landing/src/stage/engine/math.ts';
 
 describe('gift physics', () => {
   test('held body remains active beyond the normal rest limit', () => {

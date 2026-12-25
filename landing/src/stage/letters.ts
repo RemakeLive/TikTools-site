@@ -1,4 +1,4 @@
-import type { Box } from './physics.ts';
+import type { Box } from './engine/physics.ts';
 
 // Rasterize the existing heading once per layout, at collision resolution.
 // Each run of ink becomes a rounded shelf across the depth of the pit.
