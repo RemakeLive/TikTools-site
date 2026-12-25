@@ -137,10 +137,8 @@ export class Studio {
     this.wake();
   }
 
-  private fit(slot: Slot): void {
+  private fit(slot: Slot, width = slot.canvas.clientWidth, height = slot.canvas.clientHeight): void {
     const { canvas, size } = slot;
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
     // Bound software rasterization even on a large high-DPI display.
     const limit = this.renderer.lightweight ? Math.min(1, 800 / Math.max(width, height)) : MAX_RATIO;
     const ratio = Math.min(devicePixelRatio, limit) * slot.quality;
@@ -175,7 +173,8 @@ export class Studio {
         const quality = progress === 'move' ? slot.motionQuality : 1;
         if (quality !== slot.quality) {
           slot.quality = quality;
-          this.fit(slot);
+          // The layout has not changed; measuring it here would force a reflow.
+          this.fit(slot, slot.size.width, slot.size.height);
         }
         if (progress === 'move') slot.dirty = true;
         if (slot.dirty && progress !== 'work') this.paint(slot);

@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { Body, World } from '../../landing/src/stage/physics.ts';
 import { giftShape, giftKinds } from '../../landing/src/stage/gifts.ts';
-import { random, vec } from '../../landing/src/stage/math.ts';
+import { outside, perspective, pose, product, random, transform, vec, view } from '../../landing/src/stage/math.ts';
 import { decodePack } from '../../landing/src/stage/models.ts';
 
 describe('rendering hot paths preserve baseline output', () => {
@@ -45,4 +45,37 @@ describe('rendering hot paths preserve baseline output', () => {
     const hash = createHash('sha256').update(JSON.stringify(states)).digest('hex');
     expect(hash).toBe('fb47bfb20934d284da8c7a754643b52bbf4ce297962a118b13caf9105053be2d');
   });
+});
+
+test('culling never drops a box that has a corner in view', () => {
+  const next = random(5);
+  let culled = 0;
+  for (let i = 0; i < 4000; i++) {
+    const spread = () => (next() - .5) * 600;
+    const m = product(perspective(.42, .5 + next() * 2, 20, 900), view(vec(spread(), spread(), 400), vec(spread() / 4, spread() / 4, 0)));
+    const half = next() * Math.PI;
+    const at = pose(vec(spread(), spread(), spread()), { x: 0, y: Math.sin(half), z: 0, w: Math.cos(half) }, .3 + next() * 2);
+    const min = vec(-next() * 40, -next() * 40, -next() * 40);
+    const size = vec(next() * 80, next() * 80, next() * 80);
+    if (!outside(m, at, min, size)) continue;
+    culled++;
+    for (let corner = 0; corner < 27; corner++) {
+      const p = transform(at, vec(min.x + size.x * (corner % 3) / 2, min.y + size.y * (Math.floor(corner / 3) % 3) / 2, min.z + size.z * Math.floor(corner / 9) / 2));
+      const clip = [0, 1, 2, 3].map(row => m[row]! * p.x + m[row + 4]! * p.y + m[row + 8]! * p.z + m[row + 12]!);
+      expect(clip.slice(0, 3).every(value => Math.abs(value) <= clip[3]!)).toBe(false);
+    }
+  }
+  expect(culled).toBeGreaterThan(500);
+});
+
+test('the pour recorded in slices equals the pour recorded at once', async () => {
+  const { pourCoins, recordPour } = await import('../../landing/src/stage/pour.ts');
+  const slices = recordPour();
+  let step = slices.next();
+  let count = 0;
+  while (!step.done) { count++; step = slices.next(); }
+  const whole = pourCoins();
+  expect(count).toBeGreaterThan(100);
+  expect(step.value.contacts).toEqual(whole.contacts);
+  expect(step.value.at(1.3)).toEqual(whole.at(1.3));
 });

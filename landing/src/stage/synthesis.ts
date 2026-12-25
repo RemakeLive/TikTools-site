@@ -127,6 +127,7 @@ function seamless(samples: Float32Array, rate: number): Float32Array<ArrayBuffer
 }
 
 type Random = () => number;
+const seeded = (seed: number): Random => () => (seed = seed * 16807 % 2147483647) / 2147483647;
 
 /** Two seconds of repeatable noise, shared by every surface sound. */
 function whiteNoise(audio: AudioContext, random: Random): AudioBuffer {
@@ -190,9 +191,18 @@ async function render(audio: AudioContext, effect: Effect, hiss: AudioBuffer, ra
 // Render each effect once, in a context no longer than itself. A coin burst then
 // needs only cheap buffer sources, with no synthesis on the animation path.
 export async function synthesize(audio: AudioContext): Promise<Map<Cue, AudioBuffer>> {
-  let seed = 37;
-  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const hiss = whiteNoise(audio, random);
+  const hiss = whiteNoise(audio, seeded(37));
   const cues = Object.entries(effects) as [Cue, Effect][];
-  return new Map(await Promise.all(cues.map(async ([cue, effect]) => [cue, await render(audio, effect, hiss, random)] as const)));
+  const buffers = new Map<Cue, AudioBuffer>();
+  let next = 0;
+  // Building the nodes is main-thread work. A few at a time leaves room for frames.
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    while (next < cues.length) {
+      const at = next++;
+      const [cue, effect] = cues[at]!;
+      buffers.set(cue, await render(audio, effect, hiss, seeded(at + 1)));
+      await new Promise(resolve => setTimeout(resolve));
+    }
+  }));
+  return buffers;
 }
