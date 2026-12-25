@@ -114,6 +114,8 @@ export type Cue = keyof typeof effects;
 
 const FADE = .004;
 const SEAM = .3;
+/** Milliseconds of set-up before the page gets a turn. */
+const SLICE = 24;
 
 /** The tail beyond the loop fades into its head, so the repeat has no edge. */
 function seamless(samples: Float32Array, rate: number): Float32Array<ArrayBuffer> {
@@ -193,16 +195,14 @@ async function render(audio: AudioContext, effect: Effect, hiss: AudioBuffer, ra
 export async function synthesize(audio: AudioContext): Promise<Map<Cue, AudioBuffer>> {
   const hiss = whiteNoise(audio, seeded(37));
   const cues = Object.entries(effects) as [Cue, Effect][];
-  const buffers = new Map<Cue, AudioBuffer>();
-  let next = 0;
-  // Building the nodes is main-thread work. A few at a time leaves room for frames.
-  await Promise.all(Array.from({ length: 3 }, async () => {
-    while (next < cues.length) {
-      const at = next++;
-      const [cue, effect] = cues[at]!;
-      buffers.set(cue, await render(audio, effect, hiss, seeded(at + 1)));
-      await new Promise(resolve => setTimeout(resolve));
-    }
-  }));
-  return buffers;
+  const rendering: Promise<readonly [Cue, AudioBuffer]>[] = [];
+  let pause = performance.now() + SLICE;
+  for (const [at, [cue, effect]] of cues.entries()) {
+    rendering.push(render(audio, effect, hiss, seeded(at + 1)).then(buffer => [cue, buffer] as const));
+    // Building nodes is main-thread work; the rendering itself is not.
+    if (performance.now() < pause) continue;
+    await new Promise(resolve => setTimeout(resolve));
+    pause = performance.now() + SLICE;
+  }
+  return new Map(await Promise.all(rendering));
 }

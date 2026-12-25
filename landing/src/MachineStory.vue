@@ -50,8 +50,8 @@ const status = computed(() => {
 });
 
 const idle = (run: () => void): void => {
-  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 500 });
-  else setTimeout(run, 30);
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 60 });
+  else setTimeout(run, 16);
 };
 
 let machine: Machine | undefined;
@@ -125,7 +125,7 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   toy.onSwallow = (_kind, at) => playEffect(() => sound.gulp(at));
   machine = toy;
   stage = mount(toy);
-  const prepare = (): void => { if (!signal.aborted && !toy.prepare(4)) idle(prepare); };
+  const prepare = (): void => { if (!signal.aborted && !toy.prepare(6)) idle(prepare); };
   idle(prepare);
   signal.addEventListener('abort', () => {
     machine = undefined;
