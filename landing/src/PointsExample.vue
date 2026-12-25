@@ -26,7 +26,8 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, signal, mount }) =>
   if (signal.aborted) return;
   const compact = matchMedia('(max-width: 759px)');
   stacks = new CoinStacks(packs[0]!, () => compact.matches);
-  stacks.onContacts = count => sound.effect(() => sound.coinContacts(count));
+  stacks.lead = sound.lead;
+  stacks.onContact = at => sound.effect(() => sound.coinContact(at));
   stage = mount(stacks);
   stacks.set(messages.value, rate.value);
   stage.wake();

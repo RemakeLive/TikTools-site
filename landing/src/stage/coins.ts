@@ -4,6 +4,7 @@ import { TAU, add, clamp, random, turn, vec } from './math.ts';
 import type { ModelPack } from './models.ts';
 import { dark } from './motion.ts';
 import type { Draw, Shot } from './renderer.ts';
+import type { Strike } from './sounds.ts';
 import type { Progress, Scene, Size } from './studio.ts';
 
 interface Coin {
@@ -14,7 +15,7 @@ interface Coin {
   speed: number;
   resting: boolean;
   leaving: number;
-  contacted: boolean;
+  sounded: boolean;
   audible: boolean;
   twist: number;
   x: number;
@@ -24,13 +25,16 @@ interface Coin {
 const THICKNESS = 6.38;
 const GRAVITY = 1500;
 const DROP = 175;
+const REBOUND = .24;
 const EXIT = .22;
 const FOV = .44;
 const target = vec(0, 47, 0);
 
 export class CoinStacks implements Scene {
   private coins: Coin[] = [];
-  onContacts: ((count: number) => void) | undefined;
+  /** How long before a visible contact its cue is announced. */
+  lead: () => number = () => 0;
+  onContact: ((at: Strike) => void) | undefined;
   private readonly next = random(11);
 
   constructor(private readonly pack: ModelPack, private readonly compact: () => boolean = () => false) {}
@@ -50,7 +54,7 @@ export class CoinStacks implements Scene {
         const fresh = falling.get(stack) ?? 0;
         falling.set(stack, fresh + 1);
         this.coins.push({
-          stack, level, wait: stack * .035 + fresh * .075, height: level * THICKNESS + DROP, speed: 0, resting: false, leaving: 0, contacted: false, audible,
+          stack, level, wait: stack * .035 + fresh * .075, height: level * THICKNESS + DROP, speed: 0, resting: false, leaving: 0, sounded: false, audible,
           twist: next() * TAU, x: (next() - .5) * 1.7, z: (next() - .5) * 1.7,
         });
       }
@@ -61,9 +65,19 @@ export class CoinStacks implements Scene {
 
   silence(): void { for (const coin of this.coins) coin.audible = false; }
 
+  private announce({ stack, level }: Coin, seconds: number, strength: number): void {
+    this.onContact?.({ in: seconds, strength, voice: stack + level * 2, pan: (stack % 5 - 2) * .2 });
+  }
+
+  private strike(coin: Coin, seconds: number): void {
+    if (coin.sounded) return;
+    coin.sounded = true;
+    if (coin.audible) this.announce(coin, seconds, 1);
+  }
+
   update(dt: number, calm: boolean): Progress {
     let busy = false;
-    let contacts = 0;
+    const lead = this.lead();
     for (const coin of this.coins) {
       if (coin.leaving) {
         coin.leaving += calm ? 1 : dt;
@@ -74,18 +88,21 @@ export class CoinStacks implements Scene {
         if (calm) Object.assign(coin, { height: floor, resting: true, wait: 0 });
         else if (coin.wait > 0) coin.wait -= dt;
         else {
+          const drop = Math.max(0, coin.height - floor);
+          const until = (coin.speed + Math.sqrt(coin.speed ** 2 + 2 * GRAVITY * drop)) / GRAVITY - dt;
+          if (until <= lead) this.strike(coin, Math.max(0, until));
           coin.speed -= GRAVITY * dt;
           coin.height += coin.speed * dt;
           if (coin.height > floor) continue;
-          if (!coin.contacted && coin.audible) contacts++;
-          coin.contacted = true;
+          this.strike(coin, 0);
           coin.height = floor;
-          coin.speed = coin.speed < -120 ? coin.speed * -.24 : 0;
+          coin.speed = coin.speed < -120 ? coin.speed * -REBOUND : 0;
           coin.resting = coin.speed === 0;
+          // The rebound is ballistic, so the softer second landing is known now.
+          if (coin.speed > 120 && coin.audible) this.announce(coin, 2 * coin.speed / GRAVITY, REBOUND);
         }
       }
     }
-    if (contacts) this.onContacts?.(contacts);
     this.coins = this.coins.filter(({ leaving }) => leaving < EXIT);
     return busy ? 'move' : 'rest';
   }

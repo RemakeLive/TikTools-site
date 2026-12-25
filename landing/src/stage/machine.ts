@@ -8,6 +8,7 @@ import type { ModelPack } from './models.ts';
 import { dark } from './motion.ts';
 import { pourCoins, type Pour } from './pour.ts';
 import type { Draw, Instance, Light, Picture, Shot } from './renderer.ts';
+import type { Strike } from './sounds.ts';
 import type { Progress, Scene, Size } from './studio.ts';
 
 export interface Stop { target: Vec3; reach: number; azimuth: number; elevation: number; side: 1 | -1 }
@@ -55,16 +56,29 @@ export const stops: Stop[] = [
 
 const FOV = .42;
 const DROP_FROM = 1.14;
+const TOOTH = .4;
+const TOOTH_GAP = .05;
+/** The striker needs this long to reach the bell. */
+const STRIKE_TIME = .07;
 const RING_FROM = 2.8;
 const SHOW_FROM = 3.72;
 const SHOW_UNTIL = 4.6;
 const POUR_FROM = 4.72;
 export const BENCH = stops.length - 1;
+const SEATED = BENCH - .16;
 
 type Since = number | null;
 
 const decay = (since: Since, rate: number): number => (since === null ? 0 : Math.exp(-rate * since));
 const swing = (since: Since, rate: number, speed: number): number => (since === null ? 0 : decay(since, rate) * Math.sin(since * speed));
+
+/** Where between two frames a value passes each whole number, as shares of the frame. */
+function crossings(from: number, to: number): number[] {
+  const low = Math.floor(Math.min(from, to)) + 1;
+  const high = Math.floor(Math.max(from, to));
+  const shares = Array.from({ length: Math.min(12, Math.max(0, high - low + 1)) }, (_, i) => (low + i - from) / (to - from));
+  return shares.sort((a, b) => a - b);
+}
 
 export class Machine implements Scene {
   target = -.5;
@@ -72,31 +86,34 @@ export class Machine implements Scene {
   submittedScreen: Picture | undefined;
   label: Picture | undefined;
   rest = 0;
-  onSwallow: ((kind: GiftKind) => void) | undefined;
-  onRing: (() => void) | undefined;
+  /** How long before a visible event its cue is announced. */
+  lead: () => number = () => 0;
+  onSwallow: ((kind: GiftKind, at: Strike) => void) | undefined;
+  onRing: ((at: Strike) => void) | undefined;
   onGears: (() => void) | undefined;
   onScreen: (() => void) | undefined;
   onPour: (() => void) | undefined;
-  onContacts: ((count: number) => void) | undefined;
-  onMotion: ((cue: 'tooth' | 'detent' | 'slide' | 'start' | 'stop') => void) | undefined;
+  onContact: ((at: Strike) => void) | undefined;
+  onTurn: ((speed: number) => void) | undefined;
+  onMotion: ((cue: 'tooth' | 'detent' | 'slide' | 'seat' | 'start' | 'stop', at?: Strike) => void) | undefined;
   onNight: ((night: number) => void) | undefined;
   private seen = -.5;
   private sway = { x: 0, y: 0 };
   private look = { x: 0, y: 0 };
-  private falling: { kind: GiftKind; since: number; from: Vec3; outcome: Outcome | null; submitted: boolean } | undefined;
+  private falling: { kind: GiftKind; since: number; from: Vec3; outcome: Outcome | null; submitted: boolean; heard?: boolean } | undefined;
   private readonly incoming: Array<{ kind: GiftKind; outcome: Outcome }> = [];
   private swallowed = false;
   private gulp: Since = null;
   private ring: Since = null;
+  private rung = true;
   private show: Since = null;
   private submittedVisible = false;
   private shown = 0;
   private spin = 0;
   private moving = false;
-  private lastTooth = -Infinity;
-  private clock = 0;
   private pace = 0;
   private poured = 0;
+  private heard = 0;
   private knob = 0;
   private pourUntil = 0;
   private queue: Array<{ in: number; run: (calm: boolean) => void }> = [];
@@ -118,9 +135,13 @@ export class Machine implements Scene {
     if (!this.submittedVisible) this.show = null;
     this.follow(this.seen, true);
     if (this.seen < BENCH - .5) {
-      this.poured = this.pourUntil;
+      this.poured = this.heard = this.pourUntil;
       this.shown = Number(this.show !== null);
     }
+  }
+
+  leave(): void {
+    this.onTurn?.(0);
   }
 
   jump(): void {
@@ -142,20 +163,19 @@ export class Machine implements Scene {
 
   private strike(audible = true): void {
     this.ring = 0;
-    if (audible) this.onRing?.();
+    this.rung = !audible;
   }
 
   private pourBatch(): void {
     const { batches } = this.pour;
     const next = batches.find((end) => end > this.poured + .01);
-    if (next === undefined) this.poured = 0;
+    if (next === undefined) this.poured = this.heard = 0;
     this.pourUntil = next ?? batches[0]!;
     this.onPour?.();
   }
 
-  private swallow(kind: GiftKind, outcome: Outcome | null, calm: boolean): void {
+  private swallow(outcome: Outcome | null, calm: boolean): void {
     this.gulp = 0;
-    if (!calm) this.onSwallow?.(kind);
     if (!outcome) return;
     this.pace = 15;
     if (!calm) this.onGears?.();
@@ -168,7 +188,6 @@ export class Machine implements Scene {
     const before = this.seen;
     const beforeCrank = before * TAU * .85 + this.spin;
     const beforeKnob = this.knob;
-    this.clock += dt;
     this.seen = calm ? this.target : damp(this.seen, this.target, 8, dt);
     if (Math.abs(this.seen - this.target) < 5e-4) this.seen = this.target;
     this.sway.x = calm ? this.look.x : damp(this.sway.x, this.look.x, 5, dt);
@@ -177,6 +196,7 @@ export class Machine implements Scene {
     this.follow(this.seen, calm);
 
     const step = calm ? 10 : dt;
+    const lead = this.lead();
     for (const wait of this.queue) wait.in -= step;
     const due = this.queue.filter((wait) => wait.in <= 0);
     this.queue = this.queue.filter((wait) => wait.in > 0);
@@ -188,13 +208,23 @@ export class Machine implements Scene {
     if (this.falling) {
       this.falling.since += step;
       const { since, kind, outcome } = this.falling;
+      if (!this.falling.heard && since + lead > FALL_TIME) {
+        this.falling.heard = true;
+        if (!calm) this.onSwallow?.(kind, { in: Math.max(0, FALL_TIME - since) });
+      }
       if (since > FALL_TIME) {
         this.falling = undefined;
-        this.swallow(kind, outcome, calm);
+        this.swallow(outcome, calm);
       }
     }
     if (this.gulp !== null) this.gulp += step;
-    if (this.ring !== null) this.ring += step;
+    if (this.ring !== null) {
+      this.ring += step;
+      if (!this.rung && this.ring + lead >= STRIKE_TIME) {
+        this.rung = true;
+        if (!calm) this.onRing?.({ in: Math.max(0, STRIKE_TIME - this.ring) });
+      }
+    }
     if (this.show !== null) this.show += dt;
     const lit = this.show !== null && (this.seen < BENCH - .5 || this.show < 5);
     if (!lit) { this.show = null; this.submittedVisible = false; }
@@ -202,33 +232,42 @@ export class Machine implements Scene {
     const oldPace = this.pace;
     this.pace = calm ? 0 : oldPace * Math.exp(-1.7 * dt);
     if (!calm) this.spin += (oldPace - this.pace) / 1.7;
-    const beforePour = this.poured;
     this.poured = Math.min(this.pourUntil, this.poured + step);
-    if (!calm && this.poured > beforePour) {
-      // This is the same simulation clock used by the visible coin tracks.
-      let contacts = 0;
-      for (const time of this.pour.contacts) if (time > beforePour && time <= this.poured) contacts++;
-      if (contacts) this.onContacts?.(contacts);
+    // The pour is recorded, so its contacts are known before they are drawn.
+    const audible = calm ? this.poured : Math.min(this.pourUntil, this.poured + lead);
+    if (!calm) {
+      this.pour.contacts.forEach((time, voice) => {
+        if (time > this.heard && time <= audible) this.onContact?.({ in: Math.max(0, time - this.poured), voice, pan: (voice % 4 - 1.5) * .12 });
+      });
     }
+    this.heard = Math.max(this.heard, audible);
     this.knob = calm ? this.rest : damp(this.knob, this.rest, 16, dt);
     this.onNight?.(this.night);
 
     // Drive the Foley from actual rendered gear rotation, not scroll events.
-    // Skip historical crossings if a frame stalls; cue at most once per frame.
     if (!calm && dt > 0) {
       const crank = this.seen * TAU * .85 + this.spin;
       const speed = Math.abs(crank - beforeCrank) / dt;
       const moving = speed > (this.moving ? .12 : .3);
       if (moving && !this.moving && this.pace < .1) this.onMotion?.('start');
       if (!moving && this.moving) this.onMotion?.('stop');
-      if (moving && Math.floor(crank / .4) !== Math.floor(beforeCrank / .4) && this.clock - this.lastTooth >= .065) {
-        this.lastTooth = this.clock;
-        this.onMotion?.('tooth');
+      if (moving) {
+        // Fast gears sound every second or fourth tooth: an even rhythm, not a random one.
+        const pitch = TOOTH * 2 ** Math.max(0, Math.ceil(Math.log2(TOOTH_GAP * speed / TOOTH)));
+        const strength = clamp(.3 + speed / 24, .3, .8);
+        for (const share of crossings(beforeCrank / pitch, crank / pitch)) this.onMotion?.('tooth', { in: share * dt, strength });
       }
-      if (this.seen > BENCH - .6 && Math.round(beforeKnob) !== Math.round(this.knob)) this.onMotion?.('detent');
+      this.onTurn?.(moving ? speed : 0);
+      if (this.seen > BENCH - .6) {
+        for (const share of crossings(beforeKnob + .5, this.knob + .5)) this.onMotion?.('detent', { in: share * dt });
+      }
       if (before < BENCH - .6 && this.seen >= BENCH - .6) this.onMotion?.('slide');
+      if (before < SEATED && this.seen >= SEATED) this.onMotion?.('seat');
       this.moving = moving;
-    } else if (calm) this.moving = false;
+    } else if (calm) {
+      this.moving = false;
+      this.onTurn?.(0);
+    }
 
     busy ||= Math.abs(this.knob - this.rest) > .01 || this.queue.length > 0 || this.incoming.length > 0 || this.falling !== undefined || this.pace > .04 || this.poured < this.pourUntil
       || (this.gulp !== null && this.gulp < 1.4) || (this.ring !== null && this.ring < 2.4)
@@ -255,7 +294,7 @@ export class Machine implements Scene {
     if (lit) {
       if (this.show === null) { this.show = 0; if (!calm) this.onScreen?.(); }
     } else if (at < SHOW_FROM - margin || at > SHOW_UNTIL + margin) this.show = null;
-    if (at < POUR_FROM - .3) this.poured = this.pourUntil = 0;
+    if (at < POUR_FROM - .3) this.poured = this.pourUntil = this.heard = 0;
     else if (at > POUR_FROM && this.pourUntil === 0) {
       this.pourUntil = this.pour.batches[1]!;
     }
