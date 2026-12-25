@@ -1,5 +1,6 @@
 import { docLocales as locales, documentLocale } from '../docs/locales.ts';
 import { landingContent } from './src/content.ts';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import vize from '@vizejs/vite-plugin';
@@ -7,11 +8,28 @@ import { siteConfig } from '../scripts/lib/site-config.ts';
 
 const root = resolve(import.meta.dirname);
 
+/** The landing reads the demo contract, not the translations and references that the docs render. */
+function demoContractOnly(file: string): string {
+  const { demo, tours, showcaseSteps, version } = JSON.parse(readFileSync(file, 'utf8'));
+  return JSON.stringify({
+    version, demo, showcaseSteps,
+    tours: { scenarios: tours.scenarios, routes: tours.routes, tutorialIds: tours.tutorialIds, modules: [], registry: {}, catalogs: {} },
+    messages: { catalogs: {}, host: {} },
+  });
+}
+
 /** Landing-only build published under /landing/ of the same domain; docs stay in ../docs. */
 export default defineConfig({
   root,
   base: `${siteConfig().base}landing/`,
   plugins: [vize(), {
+    name: 'landing-demo-contract',
+    enforce: 'pre',
+    load(id) {
+      const file = id.split('?')[0]!;
+      return file.endsWith('/docs/contracts/site-api.json') ? demoContractOnly(file) : null;
+    },
+  }, {
     name: 'landing-meta',
     transformIndexHtml(html) {
       const locale = documentLocale(html.match(/<html lang="([^"]+)"/)?.[1] ?? 'en');

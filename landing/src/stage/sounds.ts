@@ -160,7 +160,8 @@ export const seat = () => play('seat');
 export const mechanismStart = () => play('start', { strength: .7 });
 export const mechanismStop = () => play('stop');
 
-let whir: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
+const WHIR_EVERY = .05;
+let whir: { source: AudioBufferSourceNode; gain: GainNode; set: number } | undefined;
 /** Keep the machinery running at the speed of the visible gears, in radians per second. */
 export function machinery(speed: number): void {
   if (whir && !active.has(whir.source)) whir = undefined;
@@ -175,13 +176,17 @@ export function machinery(speed: number): void {
     return;
   }
   if (!whir) {
-    whir = open('whir', 'landing', 0);
-    if (!whir) return;
+    const voice = open('whir', 'landing', 0);
+    if (!voice) return;
+    whir = { ...voice, set: -Infinity };
     whir.source.loop = true;
     whir.source.start();
   }
   const { source, gain } = whir;
   const now = gain.context.currentTime;
+  // The parameters glide, so a few updates per second are enough.
+  if (now - whir.set < WHIR_EVERY) return;
+  whir.set = now;
   const drive = Math.min(1, speed / 15);
   source.playbackRate.setTargetAtTime(.65 + drive * .85, now, .05);
   gain.gain.cancelScheduledValues(now);

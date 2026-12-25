@@ -23,6 +23,15 @@ const down = vec(0, -Math.sin(slope), Math.cos(slope));
 const up = vec(0, Math.cos(slope), Math.sin(slope));
 
 export function pourCoins(): Pour {
+  const recording = recordPour();
+  for (;;) {
+    const { done, value } = recording.next();
+    if (done) return value;
+  }
+}
+
+/** Yields after each simulated step, so a page can record the pour between frames. */
+export function* recordPour(): Generator<undefined, Pour> {
   const next = random(23);
   const world = new World();
   world.gravity = 900;
@@ -72,6 +81,7 @@ export function pourCoins(): Pour {
       world.step(STEP);
       world.bodies.forEach(({ position, rotation }, i) => tracks[i]!.frames.push({ position: { ...position }, rotation }));
       step++;
+      yield;
     }
     batches.push(step * STEP);
   }

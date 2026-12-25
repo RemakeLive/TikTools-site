@@ -49,6 +49,11 @@ const status = computed(() => {
   return props.content.bench.report.replace(/\{arrived\}|\{results\}/g, (token) => token === '{arrived}' ? arrived : list);
 });
 
+const idle = (run: () => void): void => {
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 60 });
+  else setTimeout(run, 16);
+};
+
 let machine: Machine | undefined;
 let stage: Stage | undefined;
 let countdown: ReturnType<typeof setInterval> | undefined;
@@ -120,6 +125,8 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   toy.onSwallow = (_kind, at) => playEffect(() => sound.gulp(at));
   machine = toy;
   stage = mount(toy);
+  const prepare = (): void => { if (!signal.aborted && !toy.prepare(6)) idle(prepare); };
+  idle(prepare);
   signal.addEventListener('abort', () => {
     machine = undefined;
     stage = undefined;
