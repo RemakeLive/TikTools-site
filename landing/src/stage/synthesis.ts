@@ -115,7 +115,7 @@ export type Cue = keyof typeof effects;
 const FADE = .004;
 const SEAM = .3;
 /** Milliseconds of set-up before the page gets a turn. */
-const SLICE = 24;
+const SLICE = 48;
 
 /** The tail beyond the loop fades into its head, so the repeat has no edge. */
 function seamless(samples: Float32Array, rate: number): Float32Array<ArrayBuffer> {
