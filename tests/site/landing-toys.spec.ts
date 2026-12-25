@@ -85,6 +85,29 @@ test('with a graphics card the gifts, coins and cartridges are drawn in 3D', asy
   expect(errors).toEqual([]);
 });
 
+test('a mounted playful pit cleans up without errors when WebGL is lost', async ({ page }) => {
+  const errors = trackPageErrors(page);
+  await pretendGraphicsCard(page);
+  await page.addInitScript(() => {
+    const { getParameter } = WebGL2RenderingContext.prototype;
+    const renderers = new Set<EventTarget>();
+    WebGL2RenderingContext.prototype.getParameter = function (name) {
+      renderers.add(this.canvas);
+      return getParameter.call(this, name);
+    };
+    window.addEventListener('lose-renderers', () => {
+      for (const canvas of renderers) canvas.dispatchEvent(new Event('webglcontextlost'));
+    }, { once: true });
+  });
+  await page.setViewportSize({ width: 760, height: 600 });
+  await page.goto('landing/es/');
+  await expect.poll(() => paintedShare(page, '.landing-hero > .gift-pit'), { timeout: SOFTWARE_RENDER_TIMEOUT })
+    .toBeGreaterThan(MIN_PAINTED_SHARE);
+  await page.evaluate(() => window.dispatchEvent(new Event('lose-renderers')));
+  await expect(page.locator('.landing-hero > .heap')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('a rule built on the bench runs its actions and then rests', async ({ page }) => {
   await page.goto('landing/es/');
   const bench = page.locator('.bench');

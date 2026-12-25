@@ -96,7 +96,7 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, canvas: frame, sign
     pit = undefined;
     stage = undefined;
   }, { once: true });
-  const wake = (): void => stage!.wake();
+  const wake = (): void => stage?.wake();
   const shelves = host.querySelectorAll<HTMLElement>('[data-shelf]');
   const measure = (): void => {
     const area = frame.getBoundingClientRect();
