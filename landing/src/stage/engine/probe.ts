@@ -4,7 +4,7 @@
  * framebuffer. A transparent row is inconclusive, especially on off-centre
  * scenes. Studio then uses the full existing check on the next valid frame.
  */
-export async function visibleRow(canvas: HTMLCanvasElement): Promise<boolean> {
+export async function visibleRow(canvas: HTMLCanvasElement, end: number, mounted: () => boolean): Promise<boolean> {
   const gl = canvas.getContext('webgl2');
   if (!gl || gl.isContextLost()) return false;
   const { width, height } = canvas;
@@ -20,10 +20,9 @@ export async function visibleRow(canvas: HTMLCanvasElement): Promise<boolean> {
     fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     if (!fence) return false;
     gl.flush();
-    const end = performance.now() + 3000;
     while (performance.now() < end) {
       await new Promise(resolve => setTimeout(resolve, 16));
-      if (gl.isContextLost()) return false;
+      if (performance.now() >= end || !mounted() || gl.isContextLost()) return false;
       const state = gl.clientWaitSync(fence, 0, 0);
       if (state === gl.TIMEOUT_EXPIRED) continue;
       if (state !== gl.CONDITION_SATISFIED && state !== gl.ALREADY_SIGNALED) return false;

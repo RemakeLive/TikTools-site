@@ -1,7 +1,7 @@
-import { expect, test } from 'bun:test';
+import { expect, spyOn, test } from 'bun:test';
 import { visibleRow } from '../../landing/src/stage/engine/probe.ts';
 
-function probe(alpha: number, mode: 'ready' | 'failure' | 'lost' | 'unsupported' = 'ready') {
+function probe(alpha: number, mode: 'ready' | 'failure' | 'lost' | 'unsupported' = 'ready', mounted?: () => boolean) {
   const events: unknown[] = [];
   const target = 7;
   let waiting = true;
@@ -29,7 +29,7 @@ function probe(alpha: number, mode: 'ready' | 'failure' | 'lost' | 'unsupported'
     deleteSync: (resource: string) => events.push(['delete', resource]),
   };
   const canvas = { width: 17, height: 29, getContext: () => gl } as unknown as HTMLCanvasElement;
-  return { events, task: visibleRow(canvas) };
+  return { events, task: visibleRow(canvas, performance.now() + 3000, mounted ?? (() => true)) };
 }
 test('first-image check leaves the pack buffer unbound while a single scanline is in flight', async () => {
   const { events, task } = probe(9);
@@ -45,4 +45,18 @@ test('an inconclusive row always falls back and releases resources', async () =>
     if (mode !== 'unsupported') expect(events.at(-2)).toEqual(['delete', 'fence']);
     if (mode !== 'ready') expect(events).not.toContainEqual(['read', 7, 0, 68]);
   }
+});
+test('teardown or an expired deadline while yielding releases both resources without polling again', async () => {
+  const clock = spyOn(performance, 'now').mockReturnValue(0);
+  try {
+    for (const mode of ['unmount', 'deadline']) {
+      let mounted = true;
+      const { task, events } = probe(255, 'ready', () => mounted);
+      expect(events.at(-1)).toBe('flush');
+      if (mode === 'unmount') mounted = false;
+      else clock.mockReturnValue(3000);
+      expect(await task).toBe(false);
+      expect(events.slice(5)).toEqual([[7, null], ['delete', 'fence'], ['delete', 'buffer']]);
+    }
+  } finally { clock.mockRestore(); }
 });

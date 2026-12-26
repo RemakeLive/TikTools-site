@@ -12,6 +12,7 @@ import shelfUrl from './models/shelf.bin?url';
 
 const packUrls = { gifts: giftsUrl, machine: machineUrl, shelf: shelfUrl };
 export type PackName = keyof typeof packUrls;
+type ProbeFallback = 'inconclusive' | 'rejected' | 'deadline' | 'staleLimit';
 
 interface Slot {
   canvas: HTMLCanvasElement;
@@ -34,7 +35,8 @@ interface Slot {
   dirty: boolean;
   /** Painted frames that came out empty; undefined once one shows something. */
   blank: number | undefined;
-  checking?: 'pending' | 'fallback';
+  checking?: 'pending' | ProbeFallback;
+  rowDeadline?: number;
   onFailure: () => void;
 }
 
@@ -46,6 +48,7 @@ export interface Stage {
 }
 
 const BLANK_FRAMES = 6;
+const ROW_TIMEOUT_MS = 3000;
 const MAX_STEP = .05;
 
 type Packs = Map<PackName, Promise<ModelPack>>;
@@ -71,6 +74,8 @@ export function prefetchStory(names: PackName[]): boolean {
 }
 
 export class Studio {
+  /** First synchronous checks after an async probe, counted once per slot. */
+  readonly probeFallbacks: Record<ProbeFallback, number> = { inconclusive: 0, rejected: 0, deadline: 0, staleLimit: 0 };
   private readonly slots = new Map<Element, Slot>();
   private frame = 0;
   private readonly views = new IntersectionObserver((entries) => {
@@ -305,26 +310,35 @@ export class Studio {
   }
 
   private checkFrame(slot: Slot): void {
-    if (slot.blank === undefined) return;
+    if (slot.blank === undefined || slot.checking === 'pending') return;
     const { canvas, generation } = slot;
+    // A rearmed slot may have stayed hidden past the original deadline.
+    if (!slot.checking && slot.rowDeadline !== undefined && performance.now() >= slot.rowDeadline) slot.checking = 'deadline';
     if (!slot.checking && 'checkRow' in this.renderer && this.renderer.checkRow) {
+      const retry = slot.rowDeadline !== undefined;
+      const end = slot.rowDeadline ??= performance.now() + ROW_TIMEOUT_MS;
+      const mounted = () => this.slots.get(canvas) === slot;
       slot.checking = 'pending';
-      const checked = (valid: boolean) => {
-        if (this.slots.get(canvas) !== slot) return;
+      const checked = (valid: boolean, failure: ProbeFallback = 'inconclusive') => {
+        if (!mounted()) return;
         if (valid && slot.generation === generation) {
           slot.blank = undefined;
           slot.checking = undefined;
           return;
         }
-        // The default framebuffer may already have been cleared. Validate a
-        // fresh submission synchronously before ever declaring a blank scene.
-        slot.checking = 'fallback';
+        // A positive from an older size or visibility generation proves
+        // nothing about the new image. Sample one fresh paint before falling
+        // back. Neither attempt may read a cleared default framebuffer.
+        if (performance.now() >= end) slot.checking = 'deadline';
+        else if (!valid) slot.checking = failure;
+        else slot.checking = retry ? 'staleLimit' : undefined;
         slot.dirty = true;
         if (slot.visible) this.wake();
       };
-      void this.renderer.checkRow(canvas).then(checked, () => checked(false));
+      void this.renderer.checkRow(canvas, end, mounted).then(checked, () => checked(false, 'rejected'));
       return;
     }
+    if (slot.checking && slot.blank === 0) this.probeFallbacks[slot.checking]++;
     if (this.painted(canvas)) slot.blank = undefined;
     else if (++slot.blank >= BLANK_FRAMES) throw new Error('The browser draws an empty scene');
     else slot.dirty = true;
