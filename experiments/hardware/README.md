@@ -12,7 +12,18 @@ bun experiments/hardware/build.mjs /tmp/tiktools-stage
 python3 /tmp/tiktools-stage/prueba.py
 ```
 
-Open the printed loopback URL in the target browser. A complete run works offline. The Python server serves only the bundled laboratory, models and standalone [ES module](LIBRARY.md). The page never posts the results. Check the actual adapter, sample count, backing dimensions and warnings in the JSON before comparing runs. Use **Detectar GPU**. For a hardware run, select **Exigir GPU identificada**. If WebGPU is absent, clear **Incluir WebGPU** before starting. The browser never changes system graphics preferences. Use 112 samples on **Recorrido**, first 544×306 and then 298×323. Download the JSON with **Guardar JSON** after each run. Run 14 resting views separately, then try 1,000 instances. The 100,000 setting can overload a browser process on a software adapter.
+Open the printed loopback URL in the target browser. The package works offline. The Python server serves only the lab, models and [standalone module](LIBRARY.md). The page stores results locally. Use **Detectar GPU** and start with **Recorrido**. Select **Evaluar 60 Hz en hardware** for the WebGL 2 acceptance run. Save each JSON with **Guardar JSON**. Use the actual phone for phone hardware claims. A narrow window or an emulated viewport on a PC runs on the PC.
+
+## WebGL 2 acceptance run
+
+```sh
+node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/story-60 --gate --trajectory
+node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/pieces-60 --gate --count 1000
+```
+
+Repeat with 5,000 and 10,000 after measuring the smaller workload. The CLI fails closed if hardware cannot be identified. The runner never supplies GPU driver flags to the system trial. It checks the active contexts against the adapter probe and requires a clean revision, matched native-sized backing, MSAA, full shadow dimensions, complete per-pass timer totals, 112 or more serialized samples, and visual parity. In a separate pass it checks at least 672 consecutive commands over at least ten seconds. At 60 Hz the CPU and GPU p95 budgets are 16.67 ms. Read the exact cadence, fence-age and image tolerances in [gate.mjs](gate.mjs). The gate characterizes the rendering pipeline. It cannot confirm display scanout. The separate `--markers` run needs Python Pillow and samples actual compositor images with an intrusive tag. Omit `--gate` for that run.
+
+`--audit` replays opaque camera geometry into an ID target in a separate pass. The depth test uses one pixel-center sample, excluding glass, floor, antialiasing and subpixel edges. Compare submitted counts with `images[].visibility.covered`. The gate requires all grid IDs in each of eight captures distributed across the continuous trajectory. Scene counts are mesh instances. Several can be part of one object. GPU times sum valid scoped queries for compute, shadow, color and resolve as applicable. They exclude the canvas copy and compositor. `present` measures the CPU wall time inside the copy call. `bufferBytes` counts post-instrumentation WebGL buffer allocations and `streamBytes` is CPU staging capacity. Neither measures driver residency. Camera CSS describes shot framing. The laboratory scales the displayed canvas to fit its panel.
 
 The automated route uses the same bundle and a Python 3 server. Node and Playwright write the raw captures, per-frame JSON, camera fixtures and screenshot to fresh directories. Leave both software flags unset on standard devices.
 
@@ -30,6 +41,9 @@ Repeat with 5000 and 10000. Add `--mixed` to translate three quarters of the ins
 | Variant | Submission | Geometry |
 | --- | --- | --- |
 | published | The pinned renderer copies from a shared GL canvas to 2D | Original |
+| swift | Direct WebGL 2 with constant-index PCF and bounded software sample tests | Original meshes, no grid LOD |
+| stream | GPU transform feedback over eight-float seeds, shared across both projections | All 120 triangles per piece per pass |
+| packet | WebGL 2 comparison with lightweight repeated-mesh sample culling | Original triangles tested in order |
 | round2 | Pinned second-round visible WebGL 2 with projected lighting and software face rejection | Original |
 | lean | Visible WebGL 2 using the same `leanOptions` as the page and library | Original meshes, software-only conservative pixel coverage and selective depth draws |
 | copy | Current baseline shader and instance loop, then a 2D copy | Original |

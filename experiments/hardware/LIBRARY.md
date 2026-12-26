@@ -6,36 +6,47 @@ El archivo `stage.mjs` es un módulo ES independiente de Vue. Para reutilizarlo,
 
 ## Repetir el recorrido
 
-Pulsa **Detectar GPU**. Si aparece SwiftShader o llvmpipe, la prueba usa la CPU. Marca **Exigir GPU identificada** para excluir los adaptadores de software o desconocidos. Si falta WebGPU, desmarca **Incluir WebGPU**. Deja la pestaña visible. Selecciona **Recorrido**, 112 muestras y 544 × 306. Repite a 298 × 323 y guarda cada JSON. El segundo perfil cambia el encuadre y la resolución. Para medir un móvil físico hay que ejecutar la prueba en ese teléfono. Cada fila compara las mismas 56 poses dos veces. El tiempo p95 incluye la espera de la GPU. El intervalo p95 se toma durante un recorrido separado con una sola espera final.
+Pulsa **Detectar GPU**. Elige **Recorrido**, 112 muestras y **Evaluar 60 Hz en hardware**. Usa 1366 × 768 en escritorio o 780 × 844 para el encuadre móvil. La casilla configura una comparación WebGL 2 completa contra la versión publicada. Guarda cada JSON. Repite con las piezas en orden creciente, empezando por 1.000. Las gráficas integradas y los teléfonos pueden alcanzar límites distintos. Una ventana estrecha en un PC sigue midiendo ese PC.
 
-Después prueba **14 vistas** con calidad en reposo y la cuadrícula de 1.000 piezas. En la cuadrícula, compara `lean` con `gpuFull` para usar todas las caras del modelo y `filtered` con `gpu` para medir la variante simplificada. La cuadrícula tiene una carga distinta de la máquina interactiva.
+El botón de evaluación exige un adaptador identificado y descarta SwiftShader, llvmpipe, adaptadores enmascarados y perfiles reducidos. También exige temporizadores de GPU válidos, MSAA, las sombras originales, muestras de imagen, cobertura opaca y una pasada continua de al menos diez segundos. El informe distingue entre una prueba superada, un incumplimiento y pruebas insuficientes. El navegador puede agrupar o descartar fotogramas antes de mostrarlos. Un resultado favorable solo describe el trabajo medido dentro del navegador.
 
-## Dibujar un fotograma con WebGL 2
+Para repetir el control en software, desactiva las dos exigencias de hardware y usa 544 × 306 o 298 × 323. **Incluir variantes anteriores** añade `lean` y la comparación sin pase previo de profundidad `shaded`. En la cuadrícula también se puede comparar `packet`, que descarta triángulos sin cobertura en el perfil ligero. El resultado `stream` usa todas las caras originales y comprueba las instancias visibles en una pasada separada a un punto por píxel.
 
-El siguiente ejemplo usa las luces, los materiales y las sombras del sitio. El lienzo debe tener dimensiones CSS. Mantén estos objetos entre fotogramas.
+## Dibujar con WebGL 2
+
+El ejemplo usa el modelo original de 120 triángulos por pieza. Mantén los objetos entre fotogramas. Sustituye el lienzo y vuelve a crear los recursos si se pierde el contexto.
 
 ```js
-import { Renderer, leanOptions, decodePack, grid, gridPack, gridShot } from './stage.mjs';
+import { Renderer, decodePack, orbitGrid, grid, projectedFragment } from './stage.mjs';
 
 const canvas = document.querySelector('canvas');
-const config = { width: 544, height: 306, count: 1000, packed: true };
+const config = { width: 1366, height: 768, count: 1000, packed: true };
 canvas.width = config.width;
 canvas.height = config.height;
 const renderer = new Renderer({
-  ...leanOptions, canvas, detailed: false, onLost: () => console.warn('Contexto perdido'),
+  fragment: projectedFragment, canvas, detailed: true, onLost: () => console.warn('Contexto perdido'),
 });
 await renderer.compile();
-const pack = decodePack(await (await fetch('./machine.raw')).arrayBuffer());
-const camera = gridShot(config.width / config.height);
-const machine = gridPack(pack, camera, config, { shadowSize: renderer.lightweight ? 512 : 1024 });
-const scene = grid({ machine }, config);
+const machine = decodePack(await (await fetch('./machine.raw')).arrayBuffer());
+let scene = orbitGrid({ machine }, config);
+try {
+  scene.motion.compile(renderer.gl);
+} catch {
+  scene.motion.dispose();
+  scene = grid({ machine }, config);
+}
 function draw(frame) {
   const { shot, draws } = scene.frame(frame);
   renderer.render(shot, draws, config.width, config.height);
 }
 draw(0);
-// Al desmontar el lienzo, llama a renderer.dispose().
+function close() {
+  scene.motion?.dispose();
+  renderer.dispose();
+}
 ```
+
+`OrbitMotion` mantiene ocho números de 32 bits por pieza. WebGL 2 calcula las filas de transformación una vez por fase y las usa para sombras y color. El encuadre de `orbitGrid` es fijo. Crea otra cuadrícula si cambian las dimensiones o la cantidad. El descarte previo solo elimina trayectorias completamente externas tanto a la luz como a la cámara. El búfer pertenece a un único contexto y no cruza al hilo de trabajo. Para la escena de la página se pueden importar las opciones `swiftOptions`. El motor nunca inicia el sonido ni controla la simulación por su cuenta.
 
 ## Calcular la animación en WebGPU
 
@@ -74,6 +85,6 @@ La prueba de la página utiliza `requestAnimationFrame`, controles de sonido y m
 
 ## Comparar el pase de profundidad
 
-En el recorrido, activa **Comparar sin pase previo de profundidad**. La fila `shaded` conserva el material y las sombras de `lean`, pero evita el dibujo adicional de profundidad. La diferencia solo se aplica al perfil ligero durante el movimiento. Este perfil se usa en software y cuando el navegador rechaza el contexto preferido. El perfil completo omite este pase. La prueba no cambia la configuración del sitio.
+En el recorrido, activa **Incluir variantes anteriores**. La fila `shaded` conserva el material y las sombras de `lean`, pero evita el dibujo adicional de profundidad. La diferencia solo se aplica al perfil ligero durante el movimiento. Este perfil se usa en software y cuando el navegador rechaza el contexto preferido. El perfil completo omite este pase. La prueba no cambia la configuración del sitio.
 
 En el módulo, usa `shadedOptions` en lugar de `leanOptions` para medir ese mismo perfil. En la página de prueba, compara `?engine=lean&prepass=off` con `?engine=lean`.
