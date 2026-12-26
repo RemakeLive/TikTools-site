@@ -93,9 +93,30 @@ interface BoxProjection {
   directSurface: string;
 }
 
-// Enamel, metal and rubber have no transmission, decal or glass terms.
-// When the lantern is dark all omitted contributions are exactly zero.
-export const solidFragment = (taps: number, plain = false, seed = false, boxes?: BoxProjection): string => /* glsl */`#version 300 es
+// Use exactly the same received light and specular lobe for every material.
+// The optional plain program needs these terms while the TV is lit, but no
+// texture, scanline, transmission or glass code.
+const lanternLighting = /* glsl */`
+    vec3 toLantern = (u_lantern - v_world) / u_lanternReach;
+    float near = 1. / (1. + 3. * dot(toLantern, toLantern));
+    vec3 lantern = u_lanternColor * near * near * v_open;
+    received += lantern * clamp(dot(normal, normalize(toLantern)) * .7 + .3, 0., 1.);
+    vec3 color = base * (1. - surface.y) * received;
+    color += lantern * (surface.y * base + .05) * pow(max(dot(mirrored, normalize(toLantern)), 0.), 24.) * 3.;`;
+
+export interface FragmentOptions {
+  lantern?: boolean;
+  boxes?: BoxProjection;
+}
+
+const plainLantern = /* glsl */`
+  uniform bool u_lanternOn;
+  vec3 withLantern(vec3 normal, vec3 mirrored, vec4 surface, vec3 base, vec3 received) {${lanternLighting}
+    return color;
+  }
+`;
+
+export const solidFragment = (taps: number, plain = false, seed = false, { boxes, lantern }: FragmentOptions = {}): string => /* glsl */`#version 300 es
   ${plain ? '#define PLAIN' : ''}
   precision highp float;
   precision highp int;
@@ -154,7 +175,7 @@ ${boxes?.studio ?? originalStudio}  vec3 bounce(float open, vec3 albedo) {
     return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(.0031308, c));
   }
 
-  void main() {${seed ? '\n    if (u_depthOnly) { o_color = vec4(0.); return; }' : ''}
+${plain && lantern ? plainLantern : ''}  void main() {${seed ? '\n    if (u_depthOnly) { o_color = vec4(0.); return; }' : ''}
     ${boxes && plain ? boxes.directSurface : 'vec4 surface = SURFACES[v_material];'}
     below = mix(u_floor, vec3(dot(u_floor, vec3(.34, .46, .2))), surface.y * .75);
     vec3 normal = normalize(v_normal);
@@ -202,14 +223,8 @@ ${boxes?.studio ?? originalStudio}  vec3 bounce(float open, vec3 albedo) {
     vec3 received = around * bounce(v_open, base)
       + u_keyColor * max((toKey + wrap) / (1. + wrap), 0.) * mix(key, 1., wrap * .35) * mix(1., v_open, .35);
 #ifdef PLAIN
-    vec3 color = base * (1. - surface.y) * received;
-#else
-    vec3 toLantern = (u_lantern - v_world) / u_lanternReach;
-    float near = 1. / (1. + 3. * dot(toLantern, toLantern));
-    vec3 lantern = u_lanternColor * near * near * v_open;
-    received += lantern * clamp(dot(normal, normalize(toLantern)) * .7 + .3, 0., 1.);
-    vec3 color = base * (1. - surface.y) * received;
-    color += lantern * (surface.y * base + .05) * pow(max(dot(mirrored, normalize(toLantern)), 0.), 24.) * 3.;
+    vec3 color = ${plain && lantern ? 'u_lanternOn ? withLantern(normal, mirrored, surface, base, received) : ' : ''}base * (1. - surface.y) * received;
+#else${lanternLighting}
     color += base * sqrt(base) * u_keyColor * max(-toKey, 0.) * surface.w * v_open;
     color += (base * .5 + .08) * surface.w * pow(1. - facing, 3.) * around * v_open;
 #endif

@@ -219,6 +219,7 @@ export class Renderer {
   private readonly faces?: FaceFilter;
   private resident?: ResidentRange;
   private readonly colorWork: boolean;
+  private readonly lanternWork: boolean;
   private capacity = 0;
   private readonly multisampled: boolean;
   private readonly resolve?: Program;
@@ -237,6 +238,7 @@ export class Renderer {
     filter?: (gl: WebGL2RenderingContext) => FaceFilter;
     fragment?: typeof solidFragment;
     colorWork?: boolean;
+    lanternWork?: boolean;
     shadowSize?: 512 | 1024 | 2048;
     retain?: boolean;
     /** Reuse this renderer’s full depth map while its caster inputs are unchanged. */
@@ -254,7 +256,8 @@ export class Renderer {
     const taps = this.lightweight ? 4 : options.detailed ? 14 : 8;
     const fragment = options.fragment ?? solidFragment;
     this.solid = new Program(gl, solidVertex, fragment(taps, false, this.colorWork));
-    this.plain = new Program(gl, solidVertex, fragment(taps, true, this.colorWork));
+    this.lanternWork = !!options.lanternWork;
+    this.plain = new Program(gl, solidVertex, fragment(taps, true, this.colorWork, { lantern: this.lanternWork }));
     this.depth = new Program(gl, depthVertex, depthFragment);
     this.ground = new Program(gl, groundVertex, groundFragment(taps));
     // A software adapter can accept the high-performance context, including
@@ -500,12 +503,24 @@ export class Renderer {
     };
     configure(solid);
     gl.uniform1i(solid.at('u_picture'), 1);
-    solid.vector('u_lantern', light.lantern?.at ?? NOWHERE);
-    solid.vector('u_lanternColor', light.lantern?.color ?? NOWHERE);
-    gl.uniform1f(solid.at('u_lanternReach'), light.lantern?.reach ?? 1);
+    const configureLantern = (program: Program) => {
+      program.vector('u_lantern', light.lantern?.at ?? NOWHERE);
+      program.vector('u_lanternColor', light.lantern?.color ?? NOWHERE);
+      gl.uniform1f(program.at('u_lanternReach'), light.lantern?.reach ?? 1);
+    };
+    configureLantern(solid);
     const lamp = light.lantern?.color;
-    const direct = !lamp || (lamp.x === 0 && lamp.y === 0 && lamp.z === 0);
-    if (direct) configure(plain);
+    const dark = !lamp || (lamp.x === 0 && lamp.y === 0 && lamp.z === 0);
+    // A custom fragment factory may not implement the optional mode.
+    const toggle = this.lanternWork && plain.at('u_lanternOn');
+    const direct = dark || !!toggle;
+    if (direct) {
+      configure(plain);
+      if (toggle) {
+        gl.uniform1i(toggle, dark ? 0 : 1);
+        if (!dark) configureLantern(plain);
+      }
+    }
     let active = direct ? plain : solid;
     draws.forEach((draw, i) => {
       const { first, count } = stream.batches[i]!;

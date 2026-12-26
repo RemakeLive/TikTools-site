@@ -1,4 +1,4 @@
-import { solidFragment } from './shaders.ts';
+import { solidFragment, type FragmentOptions } from './shaders.ts';
 
 // A reflection direction is shared by the clear coat and the rough material.
 // Project it into all three softboxes once. Each lane is one of key, left and
@@ -52,6 +52,6 @@ const directSurface = /* glsl */`
 `;
 
 // Keep the same material table, PCF disk, TV, glass, lantern and tone curve.
-export function projectedFragment(taps: number, plain = false, seed = false): string {
-  return solidFragment(taps, plain, seed, { studio: projectedStudio, directSurface });
+export function projectedFragment(taps: number, plain = false, seed = false, { lantern }: FragmentOptions = {}): string {
+  return solidFragment(taps, plain, seed, { lantern, boxes: { studio: projectedStudio, directSurface } });
 }

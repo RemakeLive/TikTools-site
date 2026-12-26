@@ -62,7 +62,7 @@ function summarize(frames) {
 }
 
 async function measure(config, names, exportFrames = false) {
-  const allowed = ['published', 'round2', 'lean', 'retained', 'lit', 'seeds', 'direct', 'copy', 'faces', 'projected', 'filtered', 'gpu', 'gpuFull'];
+  const allowed = ['published', 'round2', 'lean', 'retained', 'lit', 'seeds', 'lamp', 'direct', 'copy', 'faces', 'projected', 'filtered', 'gpu', 'gpuFull'];
   if (!names.length || new Set(names).size !== names.length || names.some(n => !allowed.includes(n)) ||
     names[0].startsWith('gpu')) throw Error('Start with a unique WebGL reference and known engines');
   cancel = false;
@@ -75,7 +75,7 @@ async function measure(config, names, exportFrames = false) {
   if (config.trajectory && (count || config.still || samples * rounds % 56 !== 0)) {
     throw Error('Use complete 56-frame motion trajectories without grid or still mode');
   }
-  if (count && names.some(n => ['lean', 'lit', 'seeds', 'retained', 'round2'].includes(n))) {
+  if (count && names.some(n => ['lean', 'lit', 'seeds', 'lamp', 'retained', 'round2'].includes(n))) {
     throw Error('The interactive variants require landing scenes');
   }
   const tape = count ? null : record(packs, config.css, config.trajectory);
