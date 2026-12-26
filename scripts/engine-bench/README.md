@@ -24,6 +24,7 @@ bun scripts/engine-bench/run.mjs ../base . --out /tmp/stage-large --software \
   in-motion shader path. The phone profile changes browser parameters on this
   host. It cannot measure the hardware or thermal limits of a physical phone.
 - The quick case runs the Machine and both 1,000-instance grids on desktop.
+  Use `--visibleOnly` to skip the mixed grid.
   The default is 10 measured frames per case, 5 at 100,000 instances. Use
   `--samples 100` for longer runs and `--timeout 300` to increase the default
   90-second limit per case and checkout. Failure files and a nonzero exit status

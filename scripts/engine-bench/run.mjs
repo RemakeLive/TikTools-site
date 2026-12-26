@@ -14,7 +14,7 @@ const { values: opt, positionals } = parseArgs({
     profiles: { type: 'string', default: 'desktop' }, samples: { type: 'string' },
     rounds: { type: 'string', default: '1' }, timeout: { type: 'string', default: '90' },
     software: { type: 'boolean' }, requireGPU: { type: 'boolean' }, objects: { type: 'boolean' },
-    chrome: { type: 'string' }, highResolution: { type: 'boolean' },
+    chrome: { type: 'string' }, highResolution: { type: 'boolean' }, visibleOnly: { type: 'boolean' },
   },
 });
 const cases = opt.cases.split(','), profiles = opt.profiles.split(',');
@@ -105,7 +105,7 @@ for (const profile of profiles) for (const size of cases) {
   const [width, height] = profile === 'phone'
     ? (opt.highResolution ? [780, 844] : [298, 323])
     : (opt.highResolution ? [1366, 768] : [544, 306]);
-  for (const mixed of count ? [false, true] : [false]) for (let round = 0; round < +opt.rounds; round++) {
+  for (const mixed of count && !opt.visibleOnly ? [false, true] : [false]) for (let round = 0; round < +opt.rounds; round++) {
     const order = pair++ % 2 ? [...builds].reverse() : builds;
     let first;
     for (const checkout of order) {
