@@ -1,0 +1,24 @@
+{
+  "published": {
+    "site": "2ab2c3ebed240308aa95cea50b864a310b9c0a14",
+    "demo": "276c679b171fcab1ed5f3a7da4697f8d3f30382c",
+    "demoIndex": "7e6c45e00f425531b668e975ad48ca0d78a52c9295856a29b3d70a698255bf56",
+    "landingChecks": 47,
+    "productionManifest": "https://remakelive.stream/TikTools-app/site-manifest.site.json",
+    "productionManifestDigest": "b7c9561b2a7678a3855d0fbd318ed80d4bb1bf8c3accadc8119f18909df9fe1b",
+    "productionLandingMatches": 47,
+    "productionDemoIndexMatches": true
+  },
+  "round2": {
+    "site": "235e8fe72b95744ae4f46a99e4f309ba4393d2a0",
+    "demo": "276c679b171fcab1ed5f3a7da4697f8d3f30382c",
+    "demoIndex": "7e6c45e00f425531b668e975ad48ca0d78a52c9295856a29b3d70a698255bf56",
+    "landingChecks": 53
+  },
+  "candidate": {
+    "site": "7e2b3b5e8d41781df181fef0bd56d8d23cbb007a",
+    "demo": "276c679b171fcab1ed5f3a7da4697f8d3f30382c",
+    "demoIndex": "7e6c45e00f425531b668e975ad48ca0d78a52c9295856a29b3d70a698255bf56",
+    "landingChecks": 53
+  }
+}

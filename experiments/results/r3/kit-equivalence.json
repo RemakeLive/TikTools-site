@@ -1,0 +1,76 @@
+{
+  "shelf.raw": {
+    "name": "shelf.raw",
+    "replay": "728fac4fe78569400082868b0b2782df27b4d823faab8073ad69b36feed13c64",
+    "final": "728fac4fe78569400082868b0b2782df27b4d823faab8073ad69b36feed13c64",
+    "same_after_sha_metadata": true
+  },
+  "machine.raw": {
+    "name": "machine.raw",
+    "replay": "1721eb2b5a85a645ac1912ef01ede6b7fa6dac32a314f7ca0e160faeebc224ca",
+    "final": "1721eb2b5a85a645ac1912ef01ede6b7fa6dac32a314f7ca0e160faeebc224ca",
+    "same_after_sha_metadata": true
+  },
+  "heart.webp": {
+    "name": "heart.webp",
+    "replay": "1ee568efc4faf474fdb277b552c836f60eb051994a2eb023b8ee0b2bd4b435a2",
+    "final": "1ee568efc4faf474fdb277b552c836f60eb051994a2eb023b8ee0b2bd4b435a2",
+    "same_after_sha_metadata": true
+  },
+  "prueba.py": {
+    "name": "prueba.py",
+    "replay": "db64cc9e36dd991ab38fdc000c9d3e324314fcaf1549048a1bc6dcb9e8c5a65d",
+    "final": "db64cc9e36dd991ab38fdc000c9d3e324314fcaf1549048a1bc6dcb9e8c5a65d",
+    "same_after_sha_metadata": true
+  },
+  "app.js": {
+    "name": "app.js",
+    "replay": "7abdd9cd4d452fe0d5cfc0aa9ee5044a57bbbea0d900ddee65b4b9d84024dc93",
+    "final": "d01d18b669ece81a78533fd996a9769ed82c3b75710886eec9fe0240640cc02d",
+    "same_after_sha_metadata": false,
+    "replay_without_build_sha_and_temp_comments": "310348cf36272e02560b4f6672039392fc39bc9a0a4a97a635480a012e8ef311",
+    "final_without_build_sha_and_temp_comments": "310348cf36272e02560b4f6672039392fc39bc9a0a4a97a635480a012e8ef311"
+  },
+  "index.html": {
+    "name": "index.html",
+    "replay": "23461e9a8ca1771eb3bb025394fedc21cc1d0f4bce4ddfb78650466fa4d235e3",
+    "final": "23461e9a8ca1771eb3bb025394fedc21cc1d0f4bce4ddfb78650466fa4d235e3",
+    "same_after_sha_metadata": true
+  },
+  "gifts.raw": {
+    "name": "gifts.raw",
+    "replay": "5fdd4d2e24888bf19da05facacd78499a9aa33a3dc88d9cc209c31dc852f6ae2",
+    "final": "5fdd4d2e24888bf19da05facacd78499a9aa33a3dc88d9cc209c31dc852f6ae2",
+    "same_after_sha_metadata": true
+  },
+  "LIBRARY.md": {
+    "name": "LIBRARY.md",
+    "replay": "66a58ad33475f2a7f6559f9e3df54e4b5cf02bf07722e16dba4207b97c37f349",
+    "final": "66a58ad33475f2a7f6559f9e3df54e4b5cf02bf07722e16dba4207b97c37f349",
+    "same_after_sha_metadata": true
+  },
+  "stage.mjs": {
+    "name": "stage.mjs",
+    "replay": "ba364251dc03b44eede17c81de9fbdf9787ff05c9d23cc3a47653d38c91cda2a",
+    "final": "ba364251dc03b44eede17c81de9fbdf9787ff05c9d23cc3a47653d38c91cda2a",
+    "same_after_sha_metadata": true
+  },
+  "font.css": {
+    "name": "font.css",
+    "replay": "b201a44be22ab5fc0e0ede62721b47f54a9c2ecfcccdf8dada4f5d5ecfab0361",
+    "final": "b201a44be22ab5fc0e0ede62721b47f54a9c2ecfcccdf8dada4f5d5ecfab0361",
+    "same_after_sha_metadata": true
+  },
+  "rose.webp": {
+    "name": "rose.webp",
+    "replay": "00f802ca7d7c128d621327851a83bd408ae17d436698de5d08a1099e7471f31e",
+    "final": "00f802ca7d7c128d621327851a83bd408ae17d436698de5d08a1099e7471f31e",
+    "same_after_sha_metadata": true
+  },
+  "OFL.txt": {
+    "name": "OFL.txt",
+    "replay": "705a497c781f6463ff819abb513bb495f3fb05256f1d20321e3275813c0bafa5",
+    "final": "705a497c781f6463ff819abb513bb495f3fb05256f1d20321e3275813c0bafa5",
+    "same_after_sha_metadata": true
+  }
+}

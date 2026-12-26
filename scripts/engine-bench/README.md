@@ -116,3 +116,11 @@ node scripts/engine-bench/audio.mjs /tmp/contacts 4420 4421
   This probe is excluded from every rendering performance comparison.
 - Add `--textured` to the grid runner for the full label shader, or `--visibleOnly`
   to omit the partially culled case. The seeded geometry and pass counts stay fixed.
+
+## Current comparison
+
+See [round 3](../../experiments/results/r3/README.md) for fixed-input and full-page results, and [the portable runner](../../experiments/hardware/README.md) for exact invocations. The quick harness above omits story interactions and cannot validate a switch on the full page.
+
+Use the deployed demo in each local build. The page test needs three URLs with independent build roots, a shared demo revision and the real iframe sandbox. The startup trace records actual font promises, model worker requests and responses, resource timings, label draws, context setup, program queries and blank-image checks. A direct GL draw can be a shadow submission. Use the first matching compositor sample for comparisons between backends. No probe inserts a new blocking GL read.
+
+Do not combine the primary interval counters with the separate marked replay. The latter can start with an already reduced scale and includes extra work, especially on a transferred ImageBitmap. An observed pose proves that a compositor sample contained it. Missing samples and the final display path are outside this test.

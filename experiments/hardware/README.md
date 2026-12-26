@@ -4,7 +4,7 @@ This is a separate build. The landing still uses its shared WebGL2 renderer unle
 
 ## Reproduce locally
 
-Use a checkout with Bun, Git and dependencies installed. The builder reads two Git objects, the published engine `2ab2c3ebed240308aa95cea50b864a310b9c0a14` and the previous experiment `235e8fe72b95744ae4f46a99e4f309ba4393d2a0`. A shallow checkout can fetch that object explicitly. Build from the repository root.
+Use a checkout with Bun, Git and dependencies installed. The builder reads two Git objects, the published engine `2ab2c3ebed240308aa95cea50b864a310b9c0a14` and the previous experiment `235e8fe72b95744ae4f46a99e4f309ba4393d2a0`. A shallow checkout can fetch both objects explicitly. Build from the repository root.
 
 ```sh
 bun install --frozen-lockfile
@@ -17,12 +17,13 @@ Open the printed loopback URL in the target browser. A complete run works offlin
 The automated route uses the same bundle and a Python 3 server. Node and Playwright write the raw captures, per-frame JSON, camera fixtures and screenshot to fresh directories. Leave both software flags unset on standard devices.
 
 ```sh
-node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/desktop --trajectory --pace --requireGPU
+node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/desktop --trajectory --engines published,round2,lean,gpu,projected,filtered --pace --requireGPU
 node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/phone --size 298x323x390x422 --trajectory --pace --requireGPU
-node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/dense --count 1000 --engines published,lean,filtered,gpuFull,gpu --samples 5 --rounds 4
+node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/dense --count 1000 --engines published,lean,filtered,gpuFull,gpu --samples 5 --rounds 4 --requireGPU
+node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/still --size 800x450x1366x768 --engines published,round2,lean,gpu --still --samples 7 --rounds 2 --requireGPU
 ```
 
-The first two commands require identified adapters. Also add `--requireGPU` to the dense run to exclude software. This preflights the browser and checks each measured adapter. Unavailable, masked, fallback or known software adapters fail the run. For WebGL alone use `--engines published,round2,lean` for landing views and `--engines published,lean,filtered` for the grid. Browser adapter reports cannot certify the device. Retain the native browser version and machine details alongside the JSON.
+These commands require identified adapters. For the resting phone profile use `--size 739x800x390x422`. This preflights the browser and checks each measured adapter. Unavailable, masked, fallback or known software adapters fail the run. For WebGL alone use `--engines published,round2,lean` for landing views and `--engines published,lean,filtered` for the grid. Browser adapter reports cannot certify the device. Retain the native browser version and machine details alongside the JSON.
 
 Repeat with 5000 and 10000. Add `--mixed` to translate three quarters of the instances out of both frusta. The first two size fields are the framebuffer size, the last two set the shot's CSS framing. Use `--still` for the separate resting-quality check. Use `--chrome PATH` to select the executable. For the explicit Linux software control replace `--requireGPU` with `--chrome /usr/bin/chromium --swiftshader /usr/lib/chromium/vk_swiftshader_icd.json`. This enables Chromium's development WebGPU path only in the test process and restricts Vulkan to SwiftShader. The ordinary Chromium run had no WebGPU adapter. The independent `--software` option controls WebGL alone.
 
@@ -66,11 +67,11 @@ export PREV_URL=http://127.0.0.1:4431/TikTools-app/landing/es/
 export CANDIDATE_URL=http://127.0.0.1:4432/TikTools-app/landing/es/
 export CHROMIUM=/usr/bin/chromium
 unset SWIFTSHADER
-SYSTEM_COMPOSITOR=1 MODES=base,round2,lean VIDEO=lean OUT=/tmp/cold node scripts/engine-bench/cold.mjs
-MARKERS=1 DURATION=6000 node scripts/engine-bench/page.mjs /tmp/visit "$BASE_URL" "${PREV_URL}?engine=geometry" "${CANDIDATE_URL}?engine=lean"
+SYSTEM_COMPOSITOR=1 MODES=base,round2,lean,bitmap VIDEO=lean OUT=/tmp/cold node scripts/engine-bench/cold.mjs
+MARKERS=1 DURATION=6000 node scripts/engine-bench/page.mjs /tmp/visit "$BASE_URL" "${PREV_URL}?engine=geometry" "${CANDIDATE_URL}?engine=lean" "${CANDIDATE_URL}?engine=bitmap"
 ENGINE=lean node scripts/engine-bench/audio.mjs /tmp/audio-lean 4432
-ENGINE=webgpu node scripts/engine-bench/audio.mjs /tmp/audio-webgpu 4421
-ENGINE=geometry node scripts/engine-bench/audio.mjs /tmp/audio-geometry 4421
+ENGINE=bitmap node scripts/engine-bench/audio.mjs /tmp/audio-bitmap 4432
+ENGINE=geometry node scripts/engine-bench/audio.mjs /tmp/audio-geometry 4431
 bun test tests/landing tests/experiments experiments/webgpu scripts/engine-bench/metrics.test.mjs
 ```
 

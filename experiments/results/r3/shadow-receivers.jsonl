@@ -1,0 +1,14 @@
+{"target":0.7,"range":"0 42 459 512","ground":"0 42 459 512","scissor":82.3,"tight":36.9,"tris":55874,"drawskip":0,"triskip":3918,"globalonly":3918,"pixelskip":4.7,"skip":""}
+{"target":1,"range":"0 31 461 512","ground":"0 31 461 512","scissor":84.6,"tight":41.4,"tris":55874,"drawskip":0,"triskip":2978,"globalonly":2978,"pixelskip":3.6,"skip":""}
+{"target":1.5,"range":"0 54 512 512","ground":"0 54 512 512","scissor":89.5,"tight":46.6,"tris":58922,"drawskip":0,"triskip":0,"globalonly":0,"pixelskip":0,"skip":""}
+{"target":2,"range":"0 94 512 512","ground":"0 122 512 512","scissor":81.6,"tight":53.4,"tris":58922,"drawskip":0,"triskip":45,"globalonly":45,"pixelskip":0,"skip":""}
+{"target":2.5,"range":"0 66 512 512","ground":"0 96 512 512","scissor":87.1,"tight":55.8,"tris":58922,"drawskip":0,"triskip":0,"globalonly":0,"pixelskip":0,"skip":""}
+{"target":3,"range":"0 117 380 512","ground":"0 121 275 512","scissor":57.3,"tight":42.2,"tris":58922,"drawskip":0,"triskip":6951,"globalonly":6691,"pixelskip":10.6,"skip":""}
+{"target":3.5,"range":"0 56 469 512","ground":"0 158 469 512","scissor":81.6,"tight":45.2,"tris":58922,"drawskip":0,"triskip":4635,"globalonly":4129,"pixelskip":5.3,"skip":""}
+{"target":4,"range":"0 61 451 512","ground":"0 509 451 512","scissor":77.6,"tight":39.2,"tris":58922,"drawskip":780,"triskip":12963,"globalonly":10555,"pixelskip":23,"skip":"bar_1 bar_2 bar_3 cartridge_label"}
+{"target":4.5,"range":"0 44 512 512","ground":"0 101 512 512","scissor":91.4,"tight":54.2,"tris":58922,"drawskip":0,"triskip":0,"globalonly":0,"pixelskip":0,"skip":""}
+{"target":5,"range":"0 90 512 512","ground":"0 90 512 512","scissor":82.4,"tight":51.2,"tris":61722,"drawskip":0,"triskip":661,"globalonly":661,"pixelskip":0,"skip":""}
+{"target":6,"range":"0 9 498 512","ground":"0 9 498 512","scissor":95.6,"tight":26.4,"tris":65922,"drawskip":0,"triskip":0,"globalonly":0,"pixelskip":0,"skip":""}
+{"target":"coins","range":"0 77 512 512","ground":"0 77 512 512","scissor":85,"tight":22.8,"tris":70000,"drawskip":0,"triskip":0,"globalonly":0,"pixelskip":0,"skip":""}
+{"target":"shelf","range":"129 121 403 380","scissor":27.1,"tight":25.1,"tris":9168,"drawskip":0,"triskip":0,"globalonly":0,"pixelskip":0,"skip":""}
+{"target":"pit","range":"0 68 452 369","ground":"0 68 448 369","scissor":51.9,"tight":32.1,"tris":55076,"drawskip":0,"triskip":0,"globalonly":0,"pixelskip":0,"skip":""}

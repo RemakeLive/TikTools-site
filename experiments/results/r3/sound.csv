@@ -1,0 +1,5 @@
+candidate,engine,contacts,cues,starts,pitches,durations,mixer,same_frame,reported_latency_ms,submission_groups,audio_groups,matching_start_count,host_ms_p50,host_ms_p95,host_ms_p99,simulationMs_p50,simulationMs_p95,simulationMs_p99,copyMs_p50,copyMs_p95,copyMs_p99,wallCopyMs_p50,wallCopyMs_p95,wallCopyMs_p99
+f9ba260,lean,20,20,20,20,5,True,20,48.0,12,12,20,0.3,1.2,2.7,48.0,59.61,59.61,48.0,59.61,59.61,48.3,49.2,50.7
+f9ba260,bitmap,20,20,20,20,5,True,20,48.0,12,12,20,0.3,1,2.2,169.905,486.277,486.277,48.0,48.0,48.0,48.3,49,50.2
+7e2b3b5,lean,20,20,20,20,5,True,20,48.0,12,12,20,0.4,2.0,2.0,48.0,59.61,59.61,48.0,59.61,59.61,48.4,50,50
+7e2b3b5,bitmap,20,20,20,20,5,True,20,48.0,12,12,20,0.3,1.1,1.4,338.249,730.086,730.086,48.0,48.0,48.0,48.3,49.1,49.4
