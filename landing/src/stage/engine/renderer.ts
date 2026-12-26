@@ -2,6 +2,7 @@ import {
   add, cross, normalize, orthographic, outside, product, through, times, vec, view,
   type Affine, type Camera, type Matrix, type Vec3,
 } from './math.ts';
+import { bounds, PackedVisibility, STRIDE as INSTANCE_FLOATS, writeInstance, type Batch, type PackedInstances } from './packed.ts';
 import { MAX_PIXELS } from './resolution.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
 import { depthVertex, depthFragment, groundFragment, groundVertex, resolveFragment, resolveVertex, solidFragment, solidVertex } from './shaders.ts';
@@ -43,7 +44,7 @@ export interface Instance {
 }
 
 export interface Picture {
-  texture: WebGLTexture;
+  texture: WebGLTexture | number;
   across: [number, number, number, number];
   upward: [number, number, number, number];
   area?: [number, number, number, number];
@@ -53,14 +54,14 @@ export interface Draw {
   pack: ModelPack;
   mesh: Mesh;
   instances: Instance[];
+  /** Optional dense representation. Leave instances empty when supplying this. */
+  packed?: PackedInstances;
   picture?: Picture;
   glass?: boolean;
   casts?: boolean;
 }
 
-const INSTANCE_FLOATS = 16;
 const COMPILE_WAIT = 4000;
-const WHITE = vec(1, 1, 1);
 const NOWHERE = vec();
 
 class Program {
@@ -97,56 +98,57 @@ class Program {
   }
 }
 
-interface Batch {
-  first: number;
-  count: number;
-  shadowFirst: number;
-  shadowCount: number;
-}
-
 /** Camera and light can see different subsets of the same mesh, in particular
  * falling coins. Pack just those instances, reusing the camera range when the
  * light sees exactly the same subset. Transparent instance order is stable. */
 export class InstanceStream {
   data = new Float32Array(INSTANCE_FLOATS * 64);
   readonly batches: Batch[] = [];
+  private readonly visibility = new PackedVisibility();
   private readonly casters: Instance[] = [];
 
   fill(draws: Draw[], camera: Matrix, light: Matrix): number {
-    const total = draws.reduce((sum, draw) => sum + draw.instances.length, 0);
+    let total = 0;
+    let packed = false;
+    for (const draw of draws) {
+      if (draw.packed) {
+        if (draw.instances.length) throw new Error('Expected either packed or object instances');
+        bounds(draw.packed);
+        packed = true;
+      }
+      total += draw.packed?.count ?? draw.instances.length;
+    }
+    if (packed) this.visibility.update(camera, light);
     const needed = total * 2 * INSTANCE_FLOATS;
-    if (this.data.length < needed) this.data = new Float32Array(needed * 2);
+    if (this.data.length < needed) this.data = new Float32Array(needed);
     const { casters, batches } = this;
     let count = 0;
     for (let i = 0; i < draws.length; i++) {
       const { mesh, glass, casts, instances } = draws[i]!;
       const batch = batches[i] ??= { first: 0, count: 0, shadowFirst: 0, shadowCount: 0 };
       batch.first = count;
+      const dense = draws[i]!.packed;
+      if (dense) {
+        count = this.visibility.compact(dense, mesh.min, mesh.size, !glass && casts !== false, this.data, batch);
+        continue;
+      }
       let same = true;
       for (const instance of instances) {
         const visible = !outside(camera, instance.at, mesh.min, mesh.size);
         const casting = !glass && casts !== false && !outside(light, instance.at, mesh.min, mesh.size);
-        if (visible) this.write(count++, instance);
+        if (visible) writeInstance(this.data, count++ * INSTANCE_FLOATS, instance);
         if (casting) casters.push(instance);
         if (visible !== casting) same = false;
       }
       batch.count = count - batch.first;
       batch.shadowCount = casters.length;
       batch.shadowFirst = same ? batch.first : count;
-      if (!same) for (const caster of casters) this.write(count++, caster);
+      if (!same) for (const caster of casters) writeInstance(this.data, count++ * INSTANCE_FLOATS, caster);
       casters.length = 0;
     }
     return count * INSTANCE_FLOATS;
   }
 
-  private write(index: number, { at: m, tint = WHITE, glow = 0 }: Instance): void {
-    const o = index * INSTANCE_FLOATS;
-    const data = this.data;
-    data[o] = m.xx; data[o + 1] = m.xy; data[o + 2] = m.xz; data[o + 3] = m.x;
-    data[o + 4] = m.yx; data[o + 5] = m.yy; data[o + 6] = m.yz; data[o + 7] = m.y;
-    data[o + 8] = m.zx; data[o + 9] = m.zy; data[o + 10] = m.zz; data[o + 11] = m.z;
-    data[o + 12] = tint.x; data[o + 13] = tint.y; data[o + 14] = tint.z; data[o + 15] = glow;
-  }
 }
 
 function drawsInSoftware(gl: WebGL2RenderingContext): boolean {
@@ -444,6 +446,7 @@ export class Renderer {
     program.vector('u_min', mesh.min);
     gl.uniform3f(program.at('u_size'), mesh.size.x / POSITION_STEPS, mesh.size.y / POSITION_STEPS, mesh.size.z / POSITION_STEPS);
     if (program === this.solid) {
+      if (typeof picture?.texture === 'number') throw new Error('Unresolved picture handle');
       gl.bindTexture(gl.TEXTURE_2D, picture?.texture ?? this.blank);
       gl.uniform1i(program.at('u_hasPicture'), picture ? 1 : 0);
       if (picture) {
