@@ -8,7 +8,7 @@ import type { Draw } from '../../landing/src/stage/engine/renderer.ts';
 
 const identity = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
-function capture(subpixelBits = 4, sampleCull = false) {
+function capture(subpixelBits = 4, sampleCull = false, spans = false) {
   const original = {};
   const copies = new Map<object, Uint16Array>();
   let bound = original;
@@ -30,7 +30,7 @@ function capture(subpixelBits = 4, sampleCull = false) {
     },
   };
   return {
-    filter: new FaceFilter(gl as unknown as WebGL2RenderingContext, undefined, sampleCull), calls,
+    filter: new FaceFilter(gl as unknown as WebGL2RenderingContext, undefined, sampleCull, spans), calls,
     get uploads() { return uploads; },
     get restored() { return bound === original; },
   };
@@ -217,13 +217,14 @@ test('additional Machine rejections cannot touch any camera or shadow pixel cent
   for (const [width, height, bits, shadow] of [[544, 306, 8, false], [299, 323, 4, false],
     [298, 323, 8, false], [512, 512, 8, true]] as const) {
     const eye = through({ eye: vec(-96, 120, 416), target, fov: .42, near: 120, far: 1200 }, width / height);
-    const submit = (sampleCull: boolean) => {
-      const state = capture(bits, sampleCull);
+    const submit = (sampleCull: boolean, spans = false) => {
+      const state = capture(bits, sampleCull, spans);
       state.filter.update(eye, sun, width, height, 512);
       expect(state.filter.draw(draw, rows, 0, shadow)).toBe(true);
       return state.calls.at(-1)!;
     };
-    const original = submit(false), filtered = submit(true);
+    const original = submit(false), filtered = submit(true, true);
+    expect(filtered.length).toBeLessThanOrEqual(submit(true).length);
     const points = reference(draw, rows, shadow ? sun : eye, width, height);
     const invalid: number[] = [];
     let kept = 0;

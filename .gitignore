@@ -5,3 +5,4 @@ docs/.generated/
 test-results/
 playwright-report/
 .taste-skill/
+dist-lab/

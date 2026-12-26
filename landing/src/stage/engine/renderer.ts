@@ -637,6 +637,8 @@ export class Renderer {
         gl.uniform4f(program.at('u_pictureArea'), ...(picture.area ?? [0, 0, 1, 1]));
       }
     }
+    if (count > 1 && !draw.motion && this.faces?.repeated(draw, this.stream.data,
+      first * INSTANCE_FLOATS, count, program === this.depth, this.instances)) return;
     if (count === 1 && this.faces && !draw.motion) {
       const shadow = program === this.depth;
       const seed = this.colorWork && !shadow ? program.at('u_depthOnly') : null;

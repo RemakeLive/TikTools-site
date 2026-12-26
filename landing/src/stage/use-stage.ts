@@ -27,8 +27,9 @@ export function useStage(
     // The story canvas only exists with motion enabled. The hero may resume
     // from the shared import first, so register a near story before waiting.
     const mode = isStory && new URLSearchParams(location.search).get('engine');
-    const warm = mode === 'lean' || mode === 'bitmap';
-    if (mode === 'lean') {
+    const visible = mode === 'lean' || mode === 'swift';
+    const warm = visible || mode === 'bitmap';
+    if (visible) {
       nearStory = { canvas: element, signal, failed: () => { missing.value = true; } };
       signal.addEventListener('abort', () => {
         if (nearStory?.signal === signal) nearStory = undefined;

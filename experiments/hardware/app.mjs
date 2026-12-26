@@ -1,3 +1,5 @@
+import { gate60, stream60 } from './gate.mjs';
+import { visibility } from './visibility.mjs';
 import { requireAdapter, probeAdapters } from './software.mjs';
 import { models, record, artwork } from './fixtures.mjs';
 import { difference, summary } from './metrics.mjs';
@@ -19,6 +21,7 @@ function show(name, result) {
   const row = byId('rows').insertRow();
   for (const value of [name, elapsed.n, number(elapsed.p50), number(elapsed.p95), number(elapsed.p99),
     number(result.pacing?.interval.p95), number(result.pacing?.drainIncludedPerFrame), number(gpu.p95), colorCount.p50, colorTriangles.p50,
+    result.images[0]?.visibility ? Math.min(...result.images.map(im => im.visibility.covered)) : '—',
     result.images.length ? number(Math.max(...result.images.map(im => im.mae))) : '—']) {
     row.insertCell().textContent = value;
   }
@@ -50,6 +53,7 @@ function compare(config, frame, reference, save) {
 function summarize(frames) {
   const result = {};
   for (const key of ['elapsed', 'interval', 'update', 'submission', 'present', 'wait', 'drawCalls',
+    'computeSubmission', 'computeCount', 'computeCalls', 'instanceBytes', 'indexBytes', 'bufferBytes', 'streamBytes',
     'seedCalls', 'seedTriangles', 'colorCount', 'shadowCount', 'colorTriangles', 'shadowTriangles', 'uploadBytes']) {
     result[key] = summary(frames.map(f => f[key]));
   }
@@ -62,7 +66,7 @@ function summarize(frames) {
 }
 
 async function measure(config, names, exportFrames = false) {
-  const allowed = ['published', 'round2', 'lean', 'retained', 'lit', 'seeds', 'lamp', 'centers', 'shaded', 'opaque', 'direct', 'copy', 'faces', 'projected', 'filtered', 'gpu', 'gpuFull'];
+  const allowed = ['disk', 'spans', 'stream', 'swift', 'packet', 'published', 'round2', 'lean', 'retained', 'lit', 'seeds', 'lamp', 'centers', 'shaded', 'opaque', 'direct', 'copy', 'faces', 'projected', 'filtered', 'gpu', 'gpuFull'];
   if (!names.length || new Set(names).size !== names.length || names.some(n => !allowed.includes(n)) ||
     names[0].startsWith('gpu')) throw Error('Start with a unique WebGL reference and known engines');
   cancel = false;
@@ -78,6 +82,17 @@ async function measure(config, names, exportFrames = false) {
   }
   if (count && names.some(n => ['lit', 'seeds', 'lamp', 'centers', 'shaded', 'opaque', 'retained'].includes(n))) {
     throw Error('The interactive variants require landing scenes');
+  }
+  const candidate = count ? 'stream' : 'swift';
+  if (config.gate && (names.join() !== 'published,' + candidate || mixed || config.still ||
+      !(count || config.trajectory) || samples * rounds < 112)) {
+    throw Error('Usa el recorrido o la cuadrícula completa en movimiento con al menos 112 muestras.');
+  }
+  if (!count && (names.includes('stream') || names.includes('packet'))) throw Error('Select grid for stream or packet');
+  if (config.gate && (width < config.css.width || height < config.css.height ||
+      width * config.css.height !== height * config.css.width ||
+      (config.detailed ? width < 1280 || height < 720 : width < 780 || height < 844))) {
+    throw Error('Selecciona 1366 × 768 o 780 × 844 para la prueba de 60 Hz.');
   }
   const tape = count ? null : record(packs, config.css, config.trajectory, config.pointer, await artwork());
   const results = {};
@@ -97,6 +112,8 @@ async function measure(config, names, exportFrames = false) {
   }
   function validate(frame) {
     const expected = mixed ? Math.ceil(count / 4) : count;
+    if (frame.paged && frame.colorCount > 0 && frame.colorCount <= expected &&
+        frame.shadowCount > 0 && frame.shadowCount <= expected) return;
     if (count && (frame.colorCount !== expected || frame.shadowCount !== expected)) {
       throw Error('Unexpected drawn instances ' + JSON.stringify([expected, frame.colorCount, frame.shadowCount]));
     }
@@ -204,7 +221,35 @@ async function measure(config, names, exportFrames = false) {
         }
       }
     }
-    const captures = count ? [0, Math.max(1, rounds * samples - 1)] : tape.frames.map((_, i) => i);
+    // Independent no-drain pipeline trial. Check the system adapter before
+    // starting and again against the live contexts in gate60.
+    if (config.gate) {
+      report.softwareControl = 'system';
+      report.requireGPU = true;
+      report.probe = config.probe;
+      requireAdapter('gl', report.probe);
+      for (const [name, stage] of stages) {
+        requireAdapter(name, stage.info);
+        progress('Prueba continua de 60 Hz · ' + name);
+        pane.replaceChildren(stage.canvas);
+        pane.scrollIntoView({ block: 'center' });
+        results[name].stream60 = await stream60(stage, config, check);
+      }
+    }
+    // Optional CDP observation occurs on an additional, explicitly marked pass.
+    if (config.markers) {
+      for (const [name, stage] of stages) {
+        if (!stage.gl) throw Error('Only WebGL markers are supported');
+        pane.replaceChildren(stage.canvas);
+        pane.scrollIntoView({ block: 'center' });
+        window.markedRun = i => stage.run(i, false, true);
+        try { await window.observeStage(name, stage.info.copy ? '2d' : 'visible-gl'); }
+        finally { delete window.markedRun; }
+      }
+    }
+    const n = samples * rounds;
+    const captures = !count ? tape.frames.map((_, i) => i)
+      : n < 28 ? [0, Math.max(1, n - 1)] : Array.from({ length: 8 }, (_, j) => Math.round(j * (n - 1) / 7));
     progress('Verificando imágenes…');
     for (const i of captures) {
       let reference;
@@ -220,6 +265,10 @@ async function measure(config, names, exportFrames = false) {
           // Export only selected raw trajectory frames to keep the CDP payload bounded.
           const save = exportFrames && (!config.trajectory || [2, 11, 12, 20, 22, 30, 32, 44, 51, 54].includes(i));
           const result = compare(config, frame, reference, save || preview);
+          if (stage.gl && (config.gate || config.audit)) {
+            stage.audit ??= visibility(stage.gl, width, height, stage.page);
+            result.visibility = await stage.audit(() => stage.run(i, false, true));
+          }
           if (preview) {
             const figure = document.createElement('figure');
             const caption = document.createElement('figcaption');
@@ -250,6 +299,11 @@ async function measure(config, names, exportFrames = false) {
       show(name, result);
     }
     if (exportFrames && tape) report.fixture = { frames: tape.frames, pictures: tape.pictures.map(canvas => canvas.toDataURL()) };
+    if (config.gate) {
+      report.gate = gate60(report, candidate);
+      const status = { 'pipeline-pass': 'Cumple la prueba de envío y GPU', miss: 'No alcanza el objetivo', inconclusive: 'Resultado no concluyente' };
+      byId('details').textContent += '\n' + status[report.gate.status] + ' · ' + report.gate.reasons.join(' · ');
+    }
     const title = report.failures.length ? 'Prueba parcial. Consulta los errores de WebGPU.' : 'Prueba terminada';
     progress([title, count ? count + ' piezas' : config.trajectory ? 'Recorrido de 56 poses' : config.pointer ? 'Puntero · parada fija' : '14 vistas', width + ' × ' + height,
       samples * rounds + ' muestras', config.still ? 'reposo' : 'movimiento'].join(' · '));
@@ -272,7 +326,7 @@ function adapterLabel(name, info) {
 byId('check').onclick = async () => {
   byId('check').disabled = byId('start').disabled = true;
   try {
-    const adapters = await probeAdapters(true);
+    const adapters = await probeAdapters(byId('gpu').checked);
     byId('details').textContent = Object.entries(adapters).map(([name, info]) =>
       name + ' · ' + (info.adapter || 'no disponible') + ' · ' + adapterLabel(name, info)).join('\n');
   } finally {
@@ -282,10 +336,14 @@ byId('check').onclick = async () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancel = true; });
 byId('stop').onclick = () => { cancel = true; };
 function updateCompare() {
-  const scene = byId('scene').value;
-  byId('compare').disabled = (scene !== 'path' && scene !== '0') || byId('still').checked;
+  const gate = byId('gate').checked;
+  if (gate) {
+    if (+byId('samples').value < 56) byId('samples').value = '56';
+    if (['544x306x1366x768', '298x323x390x422'].includes(byId('size').value)) byId('size').value = '1366x768x1366x768';
+  }
+  for (const name of ['compare', 'hardware', 'gpu']) byId(name).disabled = gate;
 }
-byId('scene').addEventListener('change', updateCompare);
+byId('gate').addEventListener('change', updateCompare);
 byId('still').addEventListener('change', updateCompare);
 updateCompare();
 byId('form').onsubmit = async event => {
@@ -299,17 +357,21 @@ byId('form').onsubmit = async event => {
     const trajectory = byId('scene').value === 'path';
     const count = trajectory ? 0 : +byId('scene').value;
     if (trajectory && byId('still').checked) throw Error('Selecciona 14 vistas para la prueba en reposo.');
-    const strict = byId('hardware').checked;
-    const includeGPU = byId('gpu').checked;
-    if (strict) {
-      for (const [name, info] of Object.entries(await probeAdapters(includeGPU))) requireAdapter(name, info);
-    }
+    const gate = byId('gate').checked;
+    const strict = gate || byId('hardware').checked;
+    const includeGPU = !gate && byId('gpu').checked;
+    const adapters = strict ? await probeAdapters(includeGPU) : {};
+    for (const [name, info] of Object.entries(adapters)) requireAdapter(name, info);
     const total = 2 * +byId('samples').value;
     const samples = trajectory ? 14 : total / 2;
-    const config = { trajectory, width, height, css: { width: cw, height: ch }, count, samples, rounds: total / samples,
+    const config = { trajectory, gate, audit: true, probe: adapters.gl, width, height, css: { width: cw, height: ch }, count, samples, rounds: total / samples,
       pace: count < 100000, mixed: !!count && byId('mixed').checked, still: byId('still').checked, detailed: cw >= 760 };
-    const engines = count ? ['published', 'lean', 'filtered'] : ['published', 'round2', 'lean'];
-    if (!count && !config.still && byId('compare').checked) engines.push('shaded');
+    const engines = ['published', count ? 'stream' : 'swift'];
+    if (!gate && byId('compare').checked) {
+      engines.push('lean');
+      if (!count && !config.still) engines.push('shaded');
+      if (count && !config.still) engines.push('packet');
+    }
     if (includeGPU && count) engines.push('gpuFull');
     if (includeGPU) engines.push('gpu');
     const report = await measure(config, engines);

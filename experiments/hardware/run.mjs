@@ -1,3 +1,4 @@
+import { gate60 } from './gate.mjs';
 // Launch the exact portable bundle. No hardware flags unless explicitly selecting the software control.
 import { probeAdapters, requireAdapter, softwareOptions } from './software.mjs';
 import { chromium } from '@playwright/test';
@@ -9,16 +10,22 @@ import { parseArgs } from 'node:util';
 const { values: opt } = parseArgs({ options: {
   pointer: { type: 'boolean' }, trajectory: { type: 'boolean' }, shadow: { type: 'string' }, pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
   swiftshader: { type: 'string' }, chrome: { type: 'string' }, software: { type: 'boolean' }, count: { type: 'string', default: '0' },
-  requireGPU: { type: 'boolean' },
+  audit: { type: 'boolean' }, markers: { type: 'boolean' }, gate: { type: 'boolean' }, requireGPU: { type: 'boolean' },
   samples: { type: 'string', default: '14' }, rounds: { type: 'string' },
   engines: { type: 'string' }, mixed: { type: 'boolean' },
-  size: { type: 'string', default: '544x306x1366x768' }, still: { type: 'boolean' },
+  size: { type: 'string' }, still: { type: 'boolean' },
 } });
-opt.rounds ??= opt.trajectory ? '8' : '2';
-opt.engines ??= opt.trajectory ? 'published,round2,lean,gpu' : 'published,direct,filtered,gpu';
+opt.rounds ??= opt.trajectory || opt.gate ? '8' : '2';
+opt.engines ??= +opt.count ? 'published,stream' : 'published,swift';
+if (opt.gate) {
+  opt.requireGPU = true;
+  opt.pace = true;
+  if (opt.markers) throw Error('Use --markers on a separate trial');
+}
+opt.size ??= opt.gate ? '1366x768x1366x768' : '544x306x1366x768';
 const [width, height, cw, ch] = opt.size.split('x').map(Number);
 if (opt.requireGPU && (opt.software || opt.swiftshader)) throw Error('--requireGPU cannot select a software driver');
-const config = { pointer: !!opt.pointer, trajectory: !!opt.trajectory, pace: !!opt.pace, width, height, css: { width: cw, height: ch }, detailed: cw >= 760,
+const config = { gate: !!opt.gate, markers: !!opt.markers, audit: !!opt.audit || !!opt.gate, pointer: !!opt.pointer, trajectory: !!opt.trajectory, pace: !!opt.pace, width, height, css: { width: cw, height: ch }, detailed: cw >= 760,
   count: +opt.count, mixed: !!opt.mixed, samples: +opt.samples, rounds: +opt.rounds, still: !!opt.still };
 if (!Number.isSafeInteger(config.count) || config.count < 0 || config.count > 100000 ||
     !opt.out || ![width, height, cw, ch, config.samples, config.rounds].every(n => n > 0 && Number.isSafeInteger(n))) {
@@ -43,7 +50,15 @@ try {
   await page.goto(url);
   if (opt.requireGPU) {
     const adapters = await page.evaluate(probeAdapters, opt.engines.split(',').some(name => name.startsWith('gpu')));
+    config.probe = adapters.gl;
     for (const [name, info] of Object.entries(adapters)) requireAdapter(name, info);
+  }
+  const observed = new Set();
+  if (config.markers) {
+    const { stageMarkers } = await import('../../scripts/engine-bench/markers.mjs');
+    const session = await page.context().newCDPSession(page);
+    await page.exposeFunction('observeStage', (name, source) =>
+      stageMarkers(page, session, page.viewportSize(), 6000, source, opt.out, name).then(() => { observed.add(name); }));
   }
   const report = await page.evaluate(([settings, engines]) => window.measure(settings, engines, true),
     [config, opt.engines.split(',')]);
@@ -55,6 +70,7 @@ try {
       throw Error('Unexpected adapter ' + name + ' ' + result.info.adapter);
     }
   }
+  if (opt.gate) report.gate = gate60(report, config.count ? 'stream' : 'swift');
   function write(name, data) { writeFileSync(join(opt.out, name), data); }
   function png(name, data) { write(name, Buffer.from(data.split(',')[1], 'base64')); }
   if (report.fixture) {
@@ -76,6 +92,11 @@ try {
   console.log('Warnings', report.warnings);
   write('report.json', JSON.stringify(report, null, 2));
   await page.screenshot({ path: join(opt.out, 'report.png'), fullPage: true });
+  if (config.markers && opt.engines.split(',').some(name => !observed.has(name))) throw Error('Missing compositor observations');
+  if (opt.gate) {
+    console.log('60 Hz', report.gate);
+    if (report.gate?.status !== 'pipeline-pass') throw Error('Hardware 60 Hz gate did not pass');
+  }
   if (report.failures.length || ((opt.swiftshader || opt.requireGPU) && report.warnings.length)) {
     throw Error('Incomplete GPU trial ' + report.warnings.join(', '));
   }

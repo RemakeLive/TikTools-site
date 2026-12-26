@@ -368,7 +368,7 @@ export function openStudio(onLost: () => void): Promise<Studio | null> {
       // A failed experiment must not consume a landing canvas before fallback.
       let trial: Pick<Visible, keyof Visible> | null = null;
       if (mode === 'visible') trial = new (await import('./engine/visible.ts')).Visible(detailed, onLost);
-      else if (mode === 'geometry' || mode === 'lean' || mode === 'projected' || mode === 'webgpu') {
+      else if (mode === 'swift' || mode === 'geometry' || mode === 'lean' || mode === 'projected' || mode === 'webgpu') {
         try {
           trial = await (await import('./engine/trial.ts')).openTrial(mode, detailed, onLost, query.get('prepass') !== 'off');
         } catch { /* Missing experimental chunk. Use the shared WebGL backend. */ }

@@ -6,7 +6,7 @@ import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 function install(source) {
-  const canvas = document.querySelector('.story-stage canvas');
+  const canvas = document.querySelector(window.markedRun ? '#stage canvas' : '.story-stage canvas');
   const scratch = source === 'bitmap' ? new OffscreenCanvas(1, 1) : null;
   const ctx = scratch ? scratch.getContext('2d') : canvas.getContext(source === 'visible-gl' ? 'webgl2' : source === 'visible-webgpu' ? 'webgpu' : '2d');
   let device;
@@ -102,6 +102,10 @@ print(json.dumps(out))
 export async function markers(page, session, viewport, duration, source, out, id) {
   await page.evaluate(() => scrollTo({ top: stops[0], behavior: 'instant' }));
   await page.waitForFunction(() => restState()?.verified && Math.abs(restState().target) < .01, undefined, { timeout: 60000 });
+  return stageMarkers(page, session, viewport, duration, source, out, id);
+}
+
+export async function stageMarkers(page, session, viewport, duration, source, out, id) {
   await page.evaluate(install, source);
   const frames = [];
   const origin = await page.evaluate(() => performance.timeOrigin);
@@ -114,6 +118,20 @@ export async function markers(page, session, viewport, duration, source, out, id
     maxWidth: viewport.width, maxHeight: viewport.height });
   const { start, end } = await page.evaluate(async duration => {
     const start = performance.now();
+    if (window.markedRun) {
+      window.poseRecords = [];
+      while (true) {
+        await new Promise(requestAnimationFrame);
+        const offered = performance.now();
+        if (offered >= start + duration) break;
+        const pose = { id: poseRecords.length + 1, offered };
+        pose.target = await window.markedRun(pose.id - 1);
+        pose.submitted = performance.now();
+        markPose(pose);
+        poseRecords.push(pose);
+      }
+      return { start, end: performance.now() };
+    }
     while (true) {
       await new Promise(requestAnimationFrame);
       const t = Math.min(1, (performance.now() - start) / duration) * 5;

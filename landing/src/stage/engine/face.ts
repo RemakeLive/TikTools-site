@@ -1,3 +1,5 @@
+import { STRIDE as INSTANCE_FLOATS } from './packed.ts';
+import { TrianglePage } from './page.ts';
 import { ResidentRange } from './resident.ts';
 import { DepthSeeds, MIN_DOUBLE_AREA, MIN_SEED_INDICES } from './color.ts';
 import type { Matrix } from './math.ts';
@@ -130,7 +132,7 @@ function project({ vertices, xy, flags }: Geometry, { first, end }: Range, m: Fl
 }
 
 function compact({ xy, flags, pack, indices }: Geometry, mesh: Mesh, error: number,
-  job: Submission, sampleCull: boolean, seeds?: DepthSeeds): number {
+  job: Submission, sampleCull: boolean, seeds?: DepthSeeds, spans = false): number {
   seeds?.reset();
   const input = pack.indices;
   const edgeError = 2 * error;
@@ -170,6 +172,22 @@ function compact({ xy, flags, pack, indices }: Geometry, mesh: Mesh, error: numb
           const rx = left - px, ry = bottom - py;
           if (u * ry - v * rx < -margin || t * rx - s * ry < -margin
             || (s - u) * (ry - v) - (t - v) * (rx - u) < -margin) continue;
+        } else if (spans && (right - left + 1) * (top - bottom + 1) <= 24) {
+          // The same determinant bound holds for any sample in the box.
+          // Stop on the first uncertain sample. Never walk a large box.
+          let possible = false;
+          for (let j = bottom; j <= top && !possible; j++) {
+            const ry = j - py;
+            for (let k = left; k <= right; k++) {
+              const rx = k - px;
+              if (u * ry - v * rx >= -margin && t * rx - s * ry >= -margin
+                && (s - u) * (ry - v) - (t - v) * (rx - u) >= -margin) {
+                possible = true;
+                break;
+              }
+            }
+          }
+          if (!possible) continue;
         }
       }
       if (seeds && area >= MIN_DOUBLE_AREA + margin) seeds.add(a, b, c);
@@ -192,7 +210,8 @@ export class FaceFilter {
   private shadowSize = 0;
 
   /** sampleCull requires single-sample color and shadow targets. */
-  constructor(private readonly gl: WebGL2RenderingContext, private readonly retain = false, private readonly sampleCull = false) {
+  constructor(private readonly gl: WebGL2RenderingContext, private readonly retain = false, private readonly sampleCull = false,
+    private readonly spans = false, private readonly pages = false) {
     this.subpixel = 2 ** -(gl.getParameter(gl.SUBPIXEL_BITS) || 4);
   }
 
@@ -206,6 +225,46 @@ export class FaceFilter {
     this.width = width;
     this.height = height;
     this.shadowSize = shadowSize;
+  }
+
+  private readonly pageCache = new WeakMap<ModelPack, TrianglePage>();
+  activePage?: TrianglePage;
+
+  repeated({ pack, mesh, glass }: Draw, rows: Float32Array, offset: number, count: number,
+    shadow: boolean, restore: WebGLBuffer): boolean {
+    const matrix = shadow ? this.light : this.camera;
+    if (!this.pages || !matrix || !this.sampleCull || glass || mesh.count > 3072 || count < 128
+      || pack.vertices.byteLength > 65535 * VERTEX_BYTES) return false;
+    const { gl } = this;
+    let geometry = this.packs.get(pack);
+    if (!geometry) {
+      const original = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
+      if (!original) return false;
+      geometry = new Geometry(pack, original);
+      this.packs.set(pack, geometry);
+    }
+    const range = geometry.range(mesh);
+    // Shared packs may contain a sparse mesh that indexes unrelated spans.
+    if (range.end - range.first > mesh.count * 2) return false;
+    let page = this.pageCache.get(pack);
+    if (!page) this.pageCache.set(pack, page = new TrianglePage(gl, pack));
+    const job = new Submission();
+    job.width = shadow ? this.shadowSize : this.width;
+    job.height = shadow ? this.shadowSize : this.height;
+    this.activePage = page;
+    try {
+      for (let i = 0; i < count; i++, offset += INSTANCE_FLOATS) {
+        const epsilon = combine(this.transform, mesh, matrix, rows, offset);
+        const error = project(geometry, range, this.transform, job.width, job.height, epsilon);
+        const n = compact(geometry, mesh, error + this.subpixel, job, true, undefined, this.spans);
+        page.append(rows, offset, geometry.indices, n);
+      }
+      page.flush();
+    } finally {
+      this.activePage = undefined;
+      gl.bindBuffer(gl.ARRAY_BUFFER, restore);
+    }
+    return true;
   }
 
   /** Called only for a singleton after binding its VAO and instance rows.
@@ -231,7 +290,7 @@ export class FaceFilter {
       const epsilon = combine(this.transform, mesh, matrix, rows, offset);
       const error = project(geometry, range, this.transform, width, height, epsilon);
       if (seed) job.seeds ??= new DepthSeeds(mesh.count);
-      job.count = compact(geometry, mesh, error + this.subpixel, job, this.sampleCull, job.seeds);
+      job.count = compact(geometry, mesh, error + this.subpixel, job, this.sampleCull, job.seeds, this.spans);
     }
     if (seed) job.seeds?.draw(gl, geometry.original, seed);
     if (job.count < 0 || job.count === mesh.count) return false;

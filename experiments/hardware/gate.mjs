@@ -163,13 +163,11 @@ function measure(result, config, reference, probe) {
     // Independent single-sample depth/ID pass. An API draw count alone
     // cannot establish that an instance covered even one surviving pixel.
     const v = im.visibility;
-    if (count || v || reference.images[i].visibility) {
-      requireEvidence(v && v.samples === 1 && Number.isInteger(v.covered) && v.covered > 0 &&
+    requireEvidence(v && v.samples === 1 && Number.isInteger(v.covered) && v.covered > 0 &&
         v.covered === reference.images[i].visibility?.covered &&
         v.covered <= v.submitted && v.pixels >= v.covered && v.pixels <= width * height &&
         (!count || v.submitted === count && (count > 10_000 || v.covered === count)),
       'incomplete or mismatched pixel coverage ' + i);
-    }
   }
   const gpu = timed(frames.map(f => f.gpu?.total).filter(v => Number.isFinite(v) && v > 0));
   requireEvidence(info.timer === false || gpu.n >= .9 * frames.length, 'incomplete GPU timer evidence');

@@ -1,3 +1,5 @@
+import { swiftOptions, packetOptions } from '@stage/engine/swift.ts';
+import { lightOptions } from '@stage/engine/light.ts';
 import { leanOptions, shadedOptions } from '@stage/engine/lean.ts';
 import { projectedFragment } from '@stage/engine/projected.ts';
 import { FaceFilter } from '@stage/engine/face.ts';
@@ -88,6 +90,14 @@ function profile(renderer, motion) {
     frame[pass + 'Count'] += instances;
     frame[pass + 'Triangles'] += instances * count / 3;
   });
+  wrap('drawElements', (_mode, count) => {
+    const page = renderer.faces?.activePage;
+    if (!page) throw Error('Unattributed indexed draw');
+    frame.paged = true;
+    frame.drawCalls++;
+    frame[pass + 'Count'] += page.instances;
+    frame[pass + 'Triangles'] += count / 3;
+  });
   wrap('drawArrays', (mode, first, count) => {
     frame.drawCalls++;
     if (mode === gl.POINTS && pass === 'compute') {
@@ -158,7 +168,8 @@ export async function webgl(kind, canvas, packs, config, tape) {
     filter: config.still ? undefined : previous ? gl => new PreviousFilter(gl)
       : diagnostic || ['filtered', 'faces'].includes(kind) ? gl => new FaceFilter(gl, retain, ['opaque', 'centers'].includes(kind)) : undefined,
     retain, shadowWork: shadows, colorWork: color, lanternWork: lantern,
-    ...(kind === 'lean' ? leanOptions : kind === 'shaded' ? shadedOptions : {}),
+    ...(kind === 'packet' ? packetOptions : kind === 'swift' ? swiftOptions : kind === 'disk' ? { ...leanOptions, ...lightOptions }
+      : kind === 'spans' ? { ...swiftOptions, fragment: projectedFragment } : kind === 'lean' ? leanOptions : kind === 'shaded' ? shadedOptions : {}),
     shadowSize: config.shadowSize, canvas: copy ? undefined : canvas, detailed, onLost() {},
   });
   const { gl } = renderer;
@@ -185,7 +196,7 @@ export async function webgl(kind, canvas, packs, config, tape) {
   const select = !config.count && optimize(kind, renderer);
   const meter = profile(renderer, scene.motion);
   return {
-    gl,
+    gl, page: () => renderer.faces?.activePage,
     info: { adapter, motion: stream ? (motionFallback ? 'cpu-fallback' : 'transform-feedback') : undefined,
       motionFallback, lightweight: renderer.lightweight, shadowSize: renderer.shadowSize,
       multisampled: renderer.multisampled, samples, effectiveSamples, backing: [gl.drawingBufferWidth, gl.drawingBufferHeight], timer: meter.timer, copy },
