@@ -1,9 +1,43 @@
 <script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
+import { paused } from './stage/motion.ts';
 import * as sound from './stage/sounds.ts';
 import signal from '../../design/signal.svg';
 import type { DocLocale } from '../../docs/locales.ts';
 import { providerContent, providers } from './providers-content.ts';
 defineProps<{ locale: DocLocale }>();
+
+// The first two inputs illustrate a signal. The dashed SDK port is an
+// extension point, so it never transmits or lights the receiver.
+const cables = [
+  { name: 'tiktok', across: 'M0 50H22Q44 50 44 76V122Q44 150 76 150H120', down: 'M0 50H12Q26 50 26 67V316' },
+  { name: 'twitch', across: 'M0 150H120', down: 'M0 150H12Q26 150 26 167V316' },
+  { name: 'sdk', across: 'M0 250H22Q60 250 60 228V178Q60 150 84 150', down: 'M0 250H26' },
+] as const;
+const directions = ['across', 'down'] as const;
+const signals = cables.slice(0, 2);
+const panel = useTemplateRef('panel');
+const visible = ref(false);
+const hidden = ref(document.hidden);
+const hover = ref('');
+const focus = ref('');
+// Rekey only the moving lights when the source changes. Changing the
+// duration of an existing CSS animation would keep its old start time.
+const lane = computed(() => focus.value || hover.value);
+let observer: IntersectionObserver | undefined;
+function visibility() { hidden.value = document.hidden; }
+onMounted(() => {
+  if (!panel.value) return;
+  observer = new IntersectionObserver(entries => {
+    for (const entry of entries) visible.value = entry.isIntersecting;
+  });
+  observer.observe(panel.value);
+  document.addEventListener('visibilitychange', visibility);
+});
+onBeforeUnmount(() => {
+  observer?.disconnect();
+  document.removeEventListener('visibilitychange', visibility);
+});
 </script>
 
 <template>
@@ -14,11 +48,14 @@ defineProps<{ locale: DocLocale }>();
         <p>{{ providerContent[locale].lead }}</p>
         <p class="providers-note">{{ providerContent[locale].note }}</p>
       </div>
-      <div class="provider-console">
+      <div ref="panel" class="provider-console" :data-running="(visible && !hidden && !paused) || undefined"
+        :data-lane="lane || undefined">
         <div class="provider-deck">
           <ul class="provider-inputs">
             <li>
-              <a class="provider-key tiktok" :href="providers.tiktok" @click="sound.effect(sound.cable)">
+              <a class="provider-key tiktok" :href="providers.tiktok" @click="sound.effect(sound.cable)"
+                @pointerenter="hover = $event.pointerType === 'touch' ? '' : 'tiktok'" @pointerleave="hover = ''"
+                @focus="focus = 'tiktok'" @blur="focus = ''">
                 <span class="provider-icon" aria-hidden="true">
                   <svg viewBox="0 0 48 48" focusable="false">
                     <path d="M25 9h7c0 7 3 10 10 11v7c-4 0-8-2-10-4v13a12 12 0 1 1-12-12v7a5 5 0 1 0 5 5Z" fill="#25f4ee" transform="translate(-2 1)"/>
@@ -27,20 +64,24 @@ defineProps<{ locale: DocLocale }>();
                   </svg>
                 </span>
                 <span class="provider-label"><strong>TikTok LIVE</strong><span>{{ providerContent[locale].initial }}</span></span>
-                <span class="provider-jack" aria-hidden="true"></span>
+                <span :key="lane" class="provider-jack" aria-hidden="true"></span>
               </a>
             </li>
             <li>
-              <a class="provider-key twitch" :href="providers.twitch" @click="sound.effect(sound.cable)">
+              <a class="provider-key twitch" :href="providers.twitch" @click="sound.effect(sound.cable)"
+                @pointerenter="hover = $event.pointerType === 'touch' ? '' : 'twitch'" @pointerleave="hover = ''"
+                @focus="focus = 'twitch'" @blur="focus = ''">
                 <span class="provider-icon" aria-hidden="true">
                   <svg viewBox="0 0 48 48" focusable="false"><path fill="white" d="M9 5h34v25L31 42H22l-6 6v-6H9V5Zm5 5v22h7v7l7-7h8l2-3V10H14Z"/><path d="M23 15h4v11h-4zm10 0h4v11h-4z" fill="white"/></svg>
                 </span>
                 <span class="provider-label"><strong>Twitch</strong><span>{{ providerContent[locale].available }}</span></span>
-                <span class="provider-jack" aria-hidden="true"></span>
+                <span :key="lane" class="provider-jack" aria-hidden="true"></span>
               </a>
             </li>
             <li>
-              <a class="provider-key expansion" :href="providers.sdk" @click="sound.effect(sound.cable)">
+              <a class="provider-key expansion" :href="providers.sdk" @click="sound.effect(sound.cable)"
+                @pointerenter="hover = $event.pointerType === 'touch' ? '' : 'sdk'" @pointerleave="hover = ''"
+                @focus="focus = 'sdk'" @blur="focus = ''">
                 <span class="provider-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" focusable="false"><circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3" stroke-dasharray="5 5"/><path d="M24 15v18M15 24h18" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg></span>
                 <span class="provider-label"><strong>Provider SDK</strong><span>{{ providerContent[locale].sdk }}</span></span>
                 <span class="provider-jack" aria-hidden="true"></span>
@@ -48,16 +89,18 @@ defineProps<{ locale: DocLocale }>();
             </li>
           </ul>
           <div class="patch-wires" aria-hidden="true">
-            <svg viewBox="0 0 120 300" preserveAspectRatio="none" focusable="false">
-              <path class="wire-shadow" d="M0 50H22Q44 50 44 76V122Q44 150 76 150H120 M0 150H120 M0 250H22Q60 250 60 228V178Q60 150 88 150H120"/>
-              <path class="wire-coral" d="M0 50H22Q44 50 44 76V122Q44 150 76 150H120"/>
-              <path class="wire-violet" d="M0 150H120"/>
-              <path class="wire-expand" d="M0 250H22Q60 250 60 228V178Q60 150 88 150H120"/>
-              <circle cx="96" cy="150" r="10" fill="#211a35" stroke="#fee7a8" stroke-width="4"/>
+            <svg v-for="direction in directions" :key="direction" :class="direction"
+              :viewBox="direction === 'across' ? '0 0 120 300' : '0 0 44 300'" preserveAspectRatio="none" focusable="false">
+              <path v-for="cable in cables" :key="cable.name" class="wire-shadow" :d="cable[direction]" />
+              <path v-for="cable in cables" :key="cable.name" :class="cable.name" :d="cable[direction]" />
+              <path v-for="cable in signals" :key="lane + cable.name" class="pulse" :class="cable.name"
+                :d="cable[direction]" pathLength="100" />
+              <circle :cx="direction === 'across' ? 84 : 26" :cy="direction === 'across' ? 150 : 250" r="8"
+                fill="#211a35" stroke="#fee7a8" stroke-width="3" vector-effect="non-scaling-stroke" />
             </svg>
           </div>
           <div class="provider-output" aria-hidden="true">
-            <div class="output-socket"></div>
+            <div :key="lane" class="output-socket"></div>
             <div class="output-badge">
               <img :src="signal" alt="" width="36" height="36"/>
               <strong>TikTools</strong>
@@ -87,103 +130,165 @@ defineProps<{ locale: DocLocale }>();
 .provider-copy .providers-note { margin-top: 20px; font-size: 14px; }
 .provider-console {
   position: relative; --ink-dark: #1d1a33; --cream: #fff1d8;
-  --rivet: radial-gradient(circle, #fff1b9 0 12%, #d7a63e 15% 35%, #795922 42% 49%, transparent 52%);
+  --inset: 9px; --rivet: radial-gradient(circle at 45% 40%, #fff1b9 0 10%, #f1bd54 14% 30%, #966125 37% 43%, #066b63 46% 50%, transparent 53%);
   padding: clamp(19px, 2vw, 29px); border-radius: clamp(24px, 3.8vw, 48px);
   background:
-    var(--rivet) 12px 12px / 18px 18px no-repeat,
-    var(--rivet) right 12px top 12px / 18px 18px no-repeat,
-    var(--rivet) left 12px bottom 12px / 18px 18px no-repeat,
-    var(--rivet) right 12px bottom 12px / 18px 18px no-repeat,
-    linear-gradient(160deg, #72e5d6, #20bdb3 38%, #088e86 85%);
-  box-shadow: inset 0 2px 0 #c6fff4, inset 0 -5px 0 #087b79, 0 7px 0 #076a68, 0 14px 18px -16px #4a1229a0;
+    var(--rivet) var(--inset) var(--inset) / 18px 18px no-repeat,
+    var(--rivet) right var(--inset) top var(--inset) / 18px 18px no-repeat,
+    var(--rivet) left var(--inset) bottom var(--inset) / 18px 18px no-repeat,
+    var(--rivet) right var(--inset) bottom var(--inset) / 18px 18px no-repeat,
+    linear-gradient(162deg, #81efdb, #2ac9bc 40%, #0b9d91 83%);
+  box-shadow: inset 0 2px 0 #d3fff6, inset 1px 0 #bcfffba1, inset 0 -5px #087b79, inset 0 -7px #65f3da75,
+    0 6px #066964, 0 8px #054c51, 0 22px 21px -19px #19051a91;
 }
 .provider-deck {
-  min-width: 0; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(40px, .45fr) minmax(0, .9fr);
+  --gap: 13px; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(40px, .45fr) minmax(0, .9fr);
   align-items: stretch; padding: clamp(10px, 1.5vw, 20px); border-radius: 24px;
-  background: linear-gradient(160deg, #342b49, #231d37);
+  background: radial-gradient(ellipse at 55% 50%, #493356, transparent 62%), linear-gradient(160deg, #342b49, #231d37);
   box-shadow: inset 0 3px 6px #090613, inset 0 -1px 1px #766487, 0 2px 2px #93e6df;
 }
-.provider-inputs { min-width: 0; display: grid; gap: 13px; margin: 0; padding: 0; list-style: none; }
+.provider-inputs { min-width: 0; display: grid; grid-auto-rows: 1fr; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
 .provider-inputs li { min-width: 0; display: flex; }
 .provider-key {
   --port: #ff566d; min-width: 0; min-height: 82px; width: 100%; display: grid;
   grid-template-columns: 54px minmax(0, 1fr) 17px; align-items: center; gap: 10px; padding: 10px 9px;
-  border-radius: 14px; color: var(--ink-dark); background: linear-gradient(170deg, #fff8e9, #efdbb5);
+  border-radius: 14px; color: var(--ink-dark); background: linear-gradient(170deg, #fffdf3, #f9ebd0 65%, #f1dab0);
   box-shadow: inset 0 2px 0 #fff, 0 4px 0 #b79864, 0 6px 8px #10091f90;
-  transition: translate .18s cubic-bezier(.2,.75,.25,1), box-shadow .18s, background .18s;
 }
 .provider-key.twitch { --port: #b88aff; }
 .provider-key.expansion { --port: #b9a9c8; background: #f1e3cd; box-shadow: inset 0 0 0 2px #c4a97e, 0 4px 0 #a68b62, 0 6px 8px #10091f90; }
-.provider-icon { display: grid; place-items: center; border-radius: 11px; width: 54px; height: 54px; color: white; background: #17161f; box-shadow: inset 0 2px 4px #0006; }
+.provider-icon { position: relative; display: grid; place-items: center; border-radius: 11px; width: 54px; height: 54px; color: white; background: #17161f; box-shadow: inset 0 2px 4px #0006; }
+.provider-icon::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 2px 1px #08041080, 0 1px 1px #fff;
+  background: linear-gradient(155deg, #ffffff26, #ffffff08 44%, transparent 45%);
+}
 .provider-icon svg { width: 32px; height: 32px; }
 .twitch .provider-icon { background: #723db9; }
 .expansion .provider-icon { background: #332744; color: #fff1d8; }
 .provider-label { min-width: 0; display: grid; gap: 4px; }
 .provider-label strong { font-size: clamp(15px, 1.6vw, 21px); font-weight: 780; line-height: 1.08; overflow-wrap: anywhere; }
 .provider-label > span { font-size: 13px; color: #49364a; line-height: 1.2; overflow-wrap: anywhere; }
-.provider-jack { width: 16px; height: 16px; border-radius: 50%; background: var(--port); border: 3px solid #392b4a; box-shadow: 0 0 0 2px #bb9a67, inset 0 1px 1px #ffffff80; }
+.provider-jack { position: relative; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 33% 30%, #fffc 0 9%, var(--port) 21% 45%, #35153677 100%), var(--port); border: 3px solid #392b4a; box-shadow: 0 0 0 2px #bb9a67, inset 0 1px 1px #ffffff80; }
 .expansion .provider-jack { background: #3c304d; border: 2px dashed #e2c292; box-shadow: none; }
-/* The three original keys are the only interactive surfaces. The lights
-   follow the focused/hovered key; they are decorative, not live status. */
-.provider-key:is(:hover,:focus-visible) { translate: 0 -2px; box-shadow: inset 0 2px 0 #fff, 0 6px 0 #b79864, 0 8px 9px #10091f75; }
 .provider-key:is(:hover,:focus-visible) .provider-label strong { text-decoration: underline; text-underline-offset: 3px; }
-.provider-key:active { translate: 0 3px; box-shadow: inset 0 2px 0 #fff, 0 1px 0 #a68b62; }
-.provider-key:is(:hover,:focus-visible) .provider-jack { box-shadow:0 0 0 2px #bb9a67, 0 0 10px var(--port), inset 0 1px 1px #ffffff80; }
-.provider-key.expansion:is(:hover,:focus-visible) .provider-jack { box-shadow:none; border-color:#fff1d8; }
+.provider-key:active { box-shadow: inset 0 2px 0 #fff, 0 1px 0 #a68b62; }
 .provider-key:focus-visible { outline: 3px solid #fff9ee; outline-offset: 4px; }
-.patch-wires { display: grid; place-items: center; margin-inline: -6px; pointer-events: none; }
-.patch-wires svg { width: 100%; height: 100%; min-height: 260px; overflow: visible; }
-.patch-wires path { transition:stroke .2s, stroke-width .2s; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 6; vector-effect: non-scaling-stroke; }
-.patch-wires .wire-shadow { stroke: #090614; stroke-width: 12; }
-.wire-coral { stroke: #fa5270; }
-.wire-violet { stroke: #bc8fff; }
-.wire-expand { stroke: #aa96ba; stroke-dasharray: 5 7; }
-.provider-console:has(.tiktok:is(:hover,:focus-visible)) .wire-coral { stroke:#ff97a7; stroke-width:8; }
-.provider-console:has(.twitch:is(:hover,:focus-visible)) .wire-violet { stroke:#e3c7ff; stroke-width:8; }
-.provider-console:has(.expansion:is(:hover,:focus-visible)) .wire-expand { stroke:#ead9ff; }
-.provider-console:has(.provider-key:is(:hover,:focus-visible)) .output-socket { border-color:#fff1b9; }
-.provider-console:has(.tiktok:is(:hover,:focus-visible)) .output-meter i {
-  animation: meter-response-tiktok 650ms cubic-bezier(.2,.75,.25,1) var(--meter-delay,0ms) both;
+.provider-key:is(:hover,:focus-visible) .provider-jack { border-color: #4b355c; box-shadow: 0 0 0 2px #ffec9f; }
+.provider-jack::after, .output-socket::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fffce4 0 18%, var(--port, #40f6df) 34%, transparent 69%);
 }
-/* Focus takes priority over a lingering mouse hover on the other key. */
-.provider-console:has(.twitch:hover):not(:has(.tiktok:focus-visible)) .output-meter i,
-.provider-console:has(.twitch:focus-visible) .output-meter i {
-  animation: meter-response-twitch 650ms cubic-bezier(.2,.75,.25,1) var(--meter-delay,0ms) both;
-}
-.output-meter i:nth-child(2n) { --meter-delay:35ms; }
-.output-meter i:nth-child(3n) { --meter-delay:70ms; }
-@keyframes meter-response-tiktok { 0%,100% { transform:scaleY(1); } 42% { transform:scaleY(.45); } 68% { transform:scaleY(1.15); } }
-@keyframes meter-response-twitch { 0%,100% { transform:scaleY(1); } 42% { transform:scaleY(.45); } 68% { transform:scaleY(1.15); } }
-.provider-output { min-width: 0; position: relative; display: grid; align-content: center; gap: 16px; padding: 17px 10px; border-radius: 18px; background: linear-gradient(165deg, #ffe8bd 0%, #f5d49c 100%); box-shadow: inset 0 2px 0 #fff, 0 4px 0 #a7864d; }
+.provider-key.expansion .provider-jack::after { content: none; }
+
+/* Extend half a row gap at each end so the three SVG paths track the
+   centers of the keys even when a translated label wraps. */
+.patch-wires { position: relative; margin: calc(var(--gap) / -2) -7px; pointer-events: none; }
+.patch-wires svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.patch-wires .down { display: none; }
+.patch-wires path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 6; vector-effect: non-scaling-stroke; }
+.patch-wires .wire-shadow { stroke: #120c23; stroke-width: 12px; }
+.patch-wires .tiktok { stroke: #ff5574; }
+.patch-wires .twitch { stroke: #bc8fff; }
+.patch-wires .sdk { stroke: #aa96ba; stroke-dasharray: 5 7; }
+.patch-wires .pulse { opacity: 0; stroke: #fff9dc; stroke-width: 5; stroke-dasharray: 12 120; vector-effect: none; }
+[data-lane="tiktok"] .patch-wires .tiktok:not(.pulse) { stroke: #ff8f9b; }
+[data-lane="twitch"] .patch-wires .twitch:not(.pulse) { stroke: #d4bbff; }
+[data-lane="sdk"] .patch-wires .sdk { stroke: #f7daff; }
+
+.provider-output { min-width: 0; position: relative; display: grid; align-content: center; gap: 16px; padding: 17px 10px; border-radius: 18px; background: linear-gradient(155deg, #fff0cb, #f5d49c); box-shadow: inset 0 2px #fffefa, inset 0 -3px #e1b474, 0 4px #9d764a, 0 7px 8px #10091f80; }
 .output-socket { position: absolute; width: 18px; height: 18px; top: calc(50% - 9px); left: -8px; border-radius: 50%; background: #251c35; border: 4px solid #e2b95e; box-shadow: 0 0 0 2px #392b4a; }
-.output-badge { display: grid; justify-items: center; gap: 8px; padding: 14px 4px; border-radius: 12px; color: #fff7e7; background: #1d1a33; box-shadow: inset 0 2px 3px #090515, 0 1px 0 #fff7d7; }
+.output-badge { display: grid; justify-items: center; gap: 8px; padding: 14px 4px; border-radius: 12px; color: #fff7e7;
+  background: linear-gradient(149deg, #ffffff12 36%, transparent 36.5% 42%, #ffffff08 42.5% 46%, transparent 46.5%), linear-gradient(165deg, #302c4d, #1d1a33 82%);
+  box-shadow: inset 0 3px 5px #090515, inset 0 0 0 2px #151029, 0 2px 1px #fff7d7; }
 .output-badge img { width: 40px; height: 40px; }
 .output-badge strong { font-size: clamp(14px, 1.5vw, 21px); font-weight: 780; }
-.output-meter { display: flex; justify-content: center; gap: 3px; align-items: end; height: 25px; padding: 4px; border-radius: 7px; background: #2b203f; }
-.output-meter i { width: 9%; height: 36%; border-radius: 3px; background: #14b9b0; transform-origin:bottom; }
+.output-meter { display: flex; justify-content: center; gap: 3px; align-items: end; height: 25px; padding: 4px; border-radius: 7px; background: #2b203f; box-shadow: inset 0 2px 3px #0c0616, 0 1px #fff; }
+.output-meter i { width: 9%; height: 42%; border-radius: 2px; background: #27cebd; transform-origin: bottom; }
 .output-meter i:nth-child(2n) { height: 65%; }
 .output-meter i:nth-child(3n) { height: 95%; background: #fb5573; }
+.output-meter i:nth-child(4) { height: 78%; }
+.output-meter i:nth-child(5) { height: 55%; }
 .output-vents { display: flex; justify-content: center; gap: 6px; }
 .output-vents i { width: 5px; height: 18px; border-radius: 8px; background: #825c32; box-shadow: inset 0 2px 3px #493323; }
+/* The sending jack, travelling highlight and receiving meter use a
+   shared clock. Removing data-running cancels the whole animation. */
+[data-running] .provider-key, [data-running] .provider-icon svg { transition: transform .18s ease-out; }
+[data-running] .provider-key:is(:hover,:focus-visible) { transform: translateY(-2px); }
+[data-running] .provider-key:active { transform: translateY(3px); }
+[data-running] .provider-key:is(:hover,:focus-visible) svg { transform: rotate(-7deg) scale(1.06); }
+[data-running] .expansion:is(:hover,:focus-visible) svg { transform: rotate(45deg); }
+[data-running]:not([data-lane]) .provider-jack::after { animation: light 4.8s ease-out infinite; }
+[data-running]:not([data-lane]) .pulse { animation: travel 4.8s linear infinite; }
+[data-running]:not([data-lane]) .twitch .provider-jack::after,
+[data-running]:not([data-lane]) .pulse.twitch { animation-delay: 2.4s; }
+[data-running]:not([data-lane]) .output-socket::after { animation: light 2.4s .88s ease-out infinite; }
+[data-running]:not([data-lane]) .output-meter i { animation: receive 2.4s ease-out calc(.88s + var(--lag, 0ms)) infinite; }
+.output-meter i:nth-child(even) { --lag: 42ms; }
+.output-meter i:nth-child(3n) { --lag: 84ms; }
+[data-running][data-lane="tiktok"] .tiktok .provider-jack::after,
+[data-running][data-lane="twitch"] .twitch .provider-jack::after { animation: light 1.8s ease-out infinite; }
+[data-running][data-lane="tiktok"] .pulse.tiktok,
+[data-running][data-lane="twitch"] .pulse.twitch { animation: travel 1.8s linear infinite; }
+[data-running]:is([data-lane="tiktok"], [data-lane="twitch"]) .output-socket::after { animation: light 1.8s .32s ease-out infinite; }
+[data-running][data-lane="tiktok"] .output-meter i { animation: meter-response-tiktok 1.8s ease-out calc(.32s + var(--lag, 0ms)) infinite; }
+[data-running][data-lane="twitch"] .output-meter i { animation: meter-response-twitch 1.8s ease-out calc(.32s + var(--lag, 0ms)) infinite; }
+@keyframes travel {
+  0% { stroke-dashoffset: 13; opacity: 0; }
+  4%, 18% { opacity: 1; }
+  22%, 100% { stroke-dashoffset: -100; opacity: 0; }
+}
+@keyframes light {
+  0% { transform: scale(.6); opacity: 0; }
+  4% { transform: scale(1.1); opacity: 1; }
+  14%,100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes receive {
+  0%, 30%, 100% { transform: scaleY(1); }
+  5% { transform: scaleY(.54); }
+  12% { transform: scaleY(1.22); }
+  21% { transform: scaleY(.78); }
+}
+@keyframes meter-response-tiktok {
+  0%, 44%, 100% { transform: scaleY(1); }
+  7% { transform: scaleY(.38); }
+  15% { transform: scaleY(1.23); }
+  25% { transform: scaleY(.6); }
+  33% { transform: scaleY(1.16); }
+}
+@keyframes meter-response-twitch {
+  0%, 40%, 100% { transform: scaleY(1); }
+  8% { transform: scaleY(1.22); }
+  18% { transform: scaleY(.44); }
+  27% { transform: scaleY(1.12); }
+}
 @media (max-width: 1000px) { .provider-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; } .provider-copy p { max-width: 58ch; } .provider-console { width: min(100%, 740px); margin-inline: auto; } }
 @media (max-width: 560px) {
-  .provider-deck { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; border-radius: 18px; }
-  .provider-inputs { gap: 10px; }
+  .provider-console { --inset: 6px; }
+  .provider-deck { --gap: 10px; grid-template-columns: minmax(0, 1fr) 38px; row-gap: 12px; padding: 12px; border-radius: 18px; }
   .provider-key { min-height: 65px; grid-template-columns: 44px minmax(0, 1fr) 15px; gap: 10px; padding: 8px; }
   .provider-icon { width: 44px; height: 44px; }
   .provider-icon svg { width: 26px; height: 26px; }
-  .patch-wires { display: none; }
-  .provider-output { padding: 10px; grid-template-columns: minmax(0, 1fr) 45%; align-items: center; gap: 6px; }
+  .patch-wires { margin-inline: -6px 0; }
+  .patch-wires .across { display: none; }
+  .patch-wires .down { display: block; }
+  .provider-output { grid-column: 1 / -1; padding: 10px; grid-template-columns: minmax(0, 1fr) 45%; align-items: center; gap: 6px; }
   .output-badge { grid-row: span 2; grid-template-columns: 28px minmax(0, 1fr); align-items: center; padding: 8px 6px; gap: 4px; }
   .output-badge img { width: 28px; height: 28px; }
-  .provider-key:is(:hover,:focus-visible) { translate:0; }
-  .output-socket { display: none; }
+  .output-socket { left: auto; right: 9px; top: -8px; }
   .output-meter { height: 20px; }
   .output-vents i { height: 9px; }
 }
-html[data-landing-motion="off"] .provider-key, html[data-landing-motion="off"] .patch-wires path { transition:none; }
-html[data-landing-motion="off"] .provider-key:is(:hover,:focus-visible,:active) { translate:none; }
-html[data-landing-motion="off"] .provider-console .output-meter i { animation:none !important; }
+@media (max-width: 400px) {
+  .provider-console { --inset: 4px; padding: 16px; }
+  .provider-deck { padding: 10px; }
+  .provider-key { grid-template-columns: 36px minmax(0, 1fr) 16px; gap: 6px; padding: 8px 6px; }
+  .provider-icon { width: 36px; height: 36px; }
+  .provider-label strong { font-size: 14px; }
+  .provider-label > span { font-size: 12px; }
+  .output-badge { padding-inline: 4px; grid-template-columns: 22px minmax(0, 1fr); }
+  .output-badge img { width: 22px; height: 22px; }
+}
 @media (forced-colors: active) {
   .providers, .provider-console, .provider-deck, .provider-key, .provider-output, .output-badge { color: CanvasText; background: Canvas; box-shadow: none; border: 1px solid CanvasText; }
   .provider-copy p, .provider-label > span { color: CanvasText; }

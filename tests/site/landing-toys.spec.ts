@@ -298,6 +298,36 @@ test('switching provider focus restarts its meter animation without new controls
   await expect.poll(() => bar.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
 });
 
+test('the mobile patchbay sends only visible, opted-in signals and never powers the SDK jack', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('landing/es/');
+  const panel = page.locator('.provider-console');
+  const motion = () => panel.evaluate(el => el.getAnimations({ subtree: true }).length);
+  const activeWires = () => panel.locator('.down .pulse').evaluateAll(paths =>
+    paths.filter(path => path.getAnimations().length).map(path => path.classList.contains('tiktok') ? 'tiktok' : 'twitch'));
+  await panel.scrollIntoViewIfNeeded();
+  await expect(panel.locator('.down')).toBeVisible();
+  await expect.poll(motion).toBe(0);
+  // The visitor can override the system preference for this visit.
+  await page.locator('.motion-toggle').evaluate(button => button.click());
+  await expect.poll(activeWires).toEqual(['tiktok', 'twitch']);
+  await panel.getByRole('link').first().focus();
+  await expect.poll(activeWires).toEqual(['tiktok']);
+  await page.keyboard.press('Tab');
+  await expect.poll(activeWires).toEqual(['twitch']);
+  await page.keyboard.press('Tab');
+  await expect(panel.locator('.expansion')).toBeFocused();
+  await expect.poll(motion).toBe(0);
+  await page.keyboard.press('Shift+Tab');
+  await expect.poll(activeWires).toEqual(['twitch']);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(motion).toBe(0);
+  await panel.scrollIntoViewIfNeeded();
+  await expect.poll(activeWires).toEqual(['twitch']);
+  await page.locator('.motion-toggle').evaluate(button => button.click());
+  await expect.poll(motion).toBe(0);
+});
+
 test.describe('shared landing audio', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   test('header and bench share mute, and explicit interactions play effects', async ({ page }) => {
