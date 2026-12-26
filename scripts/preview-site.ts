@@ -9,5 +9,8 @@ const server = await serveStaticFiles({
   base,
   port,
   redirectRootToBase: true,
+  // Match Pages for public static assets. Sandboxed module and font requests
+  // have an opaque origin and require anonymous CORS even on loopback.
+  headers: { 'access-control-allow-origin': '*' },
 });
 console.log(`TikTools site preview: http://${server.hostname}:${server.port}${base}`);

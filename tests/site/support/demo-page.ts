@@ -44,7 +44,10 @@ export async function expectFirstChatMessage(frame: FrameLocator | Page): Promis
 
 /** Content frame of an on-demand documentation panel, once its app is mounted and chrome is hidden. */
 export async function readyPanelFrame(page: Page): Promise<Frame> {
-  const element = await page.locator(selector.panelFrame).elementHandle();
+  const iframe = page.locator(selector.panelFrame);
+  // Firefox defers a loading="lazy" demo until it approaches the viewport.
+  await iframe.scrollIntoViewIfNeeded();
+  const element = await iframe.elementHandle();
   const frame = await element?.contentFrame();
   expect(frame, 'The on-demand iframe should own a browsing context').toBeTruthy();
   await expect(defined(frame).locator(selector.appLayout)).toBeVisible();
