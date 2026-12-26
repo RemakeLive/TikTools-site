@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b1e344cb72d41fbc719c23cb03e922d2520642ef2aa40801bf6bf5e6e5a5f897"
-translationRevision: "f312dabb9899319d1f1064b2b0513c1ecfa885a776736bf60cba732f866af30d"
+sourceRevision: "4614f9267f8d33e54ff1639ed92aed4ec9b2d7e04d957104fdfc0e4996faf3e4"
+translationRevision: "563a43f55bfbaf70e34a6f9e9dd2573b7a72bb6a0e85795599380b47939bb6de"
 ---
 
 # Modèles d’incrustation {#overlay-patterns}
@@ -30,7 +30,7 @@ Ouvrez la boîte de dialogue de langue depuis le panneau puis fermez-la avec Éc
 
 Les props, valeurs par défaut, événements, slots et déclarations de modèle suivants sont générés depuis la source du composant. Les types importés restent liés à cette source au lieu d’être dupliqués manuellement. Les attributs non déclarés suivent le contrat de transfert du composant ; examinez sa source avant d’attacher un événement natif à une enveloppe.
 
-<!--@include: @/../.generated/components/overlay-patterns.fr.md-->
+<!--@include: @/../.generated/components/panels.fr.md-->
 
 ## Source exécutable {#source}
 

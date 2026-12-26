@@ -10,7 +10,7 @@ Keep `src/plugin-ui/` as a host-side domain. Its contracts, normalization, bindi
 
 Keep the deployed browser demo under `src/web/demo/`. This is a production site entry with its own Vite configuration, application bootstrap, fictional runtime, examples and recording tools. Import demo modules from other domains through `@demo/*`, including documentation and test consumers. Pure test-only harnesses belong under `tests/`.
 
-The desktop editor lives in `src/web/pages/overlays/ui/OverlaysPage.vue`. Its `TemplatePreview.vue` renders templates without scripts locally. Scripted previews and live browser sources use the separately installed Event Gateway plugin.
+The demo previews simulated overlay alerts locally. Standalone browser sources and WebViews use the Overlay SDK from RemakeLive/tiktools-plugin-sdk.
 
 ## Feature slices
 

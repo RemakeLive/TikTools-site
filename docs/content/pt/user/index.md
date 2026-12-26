@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "68f9e740afa3d153e7e54bb74e8eb92611eb1e253b52cc0a73ee91802626cf21"
-translationRevision: "ecdb91ebb47710a53c3b37362d648b25520e0e668b328e29db83a3f4372edd88"
+sourceRevision: "24b338e5d23e537cd8f170002370c0133e93b48bf5fd219dd5384577de89d525"
+translationRevision: "896cc292b45d04e566158c5ad7de13e88538cc3d262c4f57c38160101e9abcb2"
 order: 0
 ---
 
@@ -22,11 +22,11 @@ O TikTools conecta um desktop Windows ou Linux a uma LIVE do TikTok, exibe seus 
 2. [Conecte-se a uma LIVE](first-live.md), começando sem cookie do TikTok quando a sala permitir acesso de visitante.
 3. Use **Live feed** para inspecionar eventos. **Points** mantém os totais dos espectadores; **Analytics** mostra estatísticas. **Automations** conecta acionadores a ações configuradas.
 4. Instale integrações opcionais em **Plugins**. Os pacotes de plugins externos são distribuídos separadamente do aplicativo.
-5. Estas instruções se aplicam às versões de desktop com [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Versões anteriores podem manter o editor. Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
+5. Use a URL privada do SDK de overlays local como fonte de navegador do OBS no mesmo computador. Não a compartilhe.
 
 ## Recursos disponíveis e experimentais {#available-and-experimental-features}
 
-A navegação principal expõe Live feed, Points, Analytics, Connections, Automations, Plugins, Gateway e Settings. Rankings e competições têm um mecanismo nativo e uma rota direta, mas sua página de gerenciamento ainda está oculta na navegação normal. Não presuma que todo protótipo descrito em um documento de projeto antigo seja um recurso lançado.
+A navegação principal expõe Live feed, Points, Analytics, Connections, Automations, Plugins e Settings. Rankings e competições têm um mecanismo nativo e uma rota direta, mas sua página de gerenciamento ainda está oculta na navegação normal. Não presuma que todo protótipo descrito em um documento de projeto antigo seja um recurso lançado.
 
 Alterações de plugins do Cloud e Variables revisadas usam controles explícitos por seção. Automations atualmente compara com uma cópia de referência local; esse botão não publica perfis no Cloud. Os transportes de colaboração e alguns encaminhamentos para instaladores continuam experimentais. Um controle desativado normalmente indica uma capacidade ausente no host ou um pré-requisito não atendido.
 

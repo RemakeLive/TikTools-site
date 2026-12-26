@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "145f3631c7362a8fd551316efb186b062bb2dc6309b4873863c37be5581dbb06"
-translationRevision: "ec7d0c1252595dd1bf2e4fed504d1c22e888db6f7610479dd205b57807ac0fbb"
+sourceRevision: "4b68fc7d83db1c0782c6c2c51b693fa3d7fc566e092448d0ad55fc32bb4ab01e"
+translationRevision: "7de33a91b8b4a6f772789e0b09e515c2d84b22590666ff1fca70abf373b30be7"
 order: 10
 ---
 
@@ -24,7 +24,7 @@ Configura el idioma, localiza el área de ajustes correcta y utiliza cómodament
 2. Revisa los controles de actualización de General: canal, comprobaciones automáticas, notificaciones y consulta manual cuando sea compatible. Las comprobaciones automáticas son opcionales. La disponibilidad de actualizaciones firmadas depende de la configuración de firma publicada con la compilación.
 3. Usa **Account** para identidad de Cloud y diagnósticos. **Collaboration** configura acceso del propietario; **Teams** aparece cuando el host anuncia esa capacidad.
 4. Abre **Plugins** para preferencias generales de plugins y los paneles Settings/Connection de cada uno. Sus credenciales de servicio no pertenecen a los ajustes generales.
-5. Se aplica a las versiones de escritorio que incluyen [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Las anteriores pueden conservar el editor. Usa **Automatizaciones → Variables** para los valores compartidos y **Puntos** para las reglas de puntuación. Para OBS, instala el plugin opcional Event Gateway desde Plugins y actívalo. La app de escritorio no incluye un editor de widgets.
+5. Usa **Automatizaciones → Variables** para los valores compartidos y **Puntos** para las reglas de puntuación. Usa la URL privada del SDK de overlays local como fuente de navegador de OBS en el mismo equipo. No la compartas.
 
 La instalación automática es experimental y está desactivada por los controles de compilación del flujo de publicación actual. La opción de consultas automáticas no promete instalar automáticamente. Sigue el [proceso de actualización](../updates.md) y crea una [copia](backups.md) antes de cambiar de versión.
 

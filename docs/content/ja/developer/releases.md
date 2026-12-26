@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5b46075f9a55a2c93b0533376ef747d4b1cc2e6c7167a61c529f411a5eb8e898"
-translationRevision: "f6045ede9b28626846dba007bc40e8fc2785f3746c79164f4f8c27e6cb0f86a2"
+sourceRevision: "6b1bc34671a2ed2b42e65b8ab4a2efd3df7719eb9cb38551a81b6e146ec490bd"
+translationRevision: "df666d98cdf14562cb91cd432896bf9fc28d0dd2de55a463ca327963ff14050c"
 order: 220
 ---
 
@@ -28,7 +28,7 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-意図した版変更は、選んだ次版で `bun scripts/task.ts version bump v4.2.3` を使います。アプリには Event Gateway と OBS ブラウザー用のファイルは含まれません。ローカルプレビューは利用できます。梱包はネイティブ実行ファイルを `web/index.html` の隣に置き、チェックサムを公開します。インストーラー処理は NSIS、DEB、AppImage も作り、可搬型の準備内容とリソースを比較します。プラグインは別途インストールします。
+意図した版変更は、選んだ次版で `bun scripts/task.ts version bump v4.2.3` を使います。アプリには OBS ブラウザー用のファイルは含まれません。ローカルプレビューは利用できます。梱包はネイティブ実行ファイルを `web/index.html` の隣に置き、チェックサムを公開します。インストーラー処理は NSIS、DEB、AppImage も作り、可搬型の準備内容とリソースを比較します。プラグインは別途インストールします。
 
 
 公開ドキュメントのリリースカードは `docs/experience/releases.json` を読み込みます。公開後は、次のコマンドでスナップショットを明示的に更新してください。

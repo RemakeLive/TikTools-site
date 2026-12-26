@@ -1,5 +1,5 @@
 ---
-title: "小组件 SDK、网关与叠加层边界"
+title: "TikTools Overlay SDK"
 docId: "developer.overlays"
 translationKey: "developer.overlays"
 locale: "zh"
@@ -7,49 +7,49 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
-translationRevision: "2e9391ff61355ceeecdd35035648b45171213a6db1a96d519cf4466fc4bf988c"
+sourceRevision: "6fa9e11825f0f8a1c57dddbad9191da5f5859a11ef40904cadf11369d17458f8"
+translationRevision: "5809fbd51ceadaddda8cb4ded5cce31488d58b09428bd3d33e0de889b50ae473"
 order: 170
 ---
 
-# 小组件 SDK、网关与叠加层边界 {#widget-sdk-gateway-and-overlay-boundaries}
+# TikTools Overlay SDK {#overlay-sdk}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+## OBS {#goal-and-prerequisites}
 
-适用于包含 [#490](https://github.com/RemakeLive/TikTools-app/pull/490) 的桌面版本。旧版可能仍提供编辑器。 如需使用 OBS，请从插件列表中安装并启用可选插件 Event Gateway。桌面应用不含内置组件编辑器。
-
-## 添加模板 {#add-a-template}
-
-插件仓库中的编辑器仍处于实验阶段。现有源需要清单、已编译的 JavaScript 和 CSS。仅启动网关无法恢复丢失的文档。
-
-在插件仓库中构建并测试组件。行为定义文件位于 `src/widgets/runtime/behavior/factory.ts`
-
-[RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+安装 Bun 和 Node.js 22 或更高版本，在项目目录中运行以下命令。保持终端开启，每四秒会出现一个模拟礼物。
 
 ```sh
-bun install --frozen-lockfile
-bun run widgets
-bun run test
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.1.2/tiktools-overlay-sdk-0.1.2.tgz
+bun x --no-install tiktools-overlay --demo
 ```
 
-## 网关协议 {#gateway-protocol}
+在同一台电脑上，将本地叠加层 SDK 生成的私密网址添加为 OBS 浏览器源。请勿分享该网址。
 
-`src/widgets/shared/gateway-client.ts` 负责身份验证、订阅、心跳、重连和缺口报告。小组件消费规范领域封装，不直接连接 TikTok。小组件端点为 `/ws/widgets`，不同于完整外部网关客户端接口。通过共享解析器解析封装，并保留凭据边界，不要经主 WebView 传递完整网关令牌。
+## LIVE {#design-and-preview}
 
-## 预期结果与状态 {#expected-result-and-status}
-
-请勿公开含令牌的旧网址。对于当前同源网关，请保留文档 ID 并从网址片段中删除令牌。 刷新现有浏览器源，在 OBS 中验证测试事件。网址和截图中请勿包含凭据。
-
-## 恢复方法 {#recovery}
-
-迁移前请在当前目录之外备齐全部清单、JavaScript 和 CSS 文件。创建私有文档目录会一次性切换全部 ID。即使旧包中仍有对应文件，缺失的文件也会返回 404。
-
-如显示空白，请检查端口并从可信备份中恢复相同 ID 的文件。如无备份，请保留原文件并收集诊断信息。
-
-## 运行细节 {#operational-details}
-
-安装 Rust 和 Chromium 后，在插件仓库中运行真实网关测试。请另行在 OBS 中用直播事件验证地址。
+要接收 LIVE 事件，请按 Ctrl+C 停止模拟，在 TikTools 中连接账号，确保 CLI 位于 PATH 中，然后运行以下命令。
 
 ```sh
-bun x --no-install playwright test --config src/widgets/playwright.gateway.config.ts
+tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
+
+如果来源空白，请检查终端并测试模拟模式。每次重启都会生成新的私密网址，请在 OBS 中更新。请单独备份自定义模板。
+
+## WebView {#webview}
+
+可信的 WebView 可以发送 `tiktools:overlay` 自定义事件，将 `live.event` 信封放入 `detail`。把展示字段传给 Stage Engine，在视图关闭时取消订阅。
+
+```ts
+import { connectOverlay, webViewSource } from '@tiktools/overlay-sdk'
+
+const stop = connectOverlay(webViewSource(window), (signal) => {
+  player.signal(signal.name, signal.data, signal.id)
+})
+window.addEventListener('pagehide', stop, { once: true })
+```
+
+## Cloud {#use-the-cloud-library}
+
+本地代理只提供读取功能。SDK 会过滤历史记录和重复 ID。未来的 Cloud 提供方可通过 `OverlaySource` 实现自己的权限检查。当前版本尚不支持 Cloud 推送。
+
+[Overlay SDK 0.1.2](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.1.2/overlay-sdk)

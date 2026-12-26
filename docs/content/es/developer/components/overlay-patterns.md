@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b1e344cb72d41fbc719c23cb03e922d2520642ef2aa40801bf6bf5e6e5a5f897"
-translationRevision: "04a52d8302e17f4840275fcd94736ea7d8208f05b850b76e9d69c61e2f9a523f"
+sourceRevision: "4614f9267f8d33e54ff1639ed92aed4ec9b2d7e04d957104fdfc0e4996faf3e4"
+translationRevision: "008822f67979c41362ee54d38cb4728f37a2e5f26b8c2dffb9266eb9cc6288a1"
 ---
 
 # Patrones de overlays {#overlay-patterns}
@@ -30,7 +30,7 @@ Abre el diálogo de idioma desde el panel y ciérralo con Escape para comprobar 
 
 Las propiedades, valores por defecto, eventos, slots y modelos siguientes se generan desde el componente. Los tipos importados conservan su referencia al código sin duplicarse manualmente. Los atributos no declarados siguen el contrato de reenvío del componente; revisa el código antes de asociar un evento nativo a un contenedor.
 
-<!--@include: @/../.generated/components/overlay-patterns.es.md-->
+<!--@include: @/../.generated/components/panels.es.md-->
 
 ## Código ejecutable {#source}
 

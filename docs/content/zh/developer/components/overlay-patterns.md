@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b1e344cb72d41fbc719c23cb03e922d2520642ef2aa40801bf6bf5e6e5a5f897"
-translationRevision: "a1dc336b83e281777a9b985f88160fa450e4afd75d7a20a65ee6f332497d85d8"
+sourceRevision: "4614f9267f8d33e54ff1639ed92aed4ec9b2d7e04d957104fdfc0e4996faf3e4"
+translationRevision: "4f7df7ac25b8538ecadcc6a406147631f7cdf5454946e9aebef30a66afe79548"
 ---
 
 # 叠加层模式 {#overlay-patterns}
@@ -30,7 +30,7 @@ translationRevision: "a1dc336b83e281777a9b985f88160fa450e4afd75d7a20a65ee6f33249
 
 以下 props、默认值、事件、插槽和模型声明从组件源码生成。导入的类型保留与源码的关联，不会手工复制。未声明属性遵循组件的转发契约；给包装元素绑定原生事件前，请先审查源码。
 
-<!--@include: @/../.generated/components/overlay-patterns.zh.md-->
+<!--@include: @/../.generated/components/panels.zh.md-->
 
 ## 可执行源码 {#source}
 

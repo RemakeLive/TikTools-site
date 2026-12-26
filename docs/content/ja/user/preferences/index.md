@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "145f3631c7362a8fd551316efb186b062bb2dc6309b4873863c37be5581dbb06"
-translationRevision: "5e5a352c43612a0970d0354bc3aa749f3e344a10aed88df2ed1aff70c847ae16"
+sourceRevision: "4b68fc7d83db1c0782c6c2c51b693fa3d7fc566e092448d0ad55fc32bb4ab01e"
+translationRevision: "70db2612e0fdfc0cbed3fbf639cdfdf510cdf8cd2583bc2d32f92f5852fef6ee"
 order: 10
 ---
 
@@ -24,7 +24,7 @@ order: 10
 2. 一般の更新設定で、チャンネル、自動確認、通知、対応時の手動確認を調べます。自動確認は任意です。署名付き更新の可否は、そのビルドで公開された署名設定に依存します。
 3. **アカウント** で Cloud ID と診断、**共同作業** で所有者のアクセス、ホストが対応する場合は **チーム** を使います。
 4. **プラグイン** で共通設定と各プラグインの設定/接続を開きます。プラグインのサービス認証情報は一般には入力しません。
-5. [#490](https://github.com/RemakeLive/TikTools-app/pull/490) を含むデスクトップ版が対象です。旧版にはエディターが残っている場合があります。 共有値は「自動化 → 変数」、付与ルールは「ポイント」で設定します。 OBS を使うには、プラグイン一覧から任意の Event Gateway をインストールして有効にします。デスクトップアプリにウィジェットエディターは含まれていません。
+5. 共有値は「自動化 → 変数」、付与ルールは「ポイント」で設定します。 同じパソコンの OBS でブラウザソースを追加し、ローカルのオーバーレイ SDK が発行する非公開 URL を入力します。URL は共有しないでください。
 
 自動インストールは実験段階で、現行リリースのビルド条件により無効です。自動確認の設定が見えても自動インストールを約束しません。[更新手順](../updates.md) に従い、版の変更前に[バックアップ](backups.md) を取ります。
 

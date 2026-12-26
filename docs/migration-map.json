@@ -9283,8 +9283,8 @@
       "archive": "https://github.com/nglmercer/TikTools-app/blob/80c5cb1fbfa45eaeb1c086c71320a15e565d8541/docs/WIDGET_SDK.md",
       "sourceSha256": "772eda68aab8b56d17c2b69a4a3f29a96ff3481afcc8ec353639cb84d3a81257",
       "notes": [
-        "Current-source audit at 80c5cb1f: WidgetHost.vue still separates credential-free local preview samples from live gateway delivery and disposes controllers. Preview success does not prove OBS connectivity or delivery from the separately installed Event Gateway plugin.",
-        "Current runtime in RemakeLive/plugins-example-tiktools: src/widgets/runtime/WidgetHost.vue and src/widgets/shared/widget-runtime.ts. Host packaging: scripts/lib/gateway-widgets.ts.",
+        "WidgetHost.vue uses samples in preview mode and the standalone Overlay SDK in live mode.",
+        "Current runtime in RemakeLive/plugins-example-tiktools: src/widgets/runtime/WidgetHost.vue and src/widgets/shared/widget-runtime.ts. Standalone builds use scripts/lib/widget-kinds.ts.",
         "The legacy path remains outside the VitePress public srcDir. Bilingual topic links replace the older instructions; the exact original remains available for provenance."
       ],
       "archiveRetention": {
@@ -10335,7 +10335,7 @@
       "archive": "https://github.com/nglmercer/TikTools-app/blob/80c5cb1fbfa45eaeb1c086c71320a15e565d8541/docs/universal-widgets.md",
       "sourceSha256": "a3b145d387f77d0e2923ddff7b3714f3ab4f20d6b830c497108c9f9cba49e631",
       "notes": [
-        "Current-source audit at 80c5cb1f: UniversalWidgetPanel still imports the vendored src/universal SDK, checked by check-universal.mjs. Portable preview is local; the optional OBS bridge and external gateway are separate runtime dependencies.",
+        "The demo uses simulated events. Standalone browser sources use the local read-only proxy.",
         "Code evidence: src/widgets/sdk/UniversalWidgetPanel.vue, src/universal/vendor-lock.json, scripts/check-universal.mjs.",
         "The legacy path remains outside the VitePress public srcDir. Bilingual topic links replace the older instructions; the exact original remains available for provenance."
       ],

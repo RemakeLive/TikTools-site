@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b634009c318452d77c711ab76ec5ed5f49551a1fb31282bc54c4cb420d2b6a4a"
-translationRevision: "77f486e36b5a3645432ce9d61924815bb9ca9a0adae6344248708cc81b398756"
+sourceRevision: "f9f27eab2fd39a0323f5a205971574458db897f84f11095fc82dc9f4c5720a08"
+translationRevision: "0ff608c0a8a0db099e7a8fd886125cdd451fbf9172da0aa032b1388da4e4417c"
 order: 210
 ---
 
@@ -33,7 +33,7 @@ A suíte rápida padrão combina testes unitários Bun e suítes Vitest web/widg
 
 ## Verifique o limite real {#verify-the-actual-boundary}
 
-Testes de componentes Vue usam o cliente de controle simulado compartilhado. Os testes principais Playwright exercitam a mesma SPA com um host `window.ipc` simulado instalado antes da navegação. RPCs desconhecidos falham claramente e erros de console/página são verificados. Eles executam Chromium, não Wry. Suítes de navegador de interface de plugins ficam no repositório externo de plugins. Suítes do gateway de widgets testam o protocolo/cliente compartilhado e recursos compilados.
+Testes de componentes Vue usam o cliente de controle simulado compartilhado. Os testes principais Playwright exercitam a mesma SPA com um host `window.ipc` simulado instalado antes da navegação. RPCs desconhecidos falham claramente e erros de console/página são verificados. Eles executam Chromium, não Wry. Suítes de navegador de interface de plugins ficam no repositório externo de plugins. Os testes de widgets verificam a entrega pelo SDK e os modelos compilados.
 
 Para trabalho autorizado no navegador após compilar recursos, use `bun scripts/task.ts test e2e`. Isso abre um navegador, portanto é intencionalmente separado de edição de documentação e revisão de código sem interface gráfica. Testes do shell nativo, fonte de navegador do OBS, telefone, armazenamento de credenciais do sistema, substituição pelo atualizador e dois PCs precisam de seus ambientes reais e evidências explícitas.
 

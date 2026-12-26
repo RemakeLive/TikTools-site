@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "145f3631c7362a8fd551316efb186b062bb2dc6309b4873863c37be5581dbb06"
-translationRevision: "145f3631c7362a8fd551316efb186b062bb2dc6309b4873863c37be5581dbb06"
+sourceRevision: "4b68fc7d83db1c0782c6c2c51b693fa3d7fc566e092448d0ad55fc32bb4ab01e"
+translationRevision: "4b68fc7d83db1c0782c6c2c51b693fa3d7fc566e092448d0ad55fc32bb4ab01e"
 order: 10
 ---
 
@@ -24,7 +24,7 @@ Set the application language, find the correct configuration area and use suppor
 2. Review the updater controls in General: channel, automatic checks, notifications and a manual check when supported. Automatic checks are optional. Signed update availability depends on the build's published signing configuration.
 3. Use **Account** for Cloud identity and its diagnostics. Use **Collaboration** for owner access configuration, and **Teams** when the host exposes that capability.
 4. Open **Plugins** for plugin-wide preferences and each plugin's Settings/Connection panes. A plugin's service credentials do not belong in General settings.
-5. Applies to desktop builds including [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Earlier releases may still include the editor. Use **Automations → Variables** for shared runtime values and **Points** for earning rules. For OBS, install the optional Event Gateway plugin from Plugins and enable it. The desktop app has no built-in widget editor.
+5. Use **Automations → Variables** for shared runtime values and **Points** for earning rules. Use the private URL from the local Overlay SDK as an OBS browser source on the same computer. Keep it secret.
 
 Automatic installation is experimental and disabled by the current release workflow's build gates. A visible automatic-check preference does not promise automatic installation. Use the documented [update process](../updates.md) and make a [backup](backups.md) before a version change.
 
