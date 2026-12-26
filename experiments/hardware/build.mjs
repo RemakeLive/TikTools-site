@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const published = 'b3b2d2a3251713def4b0055e8d6dd5f32d3fcd9a';
+const published = '2ab2c3ebed240308aa95cea50b864a310b9c0a14';
 const round2 = '235e8fe72b95744ae4f46a99e4f309ba4393d2a0';
 const root = resolve(import.meta.dir, '../..');
 const stage = join(root, 'landing/src/stage');

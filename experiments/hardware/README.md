@@ -4,7 +4,7 @@ This is a separate build. The landing still uses its shared WebGL2 renderer unle
 
 ## Reproduce locally
 
-Use a checkout with Bun, Git and dependencies installed. The builder reads two Git objects, the published engine `b3b2d2a3251713def4b0055e8d6dd5f32d3fcd9a` and the previous experiment `235e8fe72b95744ae4f46a99e4f309ba4393d2a0`. A shallow checkout can fetch that object explicitly. Build from the repository root.
+Use a checkout with Bun, Git and dependencies installed. The builder reads two Git objects, the published engine `2ab2c3ebed240308aa95cea50b864a310b9c0a14` and the previous experiment `235e8fe72b95744ae4f46a99e4f309ba4393d2a0`. A shallow checkout can fetch that object explicitly. Build from the repository root.
 
 ```sh
 bun install --frozen-lockfile

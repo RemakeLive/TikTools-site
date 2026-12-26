@@ -136,7 +136,7 @@ await json(join(out, 'method.json'), method);
 // Draw events identify the actual backend. They are never used as paint timestamps.
 function observeBackend() {
   if (window !== top) return;
-  const trace = (window.__captureStage = { draws: [], startup: [], stalls: [], fonts: [], packs: [], labels: [] });
+  const trace = (window.__captureStage = { draws: [], startup: [], stalls: [], fonts: [], packs: [], labels: [], probes: [] });
   // Observe the original font promise and worker payloads. Do not start
   // fetches early, modify the response, or block shader/model execution.
   const proto = Object.getPrototypeOf(document.fonts);
@@ -192,6 +192,22 @@ function observeBackend() {
       for (const entry of list.getEntries()) if (!trace.draws.length || entry.startTime <= trace.draws[0].time)
         trace.stalls.push({ at: entry.startTime, elapsed: entry.duration });
     }).observe({ type: 'longtask', buffered: true });
+  }
+  // Measure only probes already issued by Studio. Adding a read here
+  // would artificially drain the direct GL queue during the first paint.
+  const probes = new WeakSet();
+  for (const method of ['drawImage', 'getImageData']) {
+    const original = CanvasRenderingContext2D.prototype[method];
+    CanvasRenderingContext2D.prototype[method] = function (...args) {
+      const c = this.canvas;
+      if (c.width !== 48 || c.height !== 48 || trace.probes.length >= 16) return original.apply(this, args);
+      if (method === 'drawImage' && args[0]?.parentElement?.classList.contains('story-stage')) probes.add(c);
+      if (!probes.has(c)) return original.apply(this, args);
+      const at = performance.now();
+      const output = original.apply(this, args);
+      trace.probes.push({ method, at, elapsed: performance.now() - at });
+      return output;
+    };
   }
   function watch(proto, method) {
     if (!proto) return;
@@ -383,6 +399,7 @@ async function visit(context, browser, profile, mode, pass, viewport) {
         fonts: window.__captureStage.fonts,
         packs: window.__captureStage.packs,
         labels: window.__captureStage.labels,
+        probes: window.__captureStage.probes,
         stalls: window.__captureStage.stalls,
         backing: [canvas.width, canvas.height],
         resources,
