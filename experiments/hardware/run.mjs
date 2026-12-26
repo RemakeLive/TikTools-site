@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 const { values: opt } = parseArgs({ options: {
-  trajectory: { type: 'boolean' }, shadow: { type: 'string' }, pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
+  pointer: { type: 'boolean' }, trajectory: { type: 'boolean' }, shadow: { type: 'string' }, pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
   swiftshader: { type: 'string' }, chrome: { type: 'string' }, software: { type: 'boolean' }, count: { type: 'string', default: '0' },
   requireGPU: { type: 'boolean' },
   samples: { type: 'string' }, rounds: { type: 'string', default: '2' },
@@ -18,7 +18,7 @@ opt.samples ??= opt.trajectory ? '56' : '14';
 opt.engines ??= opt.trajectory ? 'published,round2,lean,gpu' : 'published,direct,filtered,gpu';
 const [width, height, cw, ch] = opt.size.split('x').map(Number);
 if (opt.requireGPU && (opt.software || opt.swiftshader)) throw Error('--requireGPU cannot select a software driver');
-const config = { trajectory: !!opt.trajectory, pace: !!opt.pace, width, height, css: { width: cw, height: ch }, detailed: cw >= 760,
+const config = { pointer: !!opt.pointer, trajectory: !!opt.trajectory, pace: !!opt.pace, width, height, css: { width: cw, height: ch }, detailed: cw >= 760,
   count: +opt.count, mixed: !!opt.mixed, samples: +opt.samples, rounds: +opt.rounds, still: !!opt.still };
 if (!Number.isSafeInteger(config.count) || config.count < 0 || config.count > 100000 ||
     !opt.out || ![width, height, cw, ch, config.samples, config.rounds].every(n => n > 0 && Number.isSafeInteger(n))) {

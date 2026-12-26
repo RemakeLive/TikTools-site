@@ -72,13 +72,14 @@ async function measure(config, names, exportFrames = false) {
   if (exportFrames) byId('form').style.display = 'none';
   const started = now();
   const packs = await models();
+  if (config.pointer && (count || config.trajectory || config.still)) throw Error('Use --pointer alone');
   if (config.trajectory && (count || config.still || samples * rounds % 56 !== 0)) {
     throw Error('Use complete 56-frame motion trajectories without grid or still mode');
   }
   if (count && names.some(n => ['lean', 'lit', 'seeds', 'lamp', 'centers', 'shaded', 'opaque', 'retained', 'round2'].includes(n))) {
     throw Error('The interactive variants require landing scenes');
   }
-  const tape = count ? null : record(packs, config.css, config.trajectory);
+  const tape = count ? null : record(packs, config.css, config.trajectory, config.pointer);
   const results = {};
   const report = { versions: __versions, config, userAgent: navigator.userAgent, dpr: devicePixelRatio,
     preparation: now() - started, order: [], failures: [], results };
@@ -246,7 +247,7 @@ async function measure(config, names, exportFrames = false) {
     }
     if (exportFrames && tape) report.fixture = { frames: tape.frames, pictures: tape.pictures.map(canvas => canvas.toDataURL()) };
     const title = report.failures.length ? 'Prueba parcial. Consulta los errores de WebGPU.' : 'Prueba terminada';
-    progress([title, count ? count + ' piezas' : config.trajectory ? 'Recorrido de 56 poses' : '14 vistas', width + ' × ' + height,
+    progress([title, count ? count + ' piezas' : config.trajectory ? 'Recorrido de 56 poses' : config.pointer ? 'Puntero · parada fija' : '14 vistas', width + ' × ' + height,
       samples * rounds + ' muestras', config.still ? 'reposo' : 'movimiento'].join(' · '));
     return report;
   } finally {
