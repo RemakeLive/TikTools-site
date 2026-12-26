@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6fa9e11825f0f8a1c57dddbad9191da5f5859a11ef40904cadf11369d17458f8"
-translationRevision: "13974ecb6ad472618735823cf9b7f217f957ba1602bdb22e189f3d4ba29ac286"
+sourceRevision: "4ada30da1240e2d7ed1095316defa95411595dbc9d7a781016a8e777bc99dab1"
+translationRevision: "379410cfa727efe50c2e36d9108845b4092eee6d64b1f38ab3269761fedb7bdb"
 order: 170
 ---
 
@@ -19,7 +19,7 @@ order: 170
 Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとに模擬ギフトが表示されます。
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.1.2/tiktools-overlay-sdk-0.1.2.tgz
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -48,8 +48,37 @@ const stop = connectOverlay(webViewSource(window), (signal) => {
 window.addEventListener('pagehide', stop, { once: true })
 ```
 
+## 型付きコマンドとコールバック {#typed-commands}
+
+UI とホストで契約を共有します。TypeScript は引数、戻り値、購読コールバックを推論します。パッケージには型宣言とソースへのマップが含まれます。無効な値にはデコーダーが undefined を返します。
+
+```sh
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/plugin-sdk-v4.1.0/tiktools-plugin-sdk-4.1.0.tgz
+```
+
+```ts
+import { command, definePluginApi } from '@tiktools/plugin-sdk/web'
+
+const text = (x: unknown) => typeof x === 'string' && x.length < 80 ? x : undefined
+const api = definePluginApi({
+  commands: { greet: command(text, text) },
+  events: { changed: text },
+})
+const { port1, port2 } = new MessageChannel()
+const host = api.serve(port1, { greet: name => 'Hello ' + name })
+const client = api.connect(port2)
+const off = client.on('changed', value => console.log(value))
+host.emit('changed', 'Luna')
+await client.call('greet', 'Luna')
+off()
+client.dispose()
+host.dispose()
+```
+
+インスタンスごとに専用チャネルを使います。ポートを受け入れる前にパッケージとフレームを確認し、対応するコマンドだけを登録します。Web はデスクトップの権限を継承しません。
+
 ## Cloud {#use-the-cloud-library}
 
 ローカルプロキシは読み取り専用です。SDK は履歴と重複 ID を除外します。将来の Cloud プロバイダーは独自の権限確認を行う `OverlaySource` を実装できます。現時点では Cloud 配信は利用できません。
 
-[Overlay SDK 0.1.2](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.1.2/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)

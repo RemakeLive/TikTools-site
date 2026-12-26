@@ -136,9 +136,38 @@ test('the Spanish landing finds the plugin and triggers the saved overlay inside
   const editorFrame = frame.locator('iframe[title="Configurar alertas"]');
   await expect(editorFrame).toHaveAttribute('sandbox', 'allow-scripts');
   const editor = editorFrame.contentFrame();
+  const sound = page.locator('.stage-audio');
+  await page.evaluate(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.context instanceof AudioContext && this.context.state === 'running') {
+        const root = document.documentElement;
+        root.dataset.alertCues = String(Number(root.dataset.alertCues ?? '0') + 1);
+      }
+      start.apply(this, args);
+    };
+  });
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await editor.locator('#sound').check();
+  await editor.locator('#volume').selectOption('25');
   await editor.locator('#message').fill('Gracias por {gift}, {name}');
+  const root = page.locator('html');
+  const cues = Number(await root.getAttribute('data-alert-cues'));
   await editor.locator('#preview').click();
   await expect(editor.locator('article')).toContainText('Gracias por Rose, Luna');
+  await expect(root).toHaveAttribute('data-alert-cues', String(cues + 1));
+  const output = page.locator('.stage-display');
+  await expect(output).toContainText('Gracias por Rose, Luna');
+  await expect(output).toHaveAttribute('data-object', 'rose');
+  await expect(output).toHaveAttribute('data-stage', 'gift');
+  await expect(output.locator('.gift-pit')).toBeVisible();
+  await editor.locator('#trigger').selectOption('follow');
+  await editor.locator('#preview').click();
+  await expect(output).toHaveAttribute('data-object', 'heart');
+  await expect(root).toHaveAttribute('data-alert-cues', String(cues + 1));
+  await editor.locator('#trigger').selectOption('gift');
   await editor.locator('#save').click();
   await expect(editor.locator('output')).toContainText('Saved');
   await editor.locator('summary').click();
