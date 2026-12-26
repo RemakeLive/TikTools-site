@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "65594f9ed1dc918f7400ed539395e19971db09f2f10aa6bb5eef5e4da49f77ee"
-translationRevision: "389013d97d5e9257f577f90afcf98e675174c8c12583cb3e87b8ad337c868cb0"
+sourceRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
+translationRevision: "aa05606f4d7c74a71faa7216d89dec0069f93614674bd5059e173288467efab6"
 order: 10
 ---
 
@@ -17,6 +17,10 @@ order: 10
 ## Objetivo y requisitos {#goal-and-prerequisites}
 
 Conecta con un creador concreto, comprende la reconexión y configura los servidores de plugins por separado. Necesitas una [instalación de escritorio](../installation.md), acceso a Internet y el identificador del creador. Consulta los [requisitos](../requirements.md) antes de investigar problemas del sistema operativo.
+
+## Proveedores de LIVE {#providers}
+
+Un proveedor conecta TikTools con una plataforma de streaming. En la demo puedes probar TikTok LIVE con datos ficticios. En la aplicación de escritorio, abre **Conexiones → Añadir plataforma** para revisar los proveedores disponibles y activar los que necesites. Con una sola plataforma puedes conectar directamente. Si activas varias, elige una en la lista.
 
 ## Conectar con intención {#connect-deliberately}
 

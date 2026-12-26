@@ -7,12 +7,16 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8c032f3de1871b5f2cc115dd2666057574ea3394d70ea815ab3eb0410e749540"
-translationRevision: "79ff3fb232dcd7e43f120fe9bd4107eafceff80664312023aff25003117c5ee1"
+sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
+translationRevision: "f5ba59164097c428f4568d5c40768a31e5ba530e5ed5ed4458ec51423c296304"
 order: 10
 ---
 
 # Preparar superposiciones para OBS {#prepare-overlays-for-obs}
+
+## Probar alertas en la demo {#demo-alerts}
+
+En **Plugins → Explorar**, busca **Overlay Preview**, revisa los permisos e instala el plugin simulado. El editor se abre con las alertas de regalos y seguidores activas. Cambia el mensaje y pulsa **Guardar y lanzar** para probarlo. También puedes cerrar el editor y pulsar **Reproducir** para ver las alertas con eventos ficticios. La instalación dura hasta que recargas la demo y no conecta con OBS.
 
 ## OBS {#goal-and-prerequisites}
 

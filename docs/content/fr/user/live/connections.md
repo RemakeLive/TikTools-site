@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "65594f9ed1dc918f7400ed539395e19971db09f2f10aa6bb5eef5e4da49f77ee"
-translationRevision: "f6b7df05a5c3fbb314b3537c35f37f8756c347bf7f736137eba21b290fa9a7ca"
+sourceRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
+translationRevision: "20739abb3199b836a075306304346c7de684748ef53b3d987608ebb1c4f7ea92"
 order: 10
 ---
 
@@ -17,6 +17,10 @@ order: 10
 ## Objectif et prérequis {#goal-and-prerequisites}
 
 Se connecter à un créateur précis, comprendre la reconnexion et configurer les serveurs de plugins indépendamment. Il vous faut une [installation de bureau](../installation.md) fonctionnelle, un accès réseau et l’identifiant du créateur. Consultez les [prérequis](../requirements.md) avant de diagnostiquer des problèmes de système d’exploitation.
+
+## Fournisseurs LIVE {#providers}
+
+Un fournisseur relie TikTools à une plateforme de diffusion. La démo propose TikTok LIVE avec des données fictives. Dans l’application de bureau, ouvrez **Connexions → Ajouter une plateforme** pour voir les fournisseurs disponibles et les activer. Avec une seule plateforme, connectez-vous directement. Avec plusieurs, choisissez-en une dans la liste.
 
 ## Se connecter de manière délibérée {#connect-deliberately}
 

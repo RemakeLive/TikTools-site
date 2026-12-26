@@ -93,11 +93,17 @@ test('Connect without Play stays on Connections until the redirect is enabled', 
   await expect(page).toHaveURL(/#\/feed$/);
 });
 
-test('the demo sidebar exposes diagnostics and component reference sections', async ({ page }) => {
+test('the demo sidebar keeps diagnostics and links the provider guide without developer examples', async ({ page }) => {
   await page.goto(demoUrl({ scenario: 'connection', instance: 'sidebar-sections' }));
   const nav = page.locator(APP_SIDEBAR);
   await expect(nav.getByRole('link', { name: 'Diagnostics', exact: true })).toBeVisible();
-  await expect(nav.getByRole('link', { name: 'Components', exact: true })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Components', exact: true })).toHaveCount(0);
+  const providers = page.getByRole('link', { name: 'View providers' });
+  const guide = page.waitForEvent('popup');
+  await providers.click();
+  const article = await guide;
+  await expect(article.locator('#providers')).toBeVisible();
+  await article.close();
   // The floating controls dock covers the lower sidebar links at this size.
   await page.evaluate(() => document.querySelector<HTMLAnchorElement>('a[href="#/debug"]')?.click());
   await expect(page).toHaveURL(/#\/debug$/);
@@ -219,8 +225,7 @@ test('direct component entry owns a working runtime across catalog and workspace
   await expect(page.getByTestId(demoTestId.eventCount)).toContainText(eventCountText(1));
   await feedLink(page).click();
   await expectFirstChatMessage(page);
-  await page.getByTestId(demoTestId.more).click();
-  await page.getByRole('menuitem', { name: 'Component reference', exact: true }).click();
+  await page.goBack();
   await expect(page.locator('.component-catalog')).toBeVisible();
   await feedLink(page).click();
   await page.getByTestId(demoTestId.step).click();

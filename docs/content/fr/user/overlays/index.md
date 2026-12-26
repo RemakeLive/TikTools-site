@@ -7,12 +7,16 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8c032f3de1871b5f2cc115dd2666057574ea3394d70ea815ab3eb0410e749540"
-translationRevision: "5cc1a3160efaadf454892ce5463a423e60fafc9f7d67b8b72924894dbc7ae8b5"
+sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
+translationRevision: "aa23130dcfea421415c0f80d742d57f101718371bffc2bb7bb13c3a19854ef36"
 order: 10
 ---
 
 # Préparer des incrustations pour OBS {#prepare-overlays-for-obs}
+
+## Tester les alertes dans la démo {#demo-alerts}
+
+Dans **Plugins → Explorer**, cherchez **Overlay Preview**, vérifiez les autorisations et installez le plugin simulé. L’éditeur s’ouvre avec les alertes de cadeaux et de nouveaux abonnés activées. Modifiez le message et enregistrez-le pour déclencher un test. Vous pouvez aussi fermer l’éditeur et lancer la lecture des événements fictifs. L’installation disparaît au rechargement de la démo et ne se connecte pas à OBS.
 
 ## OBS {#goal-and-prerequisites}
 

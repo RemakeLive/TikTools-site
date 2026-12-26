@@ -7,12 +7,16 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8c032f3de1871b5f2cc115dd2666057574ea3394d70ea815ab3eb0410e749540"
-translationRevision: "504dc6049720834602e318aa2ac392581d949e2a31c13f69135b887c505d78e1"
+sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
+translationRevision: "5fa1f01cadf5ba48543b4051e6c84852a36d613d003cc7aaf07f63465cee1bd0"
 order: 10
 ---
 
 # OBS 用のオーバーレイを準備する {#prepare-overlays-for-obs}
+
+## デモでアラートを試す {#demo-alerts}
+
+プラグインの一覧で **Overlay Preview** を検索し、権限を確認してデモ用プラグインをインストールします。ギフトとフォローのアラートが有効な状態でエディターが開きます。メッセージを変更して保存し、テスト表示するか、エディターを閉じて架空のイベントを再生します。デモを再読み込みするとインストール状態がリセットされます。OBS には接続しません。
 
 ## OBS {#goal-and-prerequisites}
 

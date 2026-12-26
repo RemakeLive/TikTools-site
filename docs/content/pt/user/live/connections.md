@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "65594f9ed1dc918f7400ed539395e19971db09f2f10aa6bb5eef5e4da49f77ee"
-translationRevision: "cccc2a818d6d435dedb80250b41e3ecc3676cce971c012e087b7ed58bfd3b1e7"
+sourceRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
+translationRevision: "e10303739e468c7e3684c6d58760d938235144f4e6f8d7dd9020bddbc5eed439"
 order: 10
 ---
 
@@ -17,6 +17,10 @@ order: 10
 ## Objetivo e pré-requisitos {#goal-and-prerequisites}
 
 Conecte-se a um criador específico, entenda a reconexão e configure servidores de plugins de forma independente. Você precisa de uma [instalação de desktop](../installation.md) funcional, acesso à rede e o identificador do criador. Confira os [requisitos](../requirements.md) antes de diagnosticar problemas do sistema operacional.
+
+## Provedores de LIVE {#providers}
+
+Um provedor conecta o TikTools a uma plataforma de transmissão. A demo inclui o TikTok LIVE com dados fictícios. No aplicativo para computador, abra **Conexões → Adicionar plataforma** para ver os provedores disponíveis e ativar os desejados. Com uma plataforma, conecte-se diretamente. Com várias, escolha uma na lista.
 
 ## Conecte-se de forma consciente {#connect-deliberately}
 
