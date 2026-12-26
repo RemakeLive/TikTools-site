@@ -136,3 +136,17 @@ for (const status of [0x911c, 0x911d]) {
     expect(counts.checks).toBe(counts.links);
   });
 }
+
+test('only the optional software prepass uses the depth-only branch', async () => {
+  for (const software of [true, false]) for (const prepass of [true, false]) {
+    const { canvas, gl } = surface(software);
+    const shaders: string[] = [];
+    Object.assign(gl, { shaderSource(_: unknown, source: string) { shaders.push(source); } });
+    const scene = await openTrial('lean', false, () => { throw Error('Unexpected loss'); }, prepass);
+    if (!scene?.warm) throw Error('Expected warmup support');
+    scene.warm(canvas, new AbortController().signal);
+    expect(shaders.some(code => code.includes('u_depthOnly'))).toBe(software && prepass);
+    expect(shaders.some(code => code.includes('u_shadow'))).toBe(true);
+    scene.dispose();
+  }
+});
