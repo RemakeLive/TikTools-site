@@ -81,8 +81,8 @@ test('new coins and visible rebounds start one voice each on the corresponding w
   await page.addInitScript(stride => {
     const paints: CoinPaint[] = [];
     let pending: CoinPaint | undefined;
-    let presenting: CoinPaint | undefined;
-    const probe = { paints, outsidePaint: 0 };
+    let presenting: CoinPaint | 'pit' | undefined;
+    const probe = { paints, outsidePaint: [] as string[] };
     Object.assign(window, { probe });
     // The points scene submits a single coin mesh. Read row two of its
     // transforms before transfer, then count only frames actually painted.
@@ -98,30 +98,42 @@ test('new coins and visible rebounds start one voice each on the corresponding w
     const draw = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof draw>) {
       draw.apply(this, args);
-      if (!(args[0] instanceof ImageBitmap) || !this.canvas.matches('.coins-stage canvas') || !pending) return;
-      paints.push(pending);
-      presenting = pending;
-      pending = undefined;
+      if (!(args[0] instanceof ImageBitmap)) return;
+      if (this.canvas.matches('canvas.gift-pit')) presenting = 'pit';
+      else if (this.canvas.matches('.coins-stage canvas') && pending) {
+        paints.push(pending);
+        presenting = pending;
+        pending = undefined;
+      } else return;
       queueMicrotask(() => { presenting = undefined; });
     } as typeof draw;
-    // The neighbouring pit and the controls also use this mixer. Identify
-    // the actual five synthesized coin buffers without relying on durations.
+    // Activating the header can bring the hero pit back into view. Both
+    // scenes strike the same five buffers. Pair each source with its mixer
+    // owner before start() and require the matching worker canvas paint.
     const coins = new WeakSet<AudioBuffer>();
+    const owners = new WeakMap<AudioBufferSourceNode, string>();
     const track = new Set(['penny', 'nickel', 'edge', 'silver', 'heavy']);
     const set = Map.prototype.set;
     Map.prototype.set = function (key, value) {
       if (track.has(key) && value instanceof AudioBuffer) coins.add(value);
+      if (key instanceof AudioBufferSourceNode && typeof value?.scene === 'string') owners.set(key, value.scene);
       return set.call(this, key, value);
     };
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
       start.apply(this, args);
-      if (!(this.context instanceof AudioContext) || !this.buffer || !coins.has(this.buffer)) return;
-      if (presenting) presenting.starts++;
-      else probe.outsidePaint++;
+      if (!(this.context instanceof AudioContext)) return;
+      const scene = owners.get(this);
+      if (!this.buffer || !coins.has(this.buffer)) {
+        if (scene === 'points') probe.outsidePaint.push('unexpected points buffer');
+        return;
+      }
+      if (scene === 'pit' && presenting === 'pit') return;
+      if (scene === 'points' && presenting && presenting !== 'pit') presenting.starts++;
+      else probe.outsidePaint.push(scene ?? 'unidentified coin');
     };
   }, STRIDE);
-  const read = () => (window as unknown as { probe: { paints: CoinPaint[]; outsidePaint: number } }).probe;
+  const read = () => (window as unknown as { probe: { paints: CoinPaint[]; outsidePaint: string[] } }).probe;
   const settled = (count: number) => expect.poll(async () => {
     const last = (await page.evaluate(read)).paints.at(-1);
     return last?.resting && last.heights.length === count;
@@ -132,14 +144,15 @@ test('new coins and visible rebounds start one voice each on the corresponding w
   await settled(20);
   await page.locator('.motion-toggle').press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-landing-motion', 'on');
-  await points.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const sound = page.locator('.landing-sound-toggle');
   await sound.click();
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await points.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(points).toBeInViewport();
   await page.locator('.point-example input').first().fill('3');
   await settled(30);
   const { paints, outsidePaint } = await page.evaluate(read);
-  expect(outsidePaint).toBe(0);
+  expect(outsidePaint).toEqual([]);
   const floors = paints.at(-1)!.heights;
   // Ten newly appended coins. A rebound counts again only if its lift was
   // actually shown. Derive contacts from the final pose, independent of FPS.

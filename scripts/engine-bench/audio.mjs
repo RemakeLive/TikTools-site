@@ -60,10 +60,12 @@ try {
         return v;
       };
       const coinBuffers = new WeakSet();
+      const owners = new WeakMap();
       const names = new Set(['penny', 'nickel', 'edge', 'silver', 'heavy']);
       const set = Map.prototype.set;
       Map.prototype.set = function (key, value) {
         if (names.has(key) && value instanceof AudioBuffer) coinBuffers.add(value);
+        if (key instanceof AudioBufferSourceNode && typeof value?.scene === 'string') owners.set(key, value.scene);
         return set.call(this, key, value);
       };
       const start = AudioBufferSourceNode.prototype.start;
@@ -72,6 +74,7 @@ try {
         if (this.context instanceof AudioContext && coinBuffers.has(this.buffer)) {
           const c = this.context;
           events.push({
+            scene: owners.get(this) ?? 'unknown',
             sameMixer: c === ctx,
             at: performance.now(),
             time: c.currentTime,
@@ -255,6 +258,9 @@ try {
         2,
       ),
     );
+    // A pit hit can use the same buffer as a points strike. Keep the raw
+    // events for diagnosis and reject a contaminated measurement.
+    if (data.events.some(event => event.scene !== 'points')) throw Error('Unexpected coin scene during points capture');
     await p.close();
     if (
       !timing.length ||
