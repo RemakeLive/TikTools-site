@@ -42,6 +42,7 @@ export async function traceStage() {
   function submitted(item) {
     item.submitted = now();
     item.age = item.submitted - item.offered;
+    window.markPose?.(item);
   }
   if (!renderer.submit) {
     // The published implementation invokes render followed by present in

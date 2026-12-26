@@ -5,6 +5,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { traceStage, summarizePoses, poseWindow } from './poses.mjs';
 import { cpuDelta } from './metrics.mjs';
+import { markers } from './markers.mjs';
 
 const [out, ...urls] = process.argv.slice(2);
 if (!urls.length || !out) throw Error('Expected output directory and landing URL(s)');
@@ -107,7 +108,7 @@ async function run(index, url, mobile) {
   };
   const cold = await first();
   const warm = await first();
-  const settle = () => page.waitForFunction(() => samples.length && performance.now() - samples.at(-1).t > 1000);
+  const settle = () => page.waitForFunction(() => samples.length && performance.now() - samples.at(-1).t > 1000, undefined, { timeout: 60000 });
   await settle();
   await page
     .locator('.landing-stage__window iframe')
@@ -203,6 +204,7 @@ async function run(index, url, mobile) {
   result.settleMs = result.rest?.verified ? (await page.evaluate(() => samples.at(-1).t)) - finish : null;
   await page.screenshot({ path: join(out, id + '.png') });
   await writeFile(join(out, id + '.json'), JSON.stringify({ ...result, trace }, null, 2));
+  if (process.env.MARKERS) await markers(page, session, viewport, duration, result.sources[0], out, id);
   if (process.env.SAMPLED) {
     // Separate, intentionally intrusive compositor samples. Each PNG is
     // bracketed by two JS observations. Neither is a hardware scanout ID.
