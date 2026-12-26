@@ -130,7 +130,7 @@ onBeforeUnmount(() => {
 .provider-copy .providers-note { margin-top: 20px; font-size: 14px; }
 .provider-console {
   position: relative; --ink-dark: #1d1a33; --cream: #fff1d8;
-  --inset: 9px; --rivet: radial-gradient(circle at 45% 40%, #fff1b9 0 10%, #f1bd54 14% 30%, #966125 37% 43%, #066b63 46% 50%, transparent 53%);
+  --inset: clamp(9px, 1.5vw - 5px, 14px); --rivet: radial-gradient(circle at 45% 40%, #fff1b9 0 10%, #f1bd54 14% 30%, #966125 37% 43%, #066b63 46% 50%, transparent 53%);
   padding: clamp(19px, 2vw, 29px); border-radius: clamp(24px, 3.8vw, 48px);
   background:
     var(--rivet) var(--inset) var(--inset) / 18px 18px no-repeat,
@@ -280,7 +280,7 @@ onBeforeUnmount(() => {
   .output-vents i { height: 9px; }
 }
 @media (max-width: 400px) {
-  .provider-console { --inset: 4px; padding: 16px; }
+  .provider-console { --inset: 5px; padding: 16px; }
   .provider-deck { padding: 10px; }
   .provider-key { grid-template-columns: 36px minmax(0, 1fr) 16px; gap: 6px; padding: 8px 6px; }
   .provider-icon { width: 36px; height: 36px; }
