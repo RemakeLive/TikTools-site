@@ -174,11 +174,12 @@ test('Variables local resolution clears only the comparison and preserves the sa
   await expectSettled(page);
 });
 
-test('the public demo retains Plugins but does not advertise the retired Gateway view', async ({ page }) => {
-  await openDemo(page, 'feed', 'without-gateway');
+test('the public demo opens the installed plugin list from the feed', async ({ page }) => {
+  await openDemo(page, 'feed', 'plugin-list');
   const sidebar = page.locator('#app-sidebar');
   await expect(sidebar.getByRole('link', { name: t('navigation.plugins'), exact: true })).toBeVisible();
-  await expect(sidebar.getByRole('link', { name: t('navigation.gateway'), exact: true })).toHaveCount(0);
+  await sidebar.getByRole('link', { name: t('navigation.plugins'), exact: true }).click();
+  await expect(page.locator(PLUGIN_OPEN).filter({ hasText: DEMO_AUDIO })).toBeVisible();
 });
 
 test('Account renders finite quota values through the demo transport', async ({ page }) => {

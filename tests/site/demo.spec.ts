@@ -197,7 +197,9 @@ for (const locale of demoLocales) {
     await page.setViewportSize(viewport.mobile);
     await page.goto(demoUrl({ scenario: 'settings', locale, route: '/components/buttons', instance: instanceId('preview', locale) }));
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await page.getByTestId(demoTestId.openControls).click();
     await expect(page.getByTestId(demoTestId.play)).toBeEnabled();
+    await page.getByTestId(demoTestId.closeControls).click();
     await expect(page.locator(EXAMPLE_BUTTON)).toBeVisible();
     await page.locator(EXAMPLE_BUTTON).click();
     await expect(page.locator(EXAMPLE_BUTTON)).toContainText('1');
