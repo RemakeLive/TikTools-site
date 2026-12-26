@@ -218,6 +218,7 @@ export class Renderer {
   private readonly stream = new InstanceStream();
   private readonly faces?: FaceFilter;
   private readonly resident?: ResidentRange;
+  private readonly colorWork: boolean;
   private capacity = 0;
   private readonly multisampled: boolean;
   private readonly resolve?: Program;
@@ -235,6 +236,7 @@ export class Renderer {
     canvas?: HTMLCanvasElement | OffscreenCanvas;
     filter?: (gl: WebGL2RenderingContext) => FaceFilter;
     fragment?: typeof solidFragment;
+    colorWork?: boolean;
     shadowSize?: 512 | 1024 | 2048;
     retain?: boolean;
     /** Reuse this renderer’s full depth map while its caster inputs are unchanged. */
@@ -247,12 +249,13 @@ export class Renderer {
     this.gl = gl;
     if (options.retain) this.resident = new ResidentRange();
     if (lightweight) this.faces = options.filter?.(gl);
+    this.colorWork = !!(this.faces && options.colorWork);
     this.multisampled = !!gl.getContextAttributes()?.antialias;
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
     const taps = this.lightweight ? 4 : options.detailed ? 14 : 8;
     const fragment = options.fragment ?? solidFragment;
-    this.solid = new Program(gl, solidVertex, fragment(taps));
-    this.plain = new Program(gl, solidVertex, fragment(taps, true));
+    this.solid = new Program(gl, solidVertex, fragment(taps, false, this.colorWork));
+    this.plain = new Program(gl, solidVertex, fragment(taps, true, this.colorWork));
     this.depth = new Program(gl, depthVertex, depthFragment);
     this.ground = new Program(gl, groundVertex, groundFragment(taps));
     // A software adapter can accept the high-performance context, including
@@ -558,7 +561,11 @@ export class Renderer {
         gl.uniform4f(program.at('u_pictureArea'), ...(picture.area ?? [0, 0, 1, 1]));
       }
     }
-    if (count === 1 && this.faces?.draw(draw, this.stream.data, first * INSTANCE_FLOATS, program === this.depth)) return;
+    if (count === 1 && this.faces) {
+      const shadow = program === this.depth;
+      const seed = this.colorWork && !shadow ? program.at('u_depthOnly') : null;
+      if (this.faces.draw(draw, this.stream.data, first * INSTANCE_FLOATS, shadow, seed)) return;
+    }
     gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, mesh.first * 4, count);
   }
 

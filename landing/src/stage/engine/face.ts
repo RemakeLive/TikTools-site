@@ -1,4 +1,5 @@
 import { ResidentRange } from './resident.ts';
+import { DepthSeeds, MIN_DOUBLE_AREA, MIN_SEED_INDICES } from './color.ts';
 import type { Matrix } from './math.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
 import type { Draw } from './renderer.ts';
@@ -16,6 +17,7 @@ class Submission {
   count = -1;
   buffer?: WebGLBuffer;
   resident?: ResidentRange;
+  seeds?: DepthSeeds;
 
   // Tint and glow do not affect either vertex position. Cache each projection
   // separately so a moving camera can reuse a stationary light's index list.
@@ -127,7 +129,8 @@ function project({ vertices, xy, flags }: Geometry, { first, end }: Range, m: Fl
   return Math.max(width, height) * epsilon / (minW - epsilon);
 }
 
-function compact({ xy, flags, pack, indices }: Geometry, mesh: Mesh, error: number): number {
+function compact({ xy, flags, pack, indices }: Geometry, mesh: Mesh, error: number, seeds?: DepthSeeds): number {
+  seeds?.reset();
   const input = pack.indices;
   const edgeError = 2 * error;
   const areaError = 2 * edgeError * edgeError;
@@ -144,7 +147,9 @@ function compact({ xy, flags, pack, indices }: Geometry, mesh: Mesh, error: numb
       const u = xy[2 * b]! - x, v = xy[2 * b + 1]! - y;
       const s = xy[2 * c]! - x, t = xy[2 * c + 1]! - y;
       const margin = edgeError * (Math.abs(u) + Math.abs(v) + Math.abs(s) + Math.abs(t)) + areaError;
-      if (u * t - v * s < -margin) continue;
+      const area = u * t - v * s;
+      if (area < -margin) continue;
+      if (seeds && area >= MIN_DOUBLE_AREA + margin) seeds.add(a, b, c);
     }
     indices[count++] = a;
     indices[count++] = b;
@@ -181,7 +186,7 @@ export class FaceFilter {
 
   /** Called only for a singleton after binding its VAO and instance rows.
    * Offset is in floats. False means the caller must issue the original draw. */
-  draw({ pack, mesh, glass }: Draw, rows: Float32Array, offset: number, shadow: boolean): boolean {
+  draw({ pack, mesh, glass }: Draw, rows: Float32Array, offset: number, shadow: boolean, depthOnly?: WebGLUniformLocation | null): boolean {
     const matrix = shadow ? this.light : this.camera;
     if (!matrix || glass || mesh.count < MIN_INDICES || pack.vertices.byteLength > 65535 * VERTEX_BYTES) return false;
     const { gl } = this;
@@ -196,12 +201,15 @@ export class FaceFilter {
     const job = shadow ? range.light : range.camera;
     const width = shadow ? this.shadowSize : this.width;
     const height = shadow ? this.shadowSize : this.height;
-    const changed = job.changed(matrix, rows, offset, width, height);
+    const seed = !shadow && mesh.count >= MIN_SEED_INDICES && depthOnly;
+    const changed = job.changed(matrix, rows, offset, width, height) || (seed && !job.seeds);
     if (changed) {
       const epsilon = combine(this.transform, mesh, matrix, rows, offset);
       const error = project(geometry, range, this.transform, width, height, epsilon);
-      job.count = compact(geometry, mesh, error + this.subpixel);
+      if (seed) job.seeds ??= new DepthSeeds(mesh.count);
+      job.count = compact(geometry, mesh, error + this.subpixel, job.seeds);
     }
+    if (seed) job.seeds?.draw(gl, geometry.original, seed);
     if (job.count < 0 || job.count === mesh.count) return false;
     if (!job.count) return true;
     const allocate = !job.buffer;

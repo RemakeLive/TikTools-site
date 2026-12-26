@@ -95,7 +95,7 @@ interface BoxProjection {
 
 // Enamel, metal and rubber have no transmission, decal or glass terms.
 // When the lantern is dark all omitted contributions are exactly zero.
-export const solidFragment = (taps: number, plain = false, boxes?: BoxProjection): string => /* glsl */`#version 300 es
+export const solidFragment = (taps: number, plain = false, seed = false, boxes?: BoxProjection): string => /* glsl */`#version 300 es
   ${plain ? '#define PLAIN' : ''}
   precision highp float;
   precision highp int;
@@ -123,7 +123,7 @@ export const solidFragment = (taps: number, plain = false, boxes?: BoxProjection
   uniform vec3 u_lantern;
   uniform vec3 u_lanternColor;
   uniform float u_lanternReach;
-  uniform float u_exposure;
+  uniform float u_exposure;${seed ? '\n  uniform bool u_depthOnly;' : ''}
   uniform float u_softness;
   out vec4 o_color;
 
@@ -154,7 +154,7 @@ ${boxes?.studio ?? originalStudio}  vec3 bounce(float open, vec3 albedo) {
     return mix(c * 12.92, 1.055 * pow(max(c, vec3(0.)), vec3(1. / 2.4)) - .055, step(.0031308, c));
   }
 
-  void main() {
+  void main() {${seed ? '\n    if (u_depthOnly) { o_color = vec4(0.); return; }' : ''}
     ${boxes && plain ? boxes.directSurface : 'vec4 surface = SURFACES[v_material];'}
     below = mix(u_floor, vec3(dot(u_floor, vec3(.34, .46, .2))), surface.y * .75);
     vec3 normal = normalize(v_normal);

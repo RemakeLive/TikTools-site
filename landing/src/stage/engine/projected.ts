@@ -52,6 +52,6 @@ const directSurface = /* glsl */`
 `;
 
 // Keep the same material table, PCF disk, TV, glass, lantern and tone curve.
-export function projectedFragment(taps: number, plain = false): string {
-  return solidFragment(taps, plain, { studio: projectedStudio, directSurface });
+export function projectedFragment(taps: number, plain = false, seed = false): string {
+  return solidFragment(taps, plain, seed, { studio: projectedStudio, directSurface });
 }
