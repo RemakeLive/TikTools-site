@@ -1,5 +1,5 @@
 // Launch the exact portable bundle. No hardware flags unless explicitly selecting the software control.
-import { softwareOptions } from './software.mjs';
+import { probeAdapters, requireAdapter, softwareOptions } from './software.mjs';
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -9,11 +9,13 @@ import { parseArgs } from 'node:util';
 const { values: opt } = parseArgs({ options: {
   shadow: { type: 'string' }, pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
   swiftshader: { type: 'string' }, chrome: { type: 'string' }, software: { type: 'boolean' }, count: { type: 'string', default: '0' },
+  requireGPU: { type: 'boolean' },
   samples: { type: 'string', default: '14' }, rounds: { type: 'string', default: '2' },
   engines: { type: 'string', default: 'published,direct,filtered,gpu' }, mixed: { type: 'boolean' },
   size: { type: 'string', default: '544x306x1366x768' }, still: { type: 'boolean' },
 } });
 const [width, height, cw, ch] = opt.size.split('x').map(Number);
+if (opt.requireGPU && (opt.software || opt.swiftshader)) throw Error('--requireGPU cannot select a software driver');
 const config = { pace: !!opt.pace, width, height, css: { width: cw, height: ch }, detailed: cw >= 760,
   count: +opt.count, mixed: !!opt.mixed, samples: +opt.samples, rounds: +opt.rounds, still: !!opt.still };
 if (!Number.isSafeInteger(config.count) || config.count < 0 || config.count > 100000 ||
@@ -37,10 +39,15 @@ try {
   page.on('console', msg => { if (msg.type() === 'error') console.error(msg.text()); });
   page.on('pageerror', console.error);
   await page.goto(url);
+  if (opt.requireGPU) {
+    const adapters = await page.evaluate(probeAdapters, opt.engines.split(',').some(name => name.startsWith('gpu')));
+    for (const [name, info] of Object.entries(adapters)) requireAdapter(name, info);
+  }
   const report = await page.evaluate(([settings, engines]) => window.measure(settings, engines, true),
     [config, opt.engines.split(',')]);
   report.softwareControl = opt.swiftshader ? 'WebGL + WebGPU SwiftShader' : opt.software ? 'WebGL SwiftShader' : 'system';
   for (const [name, result] of Object.entries(report.results)) {
+    if (opt.requireGPU) requireAdapter(name, result.info);
     if (config.shadowSize && result.info.shadowSize !== config.shadowSize) throw Error('Requested shadow size was not applied');
     if ((opt.swiftshader || opt.software && !name.startsWith('gpu')) && !/swiftshader/i.test(result.info.adapter)) {
       throw Error('Unexpected adapter ' + name + ' ' + result.info.adapter);
@@ -66,7 +73,7 @@ try {
   console.log('Warnings', report.warnings);
   write('report.json', JSON.stringify(report, null, 2));
   await page.screenshot({ path: join(opt.out, 'report.png'), fullPage: true });
-  if (report.failures.length || (opt.swiftshader && report.warnings.length)) {
+  if (report.failures.length || ((opt.swiftshader || opt.requireGPU) && report.warnings.length)) {
     throw Error('Incomplete GPU trial ' + report.warnings.join(', '));
   }
 } finally {

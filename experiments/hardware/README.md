@@ -22,6 +22,8 @@ node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/phone 
 node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/dense --count 1000 --engines published,direct,filtered,gpuFull,gpu --samples 5 --rounds 4
 ```
 
+For a hardware-only run, add `--requireGPU` with both software flags omitted. This preflights the browser and checks each measured adapter. Unavailable, masked, fallback or known software adapters fail the run. If the device supports WebGL alone, add `--engines published,direct,filtered`. Browser adapter reports cannot certify the device. Retain the native browser version and machine details alongside the JSON.
+
 Repeat with 5000 and 10000. Add `--mixed` to translate three quarters of the instances out of both frusta. The first two size fields are the framebuffer size, the last two set the shot's CSS framing. Use `--still` for the separate resting-quality check. Use `--chrome PATH` to select the executable. The explicit Linux software control here adds `--chrome /usr/bin/chromium --swiftshader /usr/lib/chromium/vk_swiftshader_icd.json` to all commands. This enables Chromium's development WebGPU path only in the test process and restricts Vulkan to SwiftShader. The ordinary Chromium run had no WebGPU adapter. The independent `--software` option controls WebGL alone.
 
 | Variant | Submission | Geometry |
@@ -56,6 +58,6 @@ ENGINE=geometry node scripts/engine-bench/audio.mjs /tmp/audio-geometry 4421
 bun test tests/landing tests/experiments experiments/webgpu scripts/engine-bench/metrics.test.mjs
 ```
 
-The page trace distinguishes offered, accepted, canceled, pending and submitted poses. It tracks both the requested and the eased camera and age at JS submission. The final rest check requires target agreement, no pending or dirty frame, and restored resolution. The audio test deliberately enables the full scene policy on the software adapter for functional coverage. Use separate output directories for every backend. Match each visible coin contact to a queued event and one mixer start. The recorded stream excludes the physical loudspeaker and display.
+The page trace distinguishes offered, accepted, canceled, pending and submitted poses. It tracks both the requested and the eased camera and age at JS submission. Use `window` for the fixed duration. It includes interval percentiles, the longest gap including quiet edges, and the overrun of the last rAF. The other counters include that last callback. The final rest check requires target agreement, no pending or dirty frame, and restored resolution. The audio test deliberately enables the full scene policy on the software adapter for functional coverage. Use separate output directories for every backend. Match each visible coin contact to a queued event and one mixer start. The recorded stream excludes the physical loudspeaker and display.
 
 For optional Naga and Dawn checks, set `NAGA` and `DAWN` to the external executable and module described in [the WebGPU notes](../webgpu/README.md). `bun experiments/hardware/dawn.mjs PATH_TO_WEBGPU_INDEX_JS /tmp/desktop` replays browser captures offscreen using Node and ImageMagick. Compare this separately from the browser. The older simple-grid harness remains useful for validating the compute kernel alone.

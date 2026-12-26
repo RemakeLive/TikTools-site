@@ -1,5 +1,7 @@
 # WebGPU grid correctness check
 
+For the subsequent renderer with the original lighting, shadows, materials, browser surfaces, and a portable benchmark, see the [matched laboratory](../hardware/README.md). This page covers the earlier compute-only study with a single color pass.
+
 This independent experiment exercises GPU animation, culling and indexed indirect drawing.
 It leaves the landing, its WebGL2 renderer, motion preferences and audio unchanged.
 

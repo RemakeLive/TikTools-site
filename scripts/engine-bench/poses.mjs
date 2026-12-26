@@ -88,14 +88,35 @@ export async function traceStage() {
   };
 }
 
-export function summarizePoses(records, end) {
-  const submitted = records.filter(p => p.submitted !== undefined && p.submitted <= end);
+export function summarizePoses(records, end, exclusive = false) {
+  const inside = time => Number.isFinite(time) && (exclusive ? time < end : time <= end);
+  const submitted = records.filter(p => inside(p.submitted));
   const byAge = submitted.map(p => p.age).sort((a, b) => a - b);
-  const accepted = records.filter(p => p.accepted !== undefined && p.accepted <= end).length;
-  const canceled = records.filter(p => p.canceled !== undefined && p.canceled <= end).length;
+  const accepted = records.filter(p => inside(p.accepted)).length;
+  const canceled = records.filter(p => inside(p.canceled)).length;
   return {
     offered: records.length, accepted, canceled, submitted: submitted.length,
     pending: records.length - canceled - submitted.length,
     age: [.5, .95, .99].map(q => byAge[Math.ceil(byAge.length * q) - 1] ?? null),
+  };
+}
+
+// The rAF that reaches the last stop can run long after the requested window.
+// Report that overrun separately. Include the leading and trailing gaps when
+// looking for a freeze, but use only consecutive submissions for cadence.
+export function poseWindow(trace, duration) {
+  const { start, end, poses } = trace;
+  const limit = start + duration;
+  if (!(duration > 0 && end >= limit)) throw Error('Incomplete scroll window');
+  const records = poses.filter(p => p.offered >= start && p.offered < limit);
+  const timestamps = records.map(p => p.submitted).filter(t => Number.isFinite(t) && t < limit).sort((a, b) => a - b);
+  const gaps = timestamps.slice(1).map((t, i) => t - timestamps[i]).sort((a, b) => a - b);
+  const leading = (timestamps[0] ?? limit) - start;
+  const trailing = limit - (timestamps.at(-1) ?? start);
+  return {
+    ...summarizePoses(records, limit, true),
+    interval: [.5, .95, .99].map(q => gaps[Math.ceil(gaps.length * q) - 1] ?? null),
+    leading, trailing, longestGap: Math.max(leading, trailing, gaps.at(-1) ?? 0),
+    overrun: end - limit,
   };
 }

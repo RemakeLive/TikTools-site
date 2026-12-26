@@ -3,7 +3,7 @@ import { softwareOptions } from '../../experiments/hardware/software.mjs';
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { traceStage, summarizePoses } from './poses.mjs';
+import { traceStage, summarizePoses, poseWindow } from './poses.mjs';
 import { cpuDelta } from './metrics.mjs';
 
 const [out, ...urls] = process.argv.slice(2);
@@ -144,10 +144,14 @@ async function run(index, url, mobile) {
       positions.push(top);
       if (progress === 5) break;
     }
+    // Snapshot these records in the same task as the final scroll. A worker
+    // reply during a long animation tail must not change the measured counts.
+    const end = performance.now();
     return {
       start,
-      end: performance.now(),
-      elapsed: performance.now() - start,
+      end,
+      elapsed: end - start,
+      poses: window.poseRecords.filter(p => p.offered >= start && p.offered <= end),
       timestamps,
       positions,
       samples,
@@ -158,9 +162,6 @@ async function run(index, url, mobile) {
   }, duration);
   const after = await metrics(),
     cpuMs = cpuDelta(startCPU, await cpu());
-  await settle();
-  trace.poses = await page.evaluate(({ start, end }) => poseRecords.filter(p => p.offered >= start && p.offered <= end),
-    { start: trace.start, end: trace.end });
   const { samples, timestamps, width } = trace;
   if (samples.length < 2 || errors.length) throw Error(JSON.stringify({ errors, frames: samples.length }));
   const id = (mobile ? 'phone-' : 'desktop-') + index;
@@ -179,6 +180,7 @@ async function run(index, url, mobile) {
     duration,
     elapsed: trace.elapsed,
     poses: summarizePoses(trace.poses, trace.end),
+    window: poseWindow(trace, duration),
     frames: samples.length,
     raf: gaps(timestamps),
     stage: gaps(samples.map((s) => s.t)),
@@ -196,7 +198,7 @@ async function run(index, url, mobile) {
     samples.length = 0;
     scrollTo({ top: stops[2], behavior: 'instant' });
   });
-  await settle();
+  await page.waitForFunction(() => samples.length && window.restState()?.verified, undefined, { timeout: 60000 });
   result.rest = await page.evaluate(() => window.restState());
   result.settleMs = result.rest?.verified ? (await page.evaluate(() => samples.at(-1).t)) - finish : null;
   await page.screenshot({ path: join(out, id + '.png') });
