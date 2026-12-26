@@ -72,3 +72,42 @@ frames precede measurement. Interpret the fields separately.
   the final grid frame. The second run of each pair records silhouette overlap
   and mean absolute premultiplied RGBA error on the union with alpha above
   8/255. Inspect these and per-pass counts before interpreting speed changes.
+
+## Landing entry and audio
+
+Use Node with Chromium, the repository dependencies, two isolated built trees and the
+same demo artifact under each build. The page and compositor scripts retain the real
+sandboxed iframe. The existing `scripts/bench-landing.mjs` diagnostic still isolates
+the page and advances one scroll step per animation callback. Use the following
+separate probes for fixed wall-clock scrolling and first nonblank compositor samples.
+
+```sh
+export CHROMIUM=/usr/bin/chromium
+export BASE_URL=http://127.0.0.1:4420/TikTools-app/
+export CANDIDATE_URL=http://127.0.0.1:4421/TikTools-app/
+node scripts/engine-bench/page.mjs /tmp/pages "$BASE_URL" \
+  "${CANDIDATE_URL}?engine=worker" "${CANDIDATE_URL}?engine=visible" "${CANDIDATE_URL}?engine=direct"
+OUT=/tmp/cold node scripts/engine-bench/cold.mjs
+node scripts/engine-bench/audio.mjs /tmp/contacts 4420 4421
+```
+
+- Serve both roots at `/TikTools-app/` with the landing index as the root document.
+  Use the same browser cache policy on both origins. The browser has no overrides
+  for reduced motion, image quality or adapter identity during performance trials.
+- `page.mjs` records the intervals between main-thread animation callbacks and
+  between story copies or visible GL submissions. It also measures the duration
+  of drawImage separately. The first two visits use a fresh context and a repeated
+  navigation. The measured scroll lasts six seconds and follows the same five
+  segments by elapsed time. The post-test screenshot follows a separate jump back
+  to stop 2. Device emulation affects viewport, touch support and pixel density.
+- `cold.mjs` requires Python 3, Pillow, NumPy and FFmpeg. It identifies nonblank
+  stage pixels in a separate compositor capture using a same-page hidden control.
+  The stream may skip frames. Its silent replay uses sampled timestamps. Neither
+  capture measures physical display latency. Use `VIDEO=off` to skip encoding.
+- `audio.mjs` changes the reported adapter name for functional coverage of the
+  full scene set. It records the mixer while moving from 20 to 30 coins, including
+  rebounds, and compares callbacks, starts and their associated canvas copies.
+  Reported output latency is an estimate. Inspect the recorded WebM separately.
+  This probe is excluded from every rendering performance comparison.
+- Add `--textured` to the grid runner for the full label shader, or `--visibleOnly`
+  to omit the partially culled case. The seeded geometry and pass counts stay fixed.

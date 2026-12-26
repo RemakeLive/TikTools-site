@@ -12,32 +12,47 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, ar
 const system = await browser.newBrowserCDPSession();
 const cpu = async () => (await system.send('SystemInfo.getProcessInfo')).processInfo;
 function summary(values) {
-  values.sort((a,b) => a-b);
-  return [.5,.95,.99].map(q => values[Math.ceil(q*values.length)-1] ?? null);
+  values.sort((a, b) => a - b);
+  return [0.5, 0.95, 0.99].map((q) => values[Math.ceil(q * values.length) - 1] ?? null);
 }
-const gaps = values => summary(values.slice(1).map((value,i) => value-values[i]));
+const gaps = (values) => summary(values.slice(1).map((value, i) => value - values[i]));
 
 async function run(index, url, mobile) {
-  const viewport = mobile ? { width:390, height:844 } : { width:1366, height:768 };
-  const page = await browser.newPage({ viewport, deviceScaleFactor: mobile ? 3 : 1, isMobile:mobile,
-    hasTouch:mobile, reducedMotion:'no-preference', locale:mobile ? 'es-ES' : 'en-US' });
-  const errors = [], workers = [];
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('worker', w => workers.push(w.url()));
+  const viewport = mobile ? { width: 390, height: 844 } : { width: 1366, height: 768 };
+  const page = await browser.newPage({
+    viewport,
+    deviceScaleFactor: mobile ? 3 : 1,
+    isMobile: mobile,
+    hasTouch: mobile,
+    reducedMotion: 'no-preference',
+    locale: mobile ? 'es-ES' : 'en-US',
+  });
+  const errors = [],
+    workers = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('worker', (w) => workers.push(w.url()));
   const session = await page.context().newCDPSession(page);
   await session.send('Performance.enable');
-  const metrics = async () => Object.fromEntries((await session.send('Performance.getMetrics')).metrics.map(m => [m.name,m.value]));
+  const metrics = async () =>
+    Object.fromEntries((await session.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
   await page.addInitScript(() => {
     if (window !== top) return;
     window.samples = [];
-    const story = canvas => canvas.parentElement?.classList.contains('story-stage');
+    const story = (canvas) => canvas.parentElement?.classList.contains('story-stage');
     const draw = CanvasRenderingContext2D.prototype.drawImage;
-    CanvasRenderingContext2D.prototype.drawImage = function(...args) {
+    CanvasRenderingContext2D.prototype.drawImage = function (...args) {
       const start = performance.now();
-      const ret = draw.apply(this,args);
+      const ret = draw.apply(this, args);
       if (story(this.canvas)) {
         const t = performance.now();
-        samples.push({t, copy:t-start, w:this.canvas.width, h:this.canvas.height, source:args[0].constructor.name, bitmap:[args[0].width,args[0].height]});
+        samples.push({
+          t,
+          copy: t - start,
+          w: this.canvas.width,
+          h: this.canvas.height,
+          source: args[0].constructor.name,
+          bitmap: [args[0].width, args[0].height],
+        });
       }
       return ret;
     };
@@ -45,98 +60,144 @@ async function run(index, url, mobile) {
     let pending = false;
     const gl = WebGL2RenderingContext.prototype;
     const submit = gl.drawElementsInstanced;
-    gl.drawElementsInstanced = function(...args) {
+    gl.drawElementsInstanced = function (...args) {
       const ret = submit.apply(this, args);
       if (!pending && story(this.canvas)) {
         pending = true;
         queueMicrotask(() => {
           pending = false;
-          samples.push({t:performance.now(),w:this.canvas.width,h:this.canvas.height,source:'visible-gl'});
+          samples.push({ t: performance.now(), w: this.canvas.width, h: this.canvas.height, source: 'visible-gl' });
         });
       }
       return ret;
     };
   });
   const first = async () => {
-    await page.goto(url, {waitUntil:'domcontentloaded'});
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page.locator('.story-stage').waitFor();
     await page.evaluate(async () => {
       await document.fonts.ready;
       const height = document.querySelector('.story-stage').clientHeight;
-      const center = (innerHeight + (innerWidth < 900 ? height : 0))/2;
-      window.stops = Array.from(document.querySelectorAll('.story-step'), el => {
+      const center = (innerHeight + (innerWidth < 900 ? height : 0)) / 2;
+      window.stops = Array.from(document.querySelectorAll('.story-step'), (el) => {
         const rect = el.getBoundingClientRect();
-        return rect.top + scrollY + rect.height/2 - center;
+        return rect.top + scrollY + rect.height / 2 - center;
       });
-      history.scrollRestoration='manual';
+      history.scrollRestoration = 'manual';
       window.requested = performance.now();
-      scrollTo({top:stops[0],behavior:'instant'});
+      scrollTo({ top: stops[0], behavior: 'instant' });
     });
-    await page.waitForFunction(() => samples.some(s=>s.t>=requested));
+    await page.waitForFunction(() => samples.some((s) => s.t >= requested));
     return page.evaluate(() => {
-      const first = samples.find(s => s.t>=requested);
-      return {first, fromScroll:first.t-requested, fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime};
+      const first = samples.find((s) => s.t >= requested);
+      return {
+        first,
+        fromScroll: first.t - requested,
+        fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+      };
     });
   };
   const cold = await first();
   const warm = await first();
-  const settle = () => page.waitForFunction(() => samples.length && performance.now()-samples.at(-1).t>1000);
+  const settle = () => page.waitForFunction(() => samples.length && performance.now() - samples.at(-1).t > 1000);
   await settle();
-  await page.locator('.landing-stage__window iframe').evaluate(el => el.scrollIntoView({behavior:'instant',block:'center'}));
-  await page.frameLocator('.landing-stage__window iframe').locator('.app-layout').waitFor({state:'visible'});
+  await page
+    .locator('.landing-stage__window iframe')
+    .evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
+  await page.frameLocator('.landing-stage__window iframe').locator('.app-layout').waitFor({ state: 'visible' });
   const sandbox = await page.locator('.landing-stage__window iframe').getAttribute('sandbox');
-  if (!sandbox.includes('allow-scripts') || sandbox.includes('allow-same-origin')) throw Error('Unexpected demo sandbox');
-  await page.evaluate(() => { samples.length=0; scrollTo({top:stops[0],behavior:'instant'}); });
+  if (!sandbox.includes('allow-scripts') || sandbox.includes('allow-same-origin'))
+    throw Error('Unexpected demo sandbox');
+  await page.evaluate(() => {
+    samples.length = 0;
+    scrollTo({ top: stops[0], behavior: 'instant' });
+  });
   await settle();
-  const startCPU = await cpu(), before = await metrics();
-  const trace = await page.evaluate(async duration => {
-    const raf = () => new Promise(resolve => requestAnimationFrame(resolve));
+  const startCPU = await cpu(),
+    before = await metrics();
+  const trace = await page.evaluate(async (duration) => {
+    const raf = () => new Promise((resolve) => requestAnimationFrame(resolve));
     const stage = document.querySelector('.story-stage');
-    const width = stage.clientWidth, height = stage.clientHeight;
-    const timestamps = [], positions = [];
+    const width = stage.clientWidth,
+      height = stage.clientHeight;
+    const timestamps = [],
+      positions = [];
     samples.length = 0;
     const start = performance.now();
     for (;;) {
       await raf();
       const now = performance.now();
-      const progress = Math.min(1,(now-start)/duration)*5;
-      const i = Math.min(4,Math.floor(progress));
-      const top = stops[i]+(stops[i+1]-stops[i])*(progress-i);
-      scrollTo({top,behavior:'instant'});
+      const progress = Math.min(1, (now - start) / duration) * 5;
+      const i = Math.min(4, Math.floor(progress));
+      const top = stops[i] + (stops[i + 1] - stops[i]) * (progress - i);
+      scrollTo({ top, behavior: 'instant' });
       timestamps.push(now);
       positions.push(top);
       if (progress === 5) break;
     }
-    return {start,elapsed:performance.now()-start,timestamps,positions,samples,width,height,dpr:devicePixelRatio};
-  },duration);
-  const after = await metrics(), cpuMs = cpuDelta(startCPU,await cpu());
-  const {samples,timestamps,width} = trace;
-  if (samples.length < 2 || errors.length) throw Error(JSON.stringify({errors,frames:samples.length}));
+    return {
+      start,
+      elapsed: performance.now() - start,
+      timestamps,
+      positions,
+      samples,
+      width,
+      height,
+      dpr: devicePixelRatio,
+    };
+  }, duration);
+  const after = await metrics(),
+    cpuMs = cpuDelta(startCPU, await cpu());
+  const { samples, timestamps, width } = trace;
+  if (samples.length < 2 || errors.length) throw Error(JSON.stringify({ errors, frames: samples.length }));
   const id = (mobile ? 'phone-' : 'desktop-') + index;
-  const result = {id, browser:browser.version(),viewport,url,sandbox,cold,warm,workers,errors,duration,
-    elapsed:trace.elapsed, frames:samples.length, raf:gaps(timestamps), stage:gaps(samples.map(s=>s.t)),
-    copy:summary(samples.map(s=>s.copy).filter(Number.isFinite)), scale:summary(samples.map(s=>s.w/width)),
-    taskMs:1000*(after.TaskDuration-before.TaskDuration),cpuMs,heap:after.JSHeapUsedSize};
+  const result = {
+    id,
+    browser: browser.version(),
+    viewport,
+    url,
+    sandbox,
+    cold,
+    warm,
+    workers,
+    errors,
+    duration,
+    elapsed: trace.elapsed,
+    frames: samples.length,
+    raf: gaps(timestamps),
+    stage: gaps(samples.map((s) => s.t)),
+    copy: summary(samples.map((s) => s.copy).filter(Number.isFinite)),
+    scale: summary(samples.map((s) => s.w / width)),
+    taskMs: 1000 * (after.TaskDuration - before.TaskDuration),
+    cpuMs,
+    heap: after.JSHeapUsedSize,
+  };
   console.log(id, JSON.stringify(result));
-  await writeFile(join(out,id+'.json'),JSON.stringify({...result,trace},null,2));
+  await writeFile(join(out, id + '.json'), JSON.stringify({ ...result, trace }, null, 2));
   const finish = await page.evaluate(() => performance.now());
   // Return to a common resting pose outside the measured interval.
-  await page.evaluate(() => { samples.length=0; scrollTo({top:stops[2],behavior:'instant'}); });
+  await page.evaluate(() => {
+    samples.length = 0;
+    scrollTo({ top: stops[2], behavior: 'instant' });
+  });
   await settle();
-  result.settleMs = await page.evaluate(() => samples.at(-1).t) - finish;
-  await page.screenshot({path:join(out,id+'.png')});
-  await writeFile(join(out,id+'.json'),JSON.stringify({...result,trace},null,2));
+  result.settleMs = (await page.evaluate(() => samples.at(-1).t)) - finish;
+  await page.screenshot({ path: join(out, id + '.png') });
+  await writeFile(join(out, id + '.json'), JSON.stringify({ ...result, trace }, null, 2));
   await page.close();
 }
 try {
-  for (const mobile of (process.env.DESKTOP_ONLY ? [false] : [false,true])) {
-    for (let i=0; i<urls.length; i++) {
-      try { await run(i,urls[i],mobile); }
-      catch (error) {
+  for (const mobile of process.env.DESKTOP_ONLY ? [false] : [false, true]) {
+    for (let i = 0; i < urls.length; i++) {
+      try {
+        await run(i, urls[i], mobile);
+      } catch (error) {
         console.error(urls[i], mobile, error);
         process.exitCode = 1;
         for (const context of browser.contexts()) await context.close();
       }
     }
   }
-} finally { await browser.close(); }
+} finally {
+  await browser.close();
+}
