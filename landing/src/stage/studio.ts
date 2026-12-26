@@ -4,7 +4,7 @@ import type { ModelPack } from './engine/models.ts';
 import { loadPack } from './model-loader.ts';
 import { calm, dark } from './motion.ts';
 import type { Scene, Size } from './engine/scene.ts';
-import { Renderer } from './engine/renderer.ts';
+import { openBackend, type Backend } from './engine/backend.ts';
 import giftsUrl from './models/gifts.bin?url';
 import machineUrl from './models/machine.bin?url';
 import shelfUrl from './models/shelf.bin?url';
@@ -18,6 +18,13 @@ interface Slot {
   scene: Scene;
   size: Size;
   quality?: number;
+  width: number;
+  height: number;
+  pending: boolean;
+  generation: number;
+  last: number;
+  stalled: number;
+  active: boolean;
   budget: FrameBudget;
   contacts: Array<() => void>;
   visible: boolean;
@@ -38,17 +45,17 @@ const BLANK_FRAMES = 6;
 const MAX_STEP = .05;
 
 export class Studio {
-  readonly renderer: Renderer;
   private readonly packs = new Map<PackName, Promise<ModelPack>>();
   private readonly slots = new Map<Element, Slot>();
   private frame = 0;
-  private last = 0;
-  private stalled = 0;
   private readonly views = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       const slot = this.slots.get(target);
       if (!slot || slot.visible === isIntersecting) continue;
       slot.visible = isIntersecting;
+      slot.generation++;
+      slot.last = 0;
+      slot.contacts.length = 0;
       this.trySlot(slot, () => {
         if (isIntersecting) {
           this.fit(slot);
@@ -69,8 +76,7 @@ export class Studio {
     this.wake();
   });
 
-  constructor(onLost: () => void) {
-    this.renderer = new Renderer({ detailed: matchMedia('(min-width: 760px)').matches, onLost });
+  constructor(readonly renderer: Backend) {
     watch([calm, dark], () => this.repaint());
     // Moving between monitors can change DPR without resizing any CSS box.
     const watchDensity = () => {
@@ -87,6 +93,11 @@ export class Studio {
       if (document.hidden) {
         cancelAnimationFrame(this.frame);
         this.frame = 0;
+        for (const slot of this.slots.values()) {
+          slot.generation++;
+          slot.contacts.length = 0;
+          slot.last = 0;
+        }
       } else {
         this.repaint();
       }
@@ -104,6 +115,7 @@ export class Studio {
     if (!context) throw new Error('2D canvas is not available');
     const slot: Slot = {
       canvas, context, scene, size: { width: 0, height: 0 },
+      width: 1, height: 1, pending: false, generation: 0, last: 0, stalled: 0, active: false,
       budget: new FrameBudget(), contacts: [], visible: false, dirty: true, blank: 0, onFailure,
     };
     this.slots.set(canvas, slot);
@@ -113,9 +125,9 @@ export class Studio {
     this.views.observe(canvas);
     const studio = this;
     return {
-      get predicting() { return studio.stalled === 0; },
+      get predicting() { return !studio.renderer.threaded && slot.stalled === 0; },
       contact: play => {
-        if (this.stalled) slot.contacts.push(play);
+        if (this.renderer.threaded || slot.stalled) slot.contacts.push(play);
         else play();
       },
       wake: () => {
@@ -129,6 +141,8 @@ export class Studio {
 
   private unmount(slot: Slot): void {
     if (this.slots.get(slot.canvas) !== slot) return;
+    slot.generation++;
+    slot.contacts.length = 0;
     this.slots.delete(slot.canvas);
     this.sizes.unobserve(slot.canvas);
     this.views.unobserve(slot.canvas);
@@ -143,18 +157,23 @@ export class Studio {
   }
 
   repaint(): void {
-    for (const slot of this.slots.values()) slot.dirty = true;
+    for (const slot of this.slots.values()) {
+      slot.dirty = true;
+      slot.generation++;
+      slot.contacts.length = 0;
+    }
     this.wake();
   }
 
   private fit(slot: Slot, width = slot.canvas.clientWidth, height = slot.canvas.clientHeight): void {
-    const { canvas, size } = slot;
+    const { size } = slot;
     const ratio = pixelRatio(width, height, devicePixelRatio, this.renderer.lightweight, slot.quality);
     const pixelsWide = Math.max(1, Math.round(width * ratio));
     const pixelsHigh = Math.max(1, Math.round(height * ratio));
-    // Setting either dimension clears the canvas, even if unchanged.
-    if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
-    if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+    // Keep the last picture visible until the replacement has actually arrived.
+    if (slot.width !== pixelsWide || slot.height !== pixelsHigh) slot.generation++;
+    slot.width = pixelsWide;
+    slot.height = pixelsHigh;
     slot.dirty = true;
     if (width === size.width && height === size.height) return;
     slot.size = { width, height };
@@ -163,52 +182,58 @@ export class Studio {
 
   private wake(): void {
     if (this.frame || document.hidden) return;
-    this.last = performance.now();
     this.frame = requestAnimationFrame(this.tick);
   }
 
   private readonly tick = (now: number): void => {
     this.frame = 0;
-    // A fresh rAF timestamp can precede the performance.now() in wake().
-    const elapsed = Math.max(0, (now - this.last) / 1000);
-    this.last = now;
-    // Once simulation time is clamped, predicting a contact on the audio
-    // clock can lead the actual picture by hundreds of milliseconds. Queue
-    // hits until the copy completes, then recover after three healthy frames.
-    this.stalled = elapsed > MAX_STEP ? 3 : Math.max(0, this.stalled - 1);
-    let busy = false;
     for (const slot of this.slots.values()) {
-      if (!slot.visible || !slot.size.width) continue;
+      // Backpressure is local to one scene. An input can dirty a pending slot,
+      // but its simulation cannot race past an impact before we show that frame.
+      if (!slot.visible || slot.pending || !slot.size.width || !(slot.active || slot.dirty)) continue;
       this.trySlot(slot, () => {
+        const elapsed = slot.last ? Math.max(0, (now - slot.last) / 1000) : 0;
+        slot.last = now;
+        slot.stalled = elapsed > MAX_STEP ? 3 : Math.max(0, slot.stalled - 1);
         const progress = slot.scene.update(Math.min(elapsed, MAX_STEP), calm.value);
+        slot.active = progress !== 'rest';
+        if (!slot.active) slot.last = 0;
         const quality = progress === 'move' ? slot.budget.sample(elapsed) : undefined;
         if (quality !== slot.quality) {
           slot.quality = quality;
-          // The layout has not changed; measuring it here would force a reflow.
           this.fit(slot, slot.size.width, slot.size.height);
         }
         if (progress === 'move') slot.dirty = true;
         if (slot.dirty && progress !== 'work') this.paint(slot);
-        for (const play of slot.contacts) play();
-        slot.contacts.length = 0;
-        busy ||= progress !== 'rest' || slot.dirty;
+        if (!slot.pending && (slot.active || slot.dirty)) this.wake();
       });
     }
-    if (!busy || document.hidden) return;
-    if (!this.frame) this.frame = requestAnimationFrame(this.tick);
   };
 
   private paint(slot: Slot): void {
-    const { canvas, context, scene, size } = slot;
-    const { width, height } = canvas;
+    const { canvas, context, scene, size, width, height, generation } = slot;
     const { shot, draws } = scene.shoot(size);
-    this.renderer.render(shot, draws, width, height, slot.quality === undefined);
-    this.renderer.present(context, width, height);
+    const contacts = slot.contacts.splice(0);
     slot.dirty = false;
-    if (slot.blank === undefined || !scene.solid?.()) return;
-    if (this.painted(canvas)) slot.blank = undefined;
-    else if (++slot.blank >= BLANK_FRAMES) throw new Error('The browser draws an empty scene');
-    else slot.dirty = true;
+    slot.pending = true;
+    this.renderer.submit(shot, draws, width, height, slot.quality === undefined, paint => {
+      slot.pending = false;
+      if (this.slots.get(canvas) !== slot || !slot.visible || document.hidden) return;
+      this.trySlot(slot, () => {
+        if (generation === slot.generation) {
+          if (canvas.width !== width) canvas.width = width;
+          if (canvas.height !== height) canvas.height = height;
+          paint(context);
+          if (slot.blank !== undefined && scene.solid?.()) {
+            if (this.painted(canvas)) slot.blank = undefined;
+            else if (++slot.blank >= BLANK_FRAMES) throw new Error('The browser draws an empty scene');
+            else slot.dirty = true;
+          }
+          for (const play of contacts) play();
+        } else slot.dirty = true;
+        if (slot.active || slot.dirty) this.wake();
+      });
+    });
   }
 
   /** Some browsers accept every WebGL call and still hand back an empty picture. */
@@ -230,9 +255,10 @@ export function openStudio(onLost: () => void): Promise<Studio | null> {
     const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (saving || !('DecompressionStream' in window)) return null;
     try {
-      const studio = new Studio(onLost);
-      if (studio.renderer.lightweight) await studio.renderer.compile();
-      else await Promise.all([studio.renderer.compile(), studio.pack('gifts')]);
+      const threaded = new URLSearchParams(location.search).get('engine') !== 'direct';
+      const backend = await openBackend(matchMedia('(min-width: 760px)').matches, onLost, threaded);
+      const studio = new Studio(backend);
+      if (!backend.lightweight) await studio.pack('gifts');
       return studio;
     } catch {
       return null;

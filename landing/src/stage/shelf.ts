@@ -8,7 +8,7 @@ import type { Progress, Scene, Size } from './engine/scene.ts';
 
 export interface Berth { x: number; y: number; width: number }
 
-export interface CartridgeLook { color: string; label: WebGLTexture }
+export interface CartridgeLook { color: string; label: Picture['texture'] }
 
 interface Cartridge { berth: Berth; lift: number; speed: number; turned: number; tint: Vec3; label: Picture }
 

@@ -65,9 +65,9 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   if (signal.aborted) return;
   const toy = new Machine(packs[0]!, packs[1]!);
   toy.label = { texture: studio.renderer.picture(pictures.cartridgeLabel('brand', '#ffbf3a', 'TikTools')), ...Machine.labelMap };
-  let screen: WebGLTexture | undefined;
+  let screen: WebGLTexture | number | undefined;
   let repaintVersion = 0;
-  let submittedScreen: WebGLTexture | undefined;
+  let submittedScreen: WebGLTexture | number | undefined;
   signal.addEventListener('abort', () => {
     studio.renderer.deletePicture(toy.label?.texture);
     studio.renderer.deletePicture(screen);
