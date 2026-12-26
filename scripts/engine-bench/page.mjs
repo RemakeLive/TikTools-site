@@ -181,6 +181,7 @@ async function run(index, url, mobile) {
     url,
     sandbox,
     sources: [...new Set(samples.map(s => s.source))],
+    bitmapFallback: new URL(url).searchParams.get('engine') === 'bitmap' && !samples.some(s => s.source === 'bitmap'),
     webgpuFallback: new URL(url).searchParams.get('engine') === 'webgpu' && !samples.some(s => s.source === 'visible-webgpu'),
     cold,
     warm,
@@ -212,7 +213,7 @@ async function run(index, url, mobile) {
   result.settleMs = result.rest?.verified ? (await page.evaluate(() => samples.at(-1).t)) - finish : null;
   await page.screenshot({ path: join(out, id + '.png') });
   await writeFile(join(out, id + '.json'), JSON.stringify({ ...result, trace }, null, 2));
-  if (process.env.MARKERS && !result.sources.includes('bitmap')) await markers(page, session, viewport, duration, result.sources[0], out, id);
+  if (process.env.MARKERS) await markers(page, session, viewport, duration, result.sources[0], out, id);
   if (process.env.SAMPLED) {
     // Separate, intentionally intrusive compositor samples. Each PNG is
     // bracketed by two JS observations. Neither is a hardware scanout ID.

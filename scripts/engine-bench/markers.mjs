@@ -7,7 +7,8 @@ import { join } from 'node:path';
 
 function install(source) {
   const canvas = document.querySelector('.story-stage canvas');
-  const ctx = canvas.getContext(source === 'visible-gl' ? 'webgl2' : source === 'visible-webgpu' ? 'webgpu' : '2d');
+  const scratch = source === 'bitmap' ? new OffscreenCanvas(1, 1) : null;
+  const ctx = scratch ? scratch.getContext('2d') : canvas.getContext(source === 'visible-gl' ? 'webgl2' : source === 'visible-webgpu' ? 'webgpu' : '2d');
   let device;
   if (source === 'visible-webgpu') {
     const config = ctx.getConfiguration();
@@ -16,7 +17,7 @@ function install(source) {
   }
   const black = new Float32Array([0, 0, 0, 1]);
   const white = new Float32Array([1, 1, 1, 1]);
-  window.markPose = item => {
+  const draw = item => {
     if (item.id >= 4096) throw Error('Marker ID overflow');
     const { width, height } = canvas;
     const pitch = Math.max(2, Math.round(8 * width / canvas.clientWidth));
@@ -49,6 +50,25 @@ function install(source) {
       ctx.restore();
     }
     item.marked = performance.now();
+  };
+  if (!scratch) {
+    window.markPose = draw;
+    return;
+  }
+  // bitmaprenderer consumes its ImageBitmap. Only in this diagnostic pass,
+  // insert a marked blit immediately before the actual transfer. This costs
+  // an extra copy, so compare IDs, never the speed of the tagged transfer.
+  const destination = canvas.getContext('bitmaprenderer');
+  const transfer = destination.transferFromImageBitmap.bind(destination);
+  destination.transferFromImageBitmap = image => {
+    const item = window.poseRecords.findLast(p => p.accepted !== undefined &&
+      p.submitted === undefined && p.canceled === undefined);
+    if (!item || image.width !== canvas.width || image.height !== canvas.height) throw Error('Unmatched worker image');
+    if (scratch.width !== image.width) scratch.width = image.width;
+    if (scratch.height !== image.height) scratch.height = image.height;
+    ctx.drawImage(image, 0, 0);
+    draw(item);
+    transfer(scratch.transferToImageBitmap());
   };
 }
 
@@ -116,7 +136,7 @@ export async function markers(page, session, viewport, duration, source, out, id
   const fresh = [...new Map(observations.filter(item => item.at < start + duration && item.at >= start)
     .reverse().map(item => [item.id, item])).values()].reverse();
   const ages = fresh.map(item => item.age).sort((a, b) => a - b);
-  const evidence = { id, source, method: 'Intrusive replay, sampled compositor frames. No physical display or scanout timing.',
+  const evidence = { id, source, extraBitmapBlit: source === 'bitmap', method: 'Intrusive replay, sampled compositor frames. No physical display or scanout timing.',
     start, end, duration, samples: frames.length, marked: poses.filter(p => p.marked < start + duration).length,
     distinct: fresh.length, offerToFirstSample: [.5, .95, .99].map(q => ages[Math.ceil(q * ages.length) - 1] ?? null),
     poses, observations, viewport, receipt: frames.map(({ index, at }) => ({ index, at })) };

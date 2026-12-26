@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Run with "node scripts/engine-bench/cold.mjs" while the two local builds are served.
 // --check validates the classifier without opening a browser or writing files.
-// PROFILES=desktop,phone MODES=base,round2,direct,worker,visible,geometry,projected,webgpu,lean VIDEO=worker|all|off
+// PROFILES=desktop,phone MODES=base,round2,direct,worker,visible,geometry,projected,webgpu,lean,bitmap VIDEO=worker|all|off
 // OUT=./engine-cold BASE_URL=... CANDIDATE_URL=... (loopback only)
 import { observeAdapter } from './adapter.mjs';
 import { chromium } from '@playwright/test';
@@ -22,7 +22,7 @@ direct.searchParams.set('engine', 'direct');
 const visible = new URL(target);
 visible.searchParams.set('engine', 'visible');
 const urls = { base, direct: direct.href, worker: worker.href, visible: visible.href };
-for (const name of ['projected', 'geometry', 'webgpu', 'lean']) {
+for (const name of ['projected', 'geometry', 'webgpu', 'lean', 'bitmap']) {
   const route = new URL(target);
   route.searchParams.set('engine', name);
   urls[name] = route.href;
@@ -40,6 +40,7 @@ const sources = {
   visible: 'visible-gl',
   geometry: 'visible-gl',
   lean: 'visible-gl',
+  bitmap: 'bitmap',
   projected: 'visible-gl',
   webgpu: 'visible-webgpu',
 };
@@ -167,6 +168,7 @@ function observeBackend() {
       const c = this.canvas;
       if (trace.draws.length < 5 && c?.parentElement?.classList.contains('story-stage')) {
         const source = method === 'drawImage' ? args[0].constructor.name
+          : method === 'transferFromImageBitmap' ? 'bitmap'
           : method === 'getCurrentTexture' ? 'visible-webgpu' : 'visible-gl';
         trace.draws.push({ time: performance.now(), source, backing: [c.width, c.height] });
       }
@@ -174,6 +176,7 @@ function observeBackend() {
     };
   }
   watch(CanvasRenderingContext2D.prototype, 'drawImage');
+  watch(globalThis.ImageBitmapRenderingContext?.prototype, 'transferFromImageBitmap');
   watch(WebGL2RenderingContext.prototype, 'drawElementsInstanced');
   watch(globalThis.GPUCanvasContext?.prototype, 'getCurrentTexture');
 }
