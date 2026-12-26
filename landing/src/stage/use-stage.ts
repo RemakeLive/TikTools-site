@@ -23,16 +23,38 @@ export function useStage(
   const flat = computed(() => unavailable.value || missing.value || (lightweight.value && !isStory));
 
   async function start(element: HTMLCanvasElement, signal: AbortSignal): Promise<void> {
-    const [{ openStudio }] = await Promise.all([import('./studio.ts'), document.fonts.ready]);
+    // The story canvas only exists with motion enabled. Let it request the
+    // adapter first when the hero and story enter their margins together.
+    const warm = isStory && new URLSearchParams(location.search).get('engine') === 'lean';
+    const fonts = document.fonts.ready;
+    const { openStudio } = await import('./studio.ts');
+    if (!warm) await fonts;
+    if (signal.aborted) return;
     const studio = await openStudio(() => { unavailable.value = true; });
+    if (signal.aborted) return;
     if (!studio) {
       unavailable.value = true;
       return;
     }
-    // Reserve the software rendering budget for the scroll-driven story.
-    lightweight.value = studio.renderer.lightweight;
+    try {
+      if (warm && 'warm' in studio.renderer) studio.renderer.warm?.(element, signal);
+      // Reserve the software rendering budget for the scroll-driven story.
+      lightweight.value = studio.renderer.lightweight;
+    } catch {
+      // A deferred WebGL availability check still precedes all model downloads.
+      studio.renderer.dispose();
+      unavailable.value = true;
+      return;
+    }
     if (flat.value || signal.aborted) return;
-    const packs = await Promise.all(names.map((name) => studio.pack(name))).catch(() => null);
+    // Compilation, model decoding and the scene imports can overlap. Labels
+    // and layout still use the final fonts. ESM shares the imports with open().
+    const [packs] = await Promise.all([
+      Promise.all(names.map((name) => studio.pack(name))).catch(() => null),
+      fonts,
+      warm && import('./machine.ts'),
+      warm && import('./pictures.ts'),
+    ]);
     if (signal.aborted) return;
     if (!packs) {
       missing.value = true;

@@ -9,6 +9,7 @@ interface Surface {
   renderer: Renderer;
   textures: Map<number, WebGLTexture>;
   compiling?: Promise<void>;
+  detachAbort?: () => void;
 }
 
 /**
@@ -18,7 +19,9 @@ interface Surface {
  */
 export class Visible {
   readonly threaded = false;
-  readonly lightweight = Renderer.probeLightweight();
+  readonly warm?: (canvas: HTMLCanvasElement, signal: AbortSignal) => void;
+  private software?: boolean;
+  get lightweight(): boolean { return this.software ??= Renderer.probeLightweight(); }
   private readonly slots = new Map<HTMLCanvasElement, Surface>();
   private readonly pictures = new Map<number, HTMLCanvasElement>();
   private handle = 0;
@@ -28,27 +31,53 @@ export class Visible {
     private readonly detailed: boolean,
     private readonly onLost: () => void,
     private readonly options: Pick<ConstructorParameters<typeof Renderer>[0], 'filter' | 'fragment'> = {},
-  ) {}
+    warm = false,
+  ) {
+    if (!warm) this.software = Renderer.probeLightweight();
+    else this.warm = (canvas, signal) => {
+      if (signal.aborted) return;
+      // The story runs on both tiers. Its actual context can tell us whether
+      // the other scenes are affordable, without creating a throwaway one.
+      const slot = this.create(canvas);
+      this.software ??= slot.renderer.lightweight;
+      const abort = () => this.unmount(canvas);
+      signal.addEventListener('abort', abort, { once: true });
+      slot.detachAbort = () => signal.removeEventListener('abort', abort);
+    };
+  }
 
   mount(canvas: HTMLCanvasElement): void {
+    const existing = this.slots.get(canvas);
+    if (existing && !existing.detachAbort) throw new Error('Visible WebGL surface already mounted');
+    const slot = existing ?? this.create(canvas);
+    slot.detachAbort?.();
+    slot.detachAbort = undefined;
+    // Renderer issued linkProgram at construction. Ask for status only once
+    // the scene is ready, as drivers without parallel compile can block here.
+    slot.compiling = slot.renderer.compile().then(() => { slot.compiling = undefined; }, () => this.fail(canvas, slot));
+  }
+
+  private fail(canvas: HTMLCanvasElement, slot: Surface): void {
+    if (this.slots.get(canvas) !== slot) return;
+    this.dispose();
+    this.onLost();
+  }
+
+  private create(canvas: HTMLCanvasElement): Surface {
     if (this.disposed || this.slots.has(canvas) || this.slots.size >= MAX_CONTEXTS) {
       throw new Error('Visible WebGL surface unavailable');
     }
-    const fail = () => {
-      if (this.slots.get(canvas) !== slot) return;
-      this.dispose();
-      this.onLost();
-    };
-    const renderer = new Renderer({ ...this.options, canvas, detailed: this.detailed, onLost: fail });
+    const renderer = new Renderer({ ...this.options, canvas, detailed: this.detailed, onLost: () => this.fail(canvas, slot) });
     const slot: Surface = { renderer, textures: new Map() };
     this.slots.set(canvas, slot);
-    slot.compiling = renderer.compile().then(() => { slot.compiling = undefined; }, fail);
+    return slot;
   }
 
   unmount(canvas: HTMLCanvasElement): void {
     const slot = this.slots.get(canvas);
     if (!slot) return;
     this.slots.delete(canvas);
+    slot.detachAbort?.();
     slot.renderer.dispose();
     slot.textures.clear();
   }
@@ -95,7 +124,7 @@ export class Visible {
 
   submit(canvas: HTMLCanvasElement, shot: Shot, draws: Draw[], width: number, height: number, resting: boolean, present: Present): void {
     const slot = this.slots.get(canvas);
-    if (!slot) throw new Error('Missing WebGL surface');
+    if (!slot || slot.detachAbort) throw new Error('Missing WebGL surface');
     const submit = () => {
       if (this.slots.get(canvas) !== slot) return;
       // Studio checks visibility and generation before calling paint. A stale
