@@ -161,7 +161,7 @@ function drawsInSoftware(gl: WebGL2RenderingContext): boolean {
 }
 
 export class Renderer {
-  readonly canvas: HTMLCanvasElement;
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas;
   readonly lightweight: boolean;
   private readonly gl: WebGL2RenderingContext;
   private readonly solid: Program;
@@ -184,8 +184,8 @@ export class Renderer {
     height: number;
   };
 
-  constructor(options: { detailed: boolean; onLost: () => void }) {
-    this.canvas = document.createElement('canvas');
+  constructor(options: { detailed: boolean; onLost: () => void; canvas?: HTMLCanvasElement | OffscreenCanvas }) {
+    this.canvas = options.canvas ?? document.createElement('canvas');
     const preferred = this.canvas.getContext('webgl2', {
       alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true,
     });
@@ -283,7 +283,7 @@ export class Renderer {
     return array;
   }
 
-  picture(source: HTMLCanvasElement, previous?: WebGLTexture): WebGLTexture {
+  picture(source: HTMLCanvasElement | OffscreenCanvas | ImageBitmap, previous?: WebGLTexture): WebGLTexture {
     const { gl } = this;
     const texture = previous ?? gl.createTexture();
     gl.activeTexture(gl.TEXTURE1);
@@ -431,7 +431,7 @@ export class Renderer {
     }
   }
 
-  present(target: CanvasRenderingContext2D, width: number, height: number): void {
+  present(target: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, width: number, height: number): void {
     target.clearRect(0, 0, width, height);
     target.drawImage(this.canvas, 0, this.canvas.height - height, width, height, 0, 0, width, height);
   }
