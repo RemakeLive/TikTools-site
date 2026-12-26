@@ -3,7 +3,7 @@ import type { LandingCopy } from './types.ts';
 const copy: LandingCopy = {
   keys: { feed: '直播动态', inspector: '观众', automation: '自动化', points: '积分' },
   alerts: '试用提醒',
-  alertsHint: '安装 Stage Alerts，编辑消息后点击 Play preview 预览。点击 Save document 将更改应用到演示。',
+  alertsHint: '打开提醒向导，安装 Stage Alerts，点击 Play preview。在此处和编辑器中开启声音即可收听。',
   stageHint: '观看示例事件到达，并打开观众资料。',
   feed: '实时活动',
   inspector: '观众检查器',

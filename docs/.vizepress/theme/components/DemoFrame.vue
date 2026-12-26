@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { displayReceiver, type WebAlert } from '@tiktools/overlay-sdk';
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { useData, withBase } from '@remakelive/vizepress';
 import { docCopy, documentLocale } from '../../../locales.ts';
@@ -17,7 +18,7 @@ import IconChevronRight from './icons/IconChevronRight.vue';
 import IconPopout from './icons/IconPopout.vue';
 
 const props = defineProps<{ scenario: string; locale?: string; route?: string; tour?: string; title: string; panel?: 'connection' | 'feed' | 'automation' | 'points'; autoload?: boolean; minimal?: boolean; showcase?: boolean; initialEvents?: number; scale?: 0.25 | 0.5 | 0.75 | 1; viewportHeight?: number }>();
-const emit = defineEmits<{ state: [DemoFrameState] }>();
+const emit = defineEmits<{ state: [DemoFrameState]; display: [alert: WebAlert] }>();
 /** Logical width of the demo document; the CSS below mirrors it with literal px. */
 const FRAME_WIDTH = 1280;
 /** Logical frame heights in px; measured content is clamped to min..max. */
@@ -52,12 +53,19 @@ const canRun = computed(() => runtime.value?.ready && !runtime.value.busy && run
 let observer: ResizeObserver | undefined;
 const instance = ref(`docs-${useId().replaceAll(/[^a-zA-Z0-9_-]/g, '_')}`);
 let syncThemeOnReady = false;
+let receiveDisplay: ReturnType<typeof displayReceiver> | undefined;
+watch(instance, () => { receiveDisplay = undefined; }, { flush: 'sync' });
 function receiveState(event: MessageEvent) {
   // All opaque documents serialize their origin as "null". Bind the report to
   // this live frame and the ID we generated before letting it update the UI.
   const source = iframe.value?.contentWindow;
-  if (!source || event.source !== source || event.origin !== 'null'
-    || !isDemoFrameState(event.data) || event.data.instance !== instance.value) return;
+  if (!source || event.source !== source || event.origin !== 'null') return;
+  if (props.showcase) {
+    receiveDisplay ??= displayReceiver(source, 'null', instance.value);
+    const alert = receiveDisplay(event);
+    if (alert) return emit('display', alert);
+  }
+  if (!isDemoFrameState(event.data) || event.data.instance !== instance.value) return;
   const { height } = event.data;
   if (props.minimal && !props.showcase && height !== undefined && Math.abs(height - measuredHeight.value) > 8) {
     measuredHeight.value = height;
@@ -139,6 +147,7 @@ function command(action: FrameAction) {
   if (action.action === 'reset') { ready.value = false; runtime.value = null; }
 }
 function frameLoaded() {
+  receiveDisplay = undefined;
   ready.value = true;
   // A tour can replace a ready document with another ready document. Load
   // can precede the new demo's message listener, so wait for its own report.

@@ -18,6 +18,7 @@ const props = withDefaults(defineProps<{
   bounce?: string;
   closed?: boolean;
   playful?: boolean;
+  silent?: boolean;
 }>(), { size: 1, floor: 0, bounce: '#ffd9dd' });
 
 const canvas = useTemplateRef('canvas');
@@ -94,8 +95,10 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, canvas: frame, sign
     if (voice === undefined) sound.impact({ strength, pan });
     else sound.coinContact({ strength, pan, voice }, 'pit');
   }));
-  pile.onImpact = impact;
-  pile.onCoinImpact = impact;
+  if (!props.silent) {
+    pile.onImpact = impact;
+    pile.onCoinImpact = impact;
+  }
   stage = mount(pile);
   signal.addEventListener('abort', () => {
     pit = undefined;
