@@ -117,6 +117,8 @@ test('a sandboxed article demo synchronizes its nested tutorial preview and star
   await page.goto('en/user/live/feed.html');
   const frame = await readyPanelFrame(page);
   const instance = new URL(frame.url()).searchParams.get('instance');
+  await page.getByRole('switch', { name: 'Theme' }).click();
+  await expect(frame.locator('html')).toHaveAttribute('data-appearance', 'tiktoolsDark');
   await frame.locator('.app-menu-bar').getByRole('menuitem', { name: 'Help', exact: true }).click();
   await frame.getByRole('menuitem', { name: 'Guides and tutorials', exact: true }).click();
   await checkPointsPreview(frame);
@@ -124,6 +126,7 @@ test('a sandboxed article demo synchronizes its nested tutorial preview and star
   await expect(frame.locator(driver.title)).toBeVisible();
   const launched = new URL(frame.url()).searchParams;
   expect(launched.get('tour')).toBe('points');
+  await expect(frame.locator('html')).toHaveAttribute('data-appearance', 'tiktoolsDark');
   expect(launched.get('instance')).toBe(instance);
   await frame.locator(driver.close).press('Enter');
   await expect(frame.locator(driver.popover)).toBeHidden();

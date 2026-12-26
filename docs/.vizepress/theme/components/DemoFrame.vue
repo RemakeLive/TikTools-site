@@ -51,6 +51,7 @@ const frameStyle = computed(() => ({ '--frame-scale': String(effectiveScale.valu
 const canRun = computed(() => runtime.value?.ready && !runtime.value.busy && runtime.value.status !== 'limit');
 let observer: ResizeObserver | undefined;
 const instance = ref(`docs-${useId().replaceAll(/[^a-zA-Z0-9_-]/g, '_')}`);
+let syncThemeOnReady = false;
 function receiveState(event: MessageEvent) {
   // All opaque documents serialize their origin as "null". Bind the report to
   // this live frame and the ID we generated before letting it update the UI.
@@ -62,6 +63,10 @@ function receiveState(event: MessageEvent) {
     measuredHeight.value = height;
   }
   runtime.value = event.data;
+  if (syncThemeOnReady && event.data.ready) {
+    syncThemeOnReady = false;
+    command({ action: 'theme', value: isDark.value ? 'dark' : 'light' });
+  }
   emit('state', event.data);
 }
 onMounted(() => {
@@ -135,9 +140,9 @@ function command(action: FrameAction) {
 }
 function frameLoaded() {
   ready.value = true;
-  // A tour can navigate to a fresh scenario without changing the iframe src.
-  // Reapply the current theme even if both documents reported ready.
-  command({ action: 'theme', value: isDark.value ? 'dark' : 'light' });
+  // A tour can replace a ready document with another ready document. Load
+  // can precede the new demo's message listener, so wait for its own report.
+  syncThemeOnReady = true;
 }
 defineExpose({ command });
 watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDark], ([frameReady, showcaseReady, dark]) => {
