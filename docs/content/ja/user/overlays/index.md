@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
-translationRevision: "a201e5e7c730ae5d95968d6f8764d98ee61a72d56f7b70d6a4a2006204ab7338"
+sourceRevision: "979cfd234a6b3c64ad1d93a6b22d841cbddd10e7e390c5dafc20c310d3a2849e"
+translationRevision: "010605b4c0237193f04a3711e67d5fbedff0b886c75c820b1d2d67dded0d0657"
 order: 10
 ---
 
@@ -16,7 +16,7 @@ order: 10
 
 ## デモでアラートを試す {#demo-alerts}
 
-`demo_creator` に接続し、デモで **Stage Alerts** を確認してインストールします。開いたタブでテンプレートを選び、**テスト**を押します。**受信**をオンにすると架空のイベントが届きます。各プロジェクトは独立した ID を持ち、初期状態では受信しません。
+架空の名前を入力して接続を押し、アラートのテストで最初のアラートを作りましょう。 **Stage Alerts** を確認してインストールします。プラグインのタブでイベントを選び、メッセージと長さを調整して再生を押します。 **受信**をオンにすると架空のイベントが届きます。各プロジェクトは独立した ID を持ち、初期状態では受信しません。
 
 **コンポーネントをコピー**で選択した Vue レイヤーをコピーできます。再読み込み前に Ctrl/Cmd+S で保存します。単独のデモが開いている間、同じブラウザープロファイルの別タブでローカル URL を使えます。**オートメーション**の**クイックテンプレート**に信頼できる Vue コンポーネントを貼り付けて一度実行します。
 

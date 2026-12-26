@@ -34,15 +34,17 @@ const icons: Record<ShowcaseStepId, Component> = { feed: IconChat, inspector: Ic
 const frame = useTemplateRef('frame');
 const cabinet = useTemplateRef('cabinet');
 const intro = ref(true);
+const guided = ref(false);
 const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused: true, done: false });
 const active = computed<ShowcaseStepId>(() => steps[Math.min(showcase.value.step, steps.length - 1)]!);
 const title = (step: ShowcaseStepId): string =>
   intro.value && step === 'feed' ? copy.value.topics.connection.title : step === 'alerts' ? landing.value.alerts : step === 'feed' ? landing.value.feed : step === 'inspector' ? landing.value.inspector : copy.value.topics[step].title;
 const keyLabel = (step: ShowcaseStepId) => intro.value && step === 'feed' ? landing.value.connect : step === 'alerts' ? landing.value.alerts : landing.value.keys[step];
 const lesson = computed(() =>
-  intro.value ? copy.value.topics.connection.task : active.value === 'alerts' ? landing.value.alertsHint :
+  intro.value ? landing.value.connectHint : active.value === 'alerts' ? landing.value.alertsHint :
   active.value === 'feed' ? landing.value.stageHint : active.value === 'inspector' ? landing.value.inspectorHint : copy.value.topics[active.value].task);
-const playLabel = computed(() => (showcase.value.paused ? player.value.play : player.value.pause));
+const playing = computed(() => intro.value ? guided.value : !showcase.value.paused);
+const playLabel = computed(() => playing.value ? player.value.pause : player.value.play);
 
 const card = useTemplateRef('card');
 const current = ref<WebAlert>();
@@ -90,12 +92,14 @@ function follow(state: DemoFrameState): void {
   } else if (previous.step !== state.showcase.step && !state.showcase.paused) sound.effect(sound.cabinet.detent);
 }
 function goTo(index: number): void {
-  intro.value = false;
+  guided.value = false;
   sound.effect(sound.cabinet.wood);
   frame.value?.command({ action: 'showcase-goto', value: index });
 }
 function toggle(): void {
-  frame.value?.command({ action: showcase.value.paused ? 'showcase-play' : 'showcase-pause' });
+  const start = !playing.value;
+  if (intro.value) guided.value = start;
+  frame.value?.command({ action: start ? 'showcase-play' : 'showcase-pause' });
 }
 </script>
 
@@ -108,13 +112,13 @@ function toggle(): void {
     <div class="cabinet">
       <div class="cabinet-keys">
         <button type="button" class="landing-stage__toggle" :data-testid="stageTestId.tourToggle" :aria-label="playLabel" :title="playLabel"
-          :aria-pressed="!showcase.paused" @click="toggle">
-          <IconPlay v-if="showcase.paused" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
+          :aria-pressed="playing" @click="toggle">
+          <IconPlay v-if="!playing" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
         </button>
         <ol class="landing-stage__steps" :aria-label="copy.interactive">
           <li v-for="(step, index) in steps" :key="step">
             <button type="button" class="landing-stage__step" :aria-current="index === showcase.step ? 'step' : undefined"
-              :title="title(step)" :data-testid="stageTestId.step(step)" @click="goTo(index)">
+              :disabled="intro && step !== 'feed'" :title="title(step)" :data-testid="stageTestId.step(step)" @click="goTo(index)">
               <component :is="icons[step]" aria-hidden="true" /><span>{{ keyLabel(step) }}</span>
             </button>
           </li>
@@ -176,7 +180,8 @@ function toggle(): void {
 }
 .landing-stage__step span { min-width: 0; overflow-wrap: anywhere; }
 .landing-stage__step svg { width: 18px; height: 18px; flex: none; }
-.landing-stage__step:hover { background: linear-gradient(#cdb48c, #fff6e6 22%, #fff 68%, #f7e6c8); }
+.landing-stage__step:disabled { cursor: default; opacity: .62; }
+.landing-stage__step:enabled:hover { background: linear-gradient(#cdb48c, #fff6e6 22%, #fff 68%, #f7e6c8); }
 .landing-stage__step[aria-current] {
   height: 72px; padding-bottom: 12px; color: #04211f;
   background: linear-gradient(#0a7f7c, #2fd3cd 26%, #58f0e8 72%, #18bcb7);

@@ -3,6 +3,7 @@ export interface LandingCopy {
   keys: { feed: string; inspector: string; automation: string; points: string };
   alerts: string;
   connect: string;
+  connectHint: string;
   alertsHint: string;
   feed: string;
   inspector: string;

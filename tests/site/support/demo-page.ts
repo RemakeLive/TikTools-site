@@ -37,7 +37,8 @@ export async function openStage(page: Page): Promise<FrameLocator> {
   await page.locator(selector.stageFrame).scrollIntoViewIfNeeded();
   const frame = stageFrame(page);
   const creator = frame.locator('#live-handle');
-  await expect(creator).toHaveValue('demo_creator');
+  await expect(creator).toHaveValue('');
+  await creator.fill('sample_creator');
   const language = await frame.locator('html').getAttribute('lang');
   const name = testMessage(language ?? 'en', 'connection.connect');
   await frame.getByRole('button', { name, exact: true }).first().click();
