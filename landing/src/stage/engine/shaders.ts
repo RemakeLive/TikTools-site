@@ -67,7 +67,10 @@ export const solidVertex = /* glsl */`#version 300 es
   }
 `;
 
-export const solidFragment = (taps: number): string => /* glsl */`#version 300 es
+// Enamel, metal and rubber have no transmission, decal or glass terms.
+// When the lantern is dark all omitted contributions are exactly zero.
+export const solidFragment = (taps: number, plain = false): string => /* glsl */`#version 300 es
+  ${plain ? '#define PLAIN' : ''}
   precision highp float;
   precision highp int;
   precision highp sampler2DShadow;
@@ -153,8 +156,9 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
     vec3 mirrored = reflect(-toEye, normal);
     float edge = pow(1. - facing, 5.);
     float key = lit(v_shadow, u_softness);
-    vec2 picture = clamp(v_picture, 0., 1.);
     vec3 base = v_base;
+#ifndef PLAIN
+    vec2 picture = clamp(v_picture, 0., 1.);
     // The picture flag is uniform across the draw, so implicit texture
     // derivatives remain valid. The untextured draw uses the old blank value.
     vec4 ink = u_hasPicture ? texture(u_picture, u_pictureArea.xy + picture * u_pictureArea.zw) : vec4(0.);
@@ -181,7 +185,7 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
       o_color = vec4(develop(color) * cover, cover);
       return;
     }
-
+#endif
     float sheen = clamp(pow(facing + v_open, exp2(-16. * surface.x - 1.)) - 1. + v_open, 0., 1.);
     float toKey = dot(normal, u_key);
     float wrap = surface.w * .45;
@@ -190,6 +194,9 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
 
     vec3 received = around * bounce(v_open, base)
       + u_keyColor * max((toKey + wrap) / (1. + wrap), 0.) * mix(key, 1., wrap * .35) * mix(1., v_open, .35);
+#ifdef PLAIN
+    vec3 color = base * (1. - surface.y) * received;
+#else
     vec3 toLantern = (u_lantern - v_world) / u_lanternReach;
     float near = 1. / (1. + 3. * dot(toLantern, toLantern));
     vec3 lantern = u_lanternColor * near * near * v_open;
@@ -198,7 +205,7 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
     color += lantern * (surface.y * base + .05) * pow(max(dot(mirrored, normalize(toLantern)), 0.), 24.) * 3.;
     color += base * sqrt(base) * u_keyColor * max(-toKey, 0.) * surface.w * v_open;
     color += (base * .5 + .08) * surface.w * pow(1. - facing, 3.) * around * v_open;
-
+#endif
     vec3 tint = mix(vec3(.04), base, surface.y);
     vec3 fresnel = tint + (max(vec3(1. - surface.x), tint) - tint) * edge;
     color += studio(mirrored, surface.x, key) * fresnel * sheen;

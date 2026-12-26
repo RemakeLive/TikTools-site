@@ -5,7 +5,7 @@ import {
 import { bounds, PackedVisibility, STRIDE as INSTANCE_FLOATS, writeInstance, type Batch, type PackedInstances } from './packed.ts';
 import { MAX_PIXELS } from './resolution.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
-import { depthVertex, depthFragment, groundFragment, groundVertex, resolveFragment, resolveVertex, solidFragment, solidVertex } from './shaders.ts';
+import { depthVertex, depthFragment, groundFragment, groundVertex, material, resolveFragment, resolveVertex, solidFragment, solidVertex } from './shaders.ts';
 
 export type { Camera };
 
@@ -151,6 +151,24 @@ export class InstanceStream {
 
 }
 
+// Pack buffers are immutable after upload. Check all indexed vertices once,
+// including mixed-material meshes, without hardcoding assets or draw order.
+const surfaces = new WeakMap<Mesh, { pack: ModelPack; plain: boolean }>();
+export function plainSurface(pack: ModelPack, mesh: Mesh): boolean {
+  const cached = surfaces.get(mesh);
+  if (cached?.pack === pack) return cached.plain;
+  const vertices = new Uint8Array(pack.vertices);
+  let plain = true;
+  for (let i = mesh.first; i < mesh.first + mesh.count; i++) {
+    if (vertices[pack.indices[i]! * VERTEX_BYTES + 6]! > material.rubber) {
+      plain = false;
+      break;
+    }
+  }
+  surfaces.set(mesh, { pack, plain });
+  return plain;
+}
+
 function drawsInSoftware(gl: WebGL2RenderingContext): boolean {
   // Firefox already provides a sanitized renderer and deprecates the debug
   // extension. Only query it when the renderer is WebKit's generic placeholder.
@@ -167,6 +185,7 @@ export class Renderer {
   readonly lightweight: boolean;
   private readonly gl: WebGL2RenderingContext;
   private readonly solid: Program;
+  private readonly plain: Program;
   private readonly depth: Program;
   private readonly ground: Program;
   private readonly packs = new Map<ModelPack, WebGLVertexArrayObject>();
@@ -201,6 +220,7 @@ export class Renderer {
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
     const taps = this.lightweight ? 4 : options.detailed ? 14 : 8;
     this.solid = new Program(gl, solidVertex, solidFragment(taps));
+    this.plain = new Program(gl, solidVertex, solidFragment(taps, true));
     this.depth = new Program(gl, depthVertex, depthFragment);
     this.ground = new Program(gl, groundVertex, groundFragment(taps));
     // A software adapter can accept the high-performance context, including
@@ -251,7 +271,7 @@ export class Renderer {
   async compile(): Promise<void> {
     const { gl } = this;
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
-    const programs = [this.solid, this.depth, this.ground];
+    const programs = [this.solid, this.plain, this.depth, this.ground];
     if (this.resolve) programs.push(this.resolve);
     // Privacy settings and some drivers never report completion. Asking for the
     // link status below waits for the compiler anyway.
@@ -285,6 +305,8 @@ export class Renderer {
     return array;
   }
 
+  // ImageBitmap bypasses WebGL unpack flags. Create bitmaps with flipY and
+  // unpremultiplied alpha before transferring them to the rendering worker.
   picture(source: HTMLCanvasElement | OffscreenCanvas | ImageBitmap, previous?: WebGLTexture): WebGLTexture {
     const { gl } = this;
     const texture = previous ?? gl.createTexture();
@@ -384,29 +406,40 @@ export class Renderer {
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.SCISSOR_TEST);
 
-    const { solid } = this;
-    gl.useProgram(solid.handle);
+    const { solid, plain } = this;
     gl.activeTexture(gl.TEXTURE1);
-    gl.uniform1i(solid.at('u_shadowMap'), 0);
+    const configure = (program: Program) => {
+      gl.useProgram(program.handle);
+      gl.uniform1i(program.at('u_shadowMap'), 0);
+      gl.uniformMatrix4fv(program.at('u_viewProjection'), false, viewProjection);
+      gl.uniformMatrix4fv(program.at('u_light'), false, lightView);
+      gl.uniform1f(program.at('u_lift'), focus.radius * 2.4 / this.shadowSize);
+      gl.uniform1f(program.at('u_softness'), softness);
+      gl.uniform1f(program.at('u_exposure'), light.exposure);
+      program.vector('u_eye', camera.eye);
+      program.vector('u_key', key);
+      program.vector('u_keySide', normalize(cross(vec(0, 1, 0), key)));
+      program.vector('u_keyColor', light.keyColor);
+      program.vector('u_sky', light.sky);
+      program.vector('u_floor', light.floor);
+      program.vector('u_boxes', light.boxes);
+    };
+    configure(solid);
     gl.uniform1i(solid.at('u_picture'), 1);
-    gl.uniformMatrix4fv(solid.at('u_viewProjection'), false, viewProjection);
-    gl.uniformMatrix4fv(solid.at('u_light'), false, lightView);
-    gl.uniform1f(solid.at('u_lift'), focus.radius * 2.4 / this.shadowSize);
-    gl.uniform1f(solid.at('u_softness'), softness);
-    gl.uniform1f(solid.at('u_exposure'), light.exposure);
-    solid.vector('u_eye', camera.eye);
-    solid.vector('u_key', key);
-    solid.vector('u_keySide', normalize(cross(vec(0, 1, 0), key)));
-    solid.vector('u_keyColor', light.keyColor);
-    solid.vector('u_sky', light.sky);
-    solid.vector('u_floor', light.floor);
-    solid.vector('u_boxes', light.boxes);
     solid.vector('u_lantern', light.lantern?.at ?? NOWHERE);
     solid.vector('u_lanternColor', light.lantern?.color ?? NOWHERE);
     gl.uniform1f(solid.at('u_lanternReach'), light.lantern?.reach ?? 1);
+    const lamp = light.lantern?.color;
+    const direct = !lamp || (lamp.x === 0 && lamp.y === 0 && lamp.z === 0);
+    if (direct) configure(plain);
+    let active = direct ? plain : solid;
     draws.forEach((draw, i) => {
       const { first, count } = stream.batches[i]!;
-      if (!draw.glass && count) this.instanced(solid, draw, first, count);
+      if (draw.glass || !count) return;
+      const program = direct && plainSurface(draw.pack, draw.mesh) ? plain : solid;
+      if (active !== program) gl.useProgram(program.handle);
+      active = program;
+      this.instanced(program, draw, first, count);
     });
 
     gl.enable(gl.BLEND);
