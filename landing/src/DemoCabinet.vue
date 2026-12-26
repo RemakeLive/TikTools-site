@@ -34,15 +34,18 @@ const icons: Record<ShowcaseStepId, Component> = { feed: IconChat, inspector: Ic
 const frame = useTemplateRef('frame');
 const cabinet = useTemplateRef('cabinet');
 const intro = ref(true);
+const guided = ref(false);
+const guideReady = ref(false);
 const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused: true, done: false });
 const active = computed<ShowcaseStepId>(() => steps[Math.min(showcase.value.step, steps.length - 1)]!);
 const title = (step: ShowcaseStepId): string =>
   intro.value && step === 'feed' ? copy.value.topics.connection.title : step === 'alerts' ? landing.value.alerts : step === 'feed' ? landing.value.feed : step === 'inspector' ? landing.value.inspector : copy.value.topics[step].title;
 const keyLabel = (step: ShowcaseStepId) => intro.value && step === 'feed' ? landing.value.connect : step === 'alerts' ? landing.value.alerts : landing.value.keys[step];
 const lesson = computed(() =>
-  intro.value ? copy.value.topics.connection.task : active.value === 'alerts' ? landing.value.alertsHint :
+  intro.value ? landing.value.connectHint : active.value === 'alerts' ? landing.value.alertsHint :
   active.value === 'feed' ? landing.value.stageHint : active.value === 'inspector' ? landing.value.inspectorHint : copy.value.topics[active.value].task);
-const playLabel = computed(() => (showcase.value.paused ? player.value.play : player.value.pause));
+const playing = computed(() => intro.value ? guided.value : !showcase.value.paused);
+const playLabel = computed(() => playing.value ? player.value.pause : player.value.play);
 
 const card = useTemplateRef('card');
 const current = ref<WebAlert>();
@@ -68,6 +71,8 @@ onBeforeUnmount(() => {
 
 let acknowledgedInstance: string | undefined;
 function follow(state: DemoFrameState): void {
+  guideReady.value = state.ready && Boolean(state.showcase);
+  if (!guideReady.value) guided.value = false;
   if (!state.showcase) return;
   if (state.events || state.showcase.step !== 0 || !state.showcase.paused) intro.value = false;
   if (steps[state.showcase.step] !== 'alerts' && current.value) {
@@ -90,12 +95,14 @@ function follow(state: DemoFrameState): void {
   } else if (previous.step !== state.showcase.step && !state.showcase.paused) sound.effect(sound.cabinet.detent);
 }
 function goTo(index: number): void {
-  intro.value = false;
+  guided.value = false;
   sound.effect(sound.cabinet.wood);
   frame.value?.command({ action: 'showcase-goto', value: index });
 }
 function toggle(): void {
-  frame.value?.command({ action: showcase.value.paused ? 'showcase-play' : 'showcase-pause' });
+  const start = !playing.value;
+  if (intro.value) guided.value = start;
+  frame.value?.command({ action: start ? 'showcase-play' : 'showcase-pause' });
 }
 </script>
 
@@ -108,13 +115,13 @@ function toggle(): void {
     <div class="cabinet">
       <div class="cabinet-keys">
         <button type="button" class="landing-stage__toggle" :data-testid="stageTestId.tourToggle" :aria-label="playLabel" :title="playLabel"
-          :aria-pressed="!showcase.paused" @click="toggle">
-          <IconPlay v-if="showcase.paused" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
+          :disabled="!guideReady" :aria-pressed="playing" @click="toggle">
+          <IconPlay v-if="!playing" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
         </button>
         <ol class="landing-stage__steps" :aria-label="copy.interactive">
           <li v-for="(step, index) in steps" :key="step">
             <button type="button" class="landing-stage__step" :aria-current="index === showcase.step ? 'step' : undefined"
-              :title="title(step)" :data-testid="stageTestId.step(step)" @click="goTo(index)">
+              :disabled="intro && step !== 'feed'" :title="title(step)" :data-testid="stageTestId.step(step)" @click="goTo(index)">
               <component :is="icons[step]" aria-hidden="true" /><span>{{ keyLabel(step) }}</span>
             </button>
           </li>
@@ -166,6 +173,7 @@ function toggle(): void {
   background: radial-gradient(circle at 40% 30%, #ff7085, #e21d40 56%, #a80d28);
   box-shadow: 0 0 0 4px #0e0c1e, 0 0 0 5px #6d67a3, 0 6px 10px #0008;
 }
+.landing-stage__toggle:disabled { opacity: .6; cursor: wait; }
 .landing-stage__toggle svg { width: 20px; height: 20px; }
 .landing-stage__steps { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(3px, .5vw, 7px); margin: 0; padding: 0; list-style: none; }
 .landing-stage__step {
@@ -176,7 +184,8 @@ function toggle(): void {
 }
 .landing-stage__step span { min-width: 0; overflow-wrap: anywhere; }
 .landing-stage__step svg { width: 18px; height: 18px; flex: none; }
-.landing-stage__step:hover { background: linear-gradient(#cdb48c, #fff6e6 22%, #fff 68%, #f7e6c8); }
+.landing-stage__step:disabled { cursor: default; opacity: .62; }
+.landing-stage__step:enabled:hover { background: linear-gradient(#cdb48c, #fff6e6 22%, #fff 68%, #f7e6c8); }
 .landing-stage__step[aria-current] {
   height: 72px; padding-bottom: 12px; color: #04211f;
   background: linear-gradient(#0a7f7c, #2fd3cd 26%, #58f0e8 72%, #18bcb7);

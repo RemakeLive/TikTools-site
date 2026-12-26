@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
-translationRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
+sourceRevision: "979cfd234a6b3c64ad1d93a6b22d841cbddd10e7e390c5dafc20c310d3a2849e"
+translationRevision: "979cfd234a6b3c64ad1d93a6b22d841cbddd10e7e390c5dafc20c310d3a2849e"
 order: 10
 ---
 
@@ -16,7 +16,7 @@ order: 10
 
 ## Try alerts in the demo {#demo-alerts}
 
-Connect as `demo_creator`, open **Try alerts** and review and install **Stage Alerts**. The plugin tab opens automatically. Pick a project template and choose **Test**. **Listen** connects the project to fictional events. Each project has its own ID and starts with listening off.
+Enter a made-up name and click Connect. Choose Try alerts to set up your first alert. Review and install **Stage Alerts**. In the plugin tab, choose an event, edit the message and duration, then press Play. **Listen** connects the project to fictional events. Each project has its own ID and starts with listening off.
 
 Use **Copy component** for the selected Vue layer. Save the project with Ctrl/Cmd+S before reloading. **Copy local URL** works between tabs in the same browser profile while the standalone demo remains open. In **Automations**, paste one trusted Vue component into **Quick template** and run it once.
 

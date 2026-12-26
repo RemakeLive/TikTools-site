@@ -85,7 +85,8 @@ test('the landing tour jumps between real views and docks the demo controls in t
   const tourToggle = page.getByTestId(stageTestId.tourToggle);
   const pointsStep = page.getByTestId(stageTestId.step('points'));
   await expect(tourToggle).toHaveAttribute('aria-pressed', 'false');
-  // A step picked before the demo is ready is queued by the frame and applied once it is.
+  await expect(pointsStep).toBeDisabled();
+  await expectFirstChatMessage(await openStage(page));
   const source = await frame.getAttribute('src');
   await pointsStep.click();
   await expect(page.locator(selector.stageLesson)).toHaveText(experienceCopy.en.topics.points.title);
@@ -114,6 +115,36 @@ test('mobile shows one full-name language selector in the landing header', async
   await expect(languageSelector.locator('option:checked')).toHaveText('Español');
 });
 
+test('the guided example requires Connect and lets visitors change the name before submitting', async ({ page }) => {
+  const loading = Promise.withResolvers<void>();
+  await page.route('**/demo/?**', async route => {
+    await loading.promise;
+    await route.continue();
+  });
+  await page.goto('landing/es/#demo', { waitUntil: 'domcontentloaded' });
+  const frame = stageFrame(page);
+  const creator = frame.locator('#live-handle');
+  const toggle = page.getByTestId(stageTestId.tourToggle);
+  try {
+    await expect(toggle).toBeDisabled();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  } finally {
+    loading.resolve();
+  }
+  await expect(toggle).toBeEnabled();
+  await expect(creator).toHaveValue('');
+  await toggle.click();
+  await expect(creator).toHaveValue('demo_creator');
+  await expect(page.getByTestId(stageTestId.step('alerts'))).toBeDisabled();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await creator.fill('mi_ejemplo');
+  await frame.getByRole('button', { name: 'Conectar', exact: true }).click();
+  await expectFirstChatMessage(frame);
+  await expect(frame.getByText('@mi_ejemplo', { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId(stageTestId.step('alerts'))).toBeEnabled();
+});
+
 test('the Spanish landing finds the plugin and tests a project in the dark demo', async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -130,12 +161,12 @@ test('the Spanish landing finds the plugin and tests a project in the dark demo'
   await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', guideLink('alerts', '/es'));
   await expect(page.locator('.stage-display')).toHaveCount(0);
   await expect(frame.getByRole('searchbox').first()).toHaveValue('Overlay');
-  await frame.getByText('Stage Alerts', { exact: true }).last().click();
   await frame.getByRole('button', { name: /Revisar e instalar/ }).click();
   await frame.getByRole('button', { name: 'Instalar', exact: true }).click();
   await frame.getByRole('button', { name: 'Regalo', exact: true }).click();
   const editor = frame.frameLocator('iframe[title="Stage Engine"]');
-  await expect(editor.locator('.project-title input')).toHaveValue('Regalo', { timeout: 20000 });
+  await frame.getByLabel('Mensaje de la alerta').fill('¡Gracias {name} por {gift}!');
+  await frame.getByRole('button', { name: '10 s', exact: true }).click();
   await expect(frame.getByRole('dialog')).toHaveCount(0);
   const sound = page.locator('.stage-audio');
   await page.evaluate(() => {
@@ -153,8 +184,9 @@ test('the Spanish landing finds the plugin and tests a project in the dark demo'
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
   const root = page.locator('html');
   const cues = Number(await root.getAttribute('data-alert-cues'));
-  await frame.getByRole('button', { name: 'Probar', exact: true }).click();
-  await expect(editor.frameLocator('iframe').getByText('¡Luna envió Rose!')).toBeVisible();
+  await frame.locator('.stage-play').click();
+  await expect(editor.locator('.project-title input')).toHaveValue('Regalo', { timeout: 20000 });
+  await expect(editor.frameLocator('iframe').getByText('¡Gracias Luna por Rose!')).toBeVisible();
   await expect(root).toHaveAttribute('data-alert-cues', String(cues + 1));
   const output = page.locator('.stage-display');
   await expect(output).toHaveAttribute('data-object', 'rose');
@@ -179,8 +211,12 @@ test('mobile showcase fits at native size and keeps manual desktop zoom availabl
   await page.setViewportSize(viewport.mobile);
   const connect = page.getByTestId(stageTestId.step('feed'));
   await expect(connect).toHaveText('Conectar');
-  await expect(stageFrame(page).locator('#live-handle')).toHaveValue('demo_creator');
+  const creator = stageFrame(page).locator('#live-handle');
+  await expect(creator).toHaveValue('');
   await connect.click();
+  await expect(creator).toBeFocused();
+  await creator.fill('mi_canal');
+  await stageFrame(page).getByRole('button', { name: 'Conectar', exact: true }).click();
   await expectFirstChatMessage(stageFrame(page));
   await expect(stageFrame(page).locator(selector.showcaseLayer)).toBeHidden();
   await expect(page.locator('.stage-display')).toHaveCount(0);

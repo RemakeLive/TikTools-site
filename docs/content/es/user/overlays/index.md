@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
-translationRevision: "463d2a5c8b6fabbb75f9edd39ba3cd709a9f033a553596e7662b0b78c322bef4"
+sourceRevision: "979cfd234a6b3c64ad1d93a6b22d841cbddd10e7e390c5dafc20c310d3a2849e"
+translationRevision: "e34be65eb0df85dab8ad44f62776188c0a433d7c68151279238c7224aca4bd70"
 order: 10
 ---
 
@@ -16,7 +16,7 @@ order: 10
 
 ## Probar alertas en la demo {#demo-alerts}
 
-Conecta con `demo_creator`, abre **Probar alertas** y revisa e instala **Stage Alerts**. Se abrirá la pestaña del plugin. Elige una plantilla de proyecto y pulsa **Probar**. Activa **Escuchar** para recibir eventos ficticios. Cada proyecto tiene su propio ID y empieza con la escucha desactivada.
+Escribe un nombre de ejemplo y pulsa Conectar. En Probar alertas puedes crear tu primera alerta. Revisa e instala **Stage Alerts**. En la pestaña del plugin, elige un evento, ajusta el mensaje y la duración y pulsa Reproducir. Activa **Escuchar** para recibir eventos ficticios. Cada proyecto tiene su propio ID y empieza con la escucha desactivada.
 
 Usa **Copiar componente** para obtener la capa Vue seleccionada. Guarda el proyecto con Ctrl/Cmd+S antes de recargar. **Copiar URL local** funciona entre pestañas del mismo perfil de navegador mientras la demo independiente siga abierta. En **Automatizaciones**, pega un componente Vue de confianza en **Plantilla rápida** y pulsa **Probar una vez**.
 

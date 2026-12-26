@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
-translationRevision: "af90126c9c4444653af7506392686d2331097a604851dcca55210bc8d1932e9c"
+sourceRevision: "979cfd234a6b3c64ad1d93a6b22d841cbddd10e7e390c5dafc20c310d3a2849e"
+translationRevision: "05ecfb17544aa35a5e90991097e473036c6613f43e9e32d18191b87894c2c79b"
 order: 10
 ---
 
@@ -16,7 +16,7 @@ order: 10
 
 ## Testar alertas na demo {#demo-alerts}
 
-Conecte `demo_creator`, revise e instale **Stage Alerts** na demo. Na aba do plugin, escolha um modelo e clique em **Testar**. Ative **Escutar** para receber eventos fictícios. Cada projeto tem seu ID e começa com a escuta desativada.
+Digite um nome fictício e clique em Conectar. Em Testar alertas, crie seu primeiro alerta. Revise e instale **Stage Alerts**. Na aba do plugin, escolha um evento, ajuste a mensagem e a duração e clique em Reproduzir. Ative **Escutar** para receber eventos fictícios. Cada projeto tem seu ID e começa com a escuta desativada.
 
 **Copiar componente** copia a camada Vue selecionada. Salve com Ctrl/Cmd+S antes de recarregar. A URL local funciona entre abas do mesmo perfil enquanto a demo independente permanece aberta. Em **Automações**, cole um componente Vue confiável em **Modelo rápido** e teste uma vez.
 

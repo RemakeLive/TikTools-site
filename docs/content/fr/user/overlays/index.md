@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
-translationRevision: "4ac11052baa94e75370e9748258d2e2bdd30562a2dff45295c97ecdf4b9a0891"
+sourceRevision: "979cfd234a6b3c64ad1d93a6b22d841cbddd10e7e390c5dafc20c310d3a2849e"
+translationRevision: "27cb414f90cc3942ca2ce0a762a5ad307fe6756174723f14071070e60fa1b9ae"
 order: 10
 ---
 
@@ -16,7 +16,7 @@ order: 10
 
 ## Tester les alertes dans la démo {#demo-alerts}
 
-Connectez `demo_creator`, puis vérifiez et installez **Stage Alerts** dans la démo. Dans son onglet, choisissez un modèle et cliquez sur **Tester**. Activez **Écouter** pour recevoir des événements fictifs. Chaque projet a son identifiant et démarre sans écoute.
+Saisissez un nom fictif et cliquez sur Connecter. Ouvrez Tester les alertes pour créer votre première alerte. Vérifiez et installez **Stage Alerts**. Dans son onglet, choisissez un événement, réglez le message et la durée puis cliquez sur Lire. Activez **Écouter** pour recevoir des événements fictifs. Chaque projet a son identifiant et démarre sans écoute.
 
 **Copier le composant** copie le calque Vue sélectionné. Enregistrez avec Ctrl/Cmd+S avant de recharger. L’URL locale fonctionne entre onglets du même profil tant que la démo autonome reste ouverte. Dans **Automatisations**, collez un composant Vue fiable dans **Modèle rapide** et exécutez-le une fois.
 
