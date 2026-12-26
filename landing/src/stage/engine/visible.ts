@@ -1,3 +1,4 @@
+import { LabelAtlas, MAX_LABELS } from './labels.ts';
 import { visibleRow } from './probe.ts';
 import { Renderer, type Draw, type Picture, type Shot } from './renderer.ts';
 
@@ -8,6 +9,7 @@ const MAX_CONTEXTS = 7;
 
 interface Surface {
   renderer: Renderer;
+  labels?: LabelAtlas;
   textures: Map<number, WebGLTexture>;
   compiling?: Promise<void>;
   detachAbort?: () => void;
@@ -33,7 +35,7 @@ export class Visible {
   constructor(
     private readonly detailed: boolean,
     private readonly onLost: () => void,
-    private readonly options: Pick<ConstructorParameters<typeof Renderer>[0], 'filter' | 'fragment' | 'retain' | 'shadowWork' | 'colorWork' | 'lanternWork'> = {},
+    private readonly options: Pick<ConstructorParameters<typeof Renderer>[0], 'filter' | 'fragment' | 'retain' | 'shadowWork' | 'colorWork' | 'lanternWork'> & { shelfLabels?: boolean } = {},
     warm = false,
   ) {
     if (!warm) {
@@ -81,8 +83,10 @@ export class Visible {
     if (this.disposed || this.slots.has(canvas) || this.slots.size >= MAX_CONTEXTS) {
       throw new Error('Visible WebGL surface unavailable');
     }
-    const renderer = new Renderer({ ...this.options, canvas, detailed: this.detailed, onLost: () => this.fail(canvas, slot) });
+    const layered = this.options.shelfLabels && canvas.hasAttribute('data-cartridge-labels');
+    const renderer = new Renderer({ ...this.options, layers: layered ? MAX_LABELS : undefined, canvas, detailed: this.detailed, onLost: () => this.fail(canvas, slot) });
     const slot: Surface = { renderer, textures: new Map() };
+    if (layered) slot.labels = new LabelAtlas(canvas.getContext('webgl2')!);
     this.slots.set(canvas, slot);
     try { if (this.warm) renderer.warmLinks(); }
     catch (error) { this.unmount(canvas); throw error; }
@@ -94,6 +98,7 @@ export class Visible {
     if (!slot) return;
     this.slots.delete(canvas);
     slot.detachAbort?.();
+    slot.labels?.invalidate();
     slot.renderer.dispose();
     slot.textures.clear();
   }
@@ -106,6 +111,8 @@ export class Visible {
 
   picture(source: HTMLCanvasElement, previous?: Texture): number {
     const id = typeof previous === 'number' ? previous : ++this.handle;
+    const old = this.pictures.get(id);
+    if (old) for (const slot of this.slots.values()) slot.labels?.changed(old);
     this.pictures.set(id, source);
     for (const { renderer, textures } of this.slots.values()) {
       const existing = textures.get(id);
@@ -116,6 +123,8 @@ export class Visible {
 
   deletePicture(texture?: Texture): void {
     if (typeof texture !== 'number') return;
+    const old = this.pictures.get(texture);
+    if (old) for (const slot of this.slots.values()) slot.labels?.invalidate(old);
     this.pictures.delete(texture);
     for (const { renderer, textures } of this.slots.values()) {
       renderer.deletePicture(textures.get(texture));
@@ -150,7 +159,8 @@ export class Visible {
         if (canvas.height > height) canvas.height = height;
         if (canvas.width < width) canvas.width = width;
         if (canvas.height < height) canvas.height = height;
-        const resolved = draws.some(draw => draw.picture) ? draws.map(draw => this.resolve(slot, draw)) : draws;
+        const resolved = slot.labels?.batch(draws, this.pictures, shot, width / height)
+          ?? (draws.some(draw => draw.picture) ? draws.map(draw => this.resolve(slot, draw)) : draws);
         slot.renderer.render(shot, resolved, width, height, resting);
       });
     };

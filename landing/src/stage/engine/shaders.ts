@@ -29,7 +29,7 @@ const shadowLookup = (taps: number, fixedDisk = false): string => /* glsl */`
   }
 `;
 
-export const solidVertex = /* glsl */`#version 300 es
+const materialVertex = (layers = 0) => /* glsl */`#version 300 es
   layout(location = 0) in vec3 a_position;
   layout(location = 1) in vec2 a_surface;
   layout(location = 2) in vec3 a_normal;
@@ -52,7 +52,10 @@ export const solidVertex = /* glsl */`#version 300 es
   out vec2 v_picture;
   out float v_open;
   out float v_glow;
-  flat out int v_material;
+  flat out int v_material;${layers ? `
+  uniform bool u_layered;
+  uniform int u_layers[${layers}];
+  flat out int v_label;` : ''}
   void main() {
     vec4 local = vec4(a_position * u_size + u_min, 1.);
     v_world = vec3(dot(i_x, local), dot(i_y, local), dot(i_z, local));
@@ -64,12 +67,15 @@ export const solidVertex = /* glsl */`#version 300 es
     v_base = pow(a_color, vec3(2.2)) * i_tint.rgb;
     v_glow = i_tint.a;
     v_open = a_surface.y / 252.;
-    v_material = int(a_surface.x);
+    v_material = int(a_surface.x);${layers ? '\n    v_label = u_layered ? u_layers[gl_InstanceID] : 0;' : ''}
     v_picture = vec2(dot(u_across, local), dot(u_upward, local));
     v_shadow = (u_light * vec4(v_world + v_normal * u_lift, 1.)).xyz * .5 + .5;
     gl_Position = u_viewProjection * vec4(v_world, 1.);
   }
 `;
+
+export const solidVertex = materialVertex();
+export const labelVertex = (layers: number) => materialVertex(layers);
 
 const originalStudio = /* glsl */`  float softbox(vec3 d, vec3 light, vec3 side, vec2 extent, float blur) {
     float facing = dot(d, light);
@@ -109,6 +115,7 @@ const lanternLighting = /* glsl */`
     color += lantern * (surface.y * base + .05) * pow(max(dot(mirrored, normalize(toLantern)), 0.), 24.) * 3.;`;
 
 export interface FragmentOptions {
+  layers?: number;
   fixedDisk?: boolean;
   lantern?: boolean;
   boxes?: BoxProjection;
@@ -121,7 +128,7 @@ const plainLantern = /* glsl */`
   }
 `;
 
-export const solidFragment = (taps: number, plain = false, seed = false, { boxes, lantern, fixedDisk }: FragmentOptions = {}): string => /* glsl */`#version 300 es
+export const solidFragment = (taps: number, plain = false, seed = false, { boxes, lantern, fixedDisk, layers }: FragmentOptions = {}): string => /* glsl */`#version 300 es
   ${plain ? '#define PLAIN' : ''}
   precision highp float;
   precision highp int;
@@ -136,7 +143,10 @@ export const solidFragment = (taps: number, plain = false, seed = false, { boxes
   in float v_glow;
   flat in int v_material;
   uniform sampler2DShadow u_shadowMap;
-  uniform highp sampler2D u_picture;
+  uniform highp sampler2D u_picture;${layers ? `
+  uniform highp sampler2DArray u_labels;
+  uniform bool u_layered;
+  flat in int v_label;` : ''}
   uniform bool u_hasPicture;
   uniform vec4 u_pictureArea;
   uniform vec3 u_eye;
@@ -194,7 +204,7 @@ ${plain && lantern ? plainLantern : ''}  void main() {${seed ? '\n    if (u_dept
     vec2 picture = clamp(v_picture, 0., 1.);
     // The picture flag is uniform across the draw, so implicit texture
     // derivatives remain valid. The untextured draw uses the old blank value.
-    vec4 ink = u_hasPicture ? texture(u_picture, u_pictureArea.xy + picture * u_pictureArea.zw) : vec4(0.);
+    vec4 ink = ${layers ? 'u_layered ? texture(u_labels, vec3(picture, float(v_label))) : ' : ''}u_hasPicture ? texture(u_picture, u_pictureArea.xy + picture * u_pictureArea.zw) : vec4(0.);
     // Fade the scan lines before they alias. Keep derivatives in uniform flow.
     float scanWidth = u_hasPicture ? fwidth(picture.y) * 58. : 0.;
     if (v_material == 7) base = mix(base, pow(ink.rgb, vec3(2.2)), ink.a);

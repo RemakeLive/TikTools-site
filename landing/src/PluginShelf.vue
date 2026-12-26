@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue';
+import { looks } from './shelf-looks.ts';
 import { cartridgeIds, type CartridgeId, type SectionsContent } from './sections-content.ts';
 import type { Shelf } from './stage/shelf.ts';
 import type { Stage } from './stage/studio.ts';
@@ -8,15 +9,6 @@ import { useStage } from './stage/use-stage.ts';
 
 defineProps<{ content: SectionsContent['plugins']; docs: (path: string) => string }>();
 
-const looks: Record<CartridgeId, { color: string; tone: string }> = {
-  hotkeys: { color: '#11b5b1', tone: '#58f0e8' },
-  minecraft: { color: '#17a673', tone: '#bfeacb' },
-  peak: { color: '#ff7a3d', tone: '#9fdcec' },
-  repo: { color: '#3a3363', tone: '#ffbf3a' },
-  sonora: { color: '#ff334f', tone: '#ff9fb0' },
-  textintel: { color: '#ff8fb0', tone: '#58f0e8' },
-  own: { color: '#fff1dc', tone: '#ffd9dd' },
-};
 const pictures = import.meta.glob<string>('./pictures/cartridges/*.webp', { eager: true, import: 'default' });
 const command = 'tiktools-plugin new acme.hello --template napi-vm-ts --dir acme-hello';
 
@@ -87,7 +79,7 @@ function walk(event: KeyboardEvent): void {
         <p>{{ content.text }}</p>
       </div>
       <div class="shelf" @pointerleave="point(-1)">
-        <canvas v-if="!flat" ref="canvas" aria-hidden="true"></canvas>
+        <canvas v-if="!flat" ref="canvas" data-cartridge-labels aria-hidden="true"></canvas>
         <div class="shelf-row" role="tablist" :aria-label="content.title" @keydown="walk">
           <button v-for="(id, index) in cartridgeIds" :id="`cartridge-${id}`" :key="id" ref="tabs" type="button" role="tab" class="shelf-place"
             :aria-selected="chosen === id" :aria-controls="`details-${id}`" :tabindex="chosen === id ? 0 : -1"

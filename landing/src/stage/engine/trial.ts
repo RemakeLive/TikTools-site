@@ -10,7 +10,7 @@ export async function openTrial(mode: 'swift' | 'geometry' | 'lean' | 'projected
     const { openWebGPU } = await import('../../../../experiments/webgpu/landing-backend.mjs');
     return openWebGPU(detailed, onLost);
   }
-  if (mode === 'swift') return new Visible(detailed, onLost, { ...swiftOptions, colorWork: prepass }, true);
+  if (mode === 'swift') return new Visible(detailed, onLost, { ...swiftOptions, colorWork: prepass, shelfLabels: true }, true);
   if (mode === 'lean') {
     return new Visible(detailed, onLost, prepass ? leanOptions : shadedOptions, true);
   }

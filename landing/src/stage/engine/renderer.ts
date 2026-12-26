@@ -8,7 +8,7 @@ import { bounds, PackedVisibility, STRIDE as INSTANCE_FLOATS, writeInstance, typ
 import { MAX_PIXELS } from './resolution.ts';
 import { ShadowCache } from './shadow.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
-import { depthVertex, depthFragment, groundFragment, groundVertex, material, resolveFragment, resolveVertex, solidFragment, solidVertex } from './shaders.ts';
+import { depthVertex, depthFragment, groundFragment, groundVertex, labelVertex, material, resolveFragment, resolveVertex, solidFragment, solidVertex } from './shaders.ts';
 
 export type { Camera };
 
@@ -51,6 +51,7 @@ export interface Picture {
   across: [number, number, number, number];
   upward: [number, number, number, number];
   area?: [number, number, number, number];
+  layers?: Int32Array<ArrayBuffer>;
 }
 
 /** GPU-generated rows use the same layout as PackedInstances. WebGL renderer only. */
@@ -229,6 +230,7 @@ export class Renderer {
   readonly lightweight: boolean;
   private readonly gl: WebGL2RenderingContext;
   private readonly solid: Program;
+  private readonly layers?: number;
   private readonly plain: Program;
   private readonly depth: Program;
   private readonly ground: Program;
@@ -261,6 +263,7 @@ export class Renderer {
     canvas?: HTMLCanvasElement | OffscreenCanvas;
     filter?: (gl: WebGL2RenderingContext) => FaceFilter;
     fragment?: typeof solidFragment;
+    layers?: number;
     colorWork?: boolean;
     lanternWork?: boolean;
     shadowSize?: 512 | 1024 | 2048;
@@ -280,7 +283,10 @@ export class Renderer {
     const taps = this.lightweight ? 4 : options.detailed ? 14 : 8;
     const fragment = options.fragment ?? solidFragment;
     const vertex = this.faces?.vertex(solidVertex) ?? solidVertex;
-    this.solid = new Program(gl, vertex, fragment(taps, false, this.colorWork));
+    this.layers = options.layers;
+    const layered = this.layers ? labelVertex(this.layers) : undefined;
+    this.solid = new Program(gl, layered ? this.faces?.vertex(layered) ?? layered : vertex,
+      fragment(taps, false, this.colorWork, { layers: this.layers }));
     this.lanternWork = !!options.lanternWork;
     this.plain = new Program(gl, vertex, fragment(taps, true, this.colorWork, { lantern: this.lanternWork }));
     this.depth = new Program(gl, this.faces?.vertex(depthVertex) ?? depthVertex, depthFragment);
@@ -629,7 +635,15 @@ export class Renderer {
     gl.uniform3f(program.at('u_size'), mesh.size.x / POSITION_STEPS, mesh.size.y / POSITION_STEPS, mesh.size.z / POSITION_STEPS);
     if (program === this.solid) {
       if (typeof picture?.texture === 'number') throw new Error('Unresolved picture handle');
-      gl.bindTexture(gl.TEXTURE_2D, picture?.texture ?? this.blank);
+      if (this.layers) {
+        gl.uniform1i(program.at('u_labels'), 3);
+        gl.uniform1i(program.at('u_layered'), picture?.layers ? 1 : 0);
+        gl.activeTexture(gl.TEXTURE3);
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, picture?.layers ? picture.texture : null);
+        if (picture?.layers) gl.uniform1iv(program.at('u_layers[0]'), picture.layers);
+        gl.activeTexture(gl.TEXTURE1);
+      }
+      gl.bindTexture(gl.TEXTURE_2D, picture?.layers ? this.blank : picture?.texture ?? this.blank);
       gl.uniform1i(program.at('u_hasPicture'), picture ? 1 : 0);
       if (picture) {
         gl.uniform4f(program.at('u_across'), ...picture.across);
@@ -637,7 +651,8 @@ export class Renderer {
         gl.uniform4f(program.at('u_pictureArea'), ...(picture.area ?? [0, 0, 1, 1]));
       }
     }
-    if (count > 1 && !draw.motion && this.faces?.repeated(draw, this.stream.data,
+    // Both filters can restart gl_InstanceID in the middle of the layer table.
+    if (!picture?.layers && count > 1 && !draw.motion && this.faces?.repeated(draw, this.stream.data,
       first * INSTANCE_FLOATS, count, program === this.depth, this.instances,
       this.faces.pages ? program.at('u_page') : null)) return;
     // Page draws own their tiled VAO. Upload the full pack only on demand.
@@ -645,7 +660,7 @@ export class Renderer {
     if (draw.motion) gl.bindBuffer(gl.ARRAY_BUFFER, draw.motion.buffer);
     for (let i = 0; i < 4; i++) gl.vertexAttribPointer(4 + i, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, offset + i * 16);
     if (draw.motion) gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
-    if (this.faces && !draw.motion && (count === 1 || this.faces.split(draw, count))) {
+    if (!picture?.layers && this.faces && !draw.motion && (count === 1 || this.faces.split(draw, count))) {
       const shadow = program === this.depth;
       const seed = this.colorWork && !shadow ? program.at('u_depthOnly') : null;
       for (let j = 0; j < count; j++) {

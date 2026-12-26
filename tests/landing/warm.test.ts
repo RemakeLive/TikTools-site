@@ -21,6 +21,7 @@ function surface(software = true, failed = false) {
     get: (target, key) => Reflect.get(target, key) ?? (() => ({})),
   });
   const canvas = Object.assign(new EventTarget(), {
+    hasAttribute: () => false,
     getContext: () => { counts.contexts++; return gl; },
   }) as unknown as HTMLCanvasElement;
   return { canvas, counts, gl };
@@ -147,6 +148,21 @@ test('only the optional software prepass uses the depth-only branch', async () =
     scene.warm(canvas, new AbortController().signal);
     expect(shaders.some(code => code.includes('u_depthOnly'))).toBe(software && prepass);
     expect(shaders.some(code => code.includes('u_shadow'))).toBe(true);
+    scene.dispose();
+  }
+});
+
+test('the array shader links only on an explicitly tagged swift shelf', async () => {
+  for (const mode of ['lean', 'swift'] as const) for (const shelf of [false, true]) {
+    const { gl, canvas } = surface();
+    const sources: string[] = [];
+    Object.assign(gl, { shaderSource: (_shader: unknown, code: string) => sources.push(code) });
+    Object.assign(canvas, { hasAttribute: (name: string) => shelf && name === 'data-cartridge-labels' });
+    const scene = await openTrial(mode, true, () => { throw Error('Unexpected context loss'); });
+    if (!scene?.warm) throw Error('Expected warmup support');
+    scene.mount(canvas);
+    await Promise.resolve();
+    expect(sources.filter(s => s.includes('sampler2DArray u_labels'))).toHaveLength(mode === 'swift' && shelf ? 1 : 0);
     scene.dispose();
   }
 });
