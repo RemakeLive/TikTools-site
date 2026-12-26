@@ -120,7 +120,11 @@ test('floating controls keep the top bar clear, hide the step outside the feed a
   await expect(page.getByTestId(demoTestId.step)).toHaveCount(0);
   await expect(page.getByRole('combobox', { name: experienceCopy.es.connectionStates.label, exact: true })).toBeVisible();
   await page.getByTestId(demoTestId.closeControls).click();
-  await expect(page.locator(DEMO_DOCK)).toHaveCount(0);
+  // Standalone keeps the phone options target mounted when the dock is closed.
+  await expect(page.locator(DEMO_DOCK)).toBeHidden();
+  await expect(page.getByTestId(demoTestId.play)).toBeHidden();
+  await expect(page.getByTestId(demoTestId.openControls)).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByTestId(demoTestId.openControls)).toBeFocused();
   await expect(page.getByTestId(demoTestId.openControls)).toBeVisible();
   await page.getByTestId(demoTestId.openControls).click();
   await expect(page.locator(DEMO_DOCK)).toBeVisible();
@@ -289,6 +293,11 @@ for (const width of [320, 400, 640]) {
   test(`standalone Spanish demo keeps LIVE and language controls separate at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 755 });
     await page.goto(demoUrl({ scenario: 'feed', locale: 'es' }));
+    if (width <= 600) {
+      const controls = page.getByTestId(demoTestId.openControls);
+      await expect(controls).toHaveAttribute('aria-expanded', 'false');
+      await controls.click();
+    }
     const language = page.locator(selector.demoControls).getByRole('combobox', { name: 'Idioma' });
     await expect(language).toHaveValue('es');
     await page.evaluate(() => document.fonts.ready);

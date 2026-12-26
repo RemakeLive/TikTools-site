@@ -115,6 +115,31 @@ test('mobile shows one full-name language selector in the landing header', async
   await expect(languageSelector.locator('option:checked')).toHaveText('Español');
 });
 
+test('the Spanish landing finds the plugin and triggers the saved overlay inside the dark demo', async ({ page }) => {
+  const errors = trackPageErrors(page);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('landing/es/#demo');
+  const frame = await openStage(page);
+  await expectFirstChatMessage(frame);
+  await expect(frame.locator('html')).toHaveAttribute('data-appearance', 'tiktoolsDark');
+  await expect(frame.locator('.feed-event-icon').first()).toBeHidden();
+  const badge = frame.locator('.event-role-badge--subscriber').first();
+  await expect(badge.locator('svg')).toBeVisible();
+  await expect(badge).toHaveAttribute('title', /.+/);
+
+  await page.getByTestId(stageTestId.step('alerts')).click();
+  await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', guideLink('alerts', '/es'));
+  await expect(frame.getByRole('searchbox').first()).toHaveValue('Overlay');
+  await frame.getByText('Overlay Preview', { exact: true }).click();
+  await frame.getByRole('button', { name: 'Revisar e instalar' }).click();
+  await frame.getByRole('button', { name: 'Instalar', exact: true }).click();
+  const editor = frame.frameLocator('iframe[title="Configurar alertas"]');
+  await editor.getByRole('textbox', { name: 'Mensaje' }).fill('Gracias por {gift}, {name}');
+  await editor.getByRole('button', { name: 'Guardar y lanzar' }).click();
+  await expect(frame.getByTestId('demo-playback-alert')).toContainText('Gracias por Rose, Sofía');
+  expect(errors).toEqual([]);
+});
+
 test('mobile showcase fits at native size and keeps manual desktop zoom available', async ({ page }) => {
   await page.setViewportSize(viewport.mobile);
   await page.goto('landing/es/#demo');

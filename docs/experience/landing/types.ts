@@ -1,5 +1,8 @@
 export interface LandingCopy {
   stageHint: string;
+  keys: { feed: string; inspector: string; automation: string; points: string };
+  alerts: string;
+  alertsHint: string;
   feed: string;
   inspector: string;
   inspectorHint: string;

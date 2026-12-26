@@ -477,7 +477,7 @@ test('cabinet pause and shared-cue playback do not stop story audio', async ({ p
   await page.route('**/demo/?**', route => route.fulfill({ contentType: 'text/html', body: `<script>
     const instance = new URLSearchParams(location.search).get('instance');
     let paused = true, step = 0;
-    const report = () => parent.postMessage({ type: 'tiktools.demo.state', instance, ready: true, paused, busy: false, events: 0, status: paused ? 'paused' : 'playing', connectionCase: 'normal', showcase: { step, count: 4, paused, done: false } }, location.origin);
+    const report = () => parent.postMessage({ type: 'tiktools.demo.state', instance, ready: true, paused, busy: false, events: 0, status: paused ? 'paused' : 'playing', connectionCase: 'normal', showcase: { step, count: 5, paused, done: false } }, location.origin);
     addEventListener('message', event => { if (event.source !== parent || event.origin !== location.origin || event.data.instance !== instance) return;
       if (event.data.action === 'showcase-play') paused = false;
       if (event.data.action === 'showcase-pause') paused = true;

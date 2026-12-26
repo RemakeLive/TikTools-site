@@ -1,6 +1,9 @@
 import type { LandingCopy } from './types.ts';
 
 export default {
+  keys: { feed: 'En directo', inspector: 'Espectadores', automation: 'Automatizar', points: 'Puntos' },
+  alerts: 'Probar alertas',
+  alertsHint: 'Abre Overlay Preview, revisa la instalación y edita el mensaje. Pulsa Guardar y lanzar para verlo en pantalla.',
   stageHint: 'Mira cómo llegan los eventos y abre el perfil de un espectador.',
   feed: 'Feed en vivo',
   inspector: 'Inspector de espectadores',

@@ -60,7 +60,7 @@ test('the narrow inspector keeps its close action next to its tabs', async ({ pa
   await page.locator('[data-guide="feed-inspector-toggle"]').click();
   const inspector = page.locator('[data-guide="feed-inspector"]');
   const tabs = inspector.getByRole('tablist');
-  const close = inspector.getByRole('button', { name: testMessage('es', 'feed.inspector.hide'), exact: true });
+  const close = inspector.getByRole('button', { name: testMessage('es', 'feed.inspector.backToFeed'), exact: true });
   await expect(tabs).toBeVisible();
   await expect(close).toBeVisible();
   const centers = await Promise.all([tabs, close].map(control => control.evaluate(item => {

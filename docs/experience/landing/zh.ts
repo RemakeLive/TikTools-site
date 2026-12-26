@@ -1,6 +1,9 @@
 import type { LandingCopy } from './types.ts';
 
 const copy: LandingCopy = {
+  keys: { feed: '直播动态', inspector: '观众', automation: '自动化', points: '积分' },
+  alerts: '试用提醒',
+  alertsHint: '打开 Overlay Preview，确认安装并编辑消息。点击“保存并触发”即可在屏幕上看到提醒。',
   stageHint: '观看示例事件到达，并打开观众资料。',
   feed: '实时活动',
   inspector: '观众检查器',
