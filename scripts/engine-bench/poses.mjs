@@ -7,6 +7,7 @@ export async function traceStage() {
   const studio = await openStudio(() => {});
   if (!studio || typeof studio.paint !== 'function') throw Error('Missing Studio.paint');
   const renderer = studio.renderer;
+  window.stagePolicy = { lightweight: renderer.lightweight, threaded: !!renderer.threaded };
   window.restState = () => {
     const slot = [...studio.slots.values()].find(slot => slot.canvas.parentElement?.classList.contains('story-stage'));
     if (!slot) return null;

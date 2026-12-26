@@ -3,6 +3,7 @@
 // --check validates the classifier without opening a browser or writing files.
 // PROFILES=desktop,phone MODES=base,round2,direct,worker,visible,geometry,projected,webgpu,lean VIDEO=worker|all|off
 // OUT=./engine-cold BASE_URL=... CANDIDATE_URL=... (loopback only)
+import { observeAdapter } from './adapter.mjs';
 import { chromium } from '@playwright/test';
 import { softwareOptions } from '../../experiments/hardware/software.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -48,7 +49,8 @@ const video = env.VIDEO || 'worker';
 const deferredClips = [];
 const json = (path, data) => writeFile(path, JSON.stringify(data, null, 2) + '\n');
 const method = {
-  softwareControl: env.SWIFTSHADER ? 'WebGL and WebGPU SwiftShader' : 'WebGL SwiftShader',
+  softwareControl: env.SWIFTSHADER ? 'WebGL and WebGPU SwiftShader' :
+    env.SYSTEM_COMPOSITOR ? 'System compositor, WebGL software fallback allowed' : 'WebGL SwiftShader',
   cold: 'Fresh headless process and temporary browser context, loopback page. OS caches are uncontrolled.',
   warm: 'Fresh tab in that context, HTTP cache enabled. Inspect transferSize for actual asset reuse.',
   scroll: 'After DOMContentLoaded, live story and document.fonts.ready, instant scroll to first story stop.',
@@ -284,6 +286,7 @@ async function visit(context, browser, profile, mode, pass, viewport) {
   const session = await context.newCDPSession(page);
   const result = { id, url: urls[mode], browser: browser.version(), viewport, workers, errors };
   try {
+    await page.addInitScript(observeAdapter);
     await page.addInitScript(observeBackend);
     const response = await page.goto(urls[mode], { waitUntil: 'domcontentloaded' });
     if (!response?.ok()) throw Error('Landing response ' + response?.status());
@@ -335,6 +338,7 @@ async function visit(context, browser, profile, mode, pass, viewport) {
           end: r.responseEnd,
         }));
       return {
+        adapters: window.stageAdapters,
         observedBy: performance.now(),
         scrollY,
         rect: [box.left, box.top, box.width, box.height],
@@ -445,7 +449,7 @@ for (const profile of profiles) {
     const browser = await chromium.launch({
       executablePath: env.CHROMIUM || '/usr/bin/chromium',
       headless: true,
-      args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+      args: env.SYSTEM_COMPOSITOR ? ['--enable-unsafe-swiftshader'] : ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
       ...softwareOptions(env.SWIFTSHADER),
     });
     try {

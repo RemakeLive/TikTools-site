@@ -1,5 +1,6 @@
 // Node + Playwright. Use loopback builds with a real, identical demo app in each.
 import { softwareOptions } from '../../experiments/hardware/software.mjs';
+import { observeAdapter } from './adapter.mjs';
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -38,6 +39,7 @@ async function run(index, url, mobile) {
   await session.send('Performance.enable');
   const metrics = async () =>
     Object.fromEntries((await session.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]));
+  await page.addInitScript(observeAdapter);
   await page.addInitScript(() => {
     if (window !== top) return;
     window.samples = [];
@@ -78,6 +80,7 @@ async function run(index, url, mobile) {
         return ret;
       };
     }
+    watch(globalThis.ImageBitmapRenderingContext?.prototype, 'transferFromImageBitmap', 'bitmap');
     watch(WebGL2RenderingContext.prototype, 'drawElementsInstanced', 'visible-gl');
     watch(globalThis.GPUCanvasContext?.prototype, 'getCurrentTexture', 'visible-webgpu');
   });
@@ -152,6 +155,8 @@ async function run(index, url, mobile) {
       start,
       end,
       elapsed: end - start,
+      adapters: window.stageAdapters,
+      policy: window.stagePolicy,
       poses: window.poseRecords.filter(p => p.offered >= start && p.offered <= end),
       timestamps,
       positions,
@@ -169,6 +174,9 @@ async function run(index, url, mobile) {
   const result = {
     id,
     browser: browser.version(),
+    adapters: trace.adapters,
+    policy: trace.policy,
+    softwareControl: process.env.SWIFTSHADER ? 'WebGL and WebGPU SwiftShader' : 'System compositor, WebGL software fallback allowed',
     viewport,
     url,
     sandbox,
@@ -204,7 +212,7 @@ async function run(index, url, mobile) {
   result.settleMs = result.rest?.verified ? (await page.evaluate(() => samples.at(-1).t)) - finish : null;
   await page.screenshot({ path: join(out, id + '.png') });
   await writeFile(join(out, id + '.json'), JSON.stringify({ ...result, trace }, null, 2));
-  if (process.env.MARKERS) await markers(page, session, viewport, duration, result.sources[0], out, id);
+  if (process.env.MARKERS && !result.sources.includes('bitmap')) await markers(page, session, viewport, duration, result.sources[0], out, id);
   if (process.env.SAMPLED) {
     // Separate, intentionally intrusive compositor samples. Each PNG is
     // bracketed by two JS observations. Neither is a hardware scanout ID.
@@ -237,8 +245,9 @@ async function run(index, url, mobile) {
   await page.close();
 }
 try {
-  for (const mobile of process.env.DESKTOP_ONLY ? [false] : [false, true]) {
-    for (let i = 0; i < urls.length; i++) {
+  for (const mobile of process.env.DESKTOP_ONLY ? [false] : process.env.PHONE_ONLY ? [true] : [false, true]) {
+    const indices = urls.map((_, i) => i);
+    for (const i of mobile ? indices.reverse() : indices) {
       try {
         await run(i, urls[i], mobile);
       } catch (error) {
