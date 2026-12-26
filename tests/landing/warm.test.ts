@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { openTrial } from '../../landing/src/stage/engine/trial.ts';
+import { Renderer } from '../../landing/src/stage/engine/renderer.ts';
 
 // Exercise the real Renderer lifecycle without a DOM or driver. A request for
 // a second probe canvas would fail in this environment.
@@ -7,6 +8,9 @@ function surface(software = true, failed = false) {
   const counts = { contexts: 0, links: 0, checks: 0, releases: 0 };
   const gl = new Proxy({
     RENDERER: 0x1f01,
+    TIMEOUT_EXPIRED: 0x911b,
+    SYNC_GPU_COMMANDS_COMPLETE: 0x9117,
+    fenceSync: () => null,
     getParameter: (name: number) => name === 0x1f01 ? (software ? 'SwiftShader' : 'GPU') : 4,
     getExtension: (name: string) => name === 'WEBGL_lose_context' ? { loseContext: () => counts.releases++ } : null,
     getContextAttributes: () => ({ antialias: true }),
@@ -19,7 +23,7 @@ function surface(software = true, failed = false) {
   const canvas = Object.assign(new EventTarget(), {
     getContext: () => { counts.contexts++; return gl; },
   }) as unknown as HTMLCanvasElement;
-  return { canvas, counts };
+  return { canvas, counts, gl };
 }
 
 for (const software of [true, false]) {
@@ -87,3 +91,48 @@ test('failed shader creation leaves no listener referring to an unmounted slot',
   expect(lost).toBe(0);
   scene.dispose();
 });
+
+test('lean flushes after placing the link fence and cancels a pending poll on disposal', async () => {
+  const { canvas, counts, gl } = surface();
+  const order: string[] = [];
+  Object.assign(gl, {
+    fenceSync: () => { order.push('fence'); return {}; },
+    flush: () => order.push('flush'),
+    clientWaitSync: () => { order.push('poll'); return gl.TIMEOUT_EXPIRED; },
+    deleteSync: () => order.push('delete'),
+  });
+  const scene = await openTrial('lean', true, () => { throw Error('Unexpected context loss'); });
+  if (!scene?.warm) throw Error('Expected warmup support');
+  scene.warm(canvas, new AbortController().signal);
+  expect(order).toEqual(['fence', 'flush']);
+  scene.mount(canvas);
+  scene.dispose();
+  await Bun.sleep(25);
+  expect(order).toEqual(['fence', 'flush', 'poll', 'delete']);
+  expect(counts.checks).toBe(0);
+});
+
+for (const status of [0x911c, 0x911d]) {
+  test(`link status remains checked after a zero-timeout fence poll returns ${status}`, async () => {
+    const { canvas, counts, gl } = surface();
+    let polls = 0, releases = 0;
+    const fence = {};
+    Object.assign(gl, {
+      fenceSync: () => fence,
+      clientWaitSync: (...args: unknown[]) => {
+        expect(args).toEqual([fence, 0, 0]);
+        return polls++ ? status : gl.TIMEOUT_EXPIRED;
+      },
+      deleteSync: () => releases++,
+    });
+    const renderer = new Renderer({ canvas, detailed: true, onLost: () => {} });
+    renderer.warmLinks();
+    const compiled = renderer.compile();
+    expect(counts.checks).toBe(0);
+    await compiled;
+    renderer.dispose();
+    expect(polls).toBe(2);
+    expect(releases).toBe(1);
+    expect(counts.checks).toBe(counts.links);
+  });
+}

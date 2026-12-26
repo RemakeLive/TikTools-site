@@ -314,9 +314,28 @@ export class Renderer {
     return lightweight;
   }
 
+  private linkFence?: WebGLSync;
+
+  /** Submit the queued links now, while scene data is still loading. */
+  warmLinks(): void {
+    if (this.disposed || this.linkFence) return;
+    const { gl } = this;
+    if (!gl.getExtension('KHR_parallel_shader_compile')) {
+      this.linkFence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) ?? undefined;
+    }
+    gl.flush();
+  }
+
+  private releaseLinkFence(): void {
+    if (!this.linkFence) return;
+    this.gl.deleteSync(this.linkFence);
+    this.linkFence = undefined;
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.releaseLinkFence();
     // Remove the callback before voluntary loss so navigating away cannot
     // disable the other scenes. Losing this context releases all of its GL
     // resources, including mesh buffers and pictures belonging to this slot.
@@ -334,6 +353,19 @@ export class Renderer {
 
   async compile(): Promise<void> {
     const { gl } = this;
+    // Drivers without parallel compile can block the UI at LINK_STATUS. Give
+    // queued commands time to drain first. A signaled fence is not proof of
+    // successful linking. Timeout and WAIT_FAILED use the same checks below.
+    if (this.linkFence) {
+      const until = performance.now() + 12_000;
+      try {
+        while (this.linkFence && performance.now() < until &&
+            gl.clientWaitSync(this.linkFence, 0, 0) === gl.TIMEOUT_EXPIRED) {
+          await new Promise(resolve => setTimeout(resolve, 16));
+        }
+      } finally { this.releaseLinkFence(); }
+    }
+    if (this.disposed) return;
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const programs = [this.solid, this.plain, this.depth, this.ground];
     if (this.resolve) programs.push(this.resolve);

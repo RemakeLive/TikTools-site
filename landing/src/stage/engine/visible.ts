@@ -70,6 +70,7 @@ export class Visible {
     const renderer = new Renderer({ ...this.options, canvas, detailed: this.detailed, onLost: () => this.fail(canvas, slot) });
     const slot: Surface = { renderer, textures: new Map() };
     this.slots.set(canvas, slot);
+    if (this.warm) renderer.warmLinks();
     return slot;
   }
 
