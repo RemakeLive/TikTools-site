@@ -132,12 +132,18 @@ export async function markers(page, session, viewport, duration, source, out, id
   });
   const proc = spawnSync('python3', ['-c', decode], { input: JSON.stringify({ poses, frames, ...viewport }), encoding: 'utf8', maxBuffer: 128 << 20 });
   if (proc.status !== 0) throw Error(proc.stderr || 'Could not read compositor samples');
-  const observations = JSON.parse(proc.stdout);
-  const fresh = [...new Map(observations.filter(item => item.at < start + duration && item.at >= start)
-    .reverse().map(item => [item.id, item])).values()].reverse();
+  const observations = JSON.parse(proc.stdout).sort((a, b) => a.at - b.at);
+  const within = t => t >= start && t < start + duration;
+  const eligible = new Set(poses.filter(p => within(p.offered) && within(p.submitted) && within(p.marked)).map(p => p.id));
+  const first = new Map();
+  for (const item of observations) {
+    if (eligible.has(item.id) && within(item.at) && item.afterSubmit >= 0 && !first.has(item.id)) first.set(item.id, item);
+  }
+  const fresh = [...first.values()];
   const ages = fresh.map(item => item.age).sort((a, b) => a - b);
   const evidence = { id, source, extraBitmapBlit: source === 'bitmap', method: 'Intrusive replay, sampled compositor frames. No physical display or scanout timing.',
-    start, end, duration, samples: frames.length, marked: poses.filter(p => p.marked < start + duration).length,
+    start, end, duration, samples: frames.filter(f => within(f.at)).length, marked: eligible.size,
+    outOfOrderTimes: observations.filter(p => p.afterSubmit < 0).length,
     distinct: fresh.length, offerToFirstSample: [.5, .95, .99].map(q => ages[Math.ceil(q * ages.length) - 1] ?? null),
     poses, observations, viewport, receipt: frames.map(({ index, at }) => ({ index, at })) };
   for (const item of new Set([fresh[0], fresh[Math.floor(fresh.length / 2)], fresh.at(-1)])) {
