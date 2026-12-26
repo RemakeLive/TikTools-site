@@ -6,6 +6,7 @@ import {
 } from './math.ts';
 import { bounds, PackedVisibility, STRIDE as INSTANCE_FLOATS, writeInstance, type Batch, type PackedInstances } from './packed.ts';
 import { MAX_PIXELS } from './resolution.ts';
+import { ShadowCache } from './shadow.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
 import { depthVertex, depthFragment, groundFragment, groundVertex, material, resolveFragment, resolveVertex, solidFragment, solidVertex } from './shaders.ts';
 
@@ -212,6 +213,7 @@ export class Renderer {
   private readonly corners: WebGLVertexArrayObject;
   private readonly shadowTarget: WebGLFramebuffer;
   private readonly shadowSize: number;
+  private readonly shadowCache?: ShadowCache;
   private readonly blank: WebGLTexture;
   private readonly stream = new InstanceStream();
   private readonly faces?: FaceFilter;
@@ -235,6 +237,8 @@ export class Renderer {
     fragment?: typeof solidFragment;
     shadowSize?: 512 | 1024 | 2048;
     retain?: boolean;
+    /** Reuse this renderer’s full depth map while its caster inputs are unchanged. */
+    shadowWork?: boolean;
   }) {
     this.canvas = options.canvas ?? document.createElement('canvas');
     const { gl, lightweight } = openContext(this.canvas);
@@ -269,6 +273,7 @@ export class Renderer {
     gl.bindVertexArray(null);
 
     this.shadowSize = options.shadowSize ?? (this.lightweight ? 512 : options.detailed ? 2048 : 1024);
+    if (options.shadowWork) this.shadowCache = new ShadowCache();
     const map = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, map);
@@ -440,18 +445,22 @@ export class Renderer {
     gl.enable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
     gl.depthMask(true);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowTarget);
-    gl.viewport(0, 0, this.shadowSize, this.shadowSize);
-    gl.clear(gl.DEPTH_BUFFER_BIT);
-    gl.enable(gl.POLYGON_OFFSET_FILL);
-    gl.polygonOffset(1.6, 3);
-    gl.useProgram(this.depth.handle);
-    gl.uniformMatrix4fv(this.depth.at('u_viewProjection'), false, lightView);
-    draws.forEach((draw, i) => {
-      const { shadowFirst, shadowCount } = stream.batches[i]!;
-      if (shadowCount) this.instanced(this.depth, draw, shadowFirst, shadowCount);
-    });
-    gl.disable(gl.POLYGON_OFFSET_FILL);
+    const filtered = !resting && !!this.faces;
+    if (!this.shadowCache?.reuse(lightView, filtered, draws, stream)) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadowTarget);
+      gl.viewport(0, 0, this.shadowSize, this.shadowSize);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(1.6, 3);
+      gl.useProgram(this.depth.handle);
+      gl.uniformMatrix4fv(this.depth.at('u_viewProjection'), false, lightView);
+      draws.forEach((draw, i) => {
+        const { shadowFirst, shadowCount } = stream.batches[i]!;
+        if (shadowCount) this.instanced(this.depth, draw, shadowFirst, shadowCount);
+      });
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      this.shadowCache?.store(lightView, filtered, draws, stream);
+    }
 
     // Restore native multisampling for the final still when the browser
     // offers it. The cheaper motion pass also handles non-MSAA fallbacks.
