@@ -5,7 +5,7 @@ import { loadPack } from './model-loader.ts';
 import { calm, dark } from './motion.ts';
 import type { Visible } from './engine/visible.ts';
 import type { Scene, Size } from './engine/scene.ts';
-import { openBackend, type Backend } from './engine/backend.ts';
+import { openBackend, openTarget, type Backend, type Target } from './engine/backend.ts';
 import giftsUrl from './models/gifts.bin?url';
 import machineUrl from './models/machine.bin?url';
 import shelfUrl from './models/shelf.bin?url';
@@ -15,7 +15,7 @@ export type PackName = keyof typeof packUrls;
 
 interface Slot {
   canvas: HTMLCanvasElement;
-  context: CanvasRenderingContext2D | null;
+  context: Target | null;
   scene: Scene;
   size: Size;
   quality?: number;
@@ -119,12 +119,9 @@ export class Studio {
   }
 
   mount(canvas: HTMLCanvasElement, scene: Scene, onFailure: () => void): Stage {
-    let context: CanvasRenderingContext2D | null = null;
+    let context: Target | null = null;
     if ('mount' in this.renderer) this.renderer.mount(canvas);
-    else {
-      context = canvas.getContext('2d');
-      if (!context) throw new Error('2D canvas is not available');
-    }
+    else context = openTarget(canvas, this.renderer.bitmap);
     const slot: Slot = {
       canvas, context, scene, size: { width: 0, height: 0 },
       width: 1, height: 1, pending: false, generation: 0, epoch: 0, last: 0, stalled: 0, active: false,
@@ -314,11 +311,11 @@ export function openStudio(onLost: () => void): Promise<Studio | null> {
           trial = await (await import('./engine/trial.ts')).openTrial(mode, detailed, onLost);
         } catch { /* Missing experimental chunk. Use the shared WebGL backend. */ }
       }
-      const backend = trial ?? await openBackend(detailed, onLost, mode === 'worker');
+      const backend = trial ?? await openBackend(detailed, onLost, mode === 'bitmap' ? 'bitmap' : mode === 'worker');
       const studio = new Studio(backend);
       // A warming story requests both packs together after acquiring its
       // context. Don't probe a second canvas or serialize gifts before it.
-      if (!('warm' in backend && backend.warm) && !backend.lightweight) {
+      if (mode !== 'bitmap' && !('warm' in backend && backend.warm) && !backend.lightweight) {
         try { await studio.pack('gifts'); }
         catch (error) { backend.dispose(); throw error; }
       }

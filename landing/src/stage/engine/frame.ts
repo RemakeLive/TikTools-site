@@ -24,14 +24,14 @@ export interface Frame {
 }
 
 export type Command =
-  | { type: 'open'; detailed: boolean }
+  | { type: 'open'; detailed: boolean; bitmap?: boolean }
   | { type: 'model'; id: number; pack: ModelPack }
   | { type: 'picture'; id: number; bitmap: ImageBitmap }
   | { type: 'delete'; id: number }
   | Frame;
 
 export type Result =
-  | { type: 'ready'; lightweight: boolean }
+  | { type: 'ready'; lightweight: boolean; probe?: ImageBitmap }
   | { type: 'error'; message: string }
   | { type: 'image'; ticket: number; bitmap: ImageBitmap; data: Frame['data'] };
 

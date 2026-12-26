@@ -2,19 +2,23 @@
 import { decodeFrame, type Command, type Result } from './frame.ts';
 import type { ModelPack } from './models.ts';
 import { Renderer } from './renderer.ts';
+import { leanOptions } from './lean.ts';
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 const models = new Map<number, ModelPack>();
 const pictures = new Map<number, WebGLTexture>();
 const canvas = new OffscreenCanvas(1, 1);
 let renderer: Renderer;
+let exactSize = false;
 const send = (result: Result, transfer: Transferable[] = []) => scope.postMessage(result, transfer);
 
 scope.onmessage = async ({ data: command }: MessageEvent<Command>) => {
   try {
     switch (command.type) {
       case 'open':
+        exactSize = command.bitmap === true;
         renderer = new Renderer({
+          ...(exactSize ? leanOptions : {}),
           canvas, detailed: command.detailed,
           onLost: () => send({ type: 'error', message: 'WebGL context lost' }),
         });
@@ -25,6 +29,12 @@ scope.onmessage = async ({ data: command }: MessageEvent<Command>) => {
         try {
           const context = new OffscreenCanvas(1, 1).getContext('2d');
           if (!context) throw new Error('Worker 2D context unavailable');
+          if (exactSize) {
+            // Let the window verify that a real worker GL image transfers
+            // into an unmounted bitmaprenderer before it binds a scene.
+            send({ type: 'ready', lightweight: renderer.lightweight, probe }, [probe]);
+            return;
+          }
           context.drawImage(probe, 0, 0);
         } finally { probe.close(); }
         send({ type: 'ready', lightweight: renderer.lightweight });
@@ -49,9 +59,9 @@ scope.onmessage = async ({ data: command }: MessageEvent<Command>) => {
         return;
       case 'frame': {
         const { ticket, shot, width, height, resting, data } = command;
-        // On the software tier only the Machine draws. Avoid transferring
-        // a full still-sized bitmap for every lower-resolution motion frame.
-        if (renderer.lightweight) {
+        // Bitmap presentation cannot crop. Shrink stale axes before render
+        // grows the remaining ones, including between full-tier scenes.
+        if (exactSize || renderer.lightweight) {
           if (canvas.width > width) canvas.width = width;
           if (canvas.height > height) canvas.height = height;
         }
