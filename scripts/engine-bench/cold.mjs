@@ -31,9 +31,12 @@ if (env.PREV_URL) {
   const route = new URL(env.PREV_URL);
   route.searchParams.set('engine', 'geometry');
   urls.round2 = route.href;
+  route.searchParams.set('engine', 'lean');
+  urls.previous = route.href;
 }
 const sources = {
   round2: 'visible-gl',
+  previous: 'visible-gl',
   base: 'HTMLCanvasElement',
   direct: 'HTMLCanvasElement',
   worker: 'ImageBitmap',
