@@ -116,10 +116,22 @@ test('mobile shows one full-name language selector in the landing header', async
 });
 
 test('the guided example requires Connect and lets visitors change the name before submitting', async ({ page }) => {
-  await page.goto('landing/es/#demo');
+  const loading = Promise.withResolvers<void>();
+  await page.route('**/demo/?**', async route => {
+    await loading.promise;
+    await route.continue();
+  });
+  await page.goto('landing/es/#demo', { waitUntil: 'domcontentloaded' });
   const frame = stageFrame(page);
   const creator = frame.locator('#live-handle');
   const toggle = page.getByTestId(stageTestId.tourToggle);
+  try {
+    await expect(toggle).toBeDisabled();
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  } finally {
+    loading.resolve();
+  }
+  await expect(toggle).toBeEnabled();
   await expect(creator).toHaveValue('');
   await toggle.click();
   await expect(creator).toHaveValue('demo_creator');

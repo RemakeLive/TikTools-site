@@ -35,6 +35,7 @@ const frame = useTemplateRef('frame');
 const cabinet = useTemplateRef('cabinet');
 const intro = ref(true);
 const guided = ref(false);
+const guideReady = ref(false);
 const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused: true, done: false });
 const active = computed<ShowcaseStepId>(() => steps[Math.min(showcase.value.step, steps.length - 1)]!);
 const title = (step: ShowcaseStepId): string =>
@@ -70,6 +71,8 @@ onBeforeUnmount(() => {
 
 let acknowledgedInstance: string | undefined;
 function follow(state: DemoFrameState): void {
+  guideReady.value = state.ready && Boolean(state.showcase);
+  if (!guideReady.value) guided.value = false;
   if (!state.showcase) return;
   if (state.events || state.showcase.step !== 0 || !state.showcase.paused) intro.value = false;
   if (steps[state.showcase.step] !== 'alerts' && current.value) {
@@ -112,7 +115,7 @@ function toggle(): void {
     <div class="cabinet">
       <div class="cabinet-keys">
         <button type="button" class="landing-stage__toggle" :data-testid="stageTestId.tourToggle" :aria-label="playLabel" :title="playLabel"
-          :aria-pressed="playing" @click="toggle">
+          :disabled="!guideReady" :aria-pressed="playing" @click="toggle">
           <IconPlay v-if="!playing" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
         </button>
         <ol class="landing-stage__steps" :aria-label="copy.interactive">
@@ -170,6 +173,7 @@ function toggle(): void {
   background: radial-gradient(circle at 40% 30%, #ff7085, #e21d40 56%, #a80d28);
   box-shadow: 0 0 0 4px #0e0c1e, 0 0 0 5px #6d67a3, 0 6px 10px #0008;
 }
+.landing-stage__toggle:disabled { opacity: .6; cursor: wait; }
 .landing-stage__toggle svg { width: 20px; height: 20px; }
 .landing-stage__steps { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(3px, .5vw, 7px); margin: 0; padding: 0; list-style: none; }
 .landing-stage__step {
