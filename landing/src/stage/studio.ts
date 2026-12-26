@@ -3,6 +3,7 @@ import { FrameBudget, pixelRatio } from './engine/resolution.ts';
 import type { ModelPack } from './engine/models.ts';
 import { loadPack } from './model-loader.ts';
 import { calm, dark } from './motion.ts';
+import type { Visible } from './engine/visible.ts';
 import type { Scene, Size } from './engine/scene.ts';
 import { openBackend, type Backend } from './engine/backend.ts';
 import giftsUrl from './models/gifts.bin?url';
@@ -14,7 +15,7 @@ export type PackName = keyof typeof packUrls;
 
 interface Slot {
   canvas: HTMLCanvasElement;
-  context: CanvasRenderingContext2D;
+  context: CanvasRenderingContext2D | null;
   scene: Scene;
   size: Size;
   quality?: number;
@@ -76,7 +77,7 @@ export class Studio {
     this.wake();
   });
 
-  constructor(readonly renderer: Backend) {
+  constructor(readonly renderer: Backend | Visible) {
     watch([calm, dark], () => this.repaint());
     // Moving between monitors can change DPR without resizing any CSS box.
     const watchDensity = () => {
@@ -111,8 +112,12 @@ export class Studio {
   }
 
   mount(canvas: HTMLCanvasElement, scene: Scene, onFailure: () => void): Stage {
-    const context = canvas.getContext('2d');
-    if (!context) throw new Error('2D canvas is not available');
+    let context: CanvasRenderingContext2D | null = null;
+    if ('mount' in this.renderer) this.renderer.mount(canvas);
+    else {
+      context = canvas.getContext('2d');
+      if (!context) throw new Error('2D canvas is not available');
+    }
     const slot: Slot = {
       canvas, context, scene, size: { width: 0, height: 0 },
       width: 1, height: 1, pending: false, generation: 0, last: 0, stalled: 0, active: false,
@@ -144,6 +149,7 @@ export class Studio {
     slot.generation++;
     slot.contacts.length = 0;
     this.slots.delete(slot.canvas);
+    if ('unmount' in this.renderer) this.renderer.unmount(slot.canvas);
     this.sizes.unobserve(slot.canvas);
     this.views.unobserve(slot.canvas);
   }
@@ -216,14 +222,16 @@ export class Studio {
     const contacts = slot.contacts.splice(0);
     slot.dirty = false;
     slot.pending = true;
-    this.renderer.submit(shot, draws, width, height, slot.quality === undefined, paint => {
+    const present = (paint: () => void) => {
       slot.pending = false;
       if (this.slots.get(canvas) !== slot || !slot.visible || document.hidden) return;
       this.trySlot(slot, () => {
         if (generation === slot.generation) {
-          if (canvas.width !== width) canvas.width = width;
-          if (canvas.height !== height) canvas.height = height;
-          paint(context);
+          if (context) {
+            if (canvas.width !== width) canvas.width = width;
+            if (canvas.height !== height) canvas.height = height;
+          }
+          paint();
           if (slot.blank !== undefined && scene.solid?.()) {
             if (this.painted(canvas)) slot.blank = undefined;
             else if (++slot.blank >= BLANK_FRAMES) throw new Error('The browser draws an empty scene');
@@ -233,7 +241,10 @@ export class Studio {
         } else slot.dirty = true;
         if (slot.active || slot.dirty) this.wake();
       });
-    });
+    };
+    const resting = slot.quality === undefined;
+    if ('mount' in this.renderer) this.renderer.submit(canvas, shot, draws, width, height, resting, present);
+    else this.renderer.submit(shot, draws, width, height, resting, paint => present(() => paint(context!)));
   }
 
   /** Some browsers accept every WebGL call and still hand back an empty picture. */
@@ -255,10 +266,16 @@ export function openStudio(onLost: () => void): Promise<Studio | null> {
     const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (saving || !('DecompressionStream' in window)) return null;
     try {
-      const threaded = new URLSearchParams(location.search).get('engine') !== 'direct';
-      const backend = await openBackend(matchMedia('(min-width: 760px)').matches, onLost, threaded);
+      const mode = new URLSearchParams(location.search).get('engine');
+      const detailed = matchMedia('(min-width: 760px)').matches;
+      const backend = mode === 'visible'
+        ? new (await import('./engine/visible.ts')).Visible(detailed, onLost)
+        : await openBackend(detailed, onLost, mode !== 'direct');
       const studio = new Studio(backend);
-      if (!backend.lightweight) await studio.pack('gifts');
+      if (!backend.lightweight) {
+        try { await studio.pack('gifts'); }
+        catch (error) { backend.dispose(); throw error; }
+      }
       return studio;
     } catch {
       return null;

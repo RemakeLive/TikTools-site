@@ -111,6 +111,6 @@ export async function openBackend(detailed: boolean, onLost: () => void, threade
       renderer.render(shot, draws, width, height, resting);
       present(target => renderer.present(target, width, height));
     },
-    dispose: () => renderer.canvas.width = renderer.canvas.height = 1,
+    dispose: () => renderer.dispose(),
   };
 }

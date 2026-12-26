@@ -90,7 +90,7 @@ export function decodeFrame(frame: Frame, packs: Map<number, ModelPack>, texture
     if (picture) {
       const texture = typeof picture.texture === 'number' && textures.get(picture.texture);
       if (!texture) throw new Error('Unknown picture');
-      picture.texture = texture;
+      picture = { ...picture, texture };
     }
     return { pack, mesh: geometry, instances: [], packed: { data: frame.data, offset, count }, casts, glass, picture };
   });
