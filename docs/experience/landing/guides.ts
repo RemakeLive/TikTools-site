@@ -8,4 +8,5 @@ export const userGuidePath: Record<ShowcaseStepId | Topic, string> = {
   connection: 'first-live.html',
   automation: 'automations/first-rule.html',
   points: 'points/rules.html',
+  alerts: 'plugins/',
 };

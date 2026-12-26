@@ -10,6 +10,7 @@ import { toolbarCopy } from '../../docs/.vizepress/theme/demo/toolbar-copy.ts';
 import type { DemoFrameState, ShowcaseFrameState } from '../../docs/.vizepress/theme/demo/frame-messages.ts';
 import { showcaseSteps, type ShowcaseStepId } from '../../docs/.vizepress/theme/demo/catalog.ts';
 import { stageTestId } from '../../docs/.vizepress/theme/demo/test-ids.ts';
+import IconLayers from '../../docs/.vizepress/theme/components/icons/IconLayers.vue';
 import IconChat from '../../docs/.vizepress/theme/components/icons/IconChat.vue';
 import IconCoins from '../../docs/.vizepress/theme/components/icons/IconCoins.vue';
 import IconEye from '../../docs/.vizepress/theme/components/icons/IconEye.vue';
@@ -24,16 +25,17 @@ const copy = computed(() => experienceCopy[props.locale]);
 const landing = computed(() => landingCopy[props.locale]);
 const player = computed(() => toolbarCopy[props.locale]);
 const steps = showcaseSteps.map((step) => step.id);
-const icons: Record<ShowcaseStepId, Component> = { feed: IconChat, inspector: IconEye, automation: IconFlow, points: IconCoins };
+const icons: Record<ShowcaseStepId, Component> = { feed: IconChat, inspector: IconEye, automation: IconFlow, points: IconCoins, alerts: IconLayers };
 
 const frame = useTemplateRef('frame');
 const cabinet = useTemplateRef('cabinet');
 const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused: false, done: false });
 const active = computed<ShowcaseStepId>(() => steps[Math.min(showcase.value.step, steps.length - 1)]!);
 const title = (step: ShowcaseStepId): string =>
-  step === 'feed' ? landing.value.feed : step === 'inspector' ? landing.value.inspector : copy.value.topics[step].title;
+  step === 'alerts' ? landing.value.alerts : step === 'feed' ? landing.value.feed : step === 'inspector' ? landing.value.inspector : copy.value.topics[step].title;
 const breakable = (text: string): string => text.replace(/(\p{Script=Han})(?=\p{Script=Katakana})/gu, '$1\u200b');
 const lesson = computed(() =>
+  active.value === 'alerts' ? landing.value.alertsHint :
   active.value === 'feed' ? landing.value.stageHint : active.value === 'inspector' ? landing.value.inspectorHint : copy.value.topics[active.value].task);
 const playLabel = computed(() => (showcase.value.paused ? player.value.play : player.value.pause));
 
@@ -121,13 +123,14 @@ function toggle(): void {
   box-shadow: 0 0 0 4px #0e0c1e, 0 0 0 5px #6d67a3, 0 6px 10px #0008;
 }
 .landing-stage__toggle svg { width: 20px; height: 20px; }
-.landing-stage__steps { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(3px, .5vw, 7px); margin: 0; padding: 0; list-style: none; }
+.landing-stage__steps { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(3px, .5vw, 7px); margin: 0; padding: 0; list-style: none; }
 .landing-stage__step {
   display: grid; grid-auto-flow: column; align-content: end; align-items: center; justify-content: center; gap: 9px; box-sizing: border-box; width: 100%; height: 78px; padding: 0 10px 15px;
   border-radius: 0 0 13px 13px; color: #1d1a33; font-size: clamp(14px, 1.2vw, 17px); font-weight: 650; line-height: 1.15; text-align: start; text-wrap: balance;
   background: linear-gradient(#cdb48c, #fdf0da 22%, #fff9ec 68%, #f1dcb8);
   box-shadow: inset 0 -2px 0 #fff, inset 1px 0 0 #fff9, inset -1px 0 0 #b99c6d80, 0 7px 0 #b0905e, 0 11px 9px #0007;
 }
+.landing-stage__step span { min-width: 0; overflow-wrap: anywhere; }
 .landing-stage__step svg { width: 18px; height: 18px; flex: none; }
 .landing-stage__step:hover { background: linear-gradient(#cdb48c, #fff6e6 22%, #fff 68%, #f7e6c8); }
 .landing-stage__step[aria-current] {
@@ -155,6 +158,8 @@ function toggle(): void {
   .cabinet-keys { align-items: center; gap: 13px; padding: 10px 4px 18px 9px; }
   .landing-stage__toggle { width: 52px; height: 52px; margin-top: 0; }
   .landing-stage__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 5px; }
+  .landing-stage__steps li:last-child { grid-column: 1 / -1; }
+  .landing-stage__steps li:last-child .landing-stage__step { justify-content: center; }
   .landing-stage__step { align-content: center; justify-content: start; gap: 7px; height: 54px; padding: 3px 8px; border-radius: 11px; font-size: 13px; line-height: 1.1; }
   .landing-stage__step[aria-current] { height: 50px; margin-top: 4px; padding-bottom: 3px; }
   .landing-stage__bar { padding: 4px 8px; }

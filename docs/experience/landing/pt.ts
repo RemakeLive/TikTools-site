@@ -1,6 +1,8 @@
 import type { LandingCopy } from './types.ts';
 
 export default {
+  alerts: 'Testar alertas',
+  alertsHint: 'Abra Overlay Preview, revise a instalação e edite a mensagem. Selecione Salvar e disparar para exibir o alerta.',
   stageHint: 'Veja os eventos chegarem e abra o perfil de um espectador.',
   feed: 'Atividade ao vivo',
   inspector: 'Inspetor de espectadores',
