@@ -189,6 +189,11 @@ export class Machine implements Scene {
 
   onView?: (visible: (part: Part) => boolean) => void;
 
+  visibleAtPaint(source: Part): boolean {
+    if (this.size?.width) this.sight = this.narrowed();
+    return this.shows(source);
+  }
+
   private readonly shows = (source: Part): boolean => {
     if (!this.size?.width) return true;
     const sight = this.sight;
@@ -262,14 +267,16 @@ export class Machine implements Scene {
     if (outcome.coins) this.after(.85, () => this.pourBatch());
   }
 
-  update(dt: number, calm: boolean): Progress {
+  update(dt: number, calm: boolean, elapsed = dt): Progress {
     const before = this.seen;
     const beforeCrank = before * TAU * .85 + this.spin;
     const beforeKnob = this.knob;
-    this.seen = calm ? this.target : damp(this.seen, this.target, 8, dt);
+    // Camera damping is analytic. Keep up with scrolling even if the physics
+    // step must stay short enough to preserve every collision.
+    this.seen = calm ? this.target : damp(this.seen, this.target, 8, elapsed);
     if (Math.abs(this.seen - this.target) < 5e-4) this.seen = this.target;
-    this.sway.x = calm ? this.look.x : damp(this.sway.x, this.look.x, 5, dt);
-    this.sway.y = calm ? this.look.y : damp(this.sway.y, this.look.y, 5, dt);
+    this.sway.x = calm ? this.look.x : damp(this.sway.x, this.look.x, 5, elapsed);
+    this.sway.y = calm ? this.look.y : damp(this.sway.y, this.look.y, 5, elapsed);
     let busy = this.seen !== this.target || this.seen !== before || Math.abs(this.sway.x - this.look.x) + Math.abs(this.sway.y - this.look.y) > .002;
     this.follow(this.seen, calm);
     this.sight = this.size?.width && !calm ? this.narrowed() : undefined;

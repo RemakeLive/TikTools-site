@@ -101,7 +101,8 @@ export async function openBackend(detailed: boolean, onLost: () => void, threade
   }
   const { Renderer } = await import('./renderer.ts');
   const renderer = new Renderer({ detailed, onLost });
-  await renderer.compile();
+  try { await renderer.compile(); }
+  catch (error) { renderer.dispose(); throw error; }
   return {
     threaded: false,
     lightweight: renderer.lightweight,

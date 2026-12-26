@@ -23,6 +23,7 @@ interface Slot {
   height: number;
   pending: boolean;
   generation: number;
+  epoch: number;
   last: number;
   stalled: number;
   active: boolean;
@@ -55,6 +56,7 @@ export class Studio {
       if (!slot || slot.visible === isIntersecting) continue;
       slot.visible = isIntersecting;
       slot.generation++;
+      slot.epoch++;
       slot.last = 0;
       slot.contacts.length = 0;
       this.trySlot(slot, () => {
@@ -78,7 +80,8 @@ export class Studio {
   });
 
   constructor(readonly renderer: Backend | Visible) {
-    watch([calm, dark], () => this.repaint());
+    watch(calm, () => this.repaint(true));
+    watch(dark, () => this.repaint());
     // Moving between monitors can change DPR without resizing any CSS box.
     const watchDensity = () => {
       matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
@@ -96,6 +99,7 @@ export class Studio {
         this.frame = 0;
         for (const slot of this.slots.values()) {
           slot.generation++;
+          slot.epoch++;
           slot.contacts.length = 0;
           slot.last = 0;
         }
@@ -120,7 +124,7 @@ export class Studio {
     }
     const slot: Slot = {
       canvas, context, scene, size: { width: 0, height: 0 },
-      width: 1, height: 1, pending: false, generation: 0, last: 0, stalled: 0, active: false,
+      width: 1, height: 1, pending: false, generation: 0, epoch: 0, last: 0, stalled: 0, active: false,
       budget: new FrameBudget(), contacts: [], visible: false, dirty: true, blank: 0, onFailure,
     };
     this.slots.set(canvas, slot);
@@ -162,11 +166,14 @@ export class Studio {
     }
   }
 
-  repaint(): void {
+  repaint(cancel = false): void {
     for (const slot of this.slots.values()) {
       slot.dirty = true;
       slot.generation++;
-      slot.contacts.length = 0;
+      if (cancel) {
+        slot.epoch++;
+        slot.contacts.length = 0;
+      }
     }
     this.wake();
   }
@@ -197,27 +204,31 @@ export class Studio {
       // Backpressure is local to one scene. An input can dirty a pending slot,
       // but its simulation cannot race past an impact before we show that frame.
       if (!slot.visible || slot.pending || !slot.size.width || !(slot.active || slot.dirty)) continue;
-      this.trySlot(slot, () => {
-        const elapsed = slot.last ? Math.max(0, (now - slot.last) / 1000) : 0;
-        slot.last = now;
-        slot.stalled = elapsed > MAX_STEP ? 3 : Math.max(0, slot.stalled - 1);
-        const progress = slot.scene.update(Math.min(elapsed, MAX_STEP), calm.value);
-        slot.active = progress !== 'rest';
-        if (!slot.active) slot.last = 0;
-        const quality = progress === 'move' ? slot.budget.sample(elapsed) : undefined;
-        if (quality !== slot.quality) {
-          slot.quality = quality;
-          this.fit(slot, slot.size.width, slot.size.height);
-        }
-        if (progress === 'move') slot.dirty = true;
-        if (slot.dirty && progress !== 'work') this.paint(slot);
-        if (!slot.pending && (slot.active || slot.dirty)) this.wake();
-      });
+      this.advance(slot, now);
     }
   };
 
+  private advance(slot: Slot, now: number): void {
+    this.trySlot(slot, () => {
+      const elapsed = slot.last ? Math.max(0, (now - slot.last) / 1000) : 0;
+      slot.last = now;
+      slot.stalled = elapsed > MAX_STEP ? 3 : Math.max(0, slot.stalled - 1);
+      const progress = slot.scene.update(Math.min(elapsed, MAX_STEP), calm.value, Math.min(elapsed, .25));
+      slot.active = progress !== 'rest';
+      if (!slot.active) slot.last = 0;
+      const quality = progress === 'move' ? slot.budget.sample(elapsed) : undefined;
+      if (quality !== slot.quality) {
+        slot.quality = quality;
+        this.fit(slot, slot.size.width, slot.size.height);
+      }
+      if (progress === 'move') slot.dirty = true;
+      if (slot.dirty && progress !== 'work') this.paint(slot);
+      if (!slot.pending && (slot.active || slot.dirty)) this.wake();
+    });
+  }
+
   private paint(slot: Slot): void {
-    const { canvas, context, scene, size, width, height, generation } = slot;
+    const { canvas, context, scene, size, width, height, generation, epoch } = slot;
     const { shot, draws } = scene.shoot(size);
     const contacts = slot.contacts.splice(0);
     slot.dirty = false;
@@ -238,8 +249,23 @@ export class Studio {
             else slot.dirty = true;
           }
           for (const play of contacts) play();
-        } else slot.dirty = true;
-        if (slot.active || slot.dirty) this.wake();
+        } else {
+          slot.dirty = true;
+          // Resize and theme invalidation may race a hit. Present the same
+          // simulation pose with its contacts before advancing it again.
+          if (epoch === slot.epoch && contacts.length && slot.size.width && slot.size.height) {
+            slot.contacts.unshift(...contacts);
+            this.paint(slot);
+            return;
+          }
+        }
+        if (!slot.active && !slot.dirty) return;
+        const now = performance.now();
+        // A long worker turn already missed the next refresh. Start the next
+        // frame now instead of paying another rAF wait on every round trip.
+        if (this.renderer.threaded && slot.last && now - slot.last >= 17 &&
+            slot.size.width && slot.size.height) this.advance(slot, now);
+        else this.wake();
       });
     };
     const resting = slot.quality === undefined;

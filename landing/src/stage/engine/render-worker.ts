@@ -19,6 +19,14 @@ scope.onmessage = async ({ data: command }: MessageEvent<Command>) => {
           onLost: () => send({ type: 'error', message: 'WebGL context lost' }),
         });
         await renderer.compile();
+        // Exercise both transport primitives before accepting any scene.
+        // A browser can support worker GL yet reject bitmap export.
+        const probe = canvas.transferToImageBitmap();
+        try {
+          const context = new OffscreenCanvas(1, 1).getContext('2d');
+          if (!context) throw new Error('Worker 2D context unavailable');
+          context.drawImage(probe, 0, 0);
+        } finally { probe.close(); }
         send({ type: 'ready', lightweight: renderer.lightweight });
         return;
       case 'model':
@@ -41,6 +49,12 @@ scope.onmessage = async ({ data: command }: MessageEvent<Command>) => {
         return;
       case 'frame': {
         const { ticket, shot, width, height, resting, data } = command;
+        // On the software tier only the Machine draws. Avoid transferring
+        // a full still-sized bitmap for every lower-resolution motion frame.
+        if (renderer.lightweight) {
+          if (canvas.width > width) canvas.width = width;
+          if (canvas.height > height) canvas.height = height;
+        }
         renderer.render(shot, decodeFrame(command, models, pictures), width, height, resting);
         const bitmap = canvas.transferToImageBitmap();
         send({ type: 'image', ticket, bitmap, data }, [bitmap, data.buffer]);

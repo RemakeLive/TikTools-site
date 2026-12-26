@@ -2,7 +2,8 @@ import { Renderer, type Draw, type Picture, type Shot } from './renderer.ts';
 
 type Texture = Picture['texture'];
 type Present = (paint: () => void) => void;
-const MAX_CONTEXTS = 4;
+// The landing mounts six canvases over a full visit, including three pits.
+const MAX_CONTEXTS = 6;
 
 interface Surface {
   renderer: Renderer;

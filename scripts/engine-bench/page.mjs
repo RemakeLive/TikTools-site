@@ -37,7 +37,7 @@ async function run(index, url, mobile) {
       const ret = draw.apply(this,args);
       if (story(this.canvas)) {
         const t = performance.now();
-        samples.push({t, copy:t-start, w:this.canvas.width, h:this.canvas.height, source:args[0].constructor.name});
+        samples.push({t, copy:t-start, w:this.canvas.width, h:this.canvas.height, source:args[0].constructor.name, bitmap:[args[0].width,args[0].height]});
       }
       return ret;
     };
@@ -118,13 +118,25 @@ async function run(index, url, mobile) {
     copy:summary(samples.map(s=>s.copy).filter(Number.isFinite)), scale:summary(samples.map(s=>s.w/width)),
     taskMs:1000*(after.TaskDuration-before.TaskDuration),cpuMs,heap:after.JSHeapUsedSize};
   console.log(id, JSON.stringify(result));
+  await writeFile(join(out,id+'.json'),JSON.stringify({...result,trace},null,2));
+  const finish = await page.evaluate(() => performance.now());
+  // Return to a common resting pose outside the measured interval.
+  await page.evaluate(() => { samples.length=0; scrollTo({top:stops[2],behavior:'instant'}); });
   await settle();
+  result.settleMs = await page.evaluate(() => samples.at(-1).t) - finish;
   await page.screenshot({path:join(out,id+'.png')});
   await writeFile(join(out,id+'.json'),JSON.stringify({...result,trace},null,2));
   await page.close();
 }
 try {
   for (const mobile of (process.env.DESKTOP_ONLY ? [false] : [false,true])) {
-    for (let i=0; i<urls.length; i++) await run(i,urls[i],mobile);
+    for (let i=0; i<urls.length; i++) {
+      try { await run(i,urls[i],mobile); }
+      catch (error) {
+        console.error(urls[i], mobile, error);
+        process.exitCode = 1;
+        for (const context of browser.contexts()) await context.close();
+      }
+    }
   }
 } finally { await browser.close(); }
