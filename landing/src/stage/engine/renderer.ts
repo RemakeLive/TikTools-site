@@ -2,8 +2,9 @@ import {
   add, cross, normalize, orthographic, outside, product, through, times, vec, view,
   type Affine, type Camera, type Matrix, type Vec3,
 } from './math.ts';
+import { MAX_PIXELS } from './resolution.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
-import { depthVertex, depthFragment, groundFragment, groundVertex, solidFragment, solidVertex } from './shaders.ts';
+import { depthVertex, depthFragment, groundFragment, groundVertex, resolveFragment, resolveVertex, solidFragment, solidVertex } from './shaders.ts';
 
 export type { Camera };
 
@@ -96,11 +97,67 @@ class Program {
   }
 }
 
-const shows = ({ mesh, instances }: Draw, view: Matrix): boolean => instances.some(({ at }) => !outside(view, at, mesh.min, mesh.size));
+interface Batch {
+  first: number;
+  count: number;
+  shadowFirst: number;
+  shadowCount: number;
+}
+
+/** Camera and light can see different subsets of the same mesh, in particular
+ * falling coins. Pack just those instances, reusing the camera range when the
+ * light sees exactly the same subset. Transparent instance order is stable. */
+export class InstanceStream {
+  data = new Float32Array(INSTANCE_FLOATS * 64);
+  readonly batches: Batch[] = [];
+  private readonly casters: Instance[] = [];
+
+  fill(draws: Draw[], camera: Matrix, light: Matrix): number {
+    const total = draws.reduce((sum, draw) => sum + draw.instances.length, 0);
+    const needed = total * 2 * INSTANCE_FLOATS;
+    if (this.data.length < needed) this.data = new Float32Array(needed * 2);
+    const { casters, batches } = this;
+    let count = 0;
+    for (let i = 0; i < draws.length; i++) {
+      const { mesh, glass, casts, instances } = draws[i]!;
+      const batch = batches[i] ??= { first: 0, count: 0, shadowFirst: 0, shadowCount: 0 };
+      batch.first = count;
+      let same = true;
+      for (const instance of instances) {
+        const visible = !outside(camera, instance.at, mesh.min, mesh.size);
+        const casting = !glass && casts !== false && !outside(light, instance.at, mesh.min, mesh.size);
+        if (visible) this.write(count++, instance);
+        if (casting) casters.push(instance);
+        if (visible !== casting) same = false;
+      }
+      batch.count = count - batch.first;
+      batch.shadowCount = casters.length;
+      batch.shadowFirst = same ? batch.first : count;
+      if (!same) for (const caster of casters) this.write(count++, caster);
+      casters.length = 0;
+    }
+    return count * INSTANCE_FLOATS;
+  }
+
+  private write(index: number, { at: m, tint = WHITE, glow = 0 }: Instance): void {
+    const o = index * INSTANCE_FLOATS;
+    const data = this.data;
+    data[o] = m.xx; data[o + 1] = m.xy; data[o + 2] = m.xz; data[o + 3] = m.x;
+    data[o + 4] = m.yx; data[o + 5] = m.yy; data[o + 6] = m.yz; data[o + 7] = m.y;
+    data[o + 8] = m.zx; data[o + 9] = m.zy; data[o + 10] = m.zz; data[o + 11] = m.z;
+    data[o + 12] = tint.x; data[o + 13] = tint.y; data[o + 14] = tint.z; data[o + 15] = glow;
+  }
+}
 
 function drawsInSoftware(gl: WebGL2RenderingContext): boolean {
-  const names = [gl.RENDERER, gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL].map((key) => key && gl.getParameter(key));
-  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(names.join());
+  // Firefox already provides a sanitized renderer and deprecates the debug
+  // extension. Only query it when the renderer is WebKit's generic placeholder.
+  let name = gl.getParameter(gl.RENDERER);
+  if (name === 'WebKit WebGL') {
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    if (debug) name = gl.getParameter(debug.UNMASKED_RENDERER_WEBGL);
+  }
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
 }
 
 export class Renderer {
@@ -116,8 +173,16 @@ export class Renderer {
   private readonly shadowTarget: WebGLFramebuffer;
   private readonly shadowSize: number;
   private readonly blank: WebGLTexture;
-  private data = new Float32Array(INSTANCE_FLOATS * 64);
-  private offsets: number[] = [];
+  private readonly stream = new InstanceStream();
+  private readonly multisampled: boolean;
+  private readonly resolve?: Program;
+  private readonly singleSample?: {
+    target: WebGLFramebuffer;
+    color: WebGLTexture;
+    depth: WebGLRenderbuffer;
+    width: number;
+    height: number;
+  };
 
   constructor(options: { detailed: boolean; onLost: () => void }) {
     this.canvas = document.createElement('canvas');
@@ -130,11 +195,20 @@ export class Renderer {
     if (!gl) throw new Error('WebGL 2 unavailable');
     this.lightweight = !preferred || drawsInSoftware(gl);
     this.gl = gl;
+    this.multisampled = !!gl.getContextAttributes()?.antialias;
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
     const taps = this.lightweight ? 4 : options.detailed ? 14 : 8;
     this.solid = new Program(gl, solidVertex, solidFragment(taps));
     this.depth = new Program(gl, depthVertex, depthFragment);
     this.ground = new Program(gl, groundVertex, groundFragment(taps));
+    // A software adapter can accept the high-performance context, including
+    // MSAA. Rasterize the meshes once per pixel and smooth edges in one pass.
+    if (this.lightweight) {
+      this.resolve = new Program(gl, resolveVertex, resolveFragment);
+      this.singleSample = {
+        target: gl.createFramebuffer(), color: gl.createTexture(), depth: gl.createRenderbuffer(), width: 0, height: 0,
+      };
+    }
     this.instances = gl.createBuffer();
     this.corners = gl.createVertexArray();
     gl.bindVertexArray(this.corners);
@@ -151,7 +225,9 @@ export class Renderer {
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, this.shadowSize, this.shadowSize);
     for (const [name, value] of [
       [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL],
-      [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      // Filtering a depth comparison is implementation-defined in WebGL 2.
+      // The disk filter in the shader handles soft shadows on every driver.
+      [gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST],
       [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
     ] as const) gl.texParameteri(gl.TEXTURE_2D, name, value);
     this.shadowTarget = gl.createFramebuffer();
@@ -174,6 +250,7 @@ export class Renderer {
     const { gl } = this;
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
     const programs = [this.solid, this.depth, this.ground];
+    if (this.resolve) programs.push(this.resolve);
     // Privacy settings and some drivers never report completion. Asking for the
     // link status below waits for the compiler anyway.
     const deadline = performance.now() + COMPILE_WAIT;
@@ -199,6 +276,9 @@ export class Renderer {
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pack.indices, gl.STATIC_DRAW);
     for (let i = 0; i < 8; i++) gl.enableVertexAttribArray(i);
     for (let i = 4; i < 8; i++) gl.vertexAttribDivisor(i, 1);
+    // ARRAY_BUFFER is global state. Restore it here so subsequent batches
+    // only need to update their instance offsets.
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
     this.packs.set(pack, array);
     return array;
   }
@@ -226,12 +306,36 @@ export class Renderer {
     if (texture) this.gl.deleteTexture(texture);
   }
 
-  render(shot: Shot, draws: Draw[], width: number, height: number): void {
+  private bindTarget(): void {
+    const { gl, singleSample, canvas } = this;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, singleSample?.target ?? null);
+    if (!singleSample || (canvas.width === singleSample.width && canvas.height === singleSample.height)) return;
+    const { width, height } = canvas;
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, singleSample.color);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, singleSample.color, 0);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, singleSample.depth);
+    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, singleSample.depth);
+    singleSample.width = width;
+    singleSample.height = height;
+  }
+
+  render(shot: Shot, draws: Draw[], width: number, height: number, resting = false): void {
     const { gl } = this;
     if (this.lost) return;
+    // Independent maxima can retain a square after a portrait/landscape
+    // switch. Shrink the stale axis before allocating the new long axis.
+    const maxWidth = Math.max(width, this.canvas.width);
+    const maxHeight = Math.max(height, this.canvas.height);
+    if (maxWidth * maxHeight > MAX_PIXELS) {
+      if (this.canvas.width > width) this.canvas.width = width;
+      if (this.canvas.height > height) this.canvas.height = height;
+    }
     if (this.canvas.width < width) this.canvas.width = width;
     if (this.canvas.height < height) this.canvas.height = height;
-    const offsets = this.fill(draws);
     const { focus, light, camera } = shot;
     const key = normalize(light.key);
     const reach = focus.radius * 2;
@@ -241,6 +345,13 @@ export class Renderer {
     );
     const viewProjection = through(camera, width / height);
     const softness = light.softness / (focus.radius * 2);
+
+    const { stream } = this;
+    const used = stream.fill(draws, viewProjection, lightView);
+    if (used) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
+      gl.bufferData(gl.ARRAY_BUFFER, stream.data, gl.STREAM_DRAW, 0, used);
+    }
 
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
@@ -254,11 +365,16 @@ export class Renderer {
     gl.useProgram(this.depth.handle);
     gl.uniformMatrix4fv(this.depth.at('u_viewProjection'), false, lightView);
     draws.forEach((draw, i) => {
-      if (!draw.glass && draw.casts !== false && shows(draw, lightView)) this.instanced(this.depth, draw, offsets[i]!);
+      const { shadowFirst, shadowCount } = stream.batches[i]!;
+      if (shadowCount) this.instanced(this.depth, draw, shadowFirst, shadowCount);
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    // Restore native multisampling for the final still when the browser
+    // offers it. The cheaper motion pass also handles non-MSAA fallbacks.
+    const resolve = resting && this.multisampled ? undefined : this.resolve;
+    if (resolve) this.bindTarget();
+    else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
     gl.scissor(0, 0, width, height);
     gl.enable(gl.SCISSOR_TEST);
@@ -268,6 +384,7 @@ export class Renderer {
 
     const { solid } = this;
     gl.useProgram(solid.handle);
+    gl.activeTexture(gl.TEXTURE1);
     gl.uniform1i(solid.at('u_shadowMap'), 0);
     gl.uniform1i(solid.at('u_picture'), 1);
     gl.uniformMatrix4fv(solid.at('u_viewProjection'), false, viewProjection);
@@ -286,7 +403,8 @@ export class Renderer {
     solid.vector('u_lanternColor', light.lantern?.color ?? NOWHERE);
     gl.uniform1f(solid.at('u_lanternReach'), light.lantern?.reach ?? 1);
     draws.forEach((draw, i) => {
-      if (!draw.glass && shows(draw, viewProjection)) this.instanced(solid, draw, offsets[i]!);
+      const { first, count } = stream.batches[i]!;
+      if (!draw.glass && count) this.instanced(solid, draw, first, count);
     });
 
     gl.enable(gl.BLEND);
@@ -296,10 +414,21 @@ export class Renderer {
     if (draws.some(({ glass }) => glass)) {
       gl.useProgram(solid.handle);
       draws.forEach((draw, i) => {
-        if (draw.glass && shows(draw, viewProjection)) this.instanced(solid, draw, offsets[i]!);
+        const { first, count } = stream.batches[i]!;
+        if (draw.glass && count) this.instanced(solid, draw, first, count);
       });
     }
     gl.depthMask(true);
+    if (resolve) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.disable(gl.BLEND);
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(resolve.handle);
+      gl.uniform1i(resolve.at('u_frame'), 2);
+      gl.uniform2i(resolve.at('u_last'), width - 1, height - 1);
+      gl.bindVertexArray(this.corners);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
   }
 
   present(target: CanvasRenderingContext2D, width: number, height: number): void {
@@ -307,41 +436,14 @@ export class Renderer {
     target.drawImage(this.canvas, 0, this.canvas.height - height, width, height, 0, 0, width, height);
   }
 
-  private fill(draws: Draw[]): number[] {
-    const { gl } = this;
-    const total = draws.reduce((sum, draw) => sum + draw.instances.length, 0);
-    if (this.data.length < total * INSTANCE_FLOATS) this.data = new Float32Array(total * INSTANCE_FLOATS * 2);
-    const offsets = this.offsets;
-    offsets.length = 0;
-    let o = 0;
-    for (const { instances } of draws) {
-      offsets.push(o * 4);
-      for (const { at: m, tint = WHITE, glow = 0 } of instances) {
-        // Direct writes avoid allocating a temporary array for every visible instance.
-        const data = this.data;
-        data[o] = m.xx; data[o + 1] = m.xy; data[o + 2] = m.xz; data[o + 3] = m.x;
-        data[o + 4] = m.yx; data[o + 5] = m.yy; data[o + 6] = m.yz; data[o + 7] = m.y;
-        data[o + 8] = m.zx; data[o + 9] = m.zy; data[o + 10] = m.zz; data[o + 11] = m.z;
-        data[o + 12] = tint.x; data[o + 13] = tint.y; data[o + 14] = tint.z; data[o + 15] = glow;
-        o += INSTANCE_FLOATS;
-      }
-    }
-    gl.bindVertexArray(null);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
-    gl.bufferData(gl.ARRAY_BUFFER, this.data.subarray(0, o), gl.DYNAMIC_DRAW);
-    return offsets;
-  }
-
-  private instanced(program: Program, { pack, mesh, instances, picture }: Draw, offset: number): void {
-    if (!instances.length) return;
+  private instanced(program: Program, { pack, mesh, picture }: Draw, first: number, count: number): void {
+    const offset = first * INSTANCE_FLOATS * 4;
     const { gl } = this;
     gl.bindVertexArray(this.upload(pack));
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
     for (let i = 0; i < 4; i++) gl.vertexAttribPointer(4 + i, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, offset + i * 16);
     program.vector('u_min', mesh.min);
-    program.vector('u_size', times(mesh.size, 1 / POSITION_STEPS));
+    gl.uniform3f(program.at('u_size'), mesh.size.x / POSITION_STEPS, mesh.size.y / POSITION_STEPS, mesh.size.z / POSITION_STEPS);
     if (program === this.solid) {
-      gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, picture?.texture ?? this.blank);
       gl.uniform1i(program.at('u_hasPicture'), picture ? 1 : 0);
       if (picture) {
@@ -350,7 +452,7 @@ export class Renderer {
         gl.uniform4f(program.at('u_pictureArea'), ...(picture.area ?? [0, 0, 1, 1]));
       }
     }
-    gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, mesh.first * 4, instances.length);
+    gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, mesh.first * 4, count);
   }
 
   private floor(ground: Ground, viewProjection: Matrix, lightView: Matrix, softness: number): void {

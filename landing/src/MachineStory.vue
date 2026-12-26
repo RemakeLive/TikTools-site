@@ -111,19 +111,19 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   await repaint();
   if (signal.aborted) return;
   toy.onNight = (value) => { night.value = Math.round(value * 100) / 100; };
-  toy.lead = sound.lead;
+  toy.lead = () => stage?.predicting ? sound.lead() : 0;
   toy.onView = sound.silenceHidden;
-  toy.onRing = at => playEffect(() => sound.ring(at));
+  toy.onRing = at => stage?.contact(() => playEffect(() => sound.ring(at)));
   toy.onGears = () => playEffect(sound.gears);
   toy.onScreen = () => playEffect(sound.television);
-  toy.onContact = at => playEffect(() => sound.coinContact(at));
+  toy.onContact = at => stage?.contact(() => playEffect(() => sound.coinContact(at)));
   toy.onTurn = speed => playEffect(() => sound.machinery(speed));
   const motionCues = {
     tooth: sound.gearTooth, detent: sound.detent, slide: sound.slide, seat: sound.seat,
     start: sound.mechanismStart, stop: sound.mechanismStop,
   };
   toy.onMotion = (cue, at) => playEffect(() => motionCues[cue](at));
-  toy.onSwallow = (_kind, at) => playEffect(() => sound.gulp(at));
+  toy.onSwallow = (_kind, at) => stage?.contact(() => playEffect(() => sound.gulp(at)));
   machine = toy;
   stage = mount(toy);
   const prepare = (): void => { if (!signal.aborted && !toy.prepare(6)) idle(prepare); };
@@ -260,7 +260,9 @@ onMounted(() => {
   geometry = new ResizeObserver(refreshGeometry);
   geometry.observe(section.value!);
   for (const step of measuredSteps) geometry.observe(step);
-  addEventListener('scroll', scheduleFollow, { signal, passive: true });
+  // Scroll events already precede animation callbacks. Update the target now
+  // so the renderer can use it in this frame, including when waking from rest.
+  addEventListener('scroll', follow, { signal, passive: true });
   addEventListener('resize', refreshGeometry, { signal, passive: true });
   section.value!.addEventListener('pointermove', lean, { signal, passive: true });
   follow();

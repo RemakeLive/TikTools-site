@@ -36,11 +36,21 @@ interface Spot extends Ball { from: Ball }
 export class Body {
   readonly velocity = vec();
   readonly spin = vec();
-  rotation: Quat = identity;
+  readonly rotation: Quat = { ...identity };
+  readonly lower = vec();
+  readonly upper = vec();
   readonly spots: Spot[];
   readonly before = vec();
   readonly turned = vec();
   readonly hit = { x: 0, y: 0, z: 0, speed: 0 };
+  /** Strongest approach during this tick, across all spots and substeps. */
+  impact = 0;
+  measurePairImpacts = false;
+  private neighbors: Body[] = [];
+  private previousNeighbors: Body[] = [];
+
+  contacts = 0;
+  previousContacts = 0;
   held = false;
   /** Upper triangle of the inverse inertia tensor in world axes. */
   xx = 0;
@@ -51,7 +61,23 @@ export class Body {
   zz = 0;
 
   constructor(readonly shape: Shape, readonly position: Vec3) {
-    this.spots = shape.balls.map((from) => ({ ...from, from }));
+    this.spots = shape.balls.map(from => ({ x: from.x, y: from.y, z: from.z, r: from.r, from }));
+  }
+
+  beginStep(): void {
+    this.impact = 0;
+    this.previousContacts = this.contacts;
+    this.contacts = 0;
+    if (!this.measurePairImpacts) return;
+    const spare = this.previousNeighbors;
+    this.previousNeighbors = this.neighbors;
+    spare.length = 0;
+    this.neighbors = spare;
+  }
+
+  approach(other: Body, speed: number): void {
+    if (!this.neighbors.includes(other)) this.neighbors.push(other);
+    if (speed > BOUNCE_FROM && speed > this.impact && !this.previousNeighbors.includes(other)) this.impact = speed;
   }
 
   get speed(): number {
@@ -66,7 +92,7 @@ export class Body {
     const nz = q.z + .5 * (z * q.w + x * q.y - y * q.x);
     const nw = q.w - .5 * (x * q.x + y * q.y + z * q.z);
     const scale = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz + nw * nw);
-    this.rotation = { x: nx * scale, y: ny * scale, z: nz * scale, w: nw * scale };
+    q.x = nx * scale; q.y = ny * scale; q.z = nz * scale; q.w = nw * scale;
     this.turned.x += x;
     this.turned.y += y;
     this.turned.z += z;
@@ -83,12 +109,25 @@ export class Body {
     const cx = 2 * (x * z + y * w);
     const cy = 2 * (y * z - x * w);
     const cz = 1 - 2 * (x * x + y * y);
+    // In local offsets so these bounds remain valid as the solver translates
+    // the body. A rose's long stem makes its bounding sphere very loose.
+    let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity, back = Infinity, front = -Infinity;
     for (const spot of this.spots) {
       const { from } = spot;
       spot.x = ax * from.x + bx * from.y + cx * from.z;
       spot.y = ay * from.x + by * from.y + cy * from.z;
       spot.z = az * from.x + bz * from.y + cz * from.z;
+      left = Math.min(left, spot.x - spot.r);
+      right = Math.max(right, spot.x + spot.r);
+      bottom = Math.min(bottom, spot.y - spot.r);
+      top = Math.max(top, spot.y + spot.r);
+      back = Math.min(back, spot.z - spot.r);
+      front = Math.max(front, spot.z + spot.r);
     }
+    // Keep near-tangent contacts in the exact solver despite roundoff.
+    const pad = 1e-7;
+    this.lower.x = left - pad; this.lower.y = bottom - pad; this.lower.z = back - pad;
+    this.upper.x = right + pad; this.upper.y = top + pad; this.upper.z = front + pad;
     const i = this.shape.inverseInertia;
     this.xx = ax * ax * i.x + bx * bx * i.y + cx * cx * i.z;
     this.xy = ax * ay * i.x + bx * by * i.y + cx * cy * i.z;
@@ -103,6 +142,9 @@ const SUBSTEPS = 5;
 const FRICTION = .55;
 const BOUNCE = .32;
 const BOUNCE_FROM = 130;
+// Ignore repeated solver contacts on the same surface while still hearing
+// the floor, for instance, if a coin slides down a wall and lands.
+const SIDE = 1, VERTICAL = 2, DEPTH = 4;
 /** A wall that appears around a body moves it out over several steps instead of shooting it away. */
 const DEEPEST_PUSH = 5;
 const STIFFEN_AFTER = 2.4;
@@ -136,7 +178,6 @@ class Shelves {
 
 export class World {
   readonly bodies: Body[] = [];
-  readonly impact = { speed: 0, x: 0, y: 0 };
   onContact?: (a: Body, b: Body | null) => void;
   private shelves = new Shelves([]);
   get boxes(): readonly Box[] { return this.shelves.boxes; }
@@ -162,14 +203,12 @@ export class World {
   }
 
   step(dt: number): void {
-    this.impact.speed = 0;
+    for (const body of this.bodies) body.beginStep();
     if (this.asleep) return;
     this.age += dt;
     this.pair(dt);
     for (let i = 0; i < SUBSTEPS; i++) this.substep(dt / SUBSTEPS);
-    let fastest = 0;
-    for (const body of this.bodies) fastest = Math.max(fastest, body.held ? Infinity : body.speed);
-    this.calm = fastest < 12 ? this.calm + dt : 0;
+    this.calm = this.bodies.some(body => body.held || body.speed >= 12) ? 0 : this.calm + dt;
   }
 
   private pair(dt: number): void {
@@ -244,11 +283,6 @@ export class World {
       s.y = turned.y / h * spinDrag;
       s.z = turned.z / h * spinDrag;
       if (hit.speed > BOUNCE_FROM) {
-        if (hit.speed > this.impact.speed) {
-          this.impact.speed = hit.speed;
-          this.impact.x = p.x;
-          this.impact.y = p.y;
-        }
         const lift = hit.speed * BOUNCE - (v.x * hit.x + v.y * hit.y + v.z * hit.z);
         v.x += hit.x * lift; v.y += hit.y * lift; v.z += hit.z * lift;
       }
@@ -263,12 +297,18 @@ export class World {
     const oy = p.y - q.y;
     const oz = p.z - q.z;
     if (ox * ox + oy * oy + oz * oz > near * near) return;
+    if (ox + a.upper.x < b.lower.x || ox + a.lower.x > b.upper.x ||
+        oy + a.upper.y < b.lower.y || oy + a.lower.y > b.upper.y ||
+        oz + a.upper.z < b.lower.z || oz + a.lower.z > b.upper.z) return;
     for (const i of a.spots) {
       const cx = p.x + i.x - q.x;
       const cy = p.y + i.y - q.y;
       const cz = p.z + i.z - q.z;
       const reach = b.shape.reach + i.r;
       if (cx * cx + cy * cy + cz * cz > reach * reach) continue;
+      if (cx + i.r < b.lower.x || cx - i.r > b.upper.x ||
+          cy + i.r < b.lower.y || cy - i.r > b.upper.y ||
+          cz + i.r < b.lower.z || cz - i.r > b.upper.z) continue;
       for (const j of b.spots) {
         const x = p.x + i.x - q.x - j.x;
         const y = p.y + i.y - q.y - j.y;
@@ -277,6 +317,15 @@ export class World {
         const gap = x * x + y * y + z * z;
         if (gap >= room * room || gap === 0) continue;
         const distance = Math.sqrt(gap);
+        if (a.measurePairImpacts || b.measurePairImpacts) {
+          // Only approaching coins strike. A stationary pile under one
+          // falling coin must not sound every coin in the pile.
+          const va = -(a.velocity.x * x + a.velocity.y * y + a.velocity.z * z) / distance;
+          const vb = (b.velocity.x * x + b.velocity.y * y + b.velocity.z * z) / distance;
+          const closing = va + vb;
+          if (a.measurePairImpacts) a.approach(b, Math.min(va, closing));
+          if (b.measurePairImpacts) b.approach(a, Math.min(vb, closing));
+        }
         this.onContact?.(a, b);
         this.push(a, b, i, j, x / distance, y / distance, z / distance, room - distance);
       }
@@ -285,21 +334,24 @@ export class World {
 
   private contain(body: Body): void {
     const { position: p } = body;
-    for (const spot of body.spots) {
-      const { r } = spot;
-      const down = this.floor + r - p.y - spot.y;
-      if (down > 0) {
-        this.onContact?.(body, null);
-        this.press(body, spot, 0, 1, 0, down);
+    if (p.y + body.lower.y <= this.floor || p.z + body.lower.z <= -this.depth || p.z + body.upper.z >= this.depth ||
+        p.x + body.lower.x <= this.left || p.x + body.upper.x >= this.right) {
+      for (const spot of body.spots) {
+        const { r } = spot;
+        const down = this.floor + r - p.y - spot.y;
+        if (down > 0) {
+          this.onContact?.(body, null);
+          this.press(body, spot, 0, 1, 0, down);
+        }
+        const back = r - this.depth - p.z - spot.z;
+        if (back > 0) this.press(body, spot, 0, 0, 1, back);
+        const front = p.z + spot.z + r - this.depth;
+        if (front > 0) this.press(body, spot, 0, 0, -1, front);
+        const left = this.left + r - p.x - spot.x;
+        if (left > 0) this.press(body, spot, 1, 0, 0, left);
+        const right = p.x + spot.x + r - this.right;
+        if (right > 0) this.press(body, spot, -1, 0, 0, right);
       }
-      const back = r - this.depth - p.z - spot.z;
-      if (back > 0) this.press(body, spot, 0, 0, 1, back);
-      const front = p.z + spot.z + r - this.depth;
-      if (front > 0) this.press(body, spot, 0, 0, -1, front);
-      const left = this.left + r - p.x - spot.x;
-      if (left > 0) this.press(body, spot, 1, 0, 0, left);
-      const right = p.x + spot.x + r - this.right;
-      if (right > 0) this.press(body, spot, -1, 0, 0, right);
     }
     for (const wall of this.walls) {
       for (const spot of body.spots) {
@@ -312,7 +364,8 @@ export class World {
     const nearby = this.shelves.near(p, reach);
     if (!nearby) return;
     for (const box of nearby) {
-      if (p.x < box.left - reach || p.x > box.right + reach || p.y > box.top + reach || p.y < box.bottom - reach) continue;
+      if (p.x + body.upper.x < box.left || p.x + body.lower.x > box.right ||
+          p.y + body.lower.y > box.top || p.y + body.upper.y < box.bottom) continue;
       for (const spot of body.spots) this.shelve(body, spot, box);
     }
   }
@@ -343,8 +396,11 @@ export class World {
   }
 
   private press(body: Body, spot: Ball, nx: number, ny: number, nz: number, depth: number): void {
+    const surface = nz ? DEPTH : ny ? VERTICAL : SIDE;
+    body.contacts |= surface;
     const { velocity: v, hit } = body;
     const speed = -(v.x * nx + v.y * ny + v.z * nz);
+    if (speed > BOUNCE_FROM && speed > body.impact && !(body.previousContacts & surface)) body.impact = speed;
     if (speed > hit.speed) {
       hit.x = nx; hit.y = ny; hit.z = nz; hit.speed = speed;
     }

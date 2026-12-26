@@ -2,15 +2,24 @@ export const material = {
   enamel: 0, metal: 1, rubber: 2, petal: 3, leaf: 4, glass: 5, screen: 6, label: 7,
 } as const;
 
-const shadowLookup = /* glsl */`
+// Bake the Vogel disk once when building each program. Rotating all samples
+// with a single sin/cos pair preserves the noise pattern without per-tap trig.
+const shadowLookup = (taps: number): string => /* glsl */`
+  const vec2 DISK[TAPS] = vec2[TAPS](
+    ${Array.from({ length: taps }, (_, i) => {
+      const radius = Math.sqrt((i + .5) / taps);
+      const angle = i * 2.39996323;
+      return `vec2(${(radius * Math.cos(angle)).toFixed(8)}, ${(radius * Math.sin(angle)).toFixed(8)})`;
+    }).join(',\n    ')}
+  );
   float lit(vec3 at, float spread) {
     if (any(lessThan(at, vec3(0.))) || any(greaterThan(at, vec3(1.)))) return 1.;
     float turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));
+    vec2 axis = vec2(cos(turn), sin(turn)) * spread;
+    mat2 basis = mat2(axis, vec2(-axis.y, axis.x));
     float sum = 0.;
     for (int i = 0; i < TAPS; i++) {
-      float r = sqrt((float(i) + .5) / float(TAPS)) * spread;
-      float a = float(i) * 2.39996323 + turn;
-      sum += textureLod(u_shadowMap, vec3(at.xy + vec2(cos(a), sin(a)) * r, at.z), 0.);
+      sum += textureLod(u_shadowMap, vec3(at.xy + basis * DISK[i], at.z), 0.);
     }
     return sum / float(TAPS);
   }
@@ -72,7 +81,7 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
   in float v_glow;
   flat in int v_material;
   uniform sampler2DShadow u_shadowMap;
-  uniform sampler2D u_picture;
+  uniform highp sampler2D u_picture;
   uniform bool u_hasPicture;
   uniform vec4 u_pictureArea;
   uniform vec3 u_eye;
@@ -94,7 +103,7 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
     vec4(.38, 0., 1., 0.), vec4(.26, .74, .3, 0.), vec4(.62, 0., .12, 0.), vec4(.58, 0., .1, .62),
     vec4(.5, 0., .2, .4), vec4(.04, 0., 1., 0.), vec4(.2, 0., 1., 0.), vec4(.62, 0., .3, 0.)
   );
-  ${shadowLookup}
+  ${shadowLookup(taps)}
   vec3 below;
 
   float softbox(vec3 d, vec3 light, vec3 side, vec2 extent, float blur) {
@@ -149,6 +158,8 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
     // The picture flag is uniform across the draw, so implicit texture
     // derivatives remain valid. The untextured draw uses the old blank value.
     vec4 ink = u_hasPicture ? texture(u_picture, u_pictureArea.xy + picture * u_pictureArea.zw) : vec4(0.);
+    // Fade the scan lines before they alias. Keep derivatives in uniform flow.
+    float scanWidth = u_hasPicture ? fwidth(picture.y) * 58. : 0.;
     if (v_material == 7) base = mix(base, pow(ink.rgb, vec3(2.2)), ink.a);
 
     // Glass and the television overwrite the entire shaded color. Evaluate
@@ -162,7 +173,8 @@ export const solidFragment = (taps: number): string => /* glsl */`#version 300 e
         cover = clamp(.05 + .5 * edge + max(color.r, max(color.g, color.b)) * .55, 0., 1.);
       } else {
         vec2 centered = picture * 2. - 1.;
-        vec3 glass = pow(ink.rgb, vec3(2.2)) * (.82 + .18 * cos(picture.y * 6.2831853 * 58.));
+        float contrast = 1. - smoothstep(.25, .5, scanWidth);
+        vec3 glass = pow(ink.rgb, vec3(2.2)) * (.82 + contrast * .18 * cos(picture.y * 6.2831853 * 58.));
         glass *= (1. - smoothstep(.55, 1.5, length(centered * centered)));
         color = glass * (.012 + v_glow) + glossy * (.05 + .95 * edge) * .8;
       }
@@ -249,7 +261,7 @@ export const groundFragment = (taps: number): string => /* glsl */`#version 300 
   uniform float u_softness;
   uniform float u_depth;
   out vec4 o_color;
-  ${shadowLookup}
+  ${shadowLookup(taps)}
   void main() {
     float dark = 1. - lit(v_shadow, u_softness * 1.6);
     if (u_foot.z > 0.) {
@@ -258,5 +270,31 @@ export const groundFragment = (taps: number): string => /* glsl */`#version 300 
     }
     float cover = dark * u_shade.a * (1. - smoothstep(.4, 1., length(v_corner))) * (1. - smoothstep(u_depth * .6, u_depth, abs(v_place.y)));
     o_color = vec4(pow(u_shade.rgb, vec3(1. / 2.2)) * cover, cover);
+  }
+`;
+
+// Include alpha in the contrast test so silhouettes over the transparent
+// backdrop receive the same treatment as internal edges. Clamp to this shot,
+// since several viewports share the same (possibly larger) backing texture.
+export const resolveVertex = /* glsl */`#version 300 es
+  layout(location = 0) in vec2 a_corner;
+  void main() { gl_Position = vec4(a_corner, 0., 1.); }
+`;
+
+export const resolveFragment = /* glsl */`#version 300 es
+  precision highp float;
+  uniform highp sampler2D u_frame;
+  uniform ivec2 u_last;
+  out vec4 o_color;
+  void main() {
+    ivec2 p = ivec2(gl_FragCoord.xy);
+    vec4 m = texelFetch(u_frame, p, 0);
+    vec4 l = texelFetch(u_frame, max(p - ivec2(1, 0), ivec2(0)), 0);
+    vec4 r = texelFetch(u_frame, min(p + ivec2(1, 0), u_last), 0);
+    vec4 t = texelFetch(u_frame, min(p + ivec2(0, 1), u_last), 0);
+    vec4 b = texelFetch(u_frame, max(p - ivec2(0, 1), ivec2(0)), 0);
+    vec4 contrast = abs(l - r) + abs(t - b);
+    float edge = max(contrast.a, dot(contrast.rgb, vec3(.299, .587, .114)));
+    o_color = mix(m, (l + r + t + b) * .25, .42 * smoothstep(.09, .6, edge));
   }
 `;

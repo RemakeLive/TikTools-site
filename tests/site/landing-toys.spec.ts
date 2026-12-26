@@ -169,7 +169,7 @@ test.describe('mobile bench audio', () => {
           Object.defineProperty(window, 'AudioContext', { value: undefined });
           Object.defineProperty(AbortSignal, 'timeout', { value: undefined });
         }
-        // Tone probes offline audio support. Count only live playback.
+        // Exclude the offline synthesis graph. Count only live playback.
         let starts = 0;
         const originalStart = AudioBufferSourceNode.prototype.start;
         document.addEventListener('DOMContentLoaded', () => {

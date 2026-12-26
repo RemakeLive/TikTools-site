@@ -1,5 +1,5 @@
 import { watch } from 'vue';
-import { clamp } from './engine/math.ts';
+import { FrameBudget, pixelRatio } from './engine/resolution.ts';
 import type { ModelPack } from './engine/models.ts';
 import { loadPack } from './model-loader.ts';
 import { calm, dark } from './motion.ts';
@@ -17,10 +17,9 @@ interface Slot {
   context: CanvasRenderingContext2D;
   scene: Scene;
   size: Size;
-  quality: number;
-  motionQuality: number;
-  slow: number;
-  trial: number;
+  quality?: number;
+  budget: FrameBudget;
+  contacts: Array<() => void>;
   visible: boolean;
   dirty: boolean;
   /** Painted frames that came out empty; undefined once one shows something. */
@@ -30,14 +29,13 @@ interface Slot {
 
 export interface Stage {
   wake(): void;
+  readonly predicting: boolean;
+  contact(play: () => void): void;
   dispose(): void;
 }
 
-const MAX_RATIO = 2;
-const SLOW_FRAME = 1 / 42;
-const TRIAL_FRAMES = 45;
 const BLANK_FRAMES = 6;
-const STRUGGLE = 1 / 20;
+const MAX_STEP = .05;
 
 export class Studio {
   readonly renderer: Renderer;
@@ -45,6 +43,7 @@ export class Studio {
   private readonly slots = new Map<Element, Slot>();
   private frame = 0;
   private last = 0;
+  private stalled = 0;
   private readonly views = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       const slot = this.slots.get(target);
@@ -73,6 +72,17 @@ export class Studio {
   constructor(onLost: () => void) {
     this.renderer = new Renderer({ detailed: matchMedia('(min-width: 760px)').matches, onLost });
     watch([calm, dark], () => this.repaint());
+    // Moving between monitors can change DPR without resizing any CSS box.
+    const watchDensity = () => {
+      matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
+        for (const slot of this.slots.values()) {
+          if (slot.visible) this.trySlot(slot, () => this.fit(slot));
+        }
+        this.wake();
+        watchDensity();
+      }, { once: true });
+    };
+    watchDensity();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         cancelAnimationFrame(this.frame);
@@ -93,15 +103,21 @@ export class Studio {
     const context = canvas.getContext('2d');
     if (!context) throw new Error('2D canvas is not available');
     const slot: Slot = {
-      canvas, context, scene, size: { width: 0, height: 0 }, quality: 1,
-      motionQuality: 1, slow: 0, trial: 0, visible: false, dirty: true, blank: 0, onFailure,
+      canvas, context, scene, size: { width: 0, height: 0 },
+      budget: new FrameBudget(), contacts: [], visible: false, dirty: true, blank: 0, onFailure,
     };
     this.slots.set(canvas, slot);
     try { this.fit(slot); }
     catch (error) { this.unmount(slot); throw error; }
     this.sizes.observe(canvas);
     this.views.observe(canvas);
+    const studio = this;
     return {
+      get predicting() { return studio.stalled === 0; },
+      contact: play => {
+        if (this.stalled) slot.contacts.push(play);
+        else play();
+      },
       wake: () => {
         if (this.slots.get(canvas) !== slot) return;
         slot.dirty = true;
@@ -133,9 +149,7 @@ export class Studio {
 
   private fit(slot: Slot, width = slot.canvas.clientWidth, height = slot.canvas.clientHeight): void {
     const { canvas, size } = slot;
-    // Bound software rasterization even on a large high-DPI display.
-    const limit = this.renderer.lightweight ? Math.min(1, 800 / Math.max(width, height)) : MAX_RATIO;
-    const ratio = Math.min(devicePixelRatio, limit) * slot.quality;
+    const ratio = pixelRatio(width, height, devicePixelRatio, this.renderer.lightweight, slot.quality);
     const pixelsWide = Math.max(1, Math.round(width * ratio));
     const pixelsHigh = Math.max(1, Math.round(height * ratio));
     // Setting either dimension clears the canvas, even if unchanged.
@@ -158,13 +172,16 @@ export class Studio {
     // A fresh rAF timestamp can precede the performance.now() in wake().
     const elapsed = Math.max(0, (now - this.last) / 1000);
     this.last = now;
+    // Once simulation time is clamped, predicting a contact on the audio
+    // clock can lead the actual picture by hundreds of milliseconds. Queue
+    // hits until the copy completes, then recover after three healthy frames.
+    this.stalled = elapsed > MAX_STEP ? 3 : Math.max(0, this.stalled - 1);
     let busy = false;
     for (const slot of this.slots.values()) {
       if (!slot.visible || !slot.size.width) continue;
       this.trySlot(slot, () => {
-        const progress = slot.scene.update(Math.min(elapsed, .05), calm.value);
-        if (progress === 'move') this.pace(slot, elapsed);
-        const quality = progress === 'move' ? slot.motionQuality : 1;
+        const progress = slot.scene.update(Math.min(elapsed, MAX_STEP), calm.value);
+        const quality = progress === 'move' ? slot.budget.sample(elapsed) : undefined;
         if (quality !== slot.quality) {
           slot.quality = quality;
           // The layout has not changed; measuring it here would force a reflow.
@@ -172,6 +189,8 @@ export class Studio {
         }
         if (progress === 'move') slot.dirty = true;
         if (slot.dirty && progress !== 'work') this.paint(slot);
+        for (const play of slot.contacts) play();
+        slot.contacts.length = 0;
         busy ||= progress !== 'rest' || slot.dirty;
       });
     }
@@ -183,7 +202,7 @@ export class Studio {
     const { canvas, context, scene, size } = slot;
     const { width, height } = canvas;
     const { shot, draws } = scene.shoot(size);
-    this.renderer.render(shot, draws, width, height);
+    this.renderer.render(shot, draws, width, height, slot.quality === undefined);
     this.renderer.present(context, width, height);
     slot.dirty = false;
     if (slot.blank === undefined || !scene.solid?.()) return;
@@ -201,20 +220,6 @@ export class Studio {
     const { data } = context.getImageData(0, 0, 48, 48);
     for (let i = 3; i < data.length; i += 4) if (data[i]! > 8) return true;
     return false;
-  }
-
-  private pace(slot: Slot, elapsed: number): void {
-    if (!elapsed) return;
-    // Very slow frames count more, or a struggling device waits seconds for relief.
-    const weight = clamp(Math.floor(elapsed / STRUGGLE), 1, 5);
-    slot.trial += weight;
-    if (elapsed > SLOW_FRAME) slot.slow += weight;
-    if (slot.trial < TRIAL_FRAMES) return;
-    // Separate thresholds prevent frequent buffer reallocations near the limit.
-    if (slot.slow > slot.trial * .7) slot.motionQuality = Math.max(.5, slot.motionQuality - .25);
-    else if (slot.slow < slot.trial * .1) slot.motionQuality = Math.min(1, slot.motionQuality + .25);
-    slot.trial = 0;
-    slot.slow = 0;
   }
 }
 

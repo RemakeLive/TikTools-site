@@ -1,7 +1,3 @@
-// Import the classes without Tone's default real-time transport. Playback
-// uses the context already unlocked by the visitor's gesture.
-import { Gain, OfflineContext, Oscillator } from 'tone/build/esm/classes.js';
-
 type Wave = 'sine' | 'triangle' | 'noise';
 
 interface Part {
@@ -39,9 +35,24 @@ const bar: Mode[] = [[1, 1, 1], [2.76, .42, .5], [5.4, .18, .26]];
 const dome: Mode[] = [[1, 1, 1], [2.32, .62, .62], [4.25, .4, .36], [6.63, .24, .2], [9.38, .12, .1]];
 const marimba: Mode[] = [[1, 1, 1], [3.98, .26, .34], [9.9, .07, .13]];
 
+// The metal, the initial scrape and the body it lands on have separate decays.
+// Damp the bright edge first, so a shower of coins doesn't mask the next attack.
 const coin = (hz: number, seconds: number): Effect => ({
-  peak: .5,
-  parts: [noise(7200, .018, .9, { q: .7 }), part(420, .04, .35, { endHz: 240 }), ...modal(hz, seconds, disc, .004)],
+  peak: .46,
+  parts: [
+    noise(hz * 2.5, .013, .76, { q: .7 }), part(420, .045, .4, { endHz: 240 }),
+    ...louder(.32, wooden(340, .065)), ...modal(hz, seconds, disc, .004),
+  ],
+});
+// The same dome struck near its rim, on its shoulder, or lightly on the side.
+// Keep its fundamental while changing the mallet transient and higher modes.
+const bell = (contact: number, decay: number, brightness: number): Effect => ({
+  peak: .45,
+  parts: [
+    noise(contact, .016, .6), part(520, .035, .5, { endHz: 350 }),
+    ...modal(1568, decay, dome.map(([ratio, level, tail]) =>
+      [ratio, ratio === 1 ? level : level * brightness, tail]), .0022),
+  ],
 });
 const wooden = (hz: number, seconds = .12): Part[] => [noise(hz * 4, .02, .8, { q: .8 }), ...modal(hz, seconds, bar)];
 const metal = (hz: number, seconds = .07): Part[] => [noise(4600, .012, 1.1, { q: .7 }), ...modal(hz, seconds, disc)];
@@ -56,7 +67,7 @@ const bubble = (hz: number, delay: number, seconds = .12): Part[] => later(delay
 ]);
 
 const effects = {
-  bell: { peak: .5, parts: [noise(6400, .02, .7), part(520, .03, .4), ...modal(1568, 2.3, dome, .0022)] },
+  bell: bell(6400, 2.3, .9), bellRim: bell(7200, 1.85, 1.2), bellSoft: bell(4300, 1.5, .52),
   gulp: { peak: .55, parts: [
     part(290, .16, 1, { endHz: 92, attack: .008 }), noise(520, .2, 1.1, { endHz: 1300, delay: .05, attack: .05, q: 3 }),
     ...bubble(170, .11, .16), ...louder(.55, bubble(330, .21, .1)),
@@ -114,8 +125,6 @@ export type Cue = keyof typeof effects;
 
 const FADE = .004;
 const SEAM = .3;
-/** Milliseconds of set-up before the page gets a turn. */
-const SLICE = 48;
 
 /** The tail beyond the loop fades into its head, so the repeat has no edge. */
 function seamless(samples: Float32Array, rate: number): Float32Array<ArrayBuffer> {
@@ -142,67 +151,67 @@ function whiteNoise(audio: AudioContext, random: Random): AudioBuffer {
 async function render(audio: AudioContext, effect: Effect, hiss: AudioBuffer, random: Random): Promise<AudioBuffer> {
   const rate = audio.sampleRate;
   const length = Math.max(...effect.parts.map(({ delay, seconds }) => delay + seconds)) + (effect.loop ? 0 : FADE);
-  const context = new OfflineContext(1, length, rate);
-  const nodes: (Gain | Oscillator)[] = [];
-  try {
-    for (const { hz, endHz, seconds, level, wave, delay: start, attack, q, steady } of effect.parts) {
-      const end = start + seconds;
-      const gain = new Gain({ context, gain: 0 }).toDestination();
-      nodes.push(gain);
-      if (steady) gain.gain.setValueAtTime(level, start);
-      else {
-        gain.gain.setValueAtTime(0, start);
-        gain.gain.linearRampToValueAtTime(level, start + attack);
-        gain.gain.exponentialRampToValueAtTime(level * .001, end);
-        gain.gain.linearRampToValueAtTime(0, end + FADE);
-      }
-      const until = steady ? end : end + FADE;
-      if (wave === 'noise') {
-        const source = context.createBufferSource();
-        source.buffer = hiss;
-        source.loop = true;
-        const filter = context.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.Q.value = q;
-        filter.frequency.setValueAtTime(hz, start);
-        filter.frequency.exponentialRampToValueAtTime(endHz, end);
-        source.connect(filter).connect(gain.input);
-        source.start(start, random() * 1.9);
-        source.stop(until);
-        continue;
-      }
-      const oscillator = new Oscillator({ context, type: wave, frequency: hz });
-      nodes.push(oscillator);
-      oscillator.frequency.setValueAtTime(hz, start);
-      oscillator.frequency.exponentialRampToValueAtTime(endHz, end);
-      oscillator.connect(gain).start(start).stop(until);
+  const context = new OfflineAudioContext(1, Math.ceil(rate * length), rate);
+  for (const { hz, endHz, seconds, level, wave, delay: start, attack, q, steady } of effect.parts) {
+    const end = start + seconds;
+    const gain = context.createGain();
+    gain.connect(context.destination);
+    if (steady) gain.gain.setValueAtTime(level, start);
+    else {
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(level, start + attack);
+      gain.gain.exponentialRampToValueAtTime(level * .001, end);
+      gain.gain.linearRampToValueAtTime(0, end + FADE);
     }
-    const rendered = (await context.render()).getChannelData(0);
-    const samples = effect.loop ? seamless(rendered, rate) : new Float32Array(rendered);
-    const loudest = samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 1e-6);
-    for (let i = 0; i < samples.length; i++) samples[i]! *= effect.peak / loudest;
-    const buffer = audio.createBuffer(1, samples.length, rate);
-    buffer.getChannelData(0).set(samples);
-    return buffer;
-  } finally {
-    for (const node of nodes) node.dispose();
-    context.dispose();
+    const until = steady ? end : end + FADE;
+    if (wave === 'noise') {
+      const source = context.createBufferSource();
+      source.buffer = hiss;
+      source.loop = true;
+      const filter = context.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = q;
+      filter.frequency.setValueAtTime(hz, start);
+      filter.frequency.exponentialRampToValueAtTime(endHz, end);
+      source.connect(filter).connect(gain);
+      source.start(start, random() * 1.9);
+      source.stop(until);
+      continue;
+    }
+    const oscillator = context.createOscillator();
+    oscillator.type = wave;
+    oscillator.frequency.setValueAtTime(hz, start);
+    oscillator.frequency.exponentialRampToValueAtTime(endHz, end);
+    oscillator.connect(gain);
+    oscillator.start(start);
+    oscillator.stop(until);
   }
+  let buffer = await context.startRendering();
+  if (effect.loop) {
+    const loop = seamless(buffer.getChannelData(0), rate);
+    buffer = audio.createBuffer(1, loop.length, rate);
+    buffer.copyToChannel(loop, 0);
+  }
+  const samples = buffer.getChannelData(0);
+  let peak = 1e-6;
+  for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]!));
+  const scale = effect.peak / peak;
+  for (let i = 0; i < samples.length; i++) samples[i]! *= scale;
+  return buffer;
 }
 
-// Render each effect once, in a context no longer than itself. A coin burst then
-// needs only cheap buffer sources, with no synthesis on the animation path.
+// Only build a few graphs at once. Each offline render yields to the page and
+// the resulting mono buffer is reused directly by every strike of that type.
 export async function synthesize(audio: AudioContext): Promise<Map<Cue, AudioBuffer>> {
   const hiss = whiteNoise(audio, seeded(37));
   const cues = Object.entries(effects) as [Cue, Effect][];
-  const rendering: Promise<readonly [Cue, AudioBuffer]>[] = [];
-  let pause = performance.now() + SLICE;
-  for (const [at, [cue, effect]] of cues.entries()) {
-    rendering.push(render(audio, effect, hiss, seeded(at + 1)).then(buffer => [cue, buffer] as const));
-    // Building nodes is main-thread work; the rendering itself is not.
-    if (performance.now() < pause) continue;
-    await new Promise(resolve => setTimeout(resolve));
-    pause = performance.now() + SLICE;
+  const bank = new Map<Cue, AudioBuffer>();
+  const pending = cues.entries();
+  async function worker(): Promise<void> {
+    for (const [index, [cue, effect]] of pending) {
+      bank.set(cue, await render(audio, effect, hiss, seeded(index + 1)));
+    }
   }
-  return new Map(await Promise.all(rendering));
+  await Promise.all([worker(), worker(), worker()]);
+  return bank;
 }

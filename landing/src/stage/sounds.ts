@@ -8,11 +8,14 @@ const audioConstructor = (): typeof AudioContext | undefined =>
 export const supported = (): boolean => typeof window !== 'undefined' && Boolean(audioConstructor());
 let buffers: Map<Cue, AudioBuffer> | undefined;
 export type Part = 'bell' | 'horn' | 'gears' | 'screen' | 'timer' | 'tray';
-type Scene = 'landing' | 'cabinet' | 'points' | Part;
+type CoinScene = 'tray' | 'points' | 'pit';
+type Scene = 'landing' | 'cabinet' | CoinScene | Part;
 interface Voice { scene: Scene; gain: GainNode }
 const active = new Map<AudioBufferSourceNode, Voice>();
 const exclusive = new Map<string, AudioBufferSourceNode>();
 const coins = ['penny', 'nickel', 'edge', 'silver', 'heavy'] as const;
+const bells = ['bell', 'bellRim', 'bellSoft'] as const;
+let bellIndex = 0;
 const teeth = ['tooth', 'toothSoft', 'toothBright'] as const;
 let coinIndex = 0;
 let toothIndex = 0;
@@ -21,13 +24,19 @@ let toothIndex = 0;
 export interface Strike { in?: number; strength?: number; pan?: number; voice?: number }
 
 const RELEASE = .012;
-const MAX_VOICES = 64;
+// Prefer fading an older coin resonance over losing a new contact. This is
+// a soft limit: future attacks and the first 70 ms of each hit are protected.
+const COIN_TAILS = 40;
+const coinStarts = new Map<AudioBufferSourceNode, number>();
+const panners = new Map<number, StereoPannerNode>();
 /** Two frames: enough to hand every contact to the audio clock before it happens. */
 const LOOKAHEAD = .034;
 const MAX_LATENCY = .2;
 let bus: GainNode | undefined;
 
-const latency = (): number => Math.min(MAX_LATENCY, speaker?.outputLatency || speaker?.baseLatency || 0);
+// Web Audio's compressor has a 6 ms pre-delay in addition to the browser's
+// processing latency and the device's output latency.
+const latency = (): number => Math.min(MAX_LATENCY, .006 + (speaker?.baseLatency || 0) + (speaker?.outputLatency || 0));
 /** How early a scene should announce a cue so that it is heard when it is seen. */
 export const lead = (): number => optedIn.value && speaker?.state === 'running' ? LOOKAHEAD + latency() : 0;
 
@@ -61,10 +70,9 @@ export async function enable(): Promise<boolean> {
   try {
     const Context = audioConstructor();
     if (!Context) return false;
-    // Tone's context adapter checks for the unprefixed constructor first.
-    window.AudioContext ??= Context;
     if (!speaker || speaker.state === 'closed') {
-      speaker = new Context();
+      speaker = new Context({ latencyHint: 'interactive' });
+      panners.clear();
       bus = mixer(speaker);
       const opened = speaker;
       opened.addEventListener('statechange', () => {
@@ -86,6 +94,7 @@ function release(source: AudioBufferSourceNode): void {
   const voice = active.get(source);
   if (!voice) return;
   active.delete(source);
+  coinStarts.delete(source);
   const { gain } = voice.gain;
   const now = voice.gain.context.currentTime;
   gain.cancelScheduledValues(now);
@@ -98,7 +107,7 @@ export function silenceHidden(visible: (part: Part) => boolean): void {
   if (!active.size) return;
   const checked = new Set<Part>();
   for (const { scene } of active.values()) {
-    if (scene === 'landing' || scene === 'cabinet' || scene === 'points' || checked.has(scene)) continue;
+    if (scene === 'landing' || scene === 'cabinet' || scene === 'points' || scene === 'pit' || checked.has(scene)) continue;
     checked.add(scene);
     if (!visible(scene)) stop(scene);
   }
@@ -111,13 +120,16 @@ export function stop(scene?: Scene): void {
 
 interface Options extends Strike {
   overlap?: boolean;
+  coin?: boolean;
+  /** Absolute audio time for contacts with a common origin. */
+  when?: number;
   volume?: number;
   scene?: Scene;
   /** Largest random change of pitch, so repeated cues do not sound stamped. */
   vary?: number;
 }
 
-function open(cue: Cue, scene: Scene, volume: number, pan = 0): { source: AudioBufferSourceNode; gain: GainNode } | undefined {
+function open(cue: Cue, scene: Scene, volume: number, pan = 0, key?: string): { source: AudioBufferSourceNode; gain: GainNode } | undefined {
   const buffer = buffers?.get(cue);
   if (!buffer || !bus || speaker?.state !== 'running' || !optedIn.value || document.hidden) return undefined;
   const source = speaker.createBufferSource();
@@ -125,47 +137,69 @@ function open(cue: Cue, scene: Scene, volume: number, pan = 0): { source: AudioB
   const gain = speaker.createGain();
   gain.gain.value = volume;
   source.connect(gain);
-  const panner = pan && typeof speaker.createStereoPanner === 'function' ? speaker.createStereoPanner() : undefined;
-  if (panner) {
-    panner.pan.value = Math.max(-1, Math.min(1, pan));
-    gain.connect(panner).connect(bus);
+  // Quantize the stereo field so dense pours can share persistent panners.
+  if (pan && typeof speaker.createStereoPanner === 'function') {
+    const position = Math.round(Math.max(-1, Math.min(1, pan)) * 16) / 16;
+    let panner = panners.get(position);
+    if (!panner) {
+      panner = speaker.createStereoPanner();
+      panner.pan.value = position;
+      panner.connect(bus);
+      panners.set(position, panner);
+    }
+    gain.connect(panner);
   } else gain.connect(bus);
   source.onended = () => {
     active.delete(source);
-    for (const [key, last] of exclusive) if (last === source) exclusive.delete(key);
+    coinStarts.delete(source);
+    if (key && exclusive.get(key) === source) exclusive.delete(key);
     source.disconnect();
     gain.disconnect();
-    panner?.disconnect();
   };
   active.set(source, { scene, gain });
   return { source, gain };
 }
 
+// Alternate the side of nominal pitch for a repeated cue, keeping tuned
+// alerts close to their original pitch and giving mechanical hits more range.
+const lastPitch = new Map<Cue, number>();
 function play(cue: Cue, options: Options = {}): void {
-  const { scene = 'landing', overlap, volume = 1, strength = 1, vary = 0, pan } = options;
-  // Reserve headroom for the bell and controls during a dense coin shower.
-  if (overlap && active.size >= (scene === 'bell' ? MAX_VOICES : MAX_VOICES - 6)) return;
-  const voice = open(cue, scene, volume * strength, pan);
+  const { scene = 'landing', overlap, volume = 1, strength = 1, vary = .035, pan } = options;
+  const key = overlap ? undefined : scene + ':' + cue;
+  const voice = open(cue, scene, volume * strength * (.92 + Math.random() * .08), pan, key);
   if (!voice) return;
   const { source } = voice;
-  const key = scene + ':' + cue;
-  if (!overlap) {
+  if (key) {
     const previous = exclusive.get(key);
     if (previous) release(previous);
     exclusive.set(key, source);
   }
-  source.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary;
-  source.start(speaker!.currentTime + Math.max(0, (options.in ?? 0) - latency()));
+  const direction = (lastPitch.get(cue) ?? 1) > 0 ? -1 : 1;
+  lastPitch.set(cue, direction);
+  source.playbackRate.value = 1 + direction * (.2 + .8 * Math.random()) * vary;
+  const now = source.context.currentTime;
+  const when = options.when ?? now + Math.max(0, (options.in ?? 0) - latency());
+  if (options.coin) {
+    if (coinStarts.size >= COIN_TAILS) {
+      for (const [previous, start] of coinStarts) {
+        if (start > now - .07) continue;
+        release(previous);
+        break;
+      }
+    }
+    coinStarts.set(source, when);
+  }
+  source.start(when);
 }
 
-export const ring = (at?: Strike) => play('bell', { ...at, scene: 'bell', overlap: true });
+export const ring = (at?: Strike) => play(bells[bellIndex++ % bells.length]!, { ...at, scene: 'bell', overlap: true, vary: .006 });
 export const gulp = (at?: Strike) => play('gulp', { ...at, scene: 'horn' });
 
-export const rose = () => play('rose');
-export const follow = () => play('follow');
+export const rose = () => play('rose', { vary: .008 });
+export const follow = () => play('follow', { vary: .008 });
 export const chat = () => play('chat');
 export const cartridge = () => play('cartridge', { vary: .03 });
-export const television = (at?: Strike) => play('tv', { ...at, scene: 'screen' });
+export const television = (at?: Strike) => play('tv', { ...at, scene: 'screen', vary: .008 });
 export const gears = () => play('start', { scene: 'gears' });
 export const gearTooth = (at?: Strike) => play(teeth[toothIndex++ % teeth.length]!, { ...at, scene: 'gears', overlap: true, vary: .03 });
 export const detent = (at?: Strike) => play('detent', { ...at, scene: 'timer', overlap: true, vary: .02 });
@@ -210,24 +244,27 @@ export function machinery(speed: number): void {
 }
 
 /** One voice per coin, on the side where it lands. */
-export function coinContact({ voice = coinIndex++, ...at }: Strike = {}, scene: 'points' | 'tray' = 'tray'): void {
-  play(coins[voice % coins.length]!, { ...at, scene, volume: .55, overlap: true, vary: .025 });
+export function coinContact({ voice = coinIndex++, ...at }: Strike = {}, scene: CoinScene = 'tray', when?: number): void {
+  play(coins[voice % coins.length]!, { ...at, scene, when, coin: true, volume: .55, overlap: true, vary: .025 });
 }
 /** Coins of a still picture: the same count, spaced like the animated ones. */
 export function coinContacts(count = 1, from = 0, scene: 'points' | 'tray' = 'tray'): void {
-  if (!optedIn.value) return;
+  if (!optedIn.value || !speaker || document.hidden) return;
+  // Compensate only once. Clamping each delay separately would stack the
+  // first few attacks on top of one another, especially on Bluetooth.
+  const start = speaker.currentTime + Math.max(0, from - latency());
   const spacing = Math.min(.045, .9 / Math.max(1, count));
   const strength = Math.max(.35, 1 / Math.sqrt(1 + count / 12));
   for (let i = 0; i < count; i++) {
-    coinContact({ in: from + i * spacing, strength: strength * (.8 + Math.random() * .2), pan: (i % 5 - 2) * .16 }, scene);
+    coinContact({ strength: strength * (.8 + Math.random() * .2), pan: (i % 5 - 2) * .16 }, scene, start + i * spacing);
   }
 }
 export const wood = () => play('wood', { vary: .03 });
 export const lever = () => play('lever', { vary: .02 });
 export const cable = () => play('cable', { vary: .03 });
 export const bounce = () => play('bounce', { vary: .1 });
-export const impact = (at: Strike) => play('bounce', { ...at, volume: .32, overlap: true, vary: .15 });
-export const replay = () => play('replay');
+export const impact = (at: Strike) => play('bounce', { ...at, scene: 'pit', volume: .32, overlap: true, vary: .15 });
+export const replay = () => play('replay', { vary: .008 });
 export const switchClick = () => play('toggle');
 // Cabinet playback must not interrupt another scene even if it uses the same clip.
 export const cabinet = {
