@@ -1,3 +1,4 @@
+import { testMessage } from './test-message.ts';
 import { expect, type Frame, type FrameLocator, type Page } from '@playwright/test';
 import { demoLimits } from '../../../docs/.vizepress/theme/demo/contract.ts';
 import { demoTestId } from '../../../docs/.vizepress/theme/demo/test-ids.ts';
@@ -34,7 +35,13 @@ export const stageFrame = (page: Page): FrameLocator => page.frameLocator(select
 /** Scrolls to the landing's demo, which loads only once it gets near the window. */
 export async function openStage(page: Page): Promise<FrameLocator> {
   await page.locator(selector.stageFrame).scrollIntoViewIfNeeded();
-  return stageFrame(page);
+  const frame = stageFrame(page);
+  const creator = frame.locator('#live-handle');
+  await expect(creator).toHaveValue('demo_creator');
+  const language = await frame.locator('html').getAttribute('lang');
+  const name = testMessage(language ?? 'en', 'connection.connect');
+  await frame.getByRole('button', { name, exact: true }).first().click();
+  return frame;
 }
 
 /** The landing's embedded demo shows its first scripted chat message. */

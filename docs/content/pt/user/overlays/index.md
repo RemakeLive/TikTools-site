@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
-translationRevision: "dd059717d48209cebb12d7e55b85079f09411a25e60d319ddf5ec18a536134d6"
+sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
+translationRevision: "af90126c9c4444653af7506392686d2331097a604851dcca55210bc8d1932e9c"
 order: 10
 ---
 
@@ -16,17 +16,17 @@ order: 10
 
 ## Testar alertas na demo {#demo-alerts}
 
-A demo verifica e carrega **Stage Alerts** automaticamente. Abra **Modelo rápido**, edite o componente Vue e clique em **Testar uma vez**. A prévia isolada recebe a mensagem em `text`, o título traduzido em `kind` e o identificador do evento em `event`. Execute apenas scripts confiáveis. O rascunho fica disponível até recarregar a página.
+Conecte `demo_creator`, revise e instale **Stage Alerts** na demo. Na aba do plugin, escolha um modelo e clique em **Testar**. Ative **Escutar** para receber eventos fictícios. Cada projeto tem seu ID e começa com a escuta desativada.
 
-Clique em **Baixar projeto** e abra `stage-alert.json` no menu de projetos do **Editor completo**. Para configurar reprodução, imagens ou som, abra **Stage Alerts** na barra lateral. Use **Play preview** para testar e **Save document** para aplicar as configurações aos eventos de exemplo. Ative o som na página inicial.
+**Copiar componente** copia a camada Vue selecionada. Salve com Ctrl/Cmd+S antes de recarregar. A URL local funciona entre abas do mesmo perfil enquanto a demo independente permanece aberta. Em **Automações**, cole um componente Vue confiável em **Modelo rápido** e teste uma vez.
 
 ## Transferir um alerta para o computador {#stage-transfer}
 
-Antes de recarregar a demo, selecione **Move this document → Export JSON**. O arquivo inclui suas imagens. Guarde o ID do documento.
+Projetos do Stage Engine e configurações do plugin usam formatos JSON diferentes. Recrie a regra no computador com o mesmo ID.
 
 No computador, procure `RemakeLive/plugins-example-tiktools` em **Plugins → Explorar** e selecione `tiktools.stage-alerts`. Você também pode instalar o arquivo baixado.
 
-Baixe [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) para TikTools 4.8.0-alpha.4. Este plugin opcional não tem assinatura. Verifique o publicador e o SHA-256 antes de conferir o arquivo `.plugin` em **Plugins**. Ative o plugin e abra **Stage Alerts**. Insira o mesmo ID, escolha **Move this document → Open JSON**, revise o rascunho e selecione **Save document**.
+Baixe [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) para TikTools 4.8.0-alpha.4. Este plugin opcional não tem assinatura. Verifique o publicador e o SHA-256 antes de conferir o arquivo `.plugin` em **Plugins**. Ative o plugin e abra **Stage Alerts**. Defina o ID e clique em **Save document**.
 
 Em **Automações**, use um modelo do plugin para criar uma regra de presente, novo seguidor, chat ou vencedor do ranking. Use o mesmo ID e ative o evento e a ação. Mantenha a janela do plugin aberta para reproduzir os alertas.
 
