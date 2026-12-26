@@ -4,20 +4,25 @@ Extrae la carpeta y ejecuta `python3 prueba.py`. El servidor usa una dirección 
 
 El archivo `stage.mjs` es un módulo ES independiente de Vue. Para reutilizarlo, copia ese archivo y los modelos que necesites en un sitio propio con HTTPS o en localhost. Los archivos `.raw` ya están descomprimidos. Conserva sus índices y atributos intactos.
 
+## Repetir el recorrido
+
+Pulsa **Detectar GPU**. Si aparece SwiftShader o llvmpipe, la prueba usa la CPU. Marca **Exigir GPU identificada** para excluir los adaptadores de software o desconocidos. Si falta WebGPU, desmarca **Incluir WebGPU**. Deja la pestaña visible. Selecciona **Recorrido**, 112 muestras y 544 × 306. Repite a 298 × 323 y guarda cada JSON. El segundo perfil cambia el encuadre y la resolución. Para medir un móvil físico hay que ejecutar la prueba en ese teléfono. Cada fila compara las mismas 56 poses dos veces. El tiempo p95 incluye la espera de la GPU. El intervalo p95 se toma durante un recorrido separado con una sola espera final.
+
+Después prueba **14 vistas** con calidad en reposo y la cuadrícula de 1.000 piezas. En la cuadrícula, compara `lean` con `gpuFull` para usar todas las caras del modelo y `filtered` con `gpu` para medir la variante simplificada. La cuadrícula tiene una carga distinta de la máquina interactiva.
+
 ## Dibujar un fotograma con WebGL 2
 
 El siguiente ejemplo usa las luces, los materiales y las sombras del sitio. El lienzo debe tener dimensiones CSS. Mantén estos objetos entre fotogramas.
 
 ```js
-import { Renderer, FaceFilter, projectedFragment, decodePack, grid, gridPack, gridShot } from './stage.mjs';
+import { Renderer, leanOptions, decodePack, grid, gridPack, gridShot } from './stage.mjs';
 
 const canvas = document.querySelector('canvas');
 const config = { width: 544, height: 306, count: 1000, packed: true };
 canvas.width = config.width;
 canvas.height = config.height;
 const renderer = new Renderer({
-  canvas, detailed: false, onLost: () => console.warn('Contexto perdido'),
-  filter: gl => new FaceFilter(gl), fragment: projectedFragment,
+  ...leanOptions, canvas, detailed: false, onLost: () => console.warn('Contexto perdido'),
 });
 await renderer.compile();
 const pack = decodePack(await (await fetch('./machine.raw')).arrayBuffer());

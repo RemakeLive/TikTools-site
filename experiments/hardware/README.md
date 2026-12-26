@@ -4,7 +4,7 @@ This is a separate build. The landing still uses its shared WebGL2 renderer unle
 
 ## Reproduce locally
 
-Use a checkout with Bun, Git and dependencies installed. The builder needs the published baseline object `2e27b7e4a52ad1ab30f481a46e66049987f0a2f0` in Git history. A shallow checkout can fetch that object explicitly. Build from the repository root.
+Use a checkout with Bun, Git and dependencies installed. The builder reads two Git objects, the published engine `b3b2d2a3251713def4b0055e8d6dd5f32d3fcd9a` and the previous experiment `235e8fe72b95744ae4f46a99e4f309ba4393d2a0`. A shallow checkout can fetch that object explicitly. Build from the repository root.
 
 ```sh
 bun install --frozen-lockfile
@@ -12,23 +12,26 @@ bun experiments/hardware/build.mjs /tmp/tiktools-stage
 python3 /tmp/tiktools-stage/prueba.py
 ```
 
-Open the printed loopback URL in the target browser. A complete run works offline. The Python server serves only the bundled laboratory, models and standalone [ES module](LIBRARY.md). The page never posts the results. Check the actual adapter, sample count, backing dimensions and warnings in the JSON before comparing runs. Begin with the original views and 1,000 instances. The 100,000 setting can overload a browser process on a software adapter.
+Open the printed loopback URL in the target browser. A complete run works offline. The Python server serves only the bundled laboratory, models and standalone [ES module](LIBRARY.md). The page never posts the results. Check the actual adapter, sample count, backing dimensions and warnings in the JSON before comparing runs. Use **Detectar GPU**. For a hardware run, select **Exigir GPU identificada**. If WebGPU is absent, clear **Incluir WebGPU** before starting. The browser never changes system graphics preferences. Use 112 samples on **Recorrido**, first 544×306 and then 298×323. Download the JSON with **Guardar JSON** after each run. Run 14 resting views separately, then try 1,000 instances. The 100,000 setting can overload a browser process on a software adapter.
 
 The automated route uses the same bundle and a Python 3 server. Node and Playwright write the raw captures, per-frame JSON, camera fixtures and screenshot to fresh directories. Leave both software flags unset on standard devices.
 
 ```sh
-node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/desktop --pace --samples 7 --rounds 8
-node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/phone --size 298x323x390x422 --pace --samples 7 --rounds 8
-node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/dense --count 1000 --engines published,direct,filtered,gpuFull,gpu --samples 5 --rounds 4
+node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/desktop --trajectory --pace --requireGPU
+node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/phone --size 298x323x390x422 --trajectory --pace --requireGPU
+node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/dense --count 1000 --engines published,lean,filtered,gpuFull,gpu --samples 5 --rounds 4
 ```
 
-For a hardware-only run, add `--requireGPU` with both software flags omitted. This preflights the browser and checks each measured adapter. Unavailable, masked, fallback or known software adapters fail the run. If the device supports WebGL alone, add `--engines published,direct,filtered`. Browser adapter reports cannot certify the device. Retain the native browser version and machine details alongside the JSON.
+The first two commands require identified adapters. Also add `--requireGPU` to the dense run to exclude software. This preflights the browser and checks each measured adapter. Unavailable, masked, fallback or known software adapters fail the run. For WebGL alone use `--engines published,round2,lean` for landing views and `--engines published,lean,filtered` for the grid. Browser adapter reports cannot certify the device. Retain the native browser version and machine details alongside the JSON.
 
-Repeat with 5000 and 10000. Add `--mixed` to translate three quarters of the instances out of both frusta. The first two size fields are the framebuffer size, the last two set the shot's CSS framing. Use `--still` for the separate resting-quality check. Use `--chrome PATH` to select the executable. The explicit Linux software control here adds `--chrome /usr/bin/chromium --swiftshader /usr/lib/chromium/vk_swiftshader_icd.json` to all commands. This enables Chromium's development WebGPU path only in the test process and restricts Vulkan to SwiftShader. The ordinary Chromium run had no WebGPU adapter. The independent `--software` option controls WebGL alone.
+Repeat with 5000 and 10000. Add `--mixed` to translate three quarters of the instances out of both frusta. The first two size fields are the framebuffer size, the last two set the shot's CSS framing. Use `--still` for the separate resting-quality check. Use `--chrome PATH` to select the executable. For the explicit Linux software control replace `--requireGPU` with `--chrome /usr/bin/chromium --swiftshader /usr/lib/chromium/vk_swiftshader_icd.json`. This enables Chromium's development WebGPU path only in the test process and restricts Vulkan to SwiftShader. The ordinary Chromium run had no WebGPU adapter. The independent `--software` option controls WebGL alone.
 
 | Variant | Submission | Geometry |
 | --- | --- | --- |
 | published | The pinned renderer copies from a shared GL canvas to 2D | Original |
+| round2 | Pinned second-round visible WebGL 2 with projected lighting and software face rejection | Original |
+| lean | Visible WebGL 2 using the same `leanOptions` as the page and library | Original meshes, software-only conservative pixel coverage and selective depth draws |
+| copy | Current baseline shader and instance loop, then a 2D copy | Original |
 | direct | Candidate visible WebGL 2, stable instance buffers | Original |
 | projected | Direct with shared softbox calculations | Original |
 | faces | Direct with conservative software backface and clip rejection | Original visible faces |
@@ -37,6 +40,12 @@ Repeat with 5000 and 10000. Add `--mixed` to translate three quarters of the ins
 | gpu | Same WebGPU pipeline with fixed-grid LOD | Reduced opaque labels where permitted |
 
 The WebGPU grid initializes its seed buffer once. A compute pass evaluates all transforms, tests the camera and light independently, and fills two [indirect draw](https://www.w3.org/TR/webgpu/#dom-gpurendercommandsmixin-drawindexedindirect) counters. The grid is opaque. The original scenes retain CPU poses, ordered glass and the original sound scheduler. The shader ports cover all eight source materials, the lamp, TV, floor, decals and motion resolve. `gridPack` bounds the entire trajectory, so both backends use the same per-grid geometry and the original bounds. Only synthetic opaque labels receive this approximation. The sculpted coins stay at their original detail.
+
+## Replay controls
+
+`--trajectory` freezes 56 full Machine shots before testing any renderer. The camera follows the original easing over 28 scroll poses. A reversal and pointer sweep occupy the next 14 poses. A heart triggers the final 14 poses with the bell, screen and coins. Each sample follows 12 actual 1/60 s updates. Geometry, lighting, ordered transparent surfaces, texture pixels and camera transforms are shared. This measures renderer work. The full page separately measures the simulation, browser and iframe. Use multiples of 56 timed frames, default 14 per block for eight alternating blocks. The separate streaming pass covers entire traversals with an end fence. Pixel checks run on all 56 poses, with full captures retained for six.
+
+`--pointer --engines round2,lit,lean` begins at a fresh stop. A prior animation can invalidate shadows even at a fixed camera stop. Report both cases. `lit` adds only shadow reuse, `retained` dirty buffer ranges, `centers` conservative coverage rejection, `lamp` plain-material TV lighting and `seeds` selective depth draws. `opaque` combines buffers, shadow reuse and coverage rejection. `shaded` also adds TV lighting. `lean` further enables the selective depth pass. The isolated color and coverage paths apply to software rendering except for TV lighting, which also applies on hardware. Depth-only work appears under `seedCalls` and `seedTriangles` and contributes to the color timer. Reused shadow passes include zero in valid timer samples.
 
 ## Measurement boundaries
 
@@ -49,10 +58,17 @@ The WebGPU grid initializes its seed buffer once. A compute pass evaluates all t
 
 ## Live landing and independent tests
 
-Serve the full site with the matching sandboxed demo. With the development software control, set `SWIFTSHADER` to the exact SwiftShader ICD path and `CHROMIUM` to the system executable. Otherwise omit both. `page.mjs` accepts full local URLs. `SAMPLED=1` adds a separate six-second pass with eight compositor screenshots bracketed by observed pose IDs and scroll progress.
+Serve the full site with the matching sandboxed demo. With the development software control, set `SWIFTSHADER` to the exact SwiftShader ICD path and `CHROMIUM` to the system executable. Otherwise omit both. `page.mjs` accepts full local URLs. `MARKERS=1` runs a separate intrusive scroll after timing. The test marks the actual story canvas after submission with a 12-bit pose ID, checks alternating black/white cells and a four-bit prefix, and reads matching compositor JPEGs via CDP and Pillow. The marker trace reports first observed sample age and distinct IDs in the requested interval. Sampling can skip or delay frames. Keep it separate from the unmarked run. `SAMPLED=1` adds a separate six-second pass with eight compositor screenshots bracketed by observed pose IDs and scroll progress.
 
 ```sh
-SAMPLED=1 node scripts/engine-bench/page.mjs /tmp/visit http://127.0.0.1:4421/TikTools-app/landing/es/?engine=geometry
+export BASE_URL=http://127.0.0.1:4430/TikTools-app/landing/es/
+export PREV_URL=http://127.0.0.1:4431/TikTools-app/landing/es/
+export CANDIDATE_URL=http://127.0.0.1:4432/TikTools-app/landing/es/
+export CHROMIUM=/usr/bin/chromium
+unset SWIFTSHADER
+SYSTEM_COMPOSITOR=1 MODES=base,round2,lean VIDEO=lean OUT=/tmp/cold node scripts/engine-bench/cold.mjs
+MARKERS=1 DURATION=6000 node scripts/engine-bench/page.mjs /tmp/visit "$BASE_URL" "${PREV_URL}?engine=geometry" "${CANDIDATE_URL}?engine=lean"
+ENGINE=lean node scripts/engine-bench/audio.mjs /tmp/audio-lean 4432
 ENGINE=webgpu node scripts/engine-bench/audio.mjs /tmp/audio-webgpu 4421
 ENGINE=geometry node scripts/engine-bench/audio.mjs /tmp/audio-geometry 4421
 bun test tests/landing tests/experiments experiments/webgpu scripts/engine-bench/metrics.test.mjs
