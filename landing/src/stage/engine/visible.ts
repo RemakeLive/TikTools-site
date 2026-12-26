@@ -70,7 +70,13 @@ export class Visible {
     slot.detachAbort = undefined;
     // Renderer issued linkProgram at construction. Ask for status only once
     // the scene is ready, as drivers without parallel compile can block here.
-    slot.compiling = slot.renderer.compile().then(() => { slot.compiling = undefined; }, () => this.fail(canvas, slot));
+    slot.compiling = slot.renderer.compile().then(() => {
+      if (slot.labels && !slot.renderer.supportsLayers) {
+        slot.labels.invalidate();
+        slot.labels = undefined;
+      }
+      slot.compiling = undefined;
+    }, () => this.fail(canvas, slot));
   }
 
   private fail(canvas: HTMLCanvasElement, slot: Surface): void {

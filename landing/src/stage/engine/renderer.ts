@@ -230,8 +230,10 @@ export class Renderer {
   readonly lightweight: boolean;
   /** Context for preparing context-local motions and texture layers. */
   readonly gl: WebGL2RenderingContext;
-  private readonly solid: Program;
-  private readonly layers?: number;
+  private solid: Program;
+  private layers?: number;
+  private ordinarySolid?: () => Program;
+  get supportsLayers(): boolean { return !!this.layers; }
   private readonly plain: Program;
   private readonly depth: Program;
   private readonly ground: Program;
@@ -288,6 +290,7 @@ export class Renderer {
     const layered = this.layers ? labelVertex(this.layers) : undefined;
     this.solid = new Program(gl, layered ? this.faces?.vertex(layered) ?? layered : vertex,
       fragment(taps, false, this.colorWork, { layers: this.layers }));
+    if (layered) this.ordinarySolid = () => new Program(gl, vertex, fragment(taps, false, this.colorWork));
     this.lanternWork = !!options.lanternWork;
     this.plain = new Program(gl, vertex, fragment(taps, true, this.colorWork, { lantern: this.lanternWork }));
     this.depth = new Program(gl, this.faces?.vertex(depthVertex) ?? depthVertex, depthFragment);
@@ -408,7 +411,21 @@ export class Renderer {
       await new Promise((resolve) => setTimeout(resolve, 16));
     }
     if (this.disposed) return;
-    if (!programs.every((program) => program.ready)) throw new Error('Shaders did not link');
+    for (const program of programs) {
+      try {
+        if (!program.ready) throw Error('Shaders did not link');
+      } catch (error) {
+        // A driver can reject the optional array program while all standard
+        // materials still work. Keep this canvas and the other slots alive.
+        if (program !== this.solid || !this.ordinarySolid || this.lost) throw error;
+        gl.deleteProgram(program.handle);
+        this.layers = undefined;
+        this.solid = this.ordinarySolid();
+        this.ordinarySolid = undefined;
+        return this.compile();
+      }
+    }
+    this.ordinarySolid = undefined;
   }
 
   private upload(pack: ModelPack): WebGLVertexArrayObject {

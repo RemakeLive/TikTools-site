@@ -166,3 +166,33 @@ test('the array shader links only on an explicitly tagged swift shelf', async ()
     scene.dispose();
   }
 });
+
+test('a rejected label program retries the ordinary material on the same context exactly once', async () => {
+  for (const fail of ['array', 'all', 'lost']) {
+    const { canvas, gl, counts } = surface();
+    let optional: object | undefined;
+    const deleted: object[] = [];
+    Object.assign(gl, {
+      createProgram: () => ({}),
+      shaderSource(shader: { array: boolean }, source: string) { shader.array = source.includes('sampler2DArray u_labels'); },
+      attachShader(program: object, shader: { array: boolean }) { if (shader.array) optional = program; },
+      getProgramParameter: (program: object) => fail !== 'all' && program !== optional,
+      getAttachedShaders: () => [],
+      getProgramInfoLog: () => 'Rejected test program',
+      deleteProgram: (program: object) => deleted.push(program),
+      isContextLost: () => fail === 'lost',
+    });
+    const renderer = new Renderer({ canvas, detailed: true, layers: 16, onLost() {} });
+    expect(optional).toBeDefined();
+    const before = counts.links;
+    if (fail === 'array') {
+      await renderer.compile();
+      expect(renderer.supportsLayers).toBe(false);
+      await renderer.compile();
+    } else await expect(renderer.compile()).rejects.toThrow('Rejected test program');
+    expect(counts.links).toBe(before + Number(fail !== 'lost'));
+    expect(counts.contexts).toBe(1);
+    expect(deleted).toEqual(fail === 'lost' ? [] : [optional]);
+    renderer.dispose();
+  }
+});
