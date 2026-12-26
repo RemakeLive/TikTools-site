@@ -51,25 +51,7 @@ const directSurface = /* glsl */`
       : v_material == 1 ? exp2(-16. * SURFACES[1].x - 1.) : exp2(-16. * SURFACES[2].x - 1.);
 `;
 
-// The experiment leaves the baseline GLSL intact and shares its PCF, material
-// table, TV, glass, lantern, tone mapping and blending logic. Check the source
-// boundaries at program construction so edits cannot silently skip a variant.
+// Keep the same material table, PCF disk, TV, glass, lantern and tone curve.
 export function projectedFragment(taps: number, plain = false): string {
-  const source = solidFragment(taps, plain);
-  const begin = source.indexOf('  float softbox(');
-  const end = source.indexOf('  vec3 bounce(');
-  if (begin < 0 || end <= begin) throw new Error('Missing studio lighting functions');
-  let shader = source.slice(0, begin) + projectedStudio + source.slice(end);
-  function replace(before: string, after: string): void {
-    if (!shader.includes(before)) throw new Error(`Missing shader expression: ${before}`);
-    shader = shader.replaceAll(before, after);
-  }
-  replace('vec3 base = v_base;', 'vec3 base = v_base; Boxes reflected = projectBoxes(mirrored);');
-  replace('studio(mirrored,', 'studio(reflected, mirrored.y,');
-  replace('studio(normal,', 'studio(projectBoxes(normal), normal.y,');
-  if (plain) {
-    replace('vec4 surface = SURFACES[v_material];', directSurface);
-    replace('exp2(-16. * surface.x - 1.)', 'sheenExponent');
-  }
-  return shader;
+  return solidFragment(taps, plain, { studio: projectedStudio, directSurface });
 }

@@ -3,6 +3,7 @@ import { softwareOptions } from '../../experiments/hardware/software.mjs';
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { traceStage, summarizePoses } from './poses.mjs';
 import { cpuDelta } from './metrics.mjs';
 
 const [out, ...urls] = process.argv.slice(2);
@@ -120,6 +121,7 @@ async function run(index, url, mobile) {
     scrollTo({ top: stops[0], behavior: 'instant' });
   });
   await settle();
+  await page.evaluate(traceStage);
   const startCPU = await cpu(),
     before = await metrics();
   const trace = await page.evaluate(async (duration) => {
@@ -144,6 +146,7 @@ async function run(index, url, mobile) {
     }
     return {
       start,
+      end: performance.now(),
       elapsed: performance.now() - start,
       timestamps,
       positions,
@@ -155,6 +158,9 @@ async function run(index, url, mobile) {
   }, duration);
   const after = await metrics(),
     cpuMs = cpuDelta(startCPU, await cpu());
+  await settle();
+  trace.poses = await page.evaluate(({ start, end }) => poseRecords.filter(p => p.offered >= start && p.offered <= end),
+    { start: trace.start, end: trace.end });
   const { samples, timestamps, width } = trace;
   if (samples.length < 2 || errors.length) throw Error(JSON.stringify({ errors, frames: samples.length }));
   const id = (mobile ? 'phone-' : 'desktop-') + index;
@@ -172,6 +178,7 @@ async function run(index, url, mobile) {
     errors,
     duration,
     elapsed: trace.elapsed,
+    poses: summarizePoses(trace.poses, trace.end),
     frames: samples.length,
     raf: gaps(timestamps),
     stage: gaps(samples.map((s) => s.t)),
@@ -193,6 +200,35 @@ async function run(index, url, mobile) {
   result.settleMs = (await page.evaluate(() => samples.at(-1).t)) - finish;
   await page.screenshot({ path: join(out, id + '.png') });
   await writeFile(join(out, id + '.json'), JSON.stringify({ ...result, trace }, null, 2));
+  if (process.env.SAMPLED) {
+    // Separate, intentionally intrusive compositor samples. Each PNG is
+    // bracketed by two JS observations. Neither is a hardware scanout ID.
+    const bracket = () => page.evaluate(() => ({
+      time: performance.now(), progress: window.sampleProgress, y: scrollY,
+      id: poseRecords.findLast(p => p.submitted !== undefined)?.id,
+    }));
+    const captures = [];
+    await page.evaluate(() => {
+      const start = window.sampleStart = performance.now();
+      const animate = () => {
+        const p = window.sampleProgress = Math.min(5, (performance.now() - start) / 1200);
+        const i = Math.min(4, Math.floor(p));
+        scrollTo({ top: stops[i] + (stops[i + 1] - stops[i]) * (p - i), behavior: 'instant' });
+        if (p < 5) requestAnimationFrame(animate);
+      };
+      animate();
+    });
+    for (let i = 0; i < 8; i++) {
+      await page.evaluate(i => new Promise(resolve => {
+        setTimeout(resolve, Math.max(0, sampleStart + 6000 * i / 7 - performance.now()));
+      }), i);
+      const before = await bracket();
+      const file = id + '-compositor-' + i + '.png';
+      await page.screenshot({ path: join(out, file) });
+      captures.push({ before, after: await bracket(), file });
+    }
+    await writeFile(join(out, id + '-compositor.json'), JSON.stringify({ captures, poses: await page.evaluate(() => poseRecords) }, null, 2));
+  }
   await page.close();
 }
 try {

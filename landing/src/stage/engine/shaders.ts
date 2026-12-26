@@ -67,9 +67,35 @@ export const solidVertex = /* glsl */`#version 300 es
   }
 `;
 
+const originalStudio = /* glsl */`  float softbox(vec3 d, vec3 light, vec3 side, vec2 extent, float blur) {
+    float facing = dot(d, light);
+    vec2 p = vec2(dot(d, side), dot(d, cross(light, side))) / max(facing, .001);
+    vec2 edge = (1. - smoothstep(extent - blur, extent + blur, abs(p)));
+    return edge.x * edge.y * smoothstep(0., .25, facing);
+  }
+
+  vec3 studio(vec3 d, float rough, float key) {
+    float blur = .02 + rough * rough * 1.7;
+    float dim = 1. / (1. + rough * rough * 2.6);
+    float horizon = .1 + rough;
+    vec3 light = mix(below, u_sky, smoothstep(-horizon, horizon * 1.15, d.y));
+    light *= 1. - .42 * (1. - rough) * exp(-22. * d.y * d.y);
+    light += u_keyColor * u_boxes.x * dim * key * softbox(d, u_key, u_keySide, vec2(.52, .4), blur);
+    light += vec3(1., .97, .94) * u_boxes.y * dim * softbox(d, vec3(-.916, .275, .293), vec3(0., .729, -.684), vec2(.85, .13), blur);
+    light += vec3(.9, .97, 1.) * u_boxes.z * dim * softbox(d, vec3(.744, .33, -.581), vec3(0., .87, .493), vec2(.8, .2), blur);
+    return light;
+  }
+
+`;
+
+interface BoxProjection {
+  studio: string;
+  directSurface: string;
+}
+
 // Enamel, metal and rubber have no transmission, decal or glass terms.
 // When the lantern is dark all omitted contributions are exactly zero.
-export const solidFragment = (taps: number, plain = false): string => /* glsl */`#version 300 es
+export const solidFragment = (taps: number, plain = false, boxes?: BoxProjection): string => /* glsl */`#version 300 es
   ${plain ? '#define PLAIN' : ''}
   precision highp float;
   precision highp int;
@@ -109,26 +135,7 @@ export const solidFragment = (taps: number, plain = false): string => /* glsl */
   ${shadowLookup(taps)}
   vec3 below;
 
-  float softbox(vec3 d, vec3 light, vec3 side, vec2 extent, float blur) {
-    float facing = dot(d, light);
-    vec2 p = vec2(dot(d, side), dot(d, cross(light, side))) / max(facing, .001);
-    vec2 edge = (1. - smoothstep(extent - blur, extent + blur, abs(p)));
-    return edge.x * edge.y * smoothstep(0., .25, facing);
-  }
-
-  vec3 studio(vec3 d, float rough, float key) {
-    float blur = .02 + rough * rough * 1.7;
-    float dim = 1. / (1. + rough * rough * 2.6);
-    float horizon = .1 + rough;
-    vec3 light = mix(below, u_sky, smoothstep(-horizon, horizon * 1.15, d.y));
-    light *= 1. - .42 * (1. - rough) * exp(-22. * d.y * d.y);
-    light += u_keyColor * u_boxes.x * dim * key * softbox(d, u_key, u_keySide, vec2(.52, .4), blur);
-    light += vec3(1., .97, .94) * u_boxes.y * dim * softbox(d, vec3(-.916, .275, .293), vec3(0., .729, -.684), vec2(.85, .13), blur);
-    light += vec3(.9, .97, 1.) * u_boxes.z * dim * softbox(d, vec3(.744, .33, -.581), vec3(0., .87, .493), vec2(.8, .2), blur);
-    return light;
-  }
-
-  vec3 bounce(float open, vec3 albedo) {
+${boxes?.studio ?? originalStudio}  vec3 bounce(float open, vec3 albedo) {
     vec3 a = 2.0404 * albedo - .3324;
     vec3 b = -4.7951 * albedo + .6417;
     vec3 c = 2.7552 * albedo + .6903;
@@ -148,7 +155,7 @@ export const solidFragment = (taps: number, plain = false): string => /* glsl */
   }
 
   void main() {
-    vec4 surface = SURFACES[v_material];
+    ${boxes && plain ? boxes.directSurface : 'vec4 surface = SURFACES[v_material];'}
     below = mix(u_floor, vec3(dot(u_floor, vec3(.34, .46, .2))), surface.y * .75);
     vec3 normal = normalize(v_normal);
     vec3 toEye = normalize(u_eye - v_world);
@@ -156,7 +163,7 @@ export const solidFragment = (taps: number, plain = false): string => /* glsl */
     vec3 mirrored = reflect(-toEye, normal);
     float edge = pow(1. - facing, 5.);
     float key = lit(v_shadow, u_softness);
-    vec3 base = v_base;
+    vec3 base = v_base;${boxes ? ' Boxes reflected = projectBoxes(mirrored);' : ''}
 #ifndef PLAIN
     vec2 picture = clamp(v_picture, 0., 1.);
     // The picture flag is uniform across the draw, so implicit texture
@@ -169,7 +176,7 @@ export const solidFragment = (taps: number, plain = false): string => /* glsl */
     // Glass and the television overwrite the entire shaded color. Evaluate
     // only the glossy term they actually use, with the same material/shadow.
     if (v_material == 5 || v_material == 6) {
-      vec3 glossy = studio(mirrored, .06, key);
+      vec3 glossy = studio(${boxes ? 'reflected, mirrored.y' : 'mirrored'}, .06, key);
       vec3 color;
       float cover = 1.;
       if (v_material == 5) {
@@ -186,11 +193,11 @@ export const solidFragment = (taps: number, plain = false): string => /* glsl */
       return;
     }
 #endif
-    float sheen = clamp(pow(facing + v_open, exp2(-16. * surface.x - 1.)) - 1. + v_open, 0., 1.);
+    float sheen = clamp(pow(facing + v_open, ${boxes && plain ? 'sheenExponent' : 'exp2(-16. * surface.x - 1.)'}) - 1. + v_open, 0., 1.);
     float toKey = dot(normal, u_key);
     float wrap = surface.w * .45;
-    vec3 around = studio(normal, 1., key);
-    vec3 glossy = studio(mirrored, .06, key);
+    vec3 around = studio(${boxes ? 'projectBoxes(normal), normal.y' : 'normal'}, 1., key);
+    vec3 glossy = studio(${boxes ? 'reflected, mirrored.y' : 'mirrored'}, .06, key);
 
     vec3 received = around * bounce(v_open, base)
       + u_keyColor * max((toKey + wrap) / (1. + wrap), 0.) * mix(key, 1., wrap * .35) * mix(1., v_open, .35);
@@ -208,7 +215,7 @@ export const solidFragment = (taps: number, plain = false): string => /* glsl */
 #endif
     vec3 tint = mix(vec3(.04), base, surface.y);
     vec3 fresnel = tint + (max(vec3(1. - surface.x), tint) - tint) * edge;
-    color += studio(mirrored, surface.x, key) * fresnel * sheen;
+    color += studio(${boxes ? 'reflected, mirrored.y' : 'mirrored'}, surface.x, key) * fresnel * sheen;
     float coat = (.04 + .96 * edge) * surface.z;
     color = color * (1. - coat * .7) + glossy * coat * sheen;
     color += base * v_glow;

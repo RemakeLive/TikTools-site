@@ -117,7 +117,7 @@ export async function webgl(kind, canvas, packs, config, tape) {
   const renderer = new (baseline ? Published : Renderer)({
     fragment: ['filtered', 'projected'].includes(kind) ? projectedFragment : undefined,
     filter: !config.still && ['filtered', 'faces'].includes(kind) ? gl => new FaceFilter(gl) : undefined,
-    canvas: copy ? undefined : canvas, detailed, onLost() {},
+    shadowSize: config.shadowSize, canvas: copy ? undefined : canvas, detailed, onLost() {},
   });
   const { gl } = renderer;
   renderer.canvas.width = width;

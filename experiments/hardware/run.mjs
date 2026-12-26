@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 const { values: opt } = parseArgs({ options: {
-  pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
+  shadow: { type: 'string' }, pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
   swiftshader: { type: 'string' }, chrome: { type: 'string' }, software: { type: 'boolean' }, count: { type: 'string', default: '0' },
   samples: { type: 'string', default: '14' }, rounds: { type: 'string', default: '2' },
   engines: { type: 'string', default: 'published,direct,filtered,gpu' }, mixed: { type: 'boolean' },
@@ -18,6 +18,12 @@ const config = { pace: !!opt.pace, width, height, css: { width: cw, height: ch }
   count: +opt.count, mixed: !!opt.mixed, samples: +opt.samples, rounds: +opt.rounds, still: !!opt.still };
 if (!opt.out || ![width, height, cw, ch, config.samples, config.rounds].every(n => n > 0 && Number.isSafeInteger(n))) {
   throw Error('Pass --out NEW_DIR, --bundle PORTABLE_DIR and positive dimensions / samples');
+}
+if (opt.shadow) {
+  if (!['512', '1024', '2048'].includes(opt.shadow) || opt.engines.split(',').some(n => !['direct', 'faces', 'projected'].includes(n))) {
+    throw Error('Use --shadow 512|1024|2048 only with diagnostic GL engines');
+  }
+  config.shadowSize = +opt.shadow;
 }
 mkdirSync(opt.out);
 const server = spawn('python3', [join(opt.bundle, 'prueba.py')], { stdio: ['ignore', 'pipe', 'inherit'] });

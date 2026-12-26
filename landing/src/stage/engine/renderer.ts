@@ -231,6 +231,7 @@ export class Renderer {
     canvas?: HTMLCanvasElement | OffscreenCanvas;
     filter?: (gl: WebGL2RenderingContext) => FaceFilter;
     fragment?: typeof solidFragment;
+    shadowSize?: 512 | 1024 | 2048;
   }) {
     this.canvas = options.canvas ?? document.createElement('canvas');
     const { gl, lightweight } = openContext(this.canvas);
@@ -263,7 +264,7 @@ export class Renderer {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.bindVertexArray(null);
 
-    this.shadowSize = this.lightweight ? 512 : options.detailed ? 2048 : 1024;
+    this.shadowSize = options.shadowSize ?? (this.lightweight ? 512 : options.detailed ? 2048 : 1024);
     const map = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, map);
