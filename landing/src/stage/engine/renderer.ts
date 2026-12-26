@@ -180,7 +180,20 @@ function drawsInSoftware(gl: WebGL2RenderingContext): boolean {
   return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
 }
 
+function openContext(canvas: HTMLCanvasElement | OffscreenCanvas) {
+  const preferred = canvas.getContext('webgl2', {
+    alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true,
+  });
+  // Some browsers reject the high-performance request even when they
+  // can supply a usable default WebGL 2 context.
+  const gl = preferred ?? canvas.getContext('webgl2', { alpha: true, antialias: false });
+  if (!gl) throw new Error('WebGL 2 unavailable');
+  return { gl, lightweight: !preferred || drawsInSoftware(gl) };
+}
+
 export class Renderer {
+  private readonly onLost: () => void;
+  private disposed = false;
   readonly canvas: HTMLCanvasElement | OffscreenCanvas;
   readonly lightweight: boolean;
   private readonly gl: WebGL2RenderingContext;
@@ -207,14 +220,9 @@ export class Renderer {
 
   constructor(options: { detailed: boolean; onLost: () => void; canvas?: HTMLCanvasElement | OffscreenCanvas }) {
     this.canvas = options.canvas ?? document.createElement('canvas');
-    const preferred = this.canvas.getContext('webgl2', {
-      alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true,
-    });
-    // Some browsers reject the high-performance request even when they
-    // can supply a usable default WebGL 2 context.
-    const gl = preferred ?? this.canvas.getContext('webgl2', { alpha: true, antialias: false });
-    if (!gl) throw new Error('WebGL 2 unavailable');
-    this.lightweight = !preferred || drawsInSoftware(gl);
+    const { gl, lightweight } = openContext(this.canvas);
+    this.lightweight = lightweight;
+    this.onLost = options.onLost;
     this.gl = gl;
     this.multisampled = !!gl.getContextAttributes()?.antialias;
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
@@ -264,8 +272,30 @@ export class Renderer {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
   }
 
+  // useStage needs the adapter policy before it decides which canvases to
+  // mount. This probe owns no programs or scene data and never draws.
+  static probeLightweight(): boolean {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const { gl, lightweight } = openContext(canvas);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return lightweight;
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    // Remove the callback before voluntary loss so navigating away cannot
+    // disable the other scenes. Losing this context releases all of its GL
+    // resources, including mesh buffers and pictures belonging to this slot.
+    this.canvas.removeEventListener('webglcontextlost', this.onLost);
+    this.canvas.width = this.canvas.height = 1;
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+    this.packs.clear();
+  }
+
   get lost(): boolean {
-    return this.gl.isContextLost();
+    return this.disposed || this.gl.isContextLost();
   }
 
   async compile(): Promise<void> {
@@ -276,9 +306,10 @@ export class Renderer {
     // Privacy settings and some drivers never report completion. Asking for the
     // link status below waits for the compiler anyway.
     const deadline = performance.now() + COMPILE_WAIT;
-    while (parallel && performance.now() < deadline && !programs.every(({ handle }) => gl.getProgramParameter(handle, parallel.COMPLETION_STATUS_KHR))) {
+    while (!this.disposed && parallel && performance.now() < deadline && !programs.every(({ handle }) => gl.getProgramParameter(handle, parallel.COMPLETION_STATUS_KHR))) {
       await new Promise((resolve) => setTimeout(resolve, 16));
     }
+    if (this.disposed) return;
     if (!programs.every((program) => program.ready)) throw new Error('Shaders did not link');
   }
 
