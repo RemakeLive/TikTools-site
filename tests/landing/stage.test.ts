@@ -4,6 +4,7 @@ import { decodePack } from '../../landing/src/stage/engine/models.ts';
 import { describe, expect, test } from 'bun:test';
 import { Body, shapeOf, World } from '../../landing/src/stage/engine/physics.ts';
 import { vec } from '../../landing/src/stage/engine/math.ts';
+import { giftKinds } from '../../landing/src/stage/gifts.ts';
 
 describe('gift physics', () => {
   test('held body remains active beyond the normal rest limit', () => {
@@ -358,6 +359,27 @@ describe('sounds belong to parts on screen', () => {
   test('nothing sounds while the canvas is outside the window', () => {
     expect(record(-.5, BENCH, { width: 1280, height: 720 }, { top: 1, bottom: 1 })).toEqual([]);
   });
+});
+
+test('pausing mid-burst keeps all pending gifts that fit, newest batches first on overflow', () => {
+  const size = { width: 480, height: 420 };
+  for (const hearts of [7, 1_000_000]) {
+    const pit = new Pit(pack, { limit: 20, floorColor: () => vec() });
+    pit.arrange(size, { boxes: [], floor: 0, size: .7 });
+    pit.burst('heart', hearts, { x: 120, y: 200 });
+    pit.burst('bubble', 7, { x: 240, y: 200 });
+    pit.update(1 / 60, false);
+    expect(pit.count).toBe(1);
+    pit.update(1 / 60, true);
+    const keptHearts = Math.min(hearts, 13);
+    expect(pit.count).toBe(keptHearts + 7);
+    for (let i = 0; i < 90; i++) {
+      if (pit.update(1 / 60, true) === 'rest') break;
+    }
+    const { draws } = pit.shoot(size);
+    expect(draws[giftKinds.indexOf('heart')]!.instances).toHaveLength(keptHearts);
+    expect(draws[giftKinds.indexOf('bubble')]!.instances).toHaveLength(7);
+  }
 });
 
 test('million-gift batches stream into a bounded pile and cancel on edit', () => {

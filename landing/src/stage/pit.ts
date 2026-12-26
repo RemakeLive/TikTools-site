@@ -117,17 +117,22 @@ export class Pit implements Scene {
     this.world.wake();
   }
 
-  // A batch stores a count. Only create a rigid body when its animation begins.
-  private emit(dt: number, calm: boolean): void {
-    if (calm) {
-      // Reduced motion shows the final pile without running a long animation.
-      const last = this.bursts.last;
-      if (last) this.rain(Array.from({ length: Math.min(this.capacity, last.remaining) }, () => last.kind), 0);
-      this.bursts.clear();
-      this.refill = undefined;
-      this.untilNext = 0;
-      return;
+  private finishBursts(): void {
+    // Match animated eviction without creating bodies for gifts that would be replaced.
+    const capacity = this.capacity;
+    const pending: GiftKind[] = [];
+    while (this.bursts.length) {
+      const { kind, remaining } = this.bursts.shift()!;
+      const count = Math.min(capacity, remaining);
+      const overflow = pending.length + count - capacity;
+      if (overflow > 0) pending.splice(0, overflow);
+      for (let i = 0; i < count; i++) pending.push(kind);
     }
+    if (pending.length) this.rain(pending, 0);
+  }
+
+  // A batch stores a count. Only create a rigid body when its animation begins.
+  private emit(dt: number): void {
     this.untilNext = Math.max(0, this.untilNext - dt);
     if (this.untilNext > 0) return;
     const batch = this.bursts.first;
@@ -237,6 +242,9 @@ export class Pit implements Scene {
   update(dt: number, calm: boolean): Progress {
     if (calm) {
       if (this.held) this.release();
+      if (this.bursts.length) this.finishBursts();
+      this.refill = undefined;
+      this.untilNext = 0;
       for (let i = 0; i < 10 && !this.settled; i++) this.advance(STEP, true);
       return this.settled ? 'rest' : 'work';
     }
@@ -274,7 +282,7 @@ export class Pit implements Scene {
   }
 
   private advance(dt: number, calm: boolean): void {
-    this.emit(dt, calm);
+    if (!calm) this.emit(dt);
     const { world } = this;
     for (const gift of this.gifts) {
       const waited = gift.age < 0;
