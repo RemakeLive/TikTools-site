@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
-translationRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
+sourceRevision: "00f57e9ab694426d53b40bece0566eb13906c5a4c3b4e27dd45c5690397f0b22"
+translationRevision: "00f57e9ab694426d53b40bece0566eb13906c5a4c3b4e27dd45c5690397f0b22"
 order: 10
 ---
 
@@ -16,7 +16,17 @@ order: 10
 
 ## Try alerts in the demo {#demo-alerts}
 
-In **Plugins → Explore**, search for **Overlay Preview**, review permissions and install the simulated plugin. The editor opens with gift and follow alerts enabled. Edit the message and select **Save and trigger** to test it. You can also close the editor and select **Play** to see alerts with fictional events. The installation lasts until you reload the demo and does not connect to OBS.
+In **Plugins → Explore**, search for **Stage Alerts**, review the package and install it. The demo verifies the same package as the desktop app and opens its editor in an isolated frame. Edit the message, select **Play preview** and then **Save document**. Close the editor and press **Play** to see fictional events. Reopen **Stage Alerts** from the sidebar. Installation and settings last until reload. OBS and native code stay offline.
+
+## Move an alert to desktop {#stage-transfer}
+
+Before reloading, choose **Move this document → Export JSON**. The file includes your images. Keep the document ID.
+
+On desktop, search for `RemakeLive/plugins-example-tiktools` in **Plugins → Explore** and select `tiktools.stage-alerts`. You can also install the downloaded file.
+
+Download [Stage Alerts 0.2.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.2.0) for TikTools 4.8.0-alpha.4. This optional plugin is unsigned. Verify the publisher and SHA-256 before reviewing the `.plugin` file in **Plugins**. Enable it and open **Stage Alerts**. Enter the same document ID, choose **Move this document → Open JSON**, review the draft and select **Save document**.
+
+In **Automations**, create a gift, follow, chat or ranking winner rule from a plugin template. Use the same document ID and enable both the event and action. Keep the plugin view open for playback.
 
 ## OBS {#goal-and-prerequisites}
 

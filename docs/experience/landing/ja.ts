@@ -3,7 +3,7 @@ import type { LandingCopy } from './types.ts';
 const copy: LandingCopy = {
   keys: { feed: 'ライブ', inspector: '視聴者', automation: '自動化', points: 'ポイント' },
   alerts: 'アラートを試す',
-  alertsHint: 'Overlay Preview を開き、インストール内容を確認してメッセージを編集します。「保存して表示」を押してアラートを確認できます。',
+  alertsHint: 'Stage Alerts をインストールし、メッセージを編集して Play preview で確認します。Save document でデモに反映します。',
   stageHint: 'サンプルイベントが届き、視聴者のプロフィールを開けます。',
   feed: 'LIVE のアクティビティ',
   inspector: '視聴者インスペクター',

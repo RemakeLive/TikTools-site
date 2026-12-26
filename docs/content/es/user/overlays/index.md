@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
-translationRevision: "f5ba59164097c428f4568d5c40768a31e5ba530e5ed5ed4458ec51423c296304"
+sourceRevision: "00f57e9ab694426d53b40bece0566eb13906c5a4c3b4e27dd45c5690397f0b22"
+translationRevision: "cfc81a5e38e6e6146028af97fef2eb758dfe0ce94a4088b1c5be6f801491b48f"
 order: 10
 ---
 
@@ -16,7 +16,17 @@ order: 10
 
 ## Probar alertas en la demo {#demo-alerts}
 
-En **Plugins → Explorar**, busca **Overlay Preview**, revisa los permisos e instala el plugin simulado. El editor se abre con las alertas de regalos y seguidores activas. Cambia el mensaje y pulsa **Guardar y lanzar** para probarlo. También puedes cerrar el editor y pulsar **Reproducir** para ver las alertas con eventos ficticios. La instalación dura hasta que recargas la demo y no conecta con OBS.
+En **Plugins → Explorar**, busca **Stage Alerts**, revisa el paquete e instálalo. La demo verifica el mismo paquete que la aplicación de escritorio y abre su editor en un marco aislado. Edita el mensaje, pulsa **Play preview** y guarda con **Save document**. Cierra el editor y pulsa **Reproducir** para ver eventos ficticios. Puedes volver a abrir **Stage Alerts** desde la barra lateral. La instalación y los ajustes duran hasta que recargas la demo. El navegador no ejecuta código nativo ni se conecta a OBS.
+
+## Pasar una alerta al escritorio {#stage-transfer}
+
+Antes de recargar la demo, selecciona **Move this document → Export JSON**. El archivo incluye tus imágenes. Conserva el ID del documento.
+
+En la aplicación de escritorio, busca `RemakeLive/plugins-example-tiktools` en **Plugins → Explorar** y selecciona `tiktools.stage-alerts`. También puedes instalar el archivo descargado.
+
+Descarga [Stage Alerts 0.2.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.2.0) para TikTools 4.8.0-alpha.4. Este plugin opcional se distribuye sin firma. Verifica el editor y el SHA-256 antes de revisar el archivo `.plugin` en **Plugins**. Habilítalo y abre **Stage Alerts**. Escribe el mismo ID, elige **Move this document → Open JSON**, revisa el borrador y pulsa **Save document**.
+
+En **Automatizaciones**, crea una regla de regalo, seguimiento, chat o ganador del ranking desde una plantilla del plugin. Usa el mismo ID y activa el evento y la acción. Mantén abierta la vista del plugin para reproducir las alertas.
 
 ## OBS {#goal-and-prerequisites}
 

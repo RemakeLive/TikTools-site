@@ -127,13 +127,15 @@ test('the Spanish landing finds the plugin and triggers the saved overlay inside
   await page.getByTestId(stageTestId.step('alerts')).click();
   await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', guideLink('alerts', '/es'));
   await expect(frame.getByRole('searchbox').first()).toHaveValue('Overlay');
-  await frame.getByText('Overlay Preview', { exact: true }).click();
+  await frame.getByText('Stage Alerts', { exact: true }).click();
   await frame.getByRole('button', { name: 'Revisar e instalar' }).click();
   await frame.getByRole('button', { name: 'Instalar', exact: true }).click();
   const editor = frame.frameLocator('iframe[title="Configurar alertas"]');
-  await editor.getByRole('textbox', { name: 'Mensaje' }).fill('Gracias por {gift}, {name}');
-  await editor.getByRole('button', { name: 'Guardar y lanzar' }).click();
-  await expect(frame.getByTestId('demo-playback-alert')).toContainText('Gracias por Rose, Sofía');
+  await editor.locator('#message').fill('Gracias por {gift}, {name}');
+  await editor.locator('#preview').click();
+  await expect(editor.locator('article')).toContainText('Gracias por Rose, Luna');
+  await editor.locator('#save').click();
+  await expect(editor.locator('output')).toContainText('Saved');
   expect(errors).toEqual([]);
 });
 

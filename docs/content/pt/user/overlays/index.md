@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
-translationRevision: "c120b0009c11cbe175d19ade667c26e05a5ec66e308365527cd9e7a280565dda"
+sourceRevision: "00f57e9ab694426d53b40bece0566eb13906c5a4c3b4e27dd45c5690397f0b22"
+translationRevision: "d541a2bd509aee82c5d9a67f216c73ad57758b94eb29b7fb6cbbeed5807a2607"
 order: 10
 ---
 
@@ -16,7 +16,17 @@ order: 10
 
 ## Testar alertas na demo {#demo-alerts}
 
-Em **Plugins → Explorar**, procure **Overlay Preview**, confira as permissões e instale o plugin simulado. O editor abre com alertas de presentes e seguidores ativados. Edite a mensagem e clique em **Salvar e disparar** para testar. Também é possível fechar o editor e reproduzir os eventos fictícios. A instalação dura até recarregar a demo e não se conecta ao OBS.
+Em **Plugins → Explorar**, procure **Stage Alerts**, confira o pacote e instale-o. A demo verifica o mesmo pacote do aplicativo para computador e abre o editor em um quadro isolado. Edite a mensagem, clique em **Play preview** e depois em **Save document**. Feche o editor e reproduza eventos fictícios. Para reabrir **Stage Alerts**, use a barra lateral. A instalação e os ajustes duram até recarregar a demo. O navegador não executa código nativo nem se conecta ao OBS.
+
+## Transferir um alerta para o computador {#stage-transfer}
+
+Antes de recarregar a demo, selecione **Move this document → Export JSON**. O arquivo inclui suas imagens. Guarde o ID do documento.
+
+No computador, procure `RemakeLive/plugins-example-tiktools` em **Plugins → Explorar** e selecione `tiktools.stage-alerts`. Você também pode instalar o arquivo baixado.
+
+Baixe [Stage Alerts 0.2.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.2.0) para TikTools 4.8.0-alpha.4. Este plugin opcional não tem assinatura. Verifique o publicador e o SHA-256 antes de conferir o arquivo `.plugin` em **Plugins**. Ative o plugin e abra **Stage Alerts**. Insira o mesmo ID, escolha **Move this document → Open JSON**, revise o rascunho e selecione **Save document**.
+
+Em **Automações**, use um modelo do plugin para criar uma regra de presente, novo seguidor, chat ou vencedor do ranking. Use o mesmo ID e ative o evento e a ação. Mantenha a janela do plugin aberta para reproduzir os alertas.
 
 ## OBS {#goal-and-prerequisites}
 
