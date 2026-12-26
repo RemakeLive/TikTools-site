@@ -34,6 +34,7 @@ interface Slot {
   dirty: boolean;
   /** Painted frames that came out empty; undefined once one shows something. */
   blank: number | undefined;
+  checking?: 'pending' | 'fallback';
   onFailure: () => void;
 }
 
@@ -277,11 +278,7 @@ export class Studio {
             if (canvas.height !== height) canvas.height = height;
           }
           paint();
-          if (slot.blank !== undefined && scene.solid?.()) {
-            if (this.painted(canvas)) slot.blank = undefined;
-            else if (++slot.blank >= BLANK_FRAMES) throw new Error('The browser draws an empty scene');
-            else slot.dirty = true;
-          }
+          if (slot.blank !== undefined && slot.checking !== 'pending' && scene.solid?.()) this.checkFrame(slot);
           for (const play of contacts) play();
         } else {
           slot.dirty = true;
@@ -305,6 +302,32 @@ export class Studio {
     const resting = slot.quality === undefined;
     if ('mount' in this.renderer) this.renderer.submit(canvas, shot, draws, width, height, resting, present);
     else slot.cancel = this.renderer.submit(shot, draws, width, height, resting, paint => present(() => paint(context!)));
+  }
+
+  private checkFrame(slot: Slot): void {
+    if (slot.blank === undefined) return;
+    const { canvas, generation } = slot;
+    if (!slot.checking && 'checkRow' in this.renderer && this.renderer.checkRow) {
+      slot.checking = 'pending';
+      const checked = (valid: boolean) => {
+        if (this.slots.get(canvas) !== slot) return;
+        if (valid && slot.generation === generation) {
+          slot.blank = undefined;
+          slot.checking = undefined;
+          return;
+        }
+        // The default framebuffer may already have been cleared. Validate a
+        // fresh submission synchronously before ever declaring a blank scene.
+        slot.checking = 'fallback';
+        slot.dirty = true;
+        if (slot.visible) this.wake();
+      };
+      void this.renderer.checkRow(canvas).then(checked, () => checked(false));
+      return;
+    }
+    if (this.painted(canvas)) slot.blank = undefined;
+    else if (++slot.blank >= BLANK_FRAMES) throw new Error('The browser draws an empty scene');
+    else slot.dirty = true;
   }
 
   /** Some browsers accept every WebGL call and still hand back an empty picture. */

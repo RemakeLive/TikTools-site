@@ -122,3 +122,56 @@ test('a denied lean story context leaves the existing hero live', async () => {
     close();
   }
 });
+
+for (const outcome of ['positive', 'inconclusive', 'stale', 'unmounted']) {
+  test('first image check preserves contacts and fallback when ' + outcome, async () => {
+    const { frames, scope, close } = page();
+    const check = Promise.withResolvers<boolean>();
+    const failed = mock(() => {});
+    const events: string[] = [];
+    const contact = mock(() => { events.push('cue'); });
+    const getImageData = mock(() => ({ data: new Uint8ClampedArray(4) }));
+    Object.assign(document, { createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData }) }) });
+    const checkRow = mock(() => check.promise);
+    const renderer = {
+      lightweight: false, threaded: false, checkRow,
+      mount() {}, unmount() {},
+      submit(...args: Parameters<Visible['submit']>) { args[6](() => { events.push('paint'); }); },
+    } as unknown as Visible;
+    try {
+      const studio = scope.run(() => new entry.Studio(renderer));
+      let updates = 0;
+      const scene = {
+        solid: () => updates > 1,
+        update(): 'rest' | 'move' {
+          if (++updates === 1) return 'move';
+          if (updates === 2) stage.contact(contact);
+          return 'rest';
+        },
+        shoot() { return { shot: {} as Shot, draws: [] }; },
+      };
+      const target = canvas();
+      const stage = studio.mount(target, scene, failed);
+      frames.shift()?.(16);
+      expect(checkRow).toHaveBeenCalledTimes(0);
+      frames.shift()?.(96);
+      expect(checkRow).toHaveBeenCalledTimes(1);
+      expect(events).toEqual(['paint', 'paint', 'cue']);
+      expect(getImageData).toHaveBeenCalledTimes(0);
+      if (outcome === 'stale') studio.repaint();
+      if (outcome === 'unmounted') stage.dispose();
+      check.resolve(outcome !== 'inconclusive');
+      await Bun.sleep(0);
+      const retry = outcome === 'inconclusive' || outcome === 'stale';
+      expect(frames.length).toBe(retry ? 1 : 0);
+      for (let i = 0; i < 8; i++) frames.shift()?.(112 + i * 16);
+      expect(contact).toHaveBeenCalledTimes(1);
+      expect(checkRow).toHaveBeenCalledTimes(1);
+      expect(getImageData).toHaveBeenCalledTimes(retry ? 6 : 0);
+      expect(failed).toHaveBeenCalledTimes(retry ? 1 : 0);
+      stage.dispose();
+    } finally {
+      close();
+    }
+  });
+}

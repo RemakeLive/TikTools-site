@@ -209,6 +209,20 @@ function observeBackend() {
       return output;
     };
   }
+  for (const method of ['readPixels', 'getBufferSubData']) {
+    const proto = WebGL2RenderingContext.prototype;
+    const original = proto[method];
+    proto[method] = function (...args) {
+      if (!this.canvas.parentElement?.classList.contains('story-stage') || trace.probes.length >= 16 ||
+          (method === 'readPixels' ? args[3] !== 1 : args[0] !== this.PIXEL_PACK_BUFFER)) {
+        return original.apply(this, args);
+      }
+      const at = performance.now();
+      const output = original.apply(this, args);
+      trace.probes.push({ method, at, elapsed: performance.now() - at });
+      return output;
+    };
+  }
   function watch(proto, method) {
     if (!proto) return;
     const original = proto[method];

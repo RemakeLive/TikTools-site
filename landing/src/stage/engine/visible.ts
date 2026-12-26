@@ -1,3 +1,4 @@
+import { visibleRow } from './probe.ts';
 import { Renderer, type Draw, type Picture, type Shot } from './renderer.ts';
 
 type Texture = Picture['texture'];
@@ -19,6 +20,7 @@ interface Surface {
  */
 export class Visible {
   readonly threaded = false;
+  readonly checkRow?: typeof visibleRow;
   readonly warm?: (canvas: HTMLCanvasElement, signal: AbortSignal) => void;
   readonly whenReady?: (canvas: HTMLCanvasElement, observe: () => void) => void;
   private software?: boolean;
@@ -38,6 +40,7 @@ export class Visible {
       this.software = Renderer.probeLightweight();
       return;
     }
+    this.checkRow = visibleRow;
     this.whenReady = (canvas, observe) => {
       const slot = this.slots.get(canvas);
       if (!slot) return;
