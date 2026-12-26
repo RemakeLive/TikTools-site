@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
-translationRevision: "0bb30e0892d36a6567ecbbcb8f94382d6383b1a1455d20ecc4cad1fe9b01a12e"
+sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
+translationRevision: "68d6f68ba78796eb12def144e4c8520672a8033fd3565813e98ed2625f2cf658"
 order: 10
 ---
 
@@ -16,17 +16,17 @@ order: 10
 
 ## 在演示中测试提醒 {#demo-alerts}
 
-演示会自动验证并加载 **Stage Alerts**。打开 **快速模板**，编辑 Vue 组件并点击 **运行一次**。隔离预览通过 `text` 接收消息、通过 `kind` 接收本地化标签、通过 `event` 接收事件标识。仅运行可信脚本。重新加载页面后草稿会清空。
+连接 `demo_creator`，在演示中检查并安装 **Stage Alerts**。插件标签页会自动打开。选择项目模板并点击**测试**。开启**监听**即可接收模拟事件。每个项目有独立 ID，默认关闭监听。
 
-点击 **下载项目**，然后在 **完整编辑器** 的项目菜单中打开 `stage-alert.json`。从侧边栏打开 **Stage Alerts** 可配置播放、图像和声音。使用 **Play preview** 测试提醒，点击 **Save document** 将设置应用于示例事件。请在首页开启声音。
+**复制组件**可复制所选 Vue 图层。刷新前按 Ctrl/Cmd+S 保存项目。独立演示打开时，可在同一浏览器配置文件的其他标签页中使用本地网址。在**自动化**的**快速模板**中粘贴可信的 Vue 组件并运行一次。
 
 ## 将提醒转到桌面应用 {#stage-transfer}
 
-重新加载前，选择 **Move this document → Export JSON** 导出包含图片的文件，并记下文档 ID。
+Stage Engine 项目与桌面插件设置的 JSON 格式不同。请使用相同文档 ID 在桌面端重建规则。
 
 在桌面应用的插件目录中搜索 `RemakeLive/plugins-example-tiktools`，然后选择 `tiktools.stage-alerts`。也可以安装下载的文件。
 
-下载适用于 TikTools 4.8.0-alpha.4 的 [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0)。此可选插件未经签名。请先核实发布者和 SHA-256 校验值，再在**插件**中审核 `.plugin` 文件。启用插件并打开 **Stage Alerts**。输入相同的文档 ID，选择 **Move this document → Open JSON**，检查草稿后选择 **Save document**。
+下载适用于 TikTools 4.8.0-alpha.4 的 [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0)。此可选插件未经签名。请先核实发布者和 SHA-256 校验值，再在**插件**中审核 `.plugin` 文件。启用插件并打开 **Stage Alerts**。 输入文档 ID 并点击 **Save document**。
 
 在**自动化**中使用插件模板创建礼物、关注、聊天或排行榜获胜提醒规则。使用相同的文档 ID，启用事件和操作，并保持插件窗口打开以显示提醒。
 

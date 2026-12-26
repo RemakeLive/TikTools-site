@@ -34,7 +34,11 @@ export const stageFrame = (page: Page): FrameLocator => page.frameLocator(select
 /** Scrolls to the landing's demo, which loads only once it gets near the window. */
 export async function openStage(page: Page): Promise<FrameLocator> {
   await page.locator(selector.stageFrame).scrollIntoViewIfNeeded();
-  return stageFrame(page);
+  const frame = stageFrame(page);
+  const creator = frame.locator('#live-handle');
+  await expect(creator).toHaveValue('demo_creator');
+  await creator.press('Enter');
+  return frame;
 }
 
 /** The landing's embedded demo shows its first scripted chat message. */

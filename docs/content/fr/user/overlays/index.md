@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
-translationRevision: "fa6229617b0f754b0dda337f806164c42941235eb2642e5039767412243672a0"
+sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
+translationRevision: "4ac11052baa94e75370e9748258d2e2bdd30562a2dff45295c97ecdf4b9a0891"
 order: 10
 ---
 
@@ -16,17 +16,17 @@ order: 10
 
 ## Tester les alertes dans la démo {#demo-alerts}
 
-La démo vérifie et charge **Stage Alerts** automatiquement. Ouvrez **Modèle rapide**, modifiez le composant Vue et cliquez sur **Tester une fois**. L’aperçu isolé reçoit le message dans `text`, le libellé traduit dans `kind` et l’identifiant de l’événement dans `event`. Utilisez uniquement des scripts fiables. Le brouillon reste disponible jusqu’au prochain rechargement.
+Connectez `demo_creator`, puis vérifiez et installez **Stage Alerts** dans la démo. Dans son onglet, choisissez un modèle et cliquez sur **Tester**. Activez **Écouter** pour recevoir des événements fictifs. Chaque projet a son identifiant et démarre sans écoute.
 
-Cliquez sur **Télécharger le projet**, puis ouvrez `stage-alert.json` dans le menu des projets de l’**Éditeur complet**. Pour régler la lecture, les images ou le son, ouvrez **Stage Alerts** dans la barre latérale. Utilisez **Play preview** pour tester et **Save document** pour appliquer les réglages aux événements fictifs. Activez le son sur la page d’accueil.
+**Copier le composant** copie le calque Vue sélectionné. Enregistrez avec Ctrl/Cmd+S avant de recharger. L’URL locale fonctionne entre onglets du même profil tant que la démo autonome reste ouverte. Dans **Automatisations**, collez un composant Vue fiable dans **Modèle rapide** et exécutez-le une fois.
 
 ## Transférer une alerte sur ordinateur {#stage-transfer}
 
-Avant de recharger la démo, choisissez **Move this document → Export JSON**. Le fichier contient vos images. Conservez l’identifiant du document.
+Les projets Stage Engine et les réglages du plugin utilisent des formats JSON différents. Recréez la règle avec le même identifiant sur ordinateur.
 
 Sur ordinateur, recherchez `RemakeLive/plugins-example-tiktools` dans **Plugins → Explorer** et sélectionnez `tiktools.stage-alerts`. Vous pouvez aussi installer le fichier téléchargé.
 
-Téléchargez [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) pour TikTools 4.8.0-alpha.4. Ce plugin facultatif est distribué sans signature. Vérifiez l’éditeur et la somme SHA-256 avant d’examiner le fichier `.plugin` dans **Plugins**. Activez le plugin et ouvrez **Stage Alerts**. Saisissez le même identifiant, choisissez **Move this document → Open JSON**, vérifiez le brouillon et sélectionnez **Save document**.
+Téléchargez [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) pour TikTools 4.8.0-alpha.4. Ce plugin facultatif est distribué sans signature. Vérifiez l’éditeur et la somme SHA-256 avant d’examiner le fichier `.plugin` dans **Plugins**. Activez le plugin et ouvrez **Stage Alerts**. Indiquez l’identifiant et cliquez sur **Save document**.
 
 Dans **Automatisations**, utilisez un modèle du plugin pour créer une règle de cadeau, de nouvel abonné, de chat ou de victoire au classement. Gardez le même identifiant et activez l’événement et l’action. Laissez la fenêtre du plugin ouverte pour afficher les alertes.
 

@@ -75,7 +75,7 @@ test('demo toolbar shares real controls, contains menus and fits desktop and mob
 });
 
 test('the landing tour jumps between real views and docks the demo controls in the bar', async ({ page }) => {
-  // The suite reduces motion by default; the tour only autoplays with motion enabled.
+  // The tour waits for an explicit start even when motion is enabled.
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('landing/');
   const frame = page.locator(selector.stageFrame);
@@ -84,7 +84,7 @@ test('the landing tour jumps between real views and docks the demo controls in t
   await expect(page.locator(selector.stageStep)).toHaveCount(showcaseSteps.length);
   const tourToggle = page.getByTestId(stageTestId.tourToggle);
   const pointsStep = page.getByTestId(stageTestId.step('points'));
-  await expect(tourToggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(tourToggle).toHaveAttribute('aria-pressed', 'false');
   // A step picked before the demo is ready is queued by the frame and applied once it is.
   const source = await frame.getAttribute('src');
   await pointsStep.click();
@@ -94,6 +94,8 @@ test('the landing tour jumps between real views and docks the demo controls in t
   await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', guideLink('points'));
   // Jumping between steps must never reload the demo.
   expect(await frame.getAttribute('src')).toBe(source);
+  await tourToggle.click();
+  await expect(tourToggle).toHaveAttribute('aria-pressed', 'true');
   await tourToggle.click();
   await expect(tourToggle).toHaveAttribute('aria-pressed', 'false');
   const stageBar = page.locator(selector.stageBar);
@@ -126,24 +128,15 @@ test('the Spanish landing finds the plugin and triggers the saved overlay inside
 
   await page.getByTestId(stageTestId.step('alerts')).click();
   await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', guideLink('alerts', '/es'));
-  const studio = page.getByRole('link', { name: /Editor completo/ });
-  await expect(studio).toHaveAttribute('target', '_blank');
-  await expect(studio).toHaveAttribute('href', 'https://remakelive.github.io/stage-engine/#overlay');
-  const source = frame.getByRole('textbox', { name: 'Alert.vue' });
-  const preview = frame.frameLocator('iframe[title="Vista previa"]').frameLocator('iframe');
-  await expect(preview.locator('strong')).toHaveText('¡Luna envió Rose!', { timeout: 20000 });
-  await source.fill('<template><h1>¡Hola!</h1></template>');
-  await frame.getByRole('button', { name: 'Probar una vez' }).click();
-  await expect(preview.locator('h1')).toHaveText('¡Hola!', { timeout: 15000 });
-  await expect(page.locator('.stage-display')).toHaveAttribute('data-object', 'rose');
-  await source.press('Escape');
-  await frame.getByRole('link', { name: 'Stage Alerts', exact: true }).click();
-  // Only the demo host can download. The nested editor is script-only.
-  await expect(page.locator(selector.stageFrame)).toHaveAttribute('sandbox', 'allow-scripts allow-downloads');
-  expect(await frame.locator('html').evaluate(() => window.origin)).toBe('null');
-  const editorFrame = frame.locator('iframe[title="Configurar alertas"]');
-  await expect(editorFrame).toHaveAttribute('sandbox', 'allow-scripts');
-  const editor = editorFrame.contentFrame();
+  await expect(page.locator('.stage-display')).toHaveCount(0);
+  await expect(frame.getByRole('searchbox').first()).toHaveValue('Overlay');
+  await frame.getByText('Stage Alerts', { exact: true }).last().click();
+  await frame.getByRole('button', { name: /Revisar e instalar/ }).click();
+  await frame.getByRole('button', { name: 'Instalar', exact: true }).click();
+  await frame.getByRole('button', { name: 'Regalo', exact: true }).click();
+  const editor = frame.frameLocator('iframe[title="Stage Engine"]');
+  await expect(editor.locator('.project-title input')).toHaveValue('Regalo', { timeout: 20000 });
+  await expect(frame.getByRole('dialog')).toHaveCount(0);
   const sound = page.locator('.stage-audio');
   await page.evaluate(() => {
     const start = AudioBufferSourceNode.prototype.start;
@@ -158,33 +151,15 @@ test('the Spanish landing finds the plugin and triggers the saved overlay inside
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
   await sound.click();
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
-  await editor.locator('#sound').check();
-  await editor.locator('#volume').selectOption('25');
-  await editor.locator('#message').fill('Gracias por {gift}, {name}');
   const root = page.locator('html');
   const cues = Number(await root.getAttribute('data-alert-cues'));
-  await editor.locator('#preview').click();
-  await expect(editor.locator('article')).toContainText('Gracias por Rose, Luna');
+  await frame.getByRole('button', { name: 'Probar', exact: true }).click();
+  await expect(editor.frameLocator('iframe').getByText('¡Luna envió Rose!')).toBeVisible();
   await expect(root).toHaveAttribute('data-alert-cues', String(cues + 1));
   const output = page.locator('.stage-display');
-  await expect(output).toContainText('Gracias por Rose, Luna');
   await expect(output).toHaveAttribute('data-object', 'rose');
-  await expect(output).toHaveAttribute('data-stage', 'gift');
   await expect(output.locator('.gift-pit')).toBeVisible();
-  await editor.locator('#trigger').selectOption('follow');
-  await editor.locator('#preview').click();
-  await expect(output).toHaveAttribute('data-object', 'heart');
-  await expect(root).toHaveAttribute('data-alert-cues', String(cues + 1));
-  await editor.locator('#trigger').selectOption('gift');
-  await editor.locator('#save').click();
-  await expect(editor.locator('output')).toContainText('Saved');
-  await editor.locator('summary').click();
-  const downloading = page.waitForEvent('download');
-  await editor.getByRole('button', { name: 'Export JSON' }).click();
-  expect((await downloading).suggestedFilename()).toBe('main.json');
-  await editor.locator('#message').press('Escape');
-  await frame.getByRole('link', { name: 'Stage Alerts', exact: true }).click();
-  await expect(editor.locator('#message')).toHaveValue('Gracias por {gift}, {name}');
+  await expect(output).toHaveCSS('position', 'relative');
   expect(errors).toEqual([]);
 });
 
