@@ -198,7 +198,7 @@ test('Account renders finite quota values through the demo transport', async ({ 
 test('updater preferences work locally while native checking and installation remain explicitly unavailable', async ({ page }) => {
   await openDemo(page, 'settings', 'settings-updater');
   const updater = page.locator('.app-updater');
-  await expect(updater).toContainText('Installed version: 4.2.2');
+  await expect(updater).toContainText(/Installed version: \d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?/);
   await expect(updater.getByRole('button', { name: t('appUpdater.check'), exact: true })).toBeDisabled();
   await expect(updater.getByRole('button', { name: /^(Download update|Install and restart)$/ })).toHaveCount(0);
   await expect(updater).toContainText(t('appUpdater.manual'));

@@ -301,7 +301,15 @@ for (const width of [320, 400, 640]) {
     const toggle = defined(await live.boundingBox());
     const select = defined(await language.boundingBox());
     expect(toggle.x + toggle.width <= select.x || toggle.y + toggle.height <= select.y).toBe(true);
-    expect(select.width).toBeGreaterThanOrEqual(112);
+    // Check the actual selected text against the space left by the control.
+    expect(await language.evaluate((element: HTMLSelectElement) => {
+      const style = getComputedStyle(element);
+      const canvas = document.createElement('canvas').getContext('2d');
+      if (!canvas) return false;
+      canvas.font = style.font;
+      const available = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return canvas.measureText(element.selectedOptions[0]?.text ?? '').width <= available;
+    })).toBe(true);
     await language.selectOption('pt');
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt');
   });
