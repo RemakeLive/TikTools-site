@@ -147,7 +147,7 @@ function observeBackend() {
       const result = original.apply(this, args);
       trace.startup.push({ method, at, elapsed: performance.now() - at,
         detail: method === 'getContext' ? args[0] : method === 'getProgramParameter' ? args[1] : undefined,
-        result: !result ? false : true, story: !!(this.canvas ?? this).parentElement?.classList.contains('story-stage') });
+        result: result === undefined ? undefined : !!result, story: !!(this.canvas ?? this).parentElement?.classList.contains('story-stage') });
       return result;
     };
   }
@@ -312,7 +312,7 @@ async function visit(context, browser, profile, mode, pass, viewport) {
       };
     });
     result.timing = timing;
-    await page.waitForFunction(() => window.__captureStage.draws.length > 0, null, { timeout: 20000 });
+    await page.waitForFunction(() => window.__captureStage.draws.length > 0, null, { timeout: 45000 });
     await sleep(800);
     const samples = await stop();
     const screenshot = async (name) => {

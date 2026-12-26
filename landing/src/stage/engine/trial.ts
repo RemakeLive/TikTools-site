@@ -9,7 +9,7 @@ export async function openTrial(mode: 'geometry' | 'lean' | 'projected' | 'webgp
     return openWebGPU(detailed, onLost);
   }
   return new Visible(detailed, onLost, {
-    filter: mode === 'geometry' || mode === 'lean' ? gl => new FaceFilter(gl, mode === 'lean') : undefined,
+    filter: mode === 'geometry' || mode === 'lean' ? gl => new FaceFilter(gl, mode === 'lean', mode === 'lean') : undefined,
     retain: mode === 'lean',
     colorWork: mode === 'lean',
     lanternWork: mode === 'lean',

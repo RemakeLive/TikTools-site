@@ -8,7 +8,7 @@ import type { Draw } from '../../landing/src/stage/engine/renderer.ts';
 
 const identity = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
-function capture(subpixelBits = 4) {
+function capture(subpixelBits = 4, sampleCull = false) {
   const original = {};
   const copies = new Map<object, Uint16Array>();
   let bound = original;
@@ -30,7 +30,7 @@ function capture(subpixelBits = 4) {
     },
   };
   return {
-    filter: new FaceFilter(gl as unknown as WebGL2RenderingContext), calls,
+    filter: new FaceFilter(gl as unknown as WebGL2RenderingContext, undefined, sampleCull), calls,
     get uploads() { return uploads; },
     get restored() { return bound === original; },
   };
@@ -167,5 +167,77 @@ test('real Machine frame omits only clipped-away or clockwise faces under both p
     expect(invalid).toEqual([]);
     expect(kept).toBe(submitted.length);
     expect(kept).toBeLessThan(mesh.count * 0.75);
+  }
+});
+
+test('single-sample culling preserves exact pixel-center ties and every clipped face', () => {
+  const state = capture(8, true);
+  const draw = fixture();
+  const rows = new Float32Array(16);
+  writeInstance(rows, 0, draw.instances[0]!);
+  for (const [width, height] of [[299, 323], [298, 323], [299, 322], [298, 322]] as const) {
+    state.filter.update(identity, identity, width, height, 512);
+    expect(state.filter.draw(draw, rows, 0, false)).toBe(true);
+    // Only the odd-by-odd target has a sample at the shared vertex (0,0).
+    const tiny = width % 2 && height % 2 ? [7, 8, 9] : [];
+    expect(state.calls.at(-1)).toEqual(new Uint16Array(repeat([0, 1, 2, 0, 6, 1, ...tiny, 0, 10, 1])));
+  }
+});
+
+// Independent coverage check in window coordinates. Count edge ties as
+// covered. Snap the float32 reference vertices before testing sample points.
+function covers(points: ReturnType<typeof reference>, a: number, b: number, c: number,
+  width: number, height: number, snap: number) {
+  const projectPoint = (i: number) => {
+    const p = points[i]!;
+    const round = (x: number) => snap ? Math.round(x * snap) / snap : x;
+    return { x: round(p.x + width / 2), y: round(p.y + height / 2) };
+  };
+  const A = projectPoint(a), B = projectPoint(b), C = projectPoint(c);
+  const edge = (p: typeof A, q: typeof A, x: number, y: number) =>
+    (q.x - p.x) * (y - p.y) - (q.y - p.y) * (x - p.x);
+  if (edge(A, B, C.x, C.y) <= 0) return false;
+  for (let x = Math.floor(Math.min(A.x, B.x, C.x)) + .5; x <= Math.max(A.x, B.x, C.x); x++) {
+    for (let y = Math.floor(Math.min(A.y, B.y, C.y)) + .5; y <= Math.max(A.y, B.y, C.y); y++) {
+      if (edge(A, B, x, y) >= 0 && edge(B, C, x, y) >= 0 && edge(C, A, x, y) >= 0) return true;
+    }
+  }
+  return false;
+}
+
+test('additional Machine rejections cannot touch any camera or shadow pixel center', async () => {
+  const file = Bun.file(new URL('../../landing/src/stage/models/machine.bin', import.meta.url));
+  const pack = decodePack(new Uint8Array(gunzipSync(await file.arrayBuffer())).buffer);
+  const mesh = pack.meshes.get('frame')!;
+  const draw = { pack, mesh, instances: [{ at: still }] };
+  const rows = new Float32Array(16);
+  writeInstance(rows, 0, draw.instances[0]!);
+  const target = vec(24, 88, 46);
+  const sun = product(orthographic(210, 1, 840), view(vec(-230, 358, 266), target));
+  for (const [width, height, bits, shadow] of [[544, 306, 8, false], [299, 323, 4, false],
+    [298, 323, 8, false], [512, 512, 8, true]] as const) {
+    const eye = through({ eye: vec(-96, 120, 416), target, fov: .42, near: 120, far: 1200 }, width / height);
+    const submit = (sampleCull: boolean) => {
+      const state = capture(bits, sampleCull);
+      state.filter.update(eye, sun, width, height, 512);
+      expect(state.filter.draw(draw, rows, 0, shadow)).toBe(true);
+      return state.calls.at(-1)!;
+    };
+    const original = submit(false), filtered = submit(true);
+    const points = reference(draw, rows, shadow ? sun : eye, width, height);
+    const invalid: number[] = [];
+    let kept = 0;
+    for (let i = 0; i < original.length; i += 3) {
+      const a = original[i]!, b = original[i + 1]!, c = original[i + 2]!;
+      if (a === filtered[kept] && b === filtered[kept + 1] && c === filtered[kept + 2]) {
+        kept += 3;
+        continue;
+      }
+      if (points[a]!.planes | points[b]!.planes | points[c]!.planes) invalid.push(i);
+      for (const snap of [0, 2 ** bits]) if (covers(points, a, b, c, width, height, snap)) invalid.push(i);
+    }
+    expect(invalid).toEqual([]);
+    expect(kept).toBe(filtered.length);
+    expect(kept).toBeLessThan(original.length);
   }
 });

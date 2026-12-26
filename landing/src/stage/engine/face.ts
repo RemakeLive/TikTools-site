@@ -129,11 +129,16 @@ function project({ vertices, xy, flags }: Geometry, { first, end }: Range, m: Fl
   return Math.max(width, height) * epsilon / (minW - epsilon);
 }
 
-function compact({ xy, flags, pack, indices }: Geometry, mesh: Mesh, error: number, seeds?: DepthSeeds): number {
+function compact({ xy, flags, pack, indices }: Geometry, mesh: Mesh, error: number,
+  job: Submission, sampleCull: boolean, seeds?: DepthSeeds): number {
   seeds?.reset();
   const input = pack.indices;
   const edgeError = 2 * error;
   const areaError = 2 * edgeError * edgeError;
+  // project() uses the viewport center as the origin. In a single-sample
+  // target, shifting by (extent - 1) / 2 places every pixel center at an
+  // integer, including on odd-sized targets.
+  const dx = (job.width - 1) / 2, dy = (job.height - 1) / 2;
   let count = 0;
   for (let i = mesh.first; i < mesh.first + mesh.count; i += 3) {
     const a = input[i]!, b = input[i + 1]!, c = input[i + 2]!;
@@ -149,6 +154,24 @@ function compact({ xy, flags, pack, indices }: Geometry, mesh: Mesh, error: numb
       const margin = edgeError * (Math.abs(u) + Math.abs(v) + Math.abs(s) + Math.abs(t)) + areaError;
       const area = u * t - v * s;
       if (area < -margin) continue;
+      if (sampleCull) {
+        // Include the shader projection bound and one raster subpixel on
+        // either side. Keep exact edge ties for WebGL's fill rule.
+        const px = x + dx, py = y + dy;
+        const left = Math.ceil(px + Math.min(0, u, s) - error), right = Math.floor(px + Math.max(0, u, s) + error);
+        if (left > right) continue;
+        const bottom = Math.ceil(py + Math.min(0, v, t) - error), top = Math.floor(py + Math.max(0, v, t) + error);
+        if (bottom > top) continue;
+        // With just one candidate sample P, each CCW edge must include it.
+        // For edge AB the determinant is cross(A-P, B-P). Both differences
+        // fit in the box spans + error, so the existing area margin covers
+        // 2*error*(spanX + spanY) + 6*error² for any of the three edges.
+        if (left === right && bottom === top) {
+          const rx = left - px, ry = bottom - py;
+          if (u * ry - v * rx < -margin || t * rx - s * ry < -margin
+            || (s - u) * (ry - v) - (t - v) * (rx - u) < -margin) continue;
+        }
+      }
       if (seeds && area >= MIN_DOUBLE_AREA + margin) seeds.add(a, b, c);
     }
     indices[count++] = a;
@@ -168,7 +191,8 @@ export class FaceFilter {
   private height = 0;
   private shadowSize = 0;
 
-  constructor(private readonly gl: WebGL2RenderingContext, private readonly retain = false) {
+  /** sampleCull requires single-sample color and shadow targets. */
+  constructor(private readonly gl: WebGL2RenderingContext, private readonly retain = false, private readonly sampleCull = false) {
     this.subpixel = 2 ** -(gl.getParameter(gl.SUBPIXEL_BITS) || 4);
   }
 
@@ -207,7 +231,7 @@ export class FaceFilter {
       const epsilon = combine(this.transform, mesh, matrix, rows, offset);
       const error = project(geometry, range, this.transform, width, height, epsilon);
       if (seed) job.seeds ??= new DepthSeeds(mesh.count);
-      job.count = compact(geometry, mesh, error + this.subpixel, job.seeds);
+      job.count = compact(geometry, mesh, error + this.subpixel, job, this.sampleCull, job.seeds);
     }
     if (seed) job.seeds?.draw(gl, geometry.original, seed);
     if (job.count < 0 || job.count === mesh.count) return false;

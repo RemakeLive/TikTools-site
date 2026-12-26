@@ -83,7 +83,7 @@ export function useStage(
     if (!element || flat.value) return;
     const visit = new AbortController();
     const near = new IntersectionObserver((entries) => {
-      if (!entries.some(({ isIntersecting }) => isIntersecting)) return;
+      if (visit.signal.aborted || !entries.some(({ isIntersecting }) => isIntersecting)) return;
       near.disconnect();
       // A step that never settles must not leave an empty stage behind.
       const deadline = setTimeout(() => { missing.value = true; }, OPENING_WAIT);
