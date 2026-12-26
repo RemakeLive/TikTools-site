@@ -185,7 +185,7 @@ export class Studio {
     const { canvas, context, scene, size } = slot;
     const { width, height } = canvas;
     const { shot, draws } = scene.shoot(size);
-    this.renderer.render(shot, draws, width, height);
+    this.renderer.render(shot, draws, width, height, slot.quality === undefined);
     this.renderer.present(context, width, height);
     slot.dirty = false;
     if (slot.blank === undefined || !scene.solid?.()) return;

@@ -173,6 +173,7 @@ export class Renderer {
   private readonly shadowSize: number;
   private readonly blank: WebGLTexture;
   private readonly stream = new InstanceStream();
+  private readonly multisampled: boolean;
   private readonly resolve?: Program;
   private readonly singleSample?: {
     target: WebGLFramebuffer;
@@ -193,6 +194,7 @@ export class Renderer {
     if (!gl) throw new Error('WebGL 2 unavailable');
     this.lightweight = !preferred || drawsInSoftware(gl);
     this.gl = gl;
+    this.multisampled = !!gl.getContextAttributes()?.antialias;
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
     const taps = this.lightweight ? 4 : options.detailed ? 14 : 8;
     this.solid = new Program(gl, solidVertex, solidFragment(taps));
@@ -320,7 +322,7 @@ export class Renderer {
     singleSample.height = height;
   }
 
-  render(shot: Shot, draws: Draw[], width: number, height: number): void {
+  render(shot: Shot, draws: Draw[], width: number, height: number, resting = false): void {
     const { gl } = this;
     if (this.lost) return;
     if (this.canvas.width < width) this.canvas.width = width;
@@ -359,7 +361,11 @@ export class Renderer {
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
-    this.bindTarget();
+    // Restore native multisampling for the final still when the browser
+    // offers it. The cheaper motion pass also handles non-MSAA fallbacks.
+    const resolve = resting && this.multisampled ? undefined : this.resolve;
+    if (resolve) this.bindTarget();
+    else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
     gl.scissor(0, 0, width, height);
     gl.enable(gl.SCISSOR_TEST);
@@ -404,13 +410,13 @@ export class Renderer {
       });
     }
     gl.depthMask(true);
-    if (this.resolve) {
+    if (resolve) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.disable(gl.BLEND);
       gl.disable(gl.DEPTH_TEST);
-      gl.useProgram(this.resolve.handle);
-      gl.uniform1i(this.resolve.at('u_frame'), 2);
-      gl.uniform2i(this.resolve.at('u_last'), width - 1, height - 1);
+      gl.useProgram(resolve.handle);
+      gl.uniform1i(resolve.at('u_frame'), 2);
+      gl.uniform2i(resolve.at('u_last'), width - 1, height - 1);
       gl.bindVertexArray(this.corners);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
