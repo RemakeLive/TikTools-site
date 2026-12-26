@@ -1,5 +1,5 @@
 import { requireAdapter, probeAdapters } from './software.mjs';
-import { models, record } from './fixtures.mjs';
+import { models, record, artwork } from './fixtures.mjs';
 import { difference, summary } from './metrics.mjs';
 import { webgl } from './gl.mjs';
 import { gpu } from './gpu.mjs';
@@ -18,7 +18,7 @@ function show(name, result) {
   const { elapsed, gpu, colorCount, colorTriangles } = result.summary;
   const row = byId('rows').insertRow();
   for (const value of [name, elapsed.n, number(elapsed.p50), number(elapsed.p95), number(elapsed.p99),
-    number(result.pacing?.interval.p95), number(gpu.p95), colorCount.p50, colorTriangles.p50,
+    number(result.pacing?.interval.p95), number(result.pacing?.drainIncludedPerFrame), number(gpu.p95), colorCount.p50, colorTriangles.p50,
     result.images.length ? number(Math.max(...result.images.map(im => im.mae))) : '—']) {
     row.insertCell().textContent = value;
   }
@@ -79,7 +79,7 @@ async function measure(config, names, exportFrames = false) {
   if (count && names.some(n => ['lit', 'seeds', 'lamp', 'centers', 'shaded', 'opaque', 'retained'].includes(n))) {
     throw Error('The interactive variants require landing scenes');
   }
-  const tape = count ? null : record(packs, config.css, config.trajectory, config.pointer);
+  const tape = count ? null : record(packs, config.css, config.trajectory, config.pointer, await artwork());
   const results = {};
   const report = { versions: __versions, config, userAgent: navigator.userAgent, dpr: devicePixelRatio,
     preparation: now() - started, order: [], failures: [], results };
@@ -142,7 +142,10 @@ async function measure(config, names, exportFrames = false) {
     report.warnings = warning;
     for (let round = 0; round < rounds; round++) {
       const order = [...stages.keys()];
-      if (round % 2) order.reverse();
+      // Vary which engine goes first at a given pose on the second traversal.
+      const cycle = config.trajectory ? Math.floor(round * samples / 56) : 0;
+      const withinCycle = config.trajectory ? round * samples % 56 : 0;
+      if ((config.trajectory ? Math.floor(withinCycle / samples) + cycle : round) % 2) order.reverse();
       report.order.push(order);
       for (const name of order) {
         const stage = stages.get(name);
@@ -215,7 +218,7 @@ async function measure(config, names, exportFrames = false) {
           const preview = count ? !i : i === 2;
           // Compare every frame, including the shadow-cache and gift transitions.
           // Export only selected raw trajectory frames to keep the CDP payload bounded.
-          const save = exportFrames && (!config.trajectory || [2, 12, 22, 30, 44, 54].includes(i));
+          const save = exportFrames && (!config.trajectory || [2, 11, 12, 20, 22, 30, 32, 44, 51, 54].includes(i));
           const result = compare(config, frame, reference, save || preview);
           if (preview) {
             const figure = document.createElement('figure');
@@ -228,6 +231,7 @@ async function measure(config, names, exportFrames = false) {
             byId('previews').append(figure);
           }
           if (!save) delete result.png;
+          if (exportFrames) result.saved = save;
           results[name].images.push(result);
           if (save) {
             const chunks = [];

@@ -40,6 +40,8 @@ try {
     await Bun.write(join(out, name === 'stage.js' ? 'stage.mjs' : name), entry);
   }
   for (const name of ['index.html', 'prueba.py', 'LIBRARY.md']) copyFileSync(join(import.meta.dir, name), join(out, name));
+  for (const name of ['font.css', 'OFL.txt']) copyFileSync(join(root, 'design', name), join(out, name));
+  for (const name of ['heart.webp', 'rose.webp']) copyFileSync(join(stage, '../pictures', name), join(out, name));
   for (const name of ['machine', 'gifts', 'shelf']) {
     writeFileSync(join(out, name + '.raw'), Bun.gunzipSync(await Bun.file(join(stage, 'models', name + '.bin')).arrayBuffer()));
   }

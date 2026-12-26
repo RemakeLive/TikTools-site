@@ -11,13 +11,13 @@ class Files(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def send_head(self):
-        if self.path not in ('/', '/index.html', '/app.js', '/stage.mjs', '/machine.raw', '/gifts.raw', '/shelf.raw'):
+        if self.path not in ('/', '/index.html', '/app.js', '/stage.mjs', '/machine.raw', '/gifts.raw', '/shelf.raw', '/font.css', '/OFL.txt', '/heart.webp', '/rose.webp'):
             self.send_error(404)
             return None
         return super().send_head()
 
     def end_headers(self):
-        self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'")
+        self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data:; frame-ancestors 'none'")
         self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
         super().end_headers()
 

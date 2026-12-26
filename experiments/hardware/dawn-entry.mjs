@@ -8,7 +8,11 @@ export async function replay(api, io) {
   const { info, images } = results[reference];
   const packs = {};
   for (const name of ['machine', 'shelf', 'gifts']) packs[name] = decodePack(io.model(name));
-  const tape = config.count ? null : { frames: io.json('frames.json'), pictures: [0, 1].map(io.picture) };
+  const tape = config.count ? null : { frames: io.json('frames.json'), pictures: [] };
+  if (tape) {
+    const slots = new Set(tape.frames.flatMap(f => f.draws.flatMap(d => d.picture ? [d.picture.texture] : [])));
+    for (const i of slots) tape.pictures[i] = io.picture(i);
+  }
   const start = performance.now();
   const stage = await gpu(undefined, packs, config, tape, info, api);
   try {
@@ -22,7 +26,8 @@ export async function replay(api, io) {
       if (config.count && (frame.colorCount !== expected || frame.shadowCount !== expected)) throw Error('Indirect count mismatch');
       frames.push(frame);
     }
-    for (const { index, target } of images) {
+    for (const { index, target, saved } of images) {
+      if (saved === false) continue;
       const { pixels } = await stage.run(index, true);
       const original = io.read(reference + '-' + index + '.rgba');
       checks.push({ index, target, ...difference(original, pixels) });

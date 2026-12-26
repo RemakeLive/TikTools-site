@@ -13,10 +13,22 @@ export async function models() {
   })));
 }
 
+export async function artwork() {
+  const icon = async name => {
+    const image = new Image();
+    image.src = name + '.webp';
+    await image.decode();
+    return image;
+  };
+  const [rose, heart, faces] = await Promise.all([icon('rose'), icon('heart'), document.fonts.load('800 92px "Public Sans"')]);
+  if (!faces.length) throw Error('Public Sans unavailable');
+  return { rose, heart };
+}
+
 // Capture once before creating any context. Draws may point to mutable physics state.
-export function record(packs, css, trajectory = false, pointer = false) {
+export function record(packs, css, trajectory = false, pointer = false, art) {
   const pictures = [cartridgeLabel('brand', '#ffbf3a', 'TikTools'),
-    broadcast({ name: 'ReMake', message: 'TikTools', tone: ['#4ac6eb', '#4583ed'] })];
+    broadcast({ name: 'ReMake', message: 'TikTools', icon: art.rose, count: 3, tone: ['#ff3f6b', '#5b1aa8'] })];
   const names = new Map(Object.entries(packs).map(([name, pack]) => [pack, name]));
   const frames = [];
   function capture(scene, target) {
@@ -53,8 +65,15 @@ export function record(packs, css, trajectory = false, pointer = false) {
     story.target = 6;
     story.jump();
     story.lean(0, 0);
-    story.throw('heart', { bell: true, screen: true, coins: true });
+    pictures.push(broadcast({ name: 'ReMake', message: 'TikTools', icon: art.heart, tone: ['#ff7a45', '#c9155f'] }));
+    story.throw('heart', { bell: true, screen: true, coins: true, showAlert() {
+      story.submittedScreen = { texture: 2, ...Machine.screenMap };
+    } });
     advance('gift', 14, () => {});
+    const lit = frames.slice(42).filter(frame => frame.draws.some(d => d.mesh === 'tv_screen' && d.picture?.texture === 2));
+    if (!lit.length || !frames.slice(42).some(frame => frame.draws.some(d => d.mesh === 'coin' && d.instances.length))) {
+      throw Error('Incomplete gift replay');
+    }
     return { frames, pictures };
   }
   for (const target of [.7, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6]) {

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="font.css">
 <link rel="icon" href="data:,"><title>TikTools · Laboratorio de renderizado</title>
 <style>
 *{box-sizing:border-box} body{margin:0;background:#111220;color:#fdf8f2;font:16px/1.55 system-ui,sans-serif}
@@ -36,7 +37,7 @@ th{color:#c4c5dc;font-weight:500} #progress{margin:18px 0;font-weight:650} a{col
 <div id="progress" role="status">Listo para empezar</div>
 <div id="stage"></div><div id="previews"></div>
 <pre id="details"></pre>
-<div class="table"><table><thead><tr><th>Motor</th><th>n</th><th>p50</th><th>p95</th><th>p99</th><th>Intervalo p95</th><th>GPU p95</th><th>Instancias</th><th>Triángulos</th><th>MAE máx.</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p>Los tiempos en ms incluyen la espera de la GPU. El intervalo p95 se mide en otra pasada sin esperas por fotograma. Indica el ritmo de envío al navegador. No mide la frecuencia de la pantalla. Para 60 Hz, cada fotograma dispone de 16,67 ms. La raya indica un dato no disponible. Los percentiles altos necesitan más muestras.</p>
+<div class="table"><table><thead><tr><th>Motor</th><th>n</th><th>p50</th><th>p95</th><th>p99</th><th>Intervalo p95</th><th>Media con espera final</th><th>GPU p95</th><th>Instancias</th><th>Triángulos</th><th>MAE máx.</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Los tiempos en ms incluyen la espera de la GPU. El intervalo p95 se mide en otra pasada sin esperas por fotograma. Mide el intervalo entre inicios de renderizado. La media incluye el tiempo necesario para terminar la última imagen. No mide la frecuencia de la pantalla. Para 60 Hz, cada fotograma dispone de 16,67 ms. La raya indica un dato no disponible. Los percentiles altos necesitan más muestras.</p>
 <p><strong>published</strong> usa la versión publicada con copia a 2D. <strong>round2</strong> es la segunda ronda con WebGL directo. <strong>lean</strong> es la nueva prueba con actualizaciones parciales y sombras reutilizables. En software también evita trabajo en triángulos que no cubren ninguna muestra. <strong>filtered</strong> comparte cálculos de iluminación y limita la geometría de la cuadrícula según el tamaño en pantalla. En adaptadores de software también descarta caras ocultas en mallas individuales. <strong>gpu</strong> usa WebGPU cuando el dispositivo lo permite. En la cuadrícula compara <strong>gpuFull</strong> con <strong>lean</strong> para la geometría original y <strong>gpu</strong> con <strong>filtered</strong> para la geometría simplificada. El recuento muestra la mediana enviada al pase de color tras el descarte, antes de comprobar la profundidad. MAE mide la diferencia media absoluta por canal de 0 a 255 frente al primer motor.</p>
 </main><script src="app.js"></script></html>
