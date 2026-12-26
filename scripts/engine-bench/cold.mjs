@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Run with "node scripts/engine-bench/cold.mjs" while the two local builds are served.
 // --check validates the classifier without opening a browser or writing files.
-// PROFILES=desktop,phone MODES=base,direct,worker,visible,geometry,projected,webgpu VIDEO=worker|all|off
+// PROFILES=desktop,phone MODES=base,round2,direct,worker,visible,geometry,projected,webgpu,lean VIDEO=worker|all|off
 // OUT=./engine-cold BASE_URL=... CANDIDATE_URL=... (loopback only)
 import { chromium } from '@playwright/test';
 import { softwareOptions } from '../../experiments/hardware/software.mjs';
@@ -21,17 +21,24 @@ direct.searchParams.set('engine', 'direct');
 const visible = new URL(target);
 visible.searchParams.set('engine', 'visible');
 const urls = { base, direct: direct.href, worker: worker.href, visible: visible.href };
-for (const name of ['projected', 'geometry', 'webgpu']) {
+for (const name of ['projected', 'geometry', 'webgpu', 'lean']) {
   const route = new URL(target);
   route.searchParams.set('engine', name);
   urls[name] = route.href;
 }
+if (env.PREV_URL) {
+  const route = new URL(env.PREV_URL);
+  route.searchParams.set('engine', 'geometry');
+  urls.round2 = route.href;
+}
 const sources = {
+  round2: 'visible-gl',
   base: 'HTMLCanvasElement',
   direct: 'HTMLCanvasElement',
   worker: 'ImageBitmap',
   visible: 'visible-gl',
   geometry: 'visible-gl',
+  lean: 'visible-gl',
   projected: 'visible-gl',
   webgpu: 'visible-webgpu',
 };
@@ -126,7 +133,30 @@ await json(join(out, 'method.json'), method);
 // Draw events identify the actual backend. They are never used as paint timestamps.
 function observeBackend() {
   if (window !== top) return;
-  const trace = (window.__captureStage = { draws: [] });
+  const trace = (window.__captureStage = { draws: [], startup: [], stalls: [] });
+  // Only instrument synchronous setup calls. Do not force shader completion
+  // or schedule a GL readback in order to observe initialization.
+  for (const [proto, method] of [[HTMLCanvasElement.prototype, 'getContext'],
+    ...['compileShader', 'linkProgram', 'getProgramParameter'].map(key => [WebGL2RenderingContext.prototype, key])]) {
+    const original = proto[method];
+    proto[method] = function (...args) {
+      if (trace.draws.length || trace.startup.length >= 300 || (method === 'getContext' && !/^webgl2$|^webgpu$/.test(args[0]))) {
+        return original.apply(this, args);
+      }
+      const at = performance.now();
+      const result = original.apply(this, args);
+      trace.startup.push({ method, at, elapsed: performance.now() - at,
+        detail: method === 'getContext' ? args[0] : method === 'getProgramParameter' ? args[1] : undefined,
+        result: !result ? false : true, story: !!(this.canvas ?? this).parentElement?.classList.contains('story-stage') });
+      return result;
+    };
+  }
+  if (PerformanceObserver.supportedEntryTypes.includes('longtask')) {
+    new PerformanceObserver(list => {
+      for (const entry of list.getEntries()) if (!trace.draws.length || entry.startTime <= trace.draws[0].time)
+        trace.stalls.push({ at: entry.startTime, elapsed: entry.duration });
+    }).observe({ type: 'longtask', buffered: true });
+  }
   function watch(proto, method) {
     if (!proto) return;
     const original = proto[method];
@@ -309,6 +339,8 @@ async function visit(context, browser, profile, mode, pass, viewport) {
         scrollY,
         rect: [box.left, box.top, box.width, box.height],
         draws: window.__captureStage.draws,
+        startup: window.__captureStage.startup,
+        stalls: window.__captureStage.stalls,
         backing: [canvas.width, canvas.height],
         resources,
         fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,

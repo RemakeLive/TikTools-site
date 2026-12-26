@@ -7,16 +7,17 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 const { values: opt } = parseArgs({ options: {
-  shadow: { type: 'string' }, pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
+  trajectory: { type: 'boolean' }, shadow: { type: 'string' }, pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
   swiftshader: { type: 'string' }, chrome: { type: 'string' }, software: { type: 'boolean' }, count: { type: 'string', default: '0' },
   requireGPU: { type: 'boolean' },
   samples: { type: 'string', default: '14' }, rounds: { type: 'string', default: '2' },
-  engines: { type: 'string', default: 'published,direct,filtered,gpu' }, mixed: { type: 'boolean' },
+  engines: { type: 'string' }, mixed: { type: 'boolean' },
   size: { type: 'string', default: '544x306x1366x768' }, still: { type: 'boolean' },
 } });
+opt.engines ??= opt.trajectory ? 'published,round2,lean,gpu' : 'published,direct,filtered,gpu';
 const [width, height, cw, ch] = opt.size.split('x').map(Number);
 if (opt.requireGPU && (opt.software || opt.swiftshader)) throw Error('--requireGPU cannot select a software driver');
-const config = { pace: !!opt.pace, width, height, css: { width: cw, height: ch }, detailed: cw >= 760,
+const config = { trajectory: !!opt.trajectory, pace: !!opt.pace, width, height, css: { width: cw, height: ch }, detailed: cw >= 760,
   count: +opt.count, mixed: !!opt.mixed, samples: +opt.samples, rounds: +opt.rounds, still: !!opt.still };
 if (!Number.isSafeInteger(config.count) || config.count < 0 || config.count > 100000 ||
     !opt.out || ![width, height, cw, ch, config.samples, config.rounds].every(n => n > 0 && Number.isSafeInteger(n))) {
@@ -64,6 +65,7 @@ try {
     const { elapsed, gpu, color, shadow, colorCount, colorTriangles } = result.summary;
     console.log(name, JSON.stringify({ elapsed, gpu, color, shadow, colorCount, colorTriangles }));
     for (const im of result.images) {
+      if (!im.png) continue;
       png(name + '-' + im.index + '.png', im.png);
       write(name + '-' + im.index + '.rgba', Buffer.from(im.rgba, 'base64'));
       delete im.png;

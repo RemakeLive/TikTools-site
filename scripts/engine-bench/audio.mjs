@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test';
 import { writeFile, mkdir } from 'node:fs/promises';
 const out = process.argv[2];
 const mode = process.env.ENGINE || 'worker';
-if (!['worker', 'geometry', 'webgpu'].includes(mode)) throw Error('Invalid engine');
+if (!['worker', 'geometry', 'webgpu', 'lean'].includes(mode)) throw Error('Invalid engine');
 if (!out || process.argv.length < 4) throw Error('Expected output directory and local port(s)');
 await mkdir(out, { recursive: true });
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader'], ...softwareOptions(process.env.SWIFTSHADER) });
@@ -191,7 +191,7 @@ try {
     });
     await writeFile(out + '/' + name + '.webm', Buffer.from(data.audio.split(',')[1], 'base64'));
     delete data.audio;
-    const expected = mode === 'webgpu' ? 'visible-webgpu' : mode === 'geometry' ? 'visible-gl' : null;
+    const expected = mode === 'webgpu' ? 'visible-webgpu' : ['geometry', 'lean'].includes(mode) ? 'visible-gl' : null;
     if (expected && !data.paints.every(p => p.source === expected)) throw Error('Unexpected presentation path');
     const timing = data.touches.map((t) => {
       const voice = t.stack + 4;

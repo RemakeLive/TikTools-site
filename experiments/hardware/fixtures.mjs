@@ -14,7 +14,7 @@ export async function models() {
 }
 
 // Capture once before creating any context. Draws may point to mutable physics state.
-export function record(packs, css) {
+export function record(packs, css, trajectory = false) {
   const pictures = [cartridgeLabel('brand', '#ffbf3a', 'TikTools'),
     broadcast({ name: 'ReMake', message: 'TikTools', tone: ['#4ac6eb', '#4583ed'] })];
   const names = new Map(Object.entries(packs).map(([name, pack]) => [pack, name]));
@@ -30,6 +30,30 @@ export function record(packs, css) {
   story.screen = { texture: 1, ...Machine.screenMap };
   story.resize(css);
   story.prepare(Infinity);
+  if (trajectory) {
+    // Run the same Machine, easing and collision clocks once at 60 Hz.
+    // Take a sample every 12 updates, outside the API and GPU timers.
+    function advance(name, count, input) {
+      for (let i = 0; i < count * 12; i++) {
+        input((i + 1) / (count * 12));
+        story.update(1 / 60, false);
+        if (i % 12 === 11) capture(story, name + '-' + Math.floor(i / 12));
+      }
+    }
+    story.target = 0;
+    story.jump();
+    advance('scroll', 28, t => { story.target = t * 5.8; });
+    story.target = 2;
+    story.jump();
+    for (let i = 0; i < 120; i++) story.update(1 / 60, false);
+    advance('pointer', 14, t => story.lean(Math.sin(t * Math.PI * 2) * .85, Math.cos(t * Math.PI * 2) * .6));
+    story.target = 6;
+    story.jump();
+    story.lean(0, 0);
+    story.throw('heart', { bell: true, screen: true, coins: true });
+    advance('gift', 14, () => {});
+    return { frames, pictures };
+  }
   for (const target of [.7, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6]) {
     story.target = target;
     story.jump();

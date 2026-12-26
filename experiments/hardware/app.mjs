@@ -1,3 +1,4 @@
+import { requireAdapter, probeAdapters } from './software.mjs';
 import { models, record } from './fixtures.mjs';
 import { difference, summary } from './metrics.mjs';
 import { webgl } from './gl.mjs';
@@ -60,7 +61,7 @@ function summarize(frames) {
 }
 
 async function measure(config, names, exportFrames = false) {
-  const allowed = ['published', 'direct', 'copy', 'faces', 'projected', 'filtered', 'gpu', 'gpuFull'];
+  const allowed = ['published', 'round2', 'lean', 'retained', 'lit', 'seeds', 'direct', 'copy', 'faces', 'projected', 'filtered', 'gpu', 'gpuFull'];
   if (!names.length || new Set(names).size !== names.length || names.some(n => !allowed.includes(n)) ||
     names[0].startsWith('gpu')) throw Error('Start with a unique WebGL reference and known engines');
   cancel = false;
@@ -70,7 +71,13 @@ async function measure(config, names, exportFrames = false) {
   if (exportFrames) byId('form').style.display = 'none';
   const started = now();
   const packs = await models();
-  const tape = count ? null : record(packs, config.css);
+  if (config.trajectory && (count || config.still || samples * rounds % 56 !== 0)) {
+    throw Error('Use complete 56-frame motion trajectories without grid or still mode');
+  }
+  if (count && names.some(n => ['lean', 'lit', 'seeds', 'retained', 'round2'].includes(n))) {
+    throw Error('The interactive variants require landing scenes');
+  }
+  const tape = count ? null : record(packs, config.css, config.trajectory);
   const results = {};
   const report = { versions: __versions, config, userAgent: navigator.userAgent, dpr: devicePixelRatio,
     preparation: now() - started, order: [], failures: [], results };
@@ -118,7 +125,10 @@ async function measure(config, names, exportFrames = false) {
         const first = await stage.run(0);
         validate(first);
         const result = results[kind] = { info, first, initAndFirst: now() - start, frames: [], images: [] };
-        for (let i = 1; i < (count ? 3 : tape.frames.length); i++) {
+        // Compile every material and exercise each phase before measurement.
+        const warmup = config.trajectory ? [1, 4, 8, 12, 16, 20, 24, 28, 33, 41, 45, 49, 55]
+          : Array.from({ length: (count ? 3 : tape.frames.length) - 1 }, (_, i) => i + 1);
+        for (const i of warmup) {
           check();
           validate(await stage.run(i));
         }
@@ -157,23 +167,35 @@ async function measure(config, names, exportFrames = false) {
     // Separate rAF pass without per-frame waits, query polling, counters or
     // image readbacks. Include a final drain so queueing cannot hide a backlog.
     if (config.pace) {
-      for (const [name, stage] of stages) {
-        progress('Cadencia · ' + name);
-        pane.replaceChildren(stage.canvas);
-        try {
-          const starts = [];
-          for (let i = 0; i < samples * rounds; i++) {
-            await next();
-            check();
-            starts.push(now());
-            await stage.run(i, false, true);
+      const span = config.trajectory ? 56 : samples * rounds;
+      const runs = samples * rounds / span;
+      const keys = [...stages.keys()];
+      for (let run = 0; run < runs; run++) {
+        const order = run % 2 ? [...keys].reverse() : keys;
+        for (const name of order) {
+          const stage = stages.get(name);
+          if (!stage) continue;
+          progress('Cadencia · ' + name + ' · ' + (run + 1) + ' / ' + runs);
+          pane.replaceChildren(stage.canvas);
+          try {
+            const starts = [];
+            for (let i = 0; i < span; i++) {
+              await next();
+              check();
+              starts.push(now());
+              await stage.run(i, false, true);
+            }
+            await stage.end();
+            const total = now() - starts[0];
+            const pace = results[name].pacing ??= { starts: [], passes: [], total: 0 };
+            pace.total += total;
+            pace.passes.push({ starts, total });
+            pace.starts.push(...starts);
+            pace.interval = summary(pace.passes.flatMap(p => p.starts.slice(1).map((t, i) => t - p.starts[i])));
+            pace.drainIncludedPerFrame = pace.total / pace.starts.length;
+          } catch (e) {
+            failed(name, e);
           }
-          await stage.end();
-          const end = now();
-          results[name].pacing = { starts, interval: summary(starts.slice(1).map((t, i) => t - starts[i])),
-            total: end - starts[0], drainIncludedPerFrame: (end - starts[0]) / starts.length };
-        } catch (e) {
-          failed(name, e);
         }
       }
     }
@@ -189,7 +211,10 @@ async function measure(config, names, exportFrames = false) {
           validate(frame);
           reference ??= frame.pixels;
           const preview = count ? !i : i === 2;
-          const result = compare(config, frame, reference, exportFrames || preview);
+          // Compare every frame, including the shadow-cache and gift transitions.
+          // Export only selected raw trajectory frames to keep the CDP payload bounded.
+          const save = exportFrames && (!config.trajectory || [2, 12, 22, 30, 44, 54].includes(i));
+          const result = compare(config, frame, reference, save || preview);
           if (preview) {
             const figure = document.createElement('figure');
             const caption = document.createElement('figcaption');
@@ -200,9 +225,9 @@ async function measure(config, names, exportFrames = false) {
             figure.append(img, caption);
             byId('previews').append(figure);
           }
-          if (!exportFrames) delete result.png;
+          if (!save) delete result.png;
           results[name].images.push(result);
-          if (exportFrames) {
+          if (save) {
             const chunks = [];
             for (let j = 0; j < frame.pixels.length; j += 16384) chunks.push(String.fromCharCode(...frame.pixels.subarray(j, j + 16384)));
             result.rgba = btoa(chunks.join(''));
@@ -213,14 +238,14 @@ async function measure(config, names, exportFrames = false) {
       }
     }
     byId('details').textContent = [...Object.entries(results).map(([k, r]) =>
-      k + ' · ' + r.info.adapter + ' · sombras ' + r.info.shadowSize), ...warning].join('\n');
+      k + ' · ' + r.info.adapter + ' · ' + adapterLabel(k, r.info) + ' · sombras ' + r.info.shadowSize), ...warning].join('\n');
     for (const [name, result] of Object.entries(results)) {
       result.summary = summarize(result.frames);
       show(name, result);
     }
     if (exportFrames && tape) report.fixture = { frames: tape.frames, pictures: tape.pictures.map(canvas => canvas.toDataURL()) };
     const title = report.failures.length ? 'Prueba parcial. Consulta los errores de WebGPU.' : 'Prueba terminada';
-    progress([title, count ? count + ' piezas' : '14 vistas', width + ' × ' + height,
+    progress([title, count ? count + ' piezas' : config.trajectory ? 'Recorrido de 56 poses' : '14 vistas', width + ' × ' + height,
       samples * rounds + ' muestras', config.still ? 'reposo' : 'movimiento'].join(' · '));
     return report;
   } finally {
@@ -229,21 +254,54 @@ async function measure(config, names, exportFrames = false) {
   }
 }
 window.measure = measure;
+function adapterLabel(name, info) {
+  try {
+    requireAdapter(name, info);
+    return 'adaptador gráfico identificado';
+  } catch {
+    return /swiftshader|llvmpipe|software|basic render/i.test(info.adapter) || info.fallback
+      ? 'renderizado por software' : 'hardware sin verificar';
+  }
+}
+byId('check').onclick = async () => {
+  byId('check').disabled = byId('start').disabled = true;
+  try {
+    const adapters = await probeAdapters(true);
+    byId('details').textContent = Object.entries(adapters).map(([name, info]) =>
+      name + ' · ' + (info.adapter || 'no disponible') + ' · ' + adapterLabel(name, info)).join('\n');
+  } finally {
+    byId('check').disabled = byId('start').disabled = false;
+  }
+};
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancel = true; });
 byId('stop').onclick = () => { cancel = true; };
 byId('form').onsubmit = async event => {
   event.preventDefault();
   byId('stop').disabled = false;
-  byId('start').disabled = true;
+  byId('check').disabled = byId('start').disabled = true;
   byId('save').disabled = true;
   byId('details').textContent = '';
   try {
     const [width, height, cw, ch] = byId('size').value.split('x').map(Number);
-    const count = +byId('scene').value;
-    const samples = +byId('samples').value;
-    const config = { width, height, css: { width: cw, height: ch }, count, samples, rounds: 2,
+    const trajectory = byId('scene').value === 'path';
+    const count = trajectory ? 0 : +byId('scene').value;
+    if (trajectory && byId('still').checked) throw Error('Selecciona 14 vistas para la prueba en reposo.');
+    const strict = byId('hardware').checked;
+    const includeGPU = byId('gpu').checked;
+    if (strict) {
+      for (const [name, info] of Object.entries(await probeAdapters(includeGPU))) requireAdapter(name, info);
+    }
+    const samples = Math.max(trajectory ? 28 : 14, +byId('samples').value);
+    const config = { trajectory, width, height, css: { width: cw, height: ch }, count, samples, rounds: 2,
       pace: count < 100000, mixed: !!count && byId('mixed').checked, still: byId('still').checked, detailed: cw >= 760 };
-    const report = await measure(config, ['published', 'direct', 'filtered', 'gpu']);
+    const engines = count ? ['published', 'direct', 'filtered'] : ['published', 'round2', 'lean'];
+    if (includeGPU) engines.push('gpu');
+    const report = await measure(config, engines);
+    report.requireGPU = strict;
+    if (strict) {
+      for (const [name, result] of Object.entries(report.results)) requireAdapter(name, result.info);
+      if (report.warnings.length) throw Error(report.warnings.join(' '));
+    }
     byId('save').onclick = () => {
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
@@ -253,9 +311,9 @@ byId('form').onsubmit = async event => {
     };
     byId('save').disabled = false;
   } catch (e) {
-    progress(e.message);
+    progress(e.message.replace('Hardware not verified for ', 'No se ha podido verificar la GPU de '));
   } finally {
     byId('stop').disabled = true;
-    byId('start').disabled = false;
+    byId('check').disabled = byId('start').disabled = false;
   }
 };

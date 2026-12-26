@@ -4,7 +4,8 @@ import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const published = '2e27b7e4a52ad1ab30f481a46e66049987f0a2f0';
+const published = 'b3b2d2a3251713def4b0055e8d6dd5f32d3fcd9a';
+const round2 = '235e8fe72b95744ae4f46a99e4f309ba4393d2a0';
 const root = resolve(import.meta.dir, '../..');
 const stage = join(root, 'landing/src/stage');
 const out = resolve(process.argv[2] || 'dist-lab');
@@ -15,12 +16,17 @@ try {
   for (const name of ['renderer', 'models', 'math', 'resolution', 'shaders']) {
     writeFileSync(join(scratch, name + '.ts'), git('show', published + ':landing/src/stage/engine/' + name + '.ts'));
   }
-  const versions = { published, candidate: git('rev-parse', 'HEAD'), dirty: !!git('status', '--porcelain', '--untracked-files=normal') };
+  mkdirSync(join(scratch, 'round2'));
+  for (const name of ['renderer', 'models', 'math', 'resolution', 'shaders', 'face', 'projected', 'packed']) {
+    writeFileSync(join(scratch, 'round2', name + '.ts'), git('show', round2 + ':landing/src/stage/engine/' + name + '.ts'));
+  }
+  const versions = { published, round2, candidate: git('rev-parse', 'HEAD'), dirty: !!git('status', '--porcelain', '--untracked-files=normal') };
   const result = await Bun.build({
     entrypoints: ['app.mjs', 'stage.mjs'].map(name => join(import.meta.dir, name)), target: 'browser',
     define: { __versions: JSON.stringify(versions) },
     plugins: [{ name: 'stage', setup(builder) {
       builder.onResolve({ filter: /^@stage\// }, ({ path }) => ({ path: join(stage, path.slice(7)) }));
+      builder.onResolve({ filter: /^@r2\// }, ({ path }) => ({ path: join(scratch, 'round2', path.slice(4)) }));
       builder.onResolve({ filter: /^@published$/ }, () => ({ path: join(scratch, 'renderer.ts') }));
       builder.onResolve({ filter: /^vue$/ }, () => ({
         path: resolve(root, 'landing/node_modules/vue/dist/vue.runtime.esm-browser.prod.js'),

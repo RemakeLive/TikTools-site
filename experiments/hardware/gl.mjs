@@ -1,5 +1,8 @@
 import { projectedFragment } from '@stage/engine/projected.ts';
 import { FaceFilter } from '@stage/engine/face.ts';
+import { Renderer as RoundTwo } from '@r2/renderer.ts';
+import { FaceFilter as PreviousFilter } from '@r2/face.ts';
+import { projectedFragment as previousLighting } from '@r2/projected.ts';
 import { Renderer as Published } from '@published';
 import { Renderer } from '@stage/engine/renderer.ts';
 import { sceneFor } from './replay.mjs';
@@ -112,11 +115,18 @@ function profile(renderer) {
 export async function webgl(kind, canvas, packs, config, tape) {
   const copy = kind === 'published' || kind === 'copy';
   const baseline = kind === 'published';
+  const previous = kind === 'round2';
+  const lean = ['lean', 'retained', 'lit', 'seeds'].includes(kind);
+  const retain = ['lean', 'retained'].includes(kind);
+  const shadows = ['lean', 'lit'].includes(kind);
+  const color = ['lean', 'seeds'].includes(kind);
   const { width, height, detailed } = config;
   const ctx = copy ? canvas.getContext('2d') : null;
-  const renderer = new (baseline ? Published : Renderer)({
-    fragment: ['filtered', 'projected'].includes(kind) ? projectedFragment : undefined,
-    filter: !config.still && ['filtered', 'faces'].includes(kind) ? gl => new FaceFilter(gl) : undefined,
+  const renderer = new (baseline ? Published : previous ? RoundTwo : Renderer)({
+    fragment: previous ? previousLighting : lean || ['filtered', 'projected'].includes(kind) ? projectedFragment : undefined,
+    filter: config.still ? undefined : previous ? gl => new PreviousFilter(gl)
+      : lean || ['filtered', 'faces'].includes(kind) ? gl => new FaceFilter(gl, retain) : undefined,
+    retain, shadowWork: shadows, colorWork: color,
     shadowSize: config.shadowSize, canvas: copy ? undefined : canvas, detailed, onLost() {},
   });
   const { gl } = renderer;
