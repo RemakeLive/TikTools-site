@@ -213,7 +213,7 @@ export class Renderer {
   private readonly corners: WebGLVertexArrayObject;
   private readonly shadowTarget: WebGLFramebuffer;
   private readonly shadowSize: number;
-  private readonly shadowCache?: ShadowCache;
+  private shadowCache?: ShadowCache;
   private readonly blank: WebGLTexture;
   private readonly stream = new InstanceStream();
   private readonly faces?: FaceFilter;
@@ -317,6 +317,7 @@ export class Renderer {
     this.canvas.width = this.canvas.height = 1;
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
     this.packs.clear();
+    this.shadowCache = undefined;
   }
 
   get lost(): boolean {
