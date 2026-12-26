@@ -83,13 +83,13 @@ test('a device arriving after fallback is discarded without opening a surface', 
   expect(log.mounts).toHaveLength(0);
 });
 
-test('only accepted current mounts submit, resize or upload pictures across six slots', async () => {
+test('only accepted current mounts submit, resize or upload pictures across seven slots', async () => {
   const { open, log, probe } = fixture();
   const backend = await open();
   expect(backend.threaded).toBe(false);
   expect(backend.lightweight).toBe(false);
   expect(log.features).toEqual([]);
-  const canvases = Array.from({ length: 6 }, () => ({}));
+  const canvases = Array.from({ length: 7 }, () => ({}));
   for (const canvas of canvases) backend.mount(canvas);
   const [a, b] = canvases;
   expect(() => backend.mount(a)).toThrow();

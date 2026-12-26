@@ -2,8 +2,8 @@ import { Renderer, type Draw, type Picture, type Shot } from './renderer.ts';
 
 type Texture = Picture['texture'];
 type Present = (paint: () => void) => void;
-// The landing mounts six canvases over a full visit, including three pits.
-const MAX_CONTEXTS = 6;
+// The alert overlay can add a fourth pit to the six regular canvases.
+const MAX_CONTEXTS = 7;
 
 interface Surface {
   renderer: Renderer;

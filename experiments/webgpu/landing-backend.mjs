@@ -1,6 +1,6 @@
 import { createStage } from './stage.mjs';
 
-const MAX_SURFACES = 6;
+const MAX_SURFACES = 7;
 
 function software(adapter) {
   const info = adapter.info ?? {};
