@@ -114,7 +114,7 @@ test('mobile shows one full-name language selector in the landing header', async
   await expect(languageSelector.locator('option:checked')).toHaveText('Español');
 });
 
-test('the Spanish landing finds the plugin and triggers the saved overlay inside the dark demo', async ({ page }) => {
+test('the Spanish landing finds the plugin and tests a project in the dark demo', async ({ page }) => {
   const errors = trackPageErrors(page);
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('landing/es/#demo');
@@ -176,6 +176,14 @@ test('mobile showcase fits at native size and keeps manual desktop zoom availabl
         box.width >= innerWidth * .85 && box.height >= 440;
     })).toBe(true);
   }
+  await page.setViewportSize(viewport.mobile);
+  const connect = page.getByTestId(stageTestId.step('feed'));
+  await expect(connect).toHaveText('Conectar');
+  await expect(stageFrame(page).locator('#live-handle')).toHaveValue('demo_creator');
+  await connect.click();
+  await expectFirstChatMessage(stageFrame(page));
+  await expect(stageFrame(page).locator(selector.showcaseLayer)).toBeHidden();
+  await expect(page.locator('.stage-display')).toHaveCount(0);
   const zoom = page.getByTestId(frameTestId.zoom);
   await zoom.selectOption('0.5');
   await expect(iframe).toHaveCSS('width', '1280px');

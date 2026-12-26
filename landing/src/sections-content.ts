@@ -43,7 +43,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   en: {
     stage: {
       title: 'That was a toy. This is TikTools.',
-      text: 'The desktop interface, in your browser and with made-up events. Go ahead and press things.',
+      text: 'Connect demo_creator to see fictional live events. Then try an alert in your own project.',
     },
     level: 'Level {level}',
     levelNote: 'In this example a viewer levels up every 25 points.',
@@ -128,7 +128,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   es: {
     stage: {
       title: 'Eso era un juguete. Esto es TikTools.',
-      text: 'La interfaz de escritorio, en tu navegador y con eventos inventados. Toca lo que quieras.',
+      text: 'Conecta demo_creator para ver eventos de ejemplo. Después prueba una alerta en tu propio proyecto.',
     },
     level: 'Nivel {level}',
     levelNote: 'En este ejemplo se sube de nivel cada 25 puntos.',
@@ -213,7 +213,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   pt: {
     stage: {
       title: 'Aquilo era um brinquedo. Isto é o TikTools.',
-      text: 'A interface de desktop, no seu navegador e com eventos inventados. Pode mexer à vontade.',
+      text: 'Conecte demo_creator para ver eventos fictícios. Depois teste um alerta no seu projeto.',
     },
     level: 'Nível {level}',
     levelNote: 'Neste exemplo, o nível sobe a cada 25 pontos.',
@@ -298,7 +298,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   fr: {
     stage: {
       title: 'C’était un jouet. Voici TikTools.',
-      text: 'L’interface de bureau, dans votre navigateur et avec des événements inventés. Touchez à tout.',
+      text: 'Connectez demo_creator pour voir des événements fictifs. Puis testez une alerte dans votre projet.',
     },
     level: 'Niveau {level}',
     levelNote: 'Dans cet exemple, on monte de niveau tous les 25 points.',
@@ -383,7 +383,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   zh: {
     stage: {
       title: '刚才那是玩具，这才是 TikTools。',
-      text: '桌面界面直接在浏览器里运行，事件都是虚构的，随便点。',
+      text: '连接 demo_creator 查看模拟直播事件，然后在自己的项目中测试提醒。',
     },
     level: '等级 {level}',
     levelNote: '此示例中每 25 积分升一级。',
@@ -468,7 +468,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   ja: {
     stage: {
       title: 'さっきのはおもちゃ。これが TikTools です。',
-      text: 'デスクトップ版の画面がブラウザで動きます。イベントは架空のものなので、自由に触ってみてください。',
+      text: 'demo_creator に接続して架空のイベントを確認し、自分のプロジェクトでアラートをテストできます。',
     },
     level: 'レベル {level}',
     levelNote: 'この例では 25 ポイントごとにレベルが上がります。',
