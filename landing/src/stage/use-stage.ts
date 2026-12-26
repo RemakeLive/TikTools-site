@@ -14,7 +14,7 @@ export interface Opening {
 const OPENING_WAIT = 15_000;
 const unavailable = ref(false);
 const lightweight = ref(false);
-let nearStory: { canvas: HTMLCanvasElement; signal: AbortSignal } | undefined;
+let nearStory: { canvas: HTMLCanvasElement; signal: AbortSignal; failed: () => void } | undefined;
 
 export function useStage(
   canvas: Readonly<Ref<HTMLCanvasElement | null>>, names: PackName[], open: (opening: Opening) => void | Promise<void>, margin = '100% 0%',
@@ -29,29 +29,38 @@ export function useStage(
     const mode = isStory && new URLSearchParams(location.search).get('engine');
     const warm = mode === 'lean' || mode === 'bitmap';
     if (mode === 'lean') {
-      nearStory = { canvas: element, signal };
+      nearStory = { canvas: element, signal, failed: () => { missing.value = true; } };
       signal.addEventListener('abort', () => {
         if (nearStory?.signal === signal) nearStory = undefined;
       }, { once: true });
     }
     const fonts = document.fonts.ready;
-    const { openStudio } = await import('./studio.ts');
+    const { openStudio, prefetchStory } = await import('./studio.ts');
     if (!warm) await fonts;
     if (signal.aborted) return;
+    if (warm && prefetchStory(names)) {
+      // open() awaits the same modules before generating text. Handle an
+      // abandoned visit without creating unhandled import rejections.
+      void Promise.all([import('./machine.ts'), import('./pictures.ts')]).catch(() => {});
+    }
     const studio = await openStudio(() => { unavailable.value = true; });
     if (signal.aborted) return;
     if (!studio) {
       unavailable.value = true;
       return;
     }
+    const target = nearStory;
+    nearStory = undefined;
+    if (target && 'warm' in studio.renderer) {
+      try { studio.renderer.warm?.(target.canvas, target.signal); }
+      catch { target.failed(); }
+    }
+    if (flat.value || signal.aborted) return;
     try {
-      const target = nearStory;
-      nearStory = undefined;
-      if (target && 'warm' in studio.renderer) studio.renderer.warm?.(target.canvas, target.signal);
       // Reserve the software rendering budget for the scroll-driven story.
       lightweight.value = studio.renderer.lightweight;
     } catch {
-      // A deferred WebGL availability check still precedes all model downloads.
+      // No usable renderer policy could be established.
       studio.renderer.dispose();
       unavailable.value = true;
       return;
@@ -62,8 +71,6 @@ export function useStage(
     const [packs] = await Promise.all([
       Promise.all(names.map((name) => studio.pack(name))).catch(() => null),
       fonts,
-      warm && import('./machine.ts'),
-      warm && import('./pictures.ts'),
     ]);
     if (signal.aborted) return;
     if (!packs) {

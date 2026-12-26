@@ -47,8 +47,29 @@ export interface Stage {
 const BLANK_FRAMES = 6;
 const MAX_STEP = .05;
 
+type Packs = Map<PackName, Promise<ModelPack>>;
+const sharedPacks: Packs = new Map();
+
+function supported(): boolean {
+  const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  return !saving && 'DecompressionStream' in window;
+}
+
+function requestPack(cache: Packs, name: PackName): Promise<ModelPack> {
+  let pack = cache.get(name);
+  if (!pack) cache.set(name, pack = loadPack(packUrls[name]));
+  return pack;
+}
+
+// A visible opt-in story needs both models even on the lightweight tier.
+// Let its decode workers run while the renderer and fonts are starting.
+export function prefetchStory(names: PackName[]): boolean {
+  if (!supported()) return false;
+  for (const name of names) void requestPack(sharedPacks, name).catch(() => {});
+  return true;
+}
+
 export class Studio {
-  private readonly packs = new Map<PackName, Promise<ModelPack>>();
   private readonly slots = new Map<Element, Slot>();
   private frame = 0;
   private readonly views = new IntersectionObserver((entries) => {
@@ -81,7 +102,7 @@ export class Studio {
     this.wake();
   });
 
-  constructor(readonly renderer: Backend | Pick<Visible, keyof Visible>) {
+  constructor(readonly renderer: Backend | Pick<Visible, keyof Visible>, private readonly packs: Packs = new Map()) {
     watch(calm, () => this.repaint(true));
     watch(dark, () => this.repaint());
     // Moving between monitors can change DPR without resizing any CSS box.
@@ -113,9 +134,7 @@ export class Studio {
   }
 
   pack(name: PackName): Promise<ModelPack> {
-    let pack = this.packs.get(name);
-    if (!pack) this.packs.set(name, pack = loadPack(packUrls[name]));
-    return pack;
+    return requestPack(this.packs, name);
   }
 
   mount(canvas: HTMLCanvasElement, scene: Scene, onFailure: () => void): Stage {
@@ -131,7 +150,13 @@ export class Studio {
     try { this.fit(slot); }
     catch (error) { this.unmount(slot); throw error; }
     this.sizes.observe(canvas);
-    this.views.observe(canvas);
+    // Capture scene.enter() and the first shot only after the warmed programs
+    // can render. A scroll during linking may already have moved the camera.
+    if ('whenReady' in this.renderer && this.renderer.whenReady) {
+      this.renderer.whenReady(canvas, () => {
+        if (this.slots.get(canvas) === slot) this.views.observe(canvas);
+      });
+    } else this.views.observe(canvas);
     const studio = this;
     return {
       get predicting() { return !studio.renderer.threaded && slot.stalled === 0; },
@@ -298,8 +323,7 @@ let opening: Promise<Studio | null> | undefined;
 
 export function openStudio(onLost: () => void): Promise<Studio | null> {
   opening ??= (async () => {
-    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (saving || !('DecompressionStream' in window)) return null;
+    if (!supported()) return null;
     try {
       const mode = new URLSearchParams(location.search).get('engine');
       const detailed = matchMedia('(min-width: 760px)').matches;
@@ -312,9 +336,8 @@ export function openStudio(onLost: () => void): Promise<Studio | null> {
         } catch { /* Missing experimental chunk. Use the shared WebGL backend. */ }
       }
       const backend = trial ?? await openBackend(detailed, onLost, mode === 'bitmap' ? 'bitmap' : mode === 'worker');
-      const studio = new Studio(backend);
-      // A warming story requests both packs together after acquiring its
-      // context. Don't probe a second canvas or serialize gifts before it.
+      const studio = new Studio(backend, sharedPacks);
+      // The story is already decoding both packs. Avoid a second GL probe.
       if (mode !== 'bitmap' && !('warm' in backend && backend.warm) && !backend.lightweight) {
         try { await studio.pack('gifts'); }
         catch (error) { backend.dispose(); throw error; }

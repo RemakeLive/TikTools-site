@@ -20,6 +20,7 @@ interface Surface {
 export class Visible {
   readonly threaded = false;
   readonly warm?: (canvas: HTMLCanvasElement, signal: AbortSignal) => void;
+  readonly whenReady?: (canvas: HTMLCanvasElement, observe: () => void) => void;
   private software?: boolean;
   get lightweight(): boolean { return this.software ??= Renderer.probeLightweight(); }
   private readonly slots = new Map<HTMLCanvasElement, Surface>();
@@ -33,8 +34,18 @@ export class Visible {
     private readonly options: Pick<ConstructorParameters<typeof Renderer>[0], 'filter' | 'fragment' | 'retain' | 'shadowWork' | 'colorWork' | 'lanternWork'> = {},
     warm = false,
   ) {
-    if (!warm) this.software = Renderer.probeLightweight();
-    else this.warm = (canvas, signal) => {
+    if (!warm) {
+      this.software = Renderer.probeLightweight();
+      return;
+    }
+    this.whenReady = (canvas, observe) => {
+      const slot = this.slots.get(canvas);
+      if (!slot) return;
+      const ready = () => { if (this.slots.get(canvas) === slot) observe(); };
+      if (slot.compiling) void slot.compiling.then(ready);
+      else ready();
+    };
+    this.warm = (canvas, signal) => {
       if (signal.aborted) return;
       // The story runs on both tiers. Its actual context can tell us whether
       // the other scenes are affordable, without creating a throwaway one.
@@ -70,7 +81,8 @@ export class Visible {
     const renderer = new Renderer({ ...this.options, canvas, detailed: this.detailed, onLost: () => this.fail(canvas, slot) });
     const slot: Surface = { renderer, textures: new Map() };
     this.slots.set(canvas, slot);
-    if (this.warm) renderer.warmLinks();
+    try { if (this.warm) renderer.warmLinks(); }
+    catch (error) { this.unmount(canvas); throw error; }
     return slot;
   }
 
