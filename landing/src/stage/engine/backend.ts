@@ -9,7 +9,7 @@ export interface Backend {
   readonly lightweight: boolean;
   picture(source: HTMLCanvasElement, previous?: Texture): Texture;
   deletePicture(texture?: Texture): void;
-  submit(shot: Shot, draws: Draw[], width: number, height: number, resting: boolean, present: Present): void;
+  submit(shot: Shot, draws: Draw[], width: number, height: number, resting: boolean, present: Present): void | (() => void);
   dispose(): void;
 }
 
@@ -27,11 +27,11 @@ class Threaded implements Backend {
       if (reply.type !== 'image') { this.fail(); return; }
       const { ticket, bitmap, data } = reply;
       try {
+        this.encoder.recycle(data);
         const pending = this.queue.get(ticket);
         if (!pending) return;
         this.queue.delete(ticket);
         clearTimeout(pending.timeout);
-        this.encoder.recycle(data);
         const { width, height } = pending;
         pending.present(target => {
           target.clearRect(0, 0, width, height);
@@ -66,11 +66,15 @@ class Threaded implements Backend {
     if (typeof texture === 'number') this.worker.postMessage({ type: 'delete', id: texture });
   }
 
-  submit(shot: Shot, draws: Draw[], width: number, height: number, resting: boolean, present: Present): void {
+  submit(shot: Shot, draws: Draw[], width: number, height: number, resting: boolean, present: Present): () => void {
     const ticket = ++this.ticket;
     this.encoder.submit(ticket, shot, draws, width, height, resting);
     const timeout = window.setTimeout(() => this.fail(), TIMEOUT);
     this.queue.set(ticket, { present, width, height, timeout });
+    return () => {
+      clearTimeout(timeout);
+      this.queue.delete(ticket);
+    };
   }
 }
 

@@ -112,7 +112,10 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   if (signal.aborted) return;
   toy.onNight = (value) => { night.value = Math.round(value * 100) / 100; };
   toy.lead = () => stage?.predicting ? sound.lead() : 0;
-  toy.onView = sound.silenceHidden;
+  toy.onView = (visible, leaving) => {
+    if (leaving) sound.silenceHidden(visible);
+    else if (sound.soundEnabled.value) stage?.contact(() => sound.silenceHidden(part => toy.visibleAtPaint(part)));
+  };
   const atPaint = (part: sound.Part, effect: () => void) => {
     if (sound.soundEnabled.value) stage?.contact(() => {
       if (!signal.aborted && toy.visibleAtPaint(part)) playEffect(effect);
@@ -122,7 +125,11 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   toy.onGears = () => atPaint('gears', sound.gears);
   toy.onScreen = () => atPaint('screen', sound.television);
   toy.onContact = at => atPaint('tray', () => sound.coinContact(at));
-  toy.onTurn = speed => speed ? atPaint('gears', () => sound.machinery(speed)) : playEffect(() => sound.machinery(0));
+  toy.onTurn = (speed, leaving) => {
+    if (speed) atPaint('gears', () => sound.machinery(speed));
+    else if (leaving) playEffect(() => sound.machinery(0));
+    else if (sound.soundEnabled.value) stage?.contact(() => playEffect(() => sound.machinery(0)));
+  };
   const motionCues = {
     tooth: sound.gearTooth, detent: sound.detent, slide: sound.slide, seat: sound.seat,
     start: sound.mechanismStart, stop: sound.mechanismStop,

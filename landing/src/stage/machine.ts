@@ -98,7 +98,7 @@ export class Machine implements Scene {
   onScreen: (() => void) | undefined;
   onPour: (() => void) | undefined;
   onContact: ((at: Strike) => void) | undefined;
-  onTurn: ((speed: number) => void) | undefined;
+  onTurn: ((speed: number, leaving?: boolean) => void) | undefined;
   onMotion: ((cue: 'tooth' | 'detent' | 'slide' | 'seat' | 'start' | 'stop', at?: Strike) => void) | undefined;
   onNight: ((night: number) => void) | undefined;
   /** Part of the canvas inside the window, from 0 (top) to 1 (bottom). */
@@ -187,7 +187,7 @@ export class Machine implements Scene {
     return m;
   }
 
-  onView?: (visible: (part: Part) => boolean) => void;
+  onView?: (visible: (part: Part) => boolean, leaving?: boolean) => void;
 
   visibleAtPaint(source: Part): boolean {
     if (this.size?.width) this.sight = this.narrowed();
@@ -218,8 +218,8 @@ export class Machine implements Scene {
   }
 
   leave(): void {
-    this.onView?.(() => false);
-    this.onTurn?.(0);
+    this.onView?.(() => false, true);
+    this.onTurn?.(0, true);
   }
 
   jump(): void {
@@ -337,7 +337,7 @@ export class Machine implements Scene {
     // Drive the Foley from actual rendered gear rotation, not scroll events.
     if (!calm && dt > 0) {
       const crank = this.seen * TAU * .85 + this.spin;
-      const speed = Math.abs(crank - beforeCrank) / dt;
+      const speed = Math.abs(crank - beforeCrank) / Math.max(dt, elapsed);
       const moving = speed > (this.moving ? .12 : .3);
       const inSight = moving || this.moving ? this.shows('gears') : false;
       if (inSight && moving && !this.moving && this.pace < .1) this.onMotion?.('start');

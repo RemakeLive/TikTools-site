@@ -22,6 +22,7 @@ interface Slot {
   width: number;
   height: number;
   pending: boolean;
+  cancel?: void | (() => void);
   generation: number;
   epoch: number;
   last: number;
@@ -64,6 +65,7 @@ export class Studio {
           this.fit(slot);
           slot.scene.enter?.();
         } else {
+          this.cancelFrame(slot);
           slot.scene.leave?.();
           slot.canvas.width = slot.canvas.height = 1;
         }
@@ -100,6 +102,7 @@ export class Studio {
         for (const slot of this.slots.values()) {
           slot.generation++;
           slot.epoch++;
+          this.cancelFrame(slot);
           slot.contacts.length = 0;
           slot.last = 0;
         }
@@ -148,10 +151,18 @@ export class Studio {
     };
   }
 
+  private cancelFrame(slot: Slot): void {
+    if (!slot.cancel) return;
+    slot.cancel();
+    slot.cancel = undefined;
+    slot.pending = false;
+  }
+
   private unmount(slot: Slot): void {
     if (this.slots.get(slot.canvas) !== slot) return;
     slot.generation++;
     slot.contacts.length = 0;
+    this.cancelFrame(slot);
     this.slots.delete(slot.canvas);
     if ('unmount' in this.renderer) this.renderer.unmount(slot.canvas);
     this.sizes.unobserve(slot.canvas);
@@ -235,6 +246,7 @@ export class Studio {
     slot.pending = true;
     const present = (paint: () => void) => {
       slot.pending = false;
+      slot.cancel = undefined;
       if (this.slots.get(canvas) !== slot || !slot.visible || document.hidden) return;
       this.trySlot(slot, () => {
         if (generation === slot.generation) {
@@ -270,7 +282,7 @@ export class Studio {
     };
     const resting = slot.quality === undefined;
     if ('mount' in this.renderer) this.renderer.submit(canvas, shot, draws, width, height, resting, present);
-    else this.renderer.submit(shot, draws, width, height, resting, paint => present(() => paint(context!)));
+    else slot.cancel = this.renderer.submit(shot, draws, width, height, resting, paint => present(() => paint(context!)));
   }
 
   /** Some browsers accept every WebGL call and still hand back an empty picture. */
@@ -296,7 +308,7 @@ export function openStudio(onLost: () => void): Promise<Studio | null> {
       const detailed = matchMedia('(min-width: 760px)').matches;
       const backend = mode === 'visible'
         ? new (await import('./engine/visible.ts')).Visible(detailed, onLost)
-        : await openBackend(detailed, onLost, mode !== 'direct');
+        : await openBackend(detailed, onLost, mode === 'worker');
       const studio = new Studio(backend);
       if (!backend.lightweight) {
         try { await studio.pack('gifts'); }

@@ -306,6 +306,21 @@ test('stacked coins sound once, on the frame that shows them touch down', async 
   }
 });
 
+test('camera and gear speeds follow wall time independently of the collision step', () => {
+  function motion(dt: number) {
+    const machine = new Machine(pack, pack);
+    machine.target = 2;
+    machine.jump();
+    machine.target = 2.4;
+    let speed = 0;
+    machine.onTurn = value => { speed = value; };
+    machine.update(dt, false, .2);
+    return speed;
+  }
+  expect(motion(.05)).toBeGreaterThan(0);
+  expect(motion(.05)).toBeCloseTo(motion(.2), 6);
+});
+
 test('gear teeth keep an even rhythm inside and across frames', () => {
   const machine = new Machine(pack, pack);
   let now = 0;
