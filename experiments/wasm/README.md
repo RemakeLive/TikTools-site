@@ -2,8 +2,8 @@
 
 **Keep this experimental.** Chromium saved about 0.002 ms at 64 visible
 objects. Even at 100k, a faster median does not guarantee a better tail.
-These are CPU batch times only. No graphics, physics solver, browser frame
-pacing, asset loading or audio is included. The landing imports none of this.
+The first experiment isolates CPU batch costs. The second includes WebGL
+rendering on a visible canvas. The landing imports neither experiment.
 
 ## Reproduce
 
@@ -23,7 +23,7 @@ AMD EPYC 9V74, four CPU quota) produced the table. Firefox's headless
 content processes crashed during sandbox initialization here. Mobile and
 hardware GPU performance remain unmeasured by this experiment.
 
-## Method
+## CPU method
 
 Seed 11 generates poses using the shipped coin mesh bounds, the 1.65 aspect
 CoinStacks camera and studio light. The dense and mixed distributions vary
@@ -69,6 +69,65 @@ At 100k fully visible objects, copying 11.2 MB into Wasm raised the median
 from 6.2 to 7.7 ms. Resident SIMD p99 reached 50.5 ms versus 27 ms for JS.
 Consider SIMD only for large, persistent batches after measuring integrated
 frame times. Keep the JS path for small batches and unsupported targets.
+
+## Visible WebGL experiment
+
+After the same build, run the following commands with new output directories.
+
+```sh
+CHROMIUM_PATH=/usr/bin/chromium bun visible.js --software --count 64 --samples 20 --out /tmp/coins64
+CHROMIUM_PATH=/usr/bin/chromium bun visible.js --software --count 64 --samples 20 --reverse --out /tmp/coins64reverse
+CHROMIUM_PATH=/usr/bin/chromium bun visible.js --software --count 1000 --samples 6 --out /tmp/coins1000
+```
+
+Omit `--software` for Chromium's default adapter and inspect the reported
+renderer. Add `--mixed` for divergent visibility. A run writes four PNGs
+and a JSON file containing per-frame data. Two untimed offsets check that
+pixels move, that the canvas is nonempty, and that the two paths have
+identical RGBA values before the WebGL backbuffer is discarded.
+
+A single 528×320 visible WebGL2 canvas runs the stage renderer with the
+same seeded poses, camera, light and full 2,800-triangle coin mesh.
+Only this fixture's instance stream uses a custom fill. Each frame makes
+one call to either resident JS or resident Rust SIMD, uploads its output
+and renders shadows, color, ground and the renderer's normal motion pass.
+The harness checks camera and light matrices each call. It compares both
+visibility counts for every measured frame. Input generation, shader
+compilation, Wasm setup and readbacks are outside the timing window.
+
+Each method runs twice in JS / SIMD / SIMD / JS order (or SIMD / JS / JS / SIMD
+with `--reverse`). Each block primes
+one frame before sampling. `submit` covers CPU time elapsed through WebGL
+submission, including any stalls. `total` also waits for a WebGL fence,
+including 1 ms polling and scheduling overhead. `interval` runs from the
+start of a frame until the next animation callback after the fence. This
+serial protocol excludes display scanout and the rest of the page. The
+summary reports nearest-rank p50 / p95 / p99. Below 100 samples p99 is
+the maximum.
+
+### Integrated timings in milliseconds
+
+Renderer at `155217b`, Chromium 156.0.8078.79, ANGLE SwiftShader, 512²
+shadow map, same cloud host as above. All submitted coins were inside both
+frusta. Many overlap on screen. The two offsets differed by 25,684 pixels
+at 64 coins and 40,649 at 1,000. JS and SIMD differed by zero pixels at
+each offset in all runs.
+
+| Coins | Samples per method | Method | Submit | Through fence | Frame interval |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 64 | 20 | JS | 0.26 / 0.53 / 0.69 | 88.47 / 115.445 / 122.55 | 100.155 / 117.06 / 133.395 |
+| 64 | 20 | SIMD | 0.255 / 0.615 / 23.675 | 133.745 / 213.7 / 217.92 | 150.09 / 216.265 / 233.62 |
+| 64 | 20 | JS (reverse) | 0.275 / 0.66 / 0.77 | 151.245 / 263.495 / 280.67 | 166.74 / 266.8 / 283.345 |
+| 64 | 20 | SIMD (reverse) | 0.26 / 0.34 / 0.345 | 133.545 / 220.55 / 227.72 | 146.815 / 232.84 / 233.145 |
+| 1000 | 6 | JS | 0.46 / 1.38 / 1.38 | 1357.81 / 1936.435 / 1936.435 | 1366.72 / 1949.755 / 1949.755 |
+| 1000 | 6 | SIMD | 0.655 / 4.955 / 4.955 | 3052.18 / 3757.85 / 3757.85 | 3063.03 / 3759.68 / 3759.68 |
+
+There was no repeatable frame-time gain. Reversing the order changed which
+method finished first at 64 coins. At 1,000 coins the mesh passes submitted
+5.6 million triangles per frame. The larger difference was in time waiting
+for software GL, while both median submissions stayed under 1 ms. These short
+runs do not establish that SIMD caused the slower rendering. The synthetic
+fixture omits the full landing page, physics, audio and hardware GPU effects.
 
 ## References
 
