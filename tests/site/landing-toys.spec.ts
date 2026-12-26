@@ -13,8 +13,16 @@ const SOFTWARE_RENDER_TIMEOUT = 20_000;
 
 const copy = storyContent.es;
 
+/** Window WebGL overrides cannot affect the renderer in a dedicated worker. */
+async function useWindowRenderer(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'OffscreenCanvas', { value: undefined, configurable: true });
+  });
+}
+
 /** Exercise the full-detail path even when CI provides only software WebGL. */
 async function pretendGraphicsCard(page: Page): Promise<void> {
+  await useWindowRenderer(page);
   await page.addInitScript(() => {
     const { getParameter } = WebGL2RenderingContext.prototype;
     WebGL2RenderingContext.prototype.getParameter = function (name) {
@@ -42,6 +50,7 @@ const paintedShare = (page: Page, canvas: string): Promise<number> =>
   });
 
 test('without WebGL 2 every toy is a picture and no model is downloaded', async ({ page }) => {
+  await useWindowRenderer(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
@@ -564,6 +573,7 @@ test.describe('mobile audio recovery', () => {
 for (const fault of ['shaders never report completion', 'every frame comes out empty']) {
   test(`the story never stays blank when ${fault}`, async ({ page }) => {
     test.slow();
+    await useWindowRenderer(page);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.addInitScript((empty) => {
       const gl = WebGL2RenderingContext.prototype;
@@ -574,7 +584,7 @@ for (const fault of ['shaders never report completion', 'every frame comes out e
       }
       const extension = gl.getExtension;
       gl.getExtension = function (this: WebGL2RenderingContext, name: string) {
-        return name === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91b1 } : extension.call(this, name);
+        return name === 'KHR_parallel_shader_compile' ? { COMPLETION_STATUS_KHR: 0x91b1 } : Reflect.apply(extension, this, [name]);
       } as typeof extension;
       const parameter = gl.getProgramParameter;
       gl.getProgramParameter = function (program, name) { return name === 0x91b1 ? null : parameter.call(this, program, name); };
@@ -593,6 +603,7 @@ for (const fault of ['shaders never report completion', 'every frame comes out e
 
 test('the story repaints on re-entry when strict WebGL 2 is rejected', async ({ page }) => {
   test.slow();
+  await useWindowRenderer(page);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
