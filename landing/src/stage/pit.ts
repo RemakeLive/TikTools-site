@@ -56,6 +56,8 @@ export class Pit implements Scene {
   private layout: PitLayout = { boxes: [], floor: 0, size: 1 };
   private held: { gift: Gift; x: number; y: number } | undefined;
   onImpact?: (x: number, y: number, strength: number) => void;
+  onCoinImpact?: (x: number, y: number, strength: number, voice: number) => void;
+  private voice = 0;
   private quietFor = 0;
   private readonly clock = new FixedClock(STEP, 3);
   private readonly bursts = new Queue<{ kind: GiftKind; x: number; y: number; remaining: number; side: number }>();
@@ -258,15 +260,28 @@ export class Pit implements Scene {
   }
 
   private at(x: number, y: number): Gift | undefined {
-    return this.gifts
-      .filter(({ age, body }) => age >= 0 && body.spots.some((s) => Math.hypot(body.position.x + s.x - x, body.position.y + s.y - y) < s.r))
-      .sort((a, b) => b.body.position.z - a.body.position.z)[0];
+    let front: Gift | undefined;
+    for (const gift of this.gifts) {
+      const { position, spots, shape } = gift.body;
+      if (gift.age < 0 || (front && front.body.position.z >= position.z)) continue;
+      const dx = position.x - x, dy = position.y - y;
+      if (dx * dx + dy * dy > shape.reach * shape.reach) continue;
+      for (const spot of spots) {
+        const sx = dx + spot.x, sy = dy + spot.y;
+        if (sx * sx + sy * sy < spot.r * spot.r) {
+          front = gift;
+          break;
+        }
+      }
+    }
+    return front;
   }
 
   private add(kind: GiftKind, position: Vec3, velocity: Vec3, wait: number): void {
     const size = this.layout.size * (.92 + this.next() * .16);
     const body = new Body(giftShape(kind, size), position);
-    body.rotation = tumble(this.next);
+    body.measurePairImpacts = kind === 'coin';
+    Object.assign(body.rotation, tumble(this.next));
     Object.assign(body.velocity, velocity);
     Object.assign(body.spin, vec((this.next() - .5) * 9, (this.next() - .5) * 9, (this.next() - .5) * 9));
     this.gifts.push({ kind, size, body, age: -wait, leaving: 0, scale: 0 });
@@ -318,11 +333,21 @@ export class Pit implements Scene {
     }
     for (const { kind, body } of this.gifts) topple(kind, body, dt);
     world.step(dt);
+    if (calm) return;
     this.quietFor -= dt;
-    const { speed, x, y } = world.impact;
-    if (!calm && this.quietFor <= 0 && speed > 400 && x >= 0 && x <= this.size.width && y <= this.size.height) {
-      // A pile can produce hundreds of simultaneous contacts. Voice the strongest.
-      this.onImpact?.(x, y, clamp(speed / 1600));
+    let strongest: Body | undefined;
+    for (const { body, kind } of this.gifts) {
+      if (!body.impact) continue;
+      const { x, y } = body.position;
+      if (x < 0 || x > this.size.width || y < 0 || y > this.size.height) continue;
+      if (kind === 'coin') {
+        this.onCoinImpact?.(x, y, clamp(body.impact / 1600), this.voice++);
+      } else if (this.quietFor <= 0 && body.impact > (strongest?.impact ?? 400)) {
+        strongest = body;
+      }
+    }
+    if (strongest) {
+      this.onImpact?.(strongest.position.x, strongest.position.y, clamp(strongest.impact / 1600));
       this.quietFor = .09;
     }
   }

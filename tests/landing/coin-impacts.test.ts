@@ -1,0 +1,101 @@
+import { expect, mock, test } from 'bun:test';
+import { vec } from '../../landing/src/stage/engine/math.ts';
+import { Body, shapeOf, World } from '../../landing/src/stage/engine/physics.ts';
+import { pourCoins } from '../../landing/src/stage/pour.ts';
+
+mock.module('../../landing/src/stage/motion.ts', () => ({ dark: { value: false } }));
+const { CoinStacks } = await import('../../landing/src/stage/coins.ts');
+const { Pit } = await import('../../landing/src/stage/pit.ts');
+const pack = { meshes: new Map(), vertices: new ArrayBuffer(0), indices: new Uint32Array() };
+const size = { width: 390, height: 220 };
+
+test('stack cues land on rendered contact frames, including only rebounds that visibly lift', () => {
+  for (const hz of [20, 24, 30, 50, 60, 90, 100, 120, 144, 240]) {
+    for (const lead of [0, .08]) {
+      const scene = new CoinStacks(pack);
+      const contacts: number[] = [];
+      const sounds: number[] = [];
+      let frame = 0;
+      scene.lead = () => lead;
+      scene.onContact = at => sounds.push(frame + Math.round(at.in! * hz));
+      scene.set(1, 1, true);
+      let previous = Infinity;
+      for (frame = 1; frame <= hz * 2; frame++) {
+        scene.update(1 / hz, false);
+        const y = scene.shoot(size).draws[0]!.instances[0]!.at.y;
+        if (y === 6.38 / 2 && y < previous) contacts.push(frame);
+        previous = y;
+      }
+      expect(contacts.length).toBeGreaterThanOrEqual(2);
+      expect(sounds).toEqual(contacts);
+    }
+  }
+});
+
+test('all 100 stack positions sound individually, and silencing a falling stack cancels future rebounds', () => {
+  const scene = new CoinStacks(pack);
+  let count = 0;
+  scene.onContact = () => count++;
+  scene.set(10, 10, true);
+  for (let i = 0; i < 150; i++) scene.update(1 / 60, false);
+  expect(count).toBe(300);
+  const single = new CoinStacks(pack);
+  single.onContact = () => { count++; single.silence(); };
+  single.set(1, 1, true);
+  for (let i = 0; i < 100; i++) single.update(1 / 60, false);
+  expect(count).toBe(301);
+});
+
+test('simultaneous pile contacts have separate voices and no duplicate gift thud', () => {
+  const pit = new Pit(pack, { floorColor: () => vec() });
+  pit.arrange(size, { boxes: [], floor: 0, size: 1 });
+  pit.rain(['coin', 'coin', 'coin'], 0);
+  pit['world'].bodies.forEach((body, i) => {
+    Object.assign(body.position, vec(70 + i * 110, 10));
+    Object.assign(body.velocity, vec(0, -400));
+    Object.assign(body.spin, vec());
+    Object.assign(body.rotation, { x: 0, y: 0, z: 0, w: 1 });
+  });
+  const voices: number[] = [];
+  let other = 0;
+  pit.onImpact = () => other++;
+  pit.onCoinImpact = (_x, _y, _strength, voice) => voices.push(voice);
+  pit.update(1 / 60, false);
+  expect(voices).toEqual([0, 1, 2]);
+  expect(other).toBe(0);
+  pit.update(1 / 60, true);
+  expect(voices).toHaveLength(3);
+});
+
+test('a moving coin striking a stationary one registers the approach just on the moving coin', () => {
+  const world = new World();
+  const shape = shapeOf([{ ...vec(), r: 5 }]);
+  const moving = new Body(shape, vec(20, 100));
+  const still = new Body(shape, vec(35, 100));
+  moving.measurePairImpacts = still.measurePairImpacts = true;
+  moving.velocity.x = 600;
+  world.bodies.push(moving, still);
+  world.step(1 / 60);
+  expect(moving.impact).toBeGreaterThan(500);
+  expect(still.impact).toBe(0);
+});
+
+test('the first tray coin sounds at the recorded low point, before the rebound', () => {
+  const pour = pourCoins();
+  const t = pour.contacts[0]!;
+  const y = (time: number) => pour.at(time)[0]!.at.y;
+  expect(y(t - 1 / 60)).toBeGreaterThan(y(t));
+  expect(y(t + 1 / 60)).toBeGreaterThan(y(t));
+});
+
+test('sliding against a wall still allows the next floor strike', () => {
+  const world = new World();
+  world.left = 0;
+  const body = new Body(shapeOf([{ ...vec(), r: 5 }]), vec(4, 10));
+  world.bodies.push(body);
+  world.step(1 / 60);
+  expect(body.impact).toBe(0);
+  body.velocity.y = -400;
+  world.step(1 / 60);
+  expect(body.impact).toBeGreaterThan(390);
+});

@@ -1,9 +1,9 @@
 import { giftPose } from './gifts.ts';
 import { hex, studioLight } from './look.ts';
-import { TAU, add, clamp, random, turn, vec } from './engine/math.ts';
+import { TAU, add, clamp, random, turn, vec, type Quat } from './engine/math.ts';
 import type { ModelPack } from './engine/models.ts';
 import { dark } from './motion.ts';
-import type { Draw, Shot } from './engine/renderer.ts';
+import type { Draw, Instance, Shot } from './engine/renderer.ts';
 import type { Strike } from './sounds.ts';
 import type { Progress, Scene, Size } from './engine/scene.ts';
 
@@ -17,7 +17,9 @@ interface Coin {
   leaving: number;
   sounded: boolean;
   audible: boolean;
-  twist: number;
+  strength: number;
+  twist: Quat;
+  settled?: Instance;
   x: number;
   z: number;
 }
@@ -55,7 +57,7 @@ export class CoinStacks implements Scene {
         falling.set(stack, fresh + 1);
         this.coins.push({
           stack, level, wait: stack * .035 + fresh * .075, height: level * THICKNESS + DROP, speed: 0, resting: false, leaving: 0, sounded: false, audible,
-          twist: next() * TAU, x: (next() - .5) * 1.7, z: (next() - .5) * 1.7,
+          strength: 1, twist: turn(vec(0, 1, 0), next() * TAU), x: (next() - .5) * 1.7, z: (next() - .5) * 1.7,
         });
       }
     }
@@ -67,45 +69,63 @@ export class CoinStacks implements Scene {
 
   silence(): void { for (const coin of this.coins) coin.audible = false; }
 
-  private announce({ stack, level }: Coin, seconds: number, strength: number): void {
+  private strike(coin: Coin, seconds: number): void {
+    if (coin.sounded || !coin.audible) return;
+    coin.sounded = true;
+    const { stack, level, strength } = coin;
     this.onContact?.({ in: seconds, strength, voice: stack + level * 2, pan: (stack % 5 - 2) * .2 });
   }
 
-  private strike(coin: Coin, seconds: number): void {
-    if (coin.sounded) return;
-    coin.sounded = true;
-    if (coin.audible) this.announce(coin, seconds, 1);
+  private predict(coin: Coin, floor: number, dt: number, lead: number): void {
+    // The coin cannot cover more than this distance inside the audio window.
+    if (coin.height - floor > lead * (GRAVITY * lead - coin.speed)) return;
+    // Replay only the last few frames. Even a mathematically exact root can
+    // be a frame early due to rounding in the integrator. Bound tiny rAF deltas.
+    let y = coin.height, speed = coin.speed;
+    for (let frame = 1; frame <= 60 && frame * dt <= lead; frame++) {
+      speed -= GRAVITY * dt;
+      y += speed * dt;
+      if (y <= floor) {
+        this.strike(coin, frame * dt);
+        return;
+      }
+    }
   }
 
   update(dt: number, calm: boolean): Progress {
     let busy = false;
+    let expired = false;
     const lead = this.lead();
     for (const coin of this.coins) {
       if (coin.leaving) {
         coin.leaving += calm ? 1 : dt;
+        if (coin.leaving >= EXIT) expired = true;
         busy = true;
       } else if (!coin.resting) {
         busy = true;
         const floor = coin.level * THICKNESS;
         if (calm) Object.assign(coin, { height: floor, resting: true, wait: 0 });
+        else if (dt <= 0) continue;
         else if (coin.wait > 0) coin.wait -= dt;
         else {
-          const drop = Math.max(0, coin.height - floor);
-          const until = (coin.speed + Math.sqrt(coin.speed ** 2 + 2 * GRAVITY * drop)) / GRAVITY - dt;
-          if (until <= lead) this.strike(coin, Math.max(0, until));
+          const lifting = coin.height === floor;
           coin.speed -= GRAVITY * dt;
           coin.height += coin.speed * dt;
-          if (coin.height > floor) continue;
+          if (coin.height > floor) {
+            // Rearm only after a rendered lift, never for a sub-frame bounce.
+            if (lifting) coin.sounded = false;
+            if (coin.audible && !coin.sounded && lead >= dt) this.predict(coin, floor, dt, lead);
+            continue;
+          }
           this.strike(coin, 0);
           coin.height = floor;
           coin.speed = coin.speed < -120 ? coin.speed * -REBOUND : 0;
           coin.resting = coin.speed === 0;
-          // The rebound is ballistic, so the softer second landing is known now.
-          if (coin.speed > 120 && coin.audible) this.announce(coin, 2 * coin.speed / GRAVITY, REBOUND);
+          coin.strength *= REBOUND;
         }
       }
     }
-    this.coins = this.coins.filter(({ leaving }) => leaving < EXIT);
+    if (expired) this.coins = this.coins.filter(({ leaving }) => leaving < EXIT);
     return busy ? 'move' : 'rest';
   }
 
@@ -118,16 +138,22 @@ export class CoinStacks implements Scene {
     const reach = compact ? Math.max(80, 105 / Math.max(aspect, .1)) : aspect > 1.2 ? 88 * 1.65 / aspect : 104;
     const distance = Math.max(reach, 74) / Math.tan(FOV / 2);
     const eye = add(target, vec(-.34 * distance, .6 * distance, .74 * distance));
+    const instances: Instance[] = [];
+    for (const coin of this.coins) {
+      if (coin.wait > 0) continue;
+      if (coin.settled && !coin.leaving) {
+        instances.push(coin.settled);
+        continue;
+      }
+      const { stack, height: y, leaving, twist, x, z } = coin;
+      const back = stack >= 5;
+      const at = vec((stack % 5 - 2) * 39 + (back ? 14 : -6) + x, y + THICKNESS / 2 + leaving * 160, (back ? -26 : 20) + z);
+      const instance = { at: giftPose('coin', at, twist, (1 - clamp(leaving / EXIT)) / 1.7) };
+      if (coin.resting && !leaving) coin.settled = instance;
+      instances.push(instance);
+    }
     return {
-      draws: [{
-        pack,
-        mesh: pack.meshes.get('coin')!,
-        instances: this.coins.filter(({ wait }) => wait <= 0).map(({ stack, height: y, leaving, twist, x, z }) => {
-          const back = stack >= 5;
-          const at = vec((stack % 5 - 2) * 39 + (back ? 14 : -6) + x, y + THICKNESS / 2 + leaving * 160, (back ? -26 : 20) + z);
-          return { at: giftPose('coin', at, turn(vec(0, 1, 0), twist), (1 - clamp(leaving / EXIT)) / 1.7) };
-        }),
-      }],
+      draws: [{ pack, mesh: pack.meshes.get('coin')!, instances }],
       shot: {
         camera: { eye, target, fov: FOV, near: distance * .4, far: distance * 2.4, shift: compact ? { x: 0, y: .12 } : undefined },
         light: studioLight(hex('#ffe2ac'), dark.value, { softness: 3.2 }),

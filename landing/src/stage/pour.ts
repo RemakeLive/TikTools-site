@@ -37,19 +37,32 @@ export function* recordPour(): Generator<undefined, Pour> {
   world.gravity = 900;
   world.floor = tray.floor;
   world.depth = 1000;
+  // Wall results are consumed immediately by the solver. Reuse the
+  // normals and result objects across the thousands of probes in a pour.
+  const forward = vec(0, 0, 1);
+  const ceiling = times(up, -1);
+  const guide = { away: forward, gap: 0 };
+  const rim = { away: vec(), gap: 0 };
   world.walls = [
     (_x, y, z) => {
       const over = (y - mouth.sill) * up.y + (z - mouth.front) * up.z;
-      return over > z - mouth.front ? { away: up, gap: over } : { away: vec(0, 0, 1), gap: z - mouth.front };
+      guide.away = over > z - mouth.front ? up : forward;
+      guide.gap = Math.max(over, z - mouth.front);
+      return guide;
     },
     (_x, y, z) => {
       const under = (mouth.lintel - y) * up.y - (z - mouth.front) * up.z;
-      return under > z - mouth.front ? { away: times(up, -1), gap: under } : { away: vec(0, 0, 1), gap: z - mouth.front };
+      guide.away = under > z - mouth.front ? ceiling : forward;
+      guide.gap = Math.max(under, z - mouth.front);
+      return guide;
     },
     (x, _y, z) => {
       const ahead = Math.max(z - tray.z, 0);
       const r = Math.hypot(x, ahead) || 1;
-      return { away: vec(-x / r, 0, -ahead / r), gap: tray.radius - r };
+      rim.away.x = -x / r;
+      rim.away.z = -ahead / r;
+      rim.gap = tray.radius - r;
+      return rim;
     },
   ];
   const tracks: Array<{ from: number; frames: Frame[] }> = [];
@@ -62,7 +75,8 @@ export function* recordPour(): Generator<undefined, Pour> {
     // the guiding mouth walls or later resting solver iterations.
     if (landed.has(body)) return;
     landed.add(body);
-    contacts.push((step + 1) * STEP);
+    // at() indexes the post-step pose by this same zero-based step.
+    contacts.push(step * STEP);
   };
   world.onContact = (a, b) => { contact(a); if (b) contact(b); };
   for (let batch = 0; batch < BATCHES; batch++) {
@@ -71,7 +85,7 @@ export function* recordPour(): Generator<undefined, Pour> {
       const count = (step - start) / EVERY;
       if (Number.isInteger(count) && count < BATCH) {
         const body = new Body(giftShape('coin', COIN), add(vec((next() - .5) * 38, 38, mouth.front), times(down, -52)));
-        body.rotation = chain(turn(vec(1, 0, 0), slope), turn(vec(0, 1, 0), next() * TAU));
+        Object.assign(body.rotation, chain(turn(vec(1, 0, 0), slope), turn(vec(0, 1, 0), next() * TAU)));
         Object.assign(body.velocity, add(times(down, 150 + next() * 50), vec((next() - .5) * 60)));
         Object.assign(body.spin, vec(0, (next() - .5) * 8, (next() - .5) * 4));
         world.bodies.push(body);
@@ -79,7 +93,7 @@ export function* recordPour(): Generator<undefined, Pour> {
         tracks.push({ from: step, frames: [] });
       }
       world.step(STEP);
-      world.bodies.forEach(({ position, rotation }, i) => tracks[i]!.frames.push({ position: { ...position }, rotation }));
+      world.bodies.forEach(({ position, rotation }, i) => tracks[i]!.frames.push({ position: { ...position }, rotation: { ...rotation } }));
       step++;
       yield;
     }
