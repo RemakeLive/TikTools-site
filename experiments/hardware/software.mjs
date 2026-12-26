@@ -11,10 +11,15 @@ export function softwareOptions(driver) {
 
 // Prefer an inconclusive result over labeling a software or masked adapter as hardware.
 // A reported adapter name is a browser observation, not proof of a physical device.
-export function requireAdapter(name, { adapter, lightweight, fallback }) {
+export function requireAdapter(name, { adapter, lightweight, fallback, motion }) {
   const gpu = name === 'gpu' || name === 'gpuFull';
-  if (!adapter?.trim() || lightweight || (gpu && fallback !== false) ||
-      /swiftshader|llvmpipe|softpipe|software|basic render|lavapipe|^WebKit WebGL$|^WebGPU$/i.test(adapter)) {
+  const label = typeof adapter === 'string' ? adapter.trim() : '';
+  // A generic renderer, VM or translated software renderer yields no hardware evidence,
+  // even when the label also contains a familiar vendor or the word "GPU".
+  const unavailable = /swiftshader|llvmpipe|softpipe|software|basic (render|display)|lavapipe|\bwarp\b|swrast|virtual|virgl|svga3d|parallels|^WebKit WebGL$|^WebGPU$/i;
+  const family = /geforce|quadro|radeon|adreno|mali[- ]|immortalis|xclipse|powervr|videocore|apple [am]\d|nvidia (rtx|titan|[a-z]\d{2})|intel.*\b(iris|arc|u?hd|xe)\b/i;
+  if (!label || lightweight || fallback || unavailable.test(label) || (name === 'stream' && motion !== 'transform-feedback') ||
+      (gpu ? fallback !== false : !family.test(label))) {
     throw Error('Hardware not verified for ' + name + ' · ' + (adapter || 'unknown adapter'));
   }
 }
