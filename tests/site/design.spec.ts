@@ -30,12 +30,9 @@ test('demo toolbar shares real controls, contains menus and fits desktop and mob
     await play.click();
     await expect(play).toHaveAttribute('aria-pressed', 'false');
   });
-  await test.step('open the component reference and toggle the failure simulation on and off', async () => {
+  await test.step('keep developer examples out of the menu and toggle the failure simulation', async () => {
     await more.click();
-    await page.getByRole('menuitem', { name: 'Component reference', exact: true }).click();
-    await expect(page).toHaveURL(/#\/components\/buttons$/);
-    await expect(page.locator('.component-catalog')).toBeVisible();
-    await more.click();
+    await expect(page.getByRole('menuitem', { name: 'Component reference', exact: true })).toHaveCount(0);
     await page.getByRole('menuitemcheckbox', { name: 'Simulate an action failure' }).click();
     await more.click();
     await expect(page.getByRole('menuitemcheckbox', { name: 'Simulate an action failure' })).toHaveAttribute('aria-checked', 'true');

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "65594f9ed1dc918f7400ed539395e19971db09f2f10aa6bb5eef5e4da49f77ee"
-translationRevision: "65594f9ed1dc918f7400ed539395e19971db09f2f10aa6bb5eef5e4da49f77ee"
+sourceRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
+translationRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
 order: 10
 ---
 
@@ -17,6 +17,10 @@ order: 10
 ## Goal and prerequisites {#goal-and-prerequisites}
 
 Connect to a specific creator, understand reconnection, and configure plugin servers independently. You need a working [desktop installation](../installation.md), network access, and the creator's handle. Check [requirements](../requirements.md) before diagnosing operating system problems.
+
+## LIVE providers {#providers}
+
+A provider connects TikTools to a streaming platform. The demo includes TikTok LIVE with fictional data. In the desktop app, open **Connections → Add platform** to review available providers and enable the ones you need. With one platform you can connect directly. With several, choose one from the list.
 
 ## Connect deliberately {#connect-deliberately}
 

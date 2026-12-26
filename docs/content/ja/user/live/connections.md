@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "65594f9ed1dc918f7400ed539395e19971db09f2f10aa6bb5eef5e4da49f77ee"
-translationRevision: "c6e07c6ac7067b9813ada8714dee31e87a6de51159c0ddf756476960d25afe0b"
+sourceRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
+translationRevision: "b4ec7d9900c7ed37ec6aba2c2ecb6f6ad107abf0f46811c4e0e6c269b1392e3c"
 order: 10
 ---
 
@@ -17,6 +17,10 @@ order: 10
 ## 目的と前提条件 {#goal-and-prerequisites}
 
 特定の配信者への接続と再接続を理解し、プラグインサーバーを独立して設定します。正常な[デスクトップ環境](../installation.md)、ネットワーク、配信者のハンドルが必要です。OS の問題を診断する前に[動作要件](../requirements.md) を確認します。
+
+## LIVE プロバイダー {#providers}
+
+プロバイダーは TikTools と配信サービスを接続します。デモでは架空のデータで TikTok LIVE を試せます。デスクトップ版では **接続 → プラットフォームを追加** でプロバイダーを確認し、必要なものを有効にします。1 つなら直接接続でき、複数ある場合は一覧から選択します。
 
 ## 接続内容を確認して操作する {#connect-deliberately}
 

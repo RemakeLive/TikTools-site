@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "65594f9ed1dc918f7400ed539395e19971db09f2f10aa6bb5eef5e4da49f77ee"
-translationRevision: "449119186887b5061a10dcbf7d6a016b8ab5b01fb45415e094cfa4ce323a8f66"
+sourceRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
+translationRevision: "3c93e9a5c7e3be18e87de5843c76d5ce70e74b9e289c0fe367dae147868130ff"
 order: 10
 ---
 
@@ -17,6 +17,10 @@ order: 10
 ## 目标与前置条件 {#goal-and-prerequisites}
 
 连接指定主播，了解重新连接的行为，并单独配置插件服务器。你需要正常的[桌面安装](../installation.md)、网络访问和主播账号名。诊断操作系统问题前，请先查看[系统要求](../requirements.md)。
+
+## 直播提供程序 {#providers}
+
+提供程序将 TikTools 连接到直播平台。演示使用虚构数据模拟 TikTok LIVE。在桌面应用中打开 **连接 → 添加平台**，查看并启用所需的提供程序。只有一个平台时可直接连接，多个平台时请从列表中选择。
 
 ## 按步骤建立连接 {#connect-deliberately}
 

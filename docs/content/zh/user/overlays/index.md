@@ -7,12 +7,16 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8c032f3de1871b5f2cc115dd2666057574ea3394d70ea815ab3eb0410e749540"
-translationRevision: "4a9be24dfd3e557ead4f6a57d2660a33ceb2eb93cd9b7942c87cb818ecedaa11"
+sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
+translationRevision: "9e17e7327dc0b96012b5fa288b64a3444ed9c78cc944e31cbaa4f8035e7731ae"
 order: 10
 ---
 
 # 为 OBS 准备叠加层 {#prepare-overlays-for-obs}
+
+## 在演示中测试提醒 {#demo-alerts}
+
+在插件目录中搜索 **Overlay Preview**，检查权限并安装模拟插件。编辑器打开时已启用礼物和关注提醒。修改消息后保存并触发测试，或关闭编辑器播放虚构事件。重新加载演示后安装状态将重置。演示不会连接到 OBS。
 
 ## OBS {#goal-and-prerequisites}
 

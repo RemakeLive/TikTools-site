@@ -7,12 +7,16 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8c032f3de1871b5f2cc115dd2666057574ea3394d70ea815ab3eb0410e749540"
-translationRevision: "8c032f3de1871b5f2cc115dd2666057574ea3394d70ea815ab3eb0410e749540"
+sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
+translationRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
 order: 10
 ---
 
 # Prepare overlays for OBS {#prepare-overlays-for-obs}
+
+## Try alerts in the demo {#demo-alerts}
+
+In **Plugins → Explore**, search for **Overlay Preview**, review permissions and install the simulated plugin. The editor opens with gift and follow alerts enabled. Edit the message and select **Save and trigger** to test it. You can also close the editor and select **Play** to see alerts with fictional events. The installation lasts until you reload the demo and does not connect to OBS.
 
 ## OBS {#goal-and-prerequisites}
 
