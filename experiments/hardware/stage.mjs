@@ -1,3 +1,4 @@
+export { LabelAtlas, MAX_LABELS } from '@stage/engine/labels.ts';
 export { swiftOptions, packetOptions } from '@stage/engine/swift.ts';
 // Framework-free ESM entry. Assets, clocks and user preferences are supplied by the host.
 export { Renderer, InstanceStream } from '@stage/engine/renderer.ts';

@@ -83,6 +83,10 @@ En lotes densos puedes reutilizar un `Float32Array` de 16 valores por instancia,
 
 La prueba de la página utiliza `requestAnimationFrame`, controles de sonido y movimiento independientes, y el modo de movimiento reducido del sistema. Los ejemplos anteriores dibujan un único fotograma para no iniciar una animación sin consentimiento.
 
+## Agrupar etiquetas
+
+Para una superficie con etiquetas del mismo tamaño se puede inicializar `Renderer` con `layers: MAX_LABELS` y crear `new LabelAtlas(renderer.gl)`. Pasa a `atlas.batch(draws, pictures, shot, width / height)` un mapa de identificadores numéricos a lienzos. El método devuelve el lote de etiquetas opacas contiguas cuando coinciden la malla y las coordenadas de textura. Si devuelve `undefined`, resuelve los identificadores con `renderer.picture` y dibuja como de costumbre. Con `atlas.changed(canvas)` se actualiza esa capa en la próxima entrega. Al desmontar, llama a `atlas.invalidate()` antes de liberar el motor. Cada capa conserva sus propios mapas de reducción y el orden de los materiales. La página activa este camino únicamente para el estante de la variante `swift`.
+
 ## Comparar el pase de profundidad
 
 En el recorrido, activa **Incluir variantes anteriores**. La fila `shaded` conserva el material y las sombras de `lean`, pero evita el dibujo adicional de profundidad. La diferencia solo se aplica al perfil ligero durante el movimiento. Este perfil se usa en software y cuando el navegador rechaza el contexto preferido. El perfil completo omite este pase. La prueba no cambia la configuración del sitio.

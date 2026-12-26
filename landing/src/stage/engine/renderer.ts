@@ -228,7 +228,8 @@ export class Renderer {
   private disposed = false;
   readonly canvas: HTMLCanvasElement | OffscreenCanvas;
   readonly lightweight: boolean;
-  private readonly gl: WebGL2RenderingContext;
+  /** Context for preparing context-local motions and texture layers. */
+  readonly gl: WebGL2RenderingContext;
   private readonly solid: Program;
   private readonly layers?: number;
   private readonly plain: Program;
@@ -635,6 +636,9 @@ export class Renderer {
     gl.uniform3f(program.at('u_size'), mesh.size.x / POSITION_STEPS, mesh.size.y / POSITION_STEPS, mesh.size.z / POSITION_STEPS);
     if (program === this.solid) {
       if (typeof picture?.texture === 'number') throw new Error('Unresolved picture handle');
+      if (picture?.layers && (!this.layers || picture.layers.length > this.layers || picture.layers.length < count)) {
+        throw Error('Incompatible label array');
+      }
       if (this.layers) {
         gl.uniform1i(program.at('u_labels'), 3);
         gl.uniform1i(program.at('u_layered'), picture?.layers ? 1 : 0);

@@ -41,3 +41,10 @@ test('worker frames snapshot shared pictures, models, poses and packed ranges be
   expect(messages.map(m => m.type)).toEqual(['model', 'frame', 'frame']);
   expect((messages[2] as Frame).data[3]).toBe(99);
 });
+
+test('context-local texture arrays cannot become ordinary worker pictures', () => {
+  const encoder = new FrameEncoder(() => { throw Error('Unexpected transfer'); });
+  const picture: Picture = { texture: 3, across: [0, 1, 0, 1], upward: [1, 0, 1, 0], layers: new Int32Array(1) };
+  const draw = { mesh, pack, picture, instances: [{ at: pose(vec()) }] };
+  expect(() => encoder.submit(1, {} as Shot, [draw], 100, 50, false)).toThrow('Texture layers');
+});

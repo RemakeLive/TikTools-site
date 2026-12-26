@@ -51,6 +51,7 @@ export class FrameEncoder {
   submit(ticket: number, shot: Shot, draws: Draw[], width: number, height: number, resting: boolean): void {
     let count = 0;
     for (const draw of draws) {
+      if (draw.picture?.layers) throw Error('Texture layers cannot cross the worker boundary');
       if (draw.motion) throw Error('GPU motion cannot cross the worker boundary');
       if (draw.packed) {
         bounds(draw.packed);

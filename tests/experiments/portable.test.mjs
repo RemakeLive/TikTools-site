@@ -13,6 +13,10 @@ test('portable ESM decodes the bundled model and constructs a conservative opaqu
     const mod = await import(pathToFileURL(join(out, 'stage.mjs')).href);
     expect(mod.createStage).toBeFunction();
     expect(mod.Renderer).toBeFunction();
+    expect(mod.LabelAtlas).toBeFunction();
+    expect(mod.MAX_LABELS).toBe(16);
+    expect(mod.swiftOptions.fragment).toBeFunction();
+    expect(mod.packetOptions.filter).toBeFunction();
     expect(mod.leanOptions.fragment).toBe(mod.projectedFragment);
     expect(mod.leanOptions.filter).toBeFunction();
     expect(mod.leanOptions.shadowWork).toBe(true);

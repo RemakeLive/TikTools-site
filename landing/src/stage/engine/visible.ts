@@ -86,7 +86,7 @@ export class Visible {
     const layered = this.options.shelfLabels && canvas.hasAttribute('data-cartridge-labels');
     const renderer = new Renderer({ ...this.options, layers: layered ? MAX_LABELS : undefined, canvas, detailed: this.detailed, onLost: () => this.fail(canvas, slot) });
     const slot: Surface = { renderer, textures: new Map() };
-    if (layered) slot.labels = new LabelAtlas(canvas.getContext('webgl2')!);
+    if (layered) slot.labels = new LabelAtlas(renderer.gl);
     this.slots.set(canvas, slot);
     try { if (this.warm) renderer.warmLinks(); }
     catch (error) { this.unmount(canvas); throw error; }
