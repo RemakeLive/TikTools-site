@@ -71,3 +71,9 @@ Ambos motores aceptan `render(shot, draws, width, height, resting)`. El argument
 En lotes densos puedes reutilizar un `Float32Array` de 16 valores por instancia, con las tres filas afines y RGBA de tinte y emisión. Usa `instances: []` y `packed: {data, count}` en el lote. Mantén el orden del cristal y no mezcles instancias opacas y transparentes. La física de contactos y los sonidos siguen siendo responsabilidad de la aplicación.
 
 La prueba de la página utiliza `requestAnimationFrame`, controles de sonido y movimiento independientes, y el modo de movimiento reducido del sistema. Los ejemplos anteriores dibujan un único fotograma para no iniciar una animación sin consentimiento.
+
+## Comparar el pase de profundidad
+
+En el recorrido, activa **Comparar sin pase previo de profundidad**. La fila `shaded` conserva el material y las sombras de `lean`, pero evita el dibujo adicional de profundidad. Esta diferencia solo se aplica a la geometría en movimiento del perfil por software. Los dos motores usan las mismas etapas en GPU física. La prueba no cambia la configuración del sitio.
+
+En el módulo, usa `shadedOptions` en lugar de `leanOptions` para medir ese mismo perfil. En la página de prueba, compara `?engine=lean&prepass=off` con `?engine=lean`.

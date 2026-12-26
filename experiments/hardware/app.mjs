@@ -281,6 +281,13 @@ byId('check').onclick = async () => {
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancel = true; });
 byId('stop').onclick = () => { cancel = true; };
+function updateCompare() {
+  const scene = byId('scene').value;
+  byId('compare').disabled = (scene !== 'path' && scene !== '0') || byId('still').checked;
+}
+byId('scene').addEventListener('change', updateCompare);
+byId('still').addEventListener('change', updateCompare);
+updateCompare();
 byId('form').onsubmit = async event => {
   event.preventDefault();
   byId('stop').disabled = false;
@@ -302,6 +309,7 @@ byId('form').onsubmit = async event => {
     const config = { trajectory, width, height, css: { width: cw, height: ch }, count, samples, rounds: total / samples,
       pace: count < 100000, mixed: !!count && byId('mixed').checked, still: byId('still').checked, detailed: cw >= 760 };
     const engines = count ? ['published', 'lean', 'filtered'] : ['published', 'round2', 'lean'];
+    if (!count && !config.still && byId('compare').checked) engines.push('shaded');
     if (includeGPU && count) engines.push('gpuFull');
     if (includeGPU) engines.push('gpu');
     const report = await measure(config, engines);

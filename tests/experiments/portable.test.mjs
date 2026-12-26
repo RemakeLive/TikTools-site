@@ -16,6 +16,8 @@ test('portable ESM decodes the bundled model and constructs a conservative opaqu
     expect(mod.leanOptions.fragment).toBe(mod.projectedFragment);
     expect(mod.leanOptions.filter).toBeFunction();
     expect(mod.leanOptions.shadowWork).toBe(true);
+    expect(mod.leanOptions.colorWork).toBe(true);
+    expect(mod.shadedOptions).toEqual({ ...mod.leanOptions, colorWork: false });
     const machine = mod.decodePack(new Uint8Array(readFileSync(join(out, 'machine.raw'))).buffer);
     const config = { width: 544, height: 306, count: 1000, packed: true };
     const shot = mod.gridShot(config.width / config.height);

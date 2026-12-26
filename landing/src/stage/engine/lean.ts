@@ -11,3 +11,7 @@ export const leanOptions = {
   lanternWork: true,
   shadowWork: true,
 } as const;
+
+// Keep the opaque color and shadow passes. Only the optional extra depth
+// draw on software is disabled, for matched comparisons on narrow views.
+export const shadedOptions = { ...leanOptions, colorWork: false } as const;

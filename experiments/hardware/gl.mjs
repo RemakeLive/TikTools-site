@@ -1,4 +1,4 @@
-import { leanOptions } from '@stage/engine/lean.ts';
+import { leanOptions, shadedOptions } from '@stage/engine/lean.ts';
 import { projectedFragment } from '@stage/engine/projected.ts';
 import { FaceFilter } from '@stage/engine/face.ts';
 import { Renderer as RoundTwo } from '@r2/renderer.ts';
@@ -126,19 +126,19 @@ export async function webgl(kind, canvas, packs, config, tape) {
   const copy = kind === 'published' || kind === 'copy';
   const baseline = kind === 'published';
   const previous = kind === 'round2';
-  const diagnostic = ['retained', 'lit', 'seeds', 'lamp', 'centers', 'shaded', 'opaque'].includes(kind);
-  const retain = ['shaded', 'opaque', 'retained'].includes(kind);
-  const shadows = ['shaded', 'opaque', 'lit'].includes(kind);
-  const color = ['seeds'].includes(kind);
-  const lantern = ['shaded', 'lamp'].includes(kind);
+  const diagnostic = ['retained', 'lit', 'seeds', 'lamp', 'centers', 'opaque'].includes(kind);
+  const retain = ['opaque', 'retained'].includes(kind);
+  const shadows = ['opaque', 'lit'].includes(kind);
+  const color = kind === 'seeds';
+  const lantern = kind === 'lamp';
   const { width, height, detailed } = config;
   const ctx = copy ? canvas.getContext('2d') : null;
   const renderer = new (baseline ? Published : previous ? RoundTwo : Renderer)({
     fragment: previous ? previousLighting : diagnostic || ['filtered', 'projected'].includes(kind) ? projectedFragment : undefined,
     filter: config.still ? undefined : previous ? gl => new PreviousFilter(gl)
-      : diagnostic || ['filtered', 'faces'].includes(kind) ? gl => new FaceFilter(gl, retain, ['shaded', 'opaque', 'centers'].includes(kind)) : undefined,
+      : diagnostic || ['filtered', 'faces'].includes(kind) ? gl => new FaceFilter(gl, retain, ['opaque', 'centers'].includes(kind)) : undefined,
     retain, shadowWork: shadows, colorWork: color, lanternWork: lantern,
-    ...(kind === 'lean' ? leanOptions : {}),
+    ...(kind === 'lean' ? leanOptions : kind === 'shaded' ? shadedOptions : {}),
     shadowSize: config.shadowSize, canvas: copy ? undefined : canvas, detailed, onLost() {},
   });
   const { gl } = renderer;
