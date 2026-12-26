@@ -1,4 +1,4 @@
-import { loadPackOnMain, type ModelPack } from './models.ts';
+import { loadPackOnMain, type ModelPack } from './engine/models.ts';
 
 /** Move decompression and model decoding off the UI thread where available.
  * The worker transfers the exact buffers, with a main-thread fallback for

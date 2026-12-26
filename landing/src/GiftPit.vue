@@ -18,7 +18,7 @@ const props = withDefaults(defineProps<{
   bounce?: string;
   closed?: boolean;
   playful?: boolean;
-}>(), { limit: 60, size: 1, floor: 0, bounce: '#ffd9dd' });
+}>(), { size: 1, floor: 0, bounce: '#ffd9dd' });
 
 const canvas = useTemplateRef('canvas');
 let pit: Pit | undefined;
@@ -85,8 +85,18 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, canvas: frame, sign
   if (signal.aborted) return;
   const host = frame.parentElement!;
   const pile = pit = new Pit(packs[0]!, { limit: props.limit, floorColor: () => hex(props.bounce) });
+  pile.onImpact = (x, y, strength) => sound.effect(() => {
+    const area = frame.getBoundingClientRect();
+    const top = area.bottom - y;
+    if (top < 0 || top >= innerHeight || area.width <= 0) return;
+    sound.impact({ strength, pan: x / area.width * 2 - 1 });
+  });
   stage = mount(pile);
-  const wake = (): void => stage!.wake();
+  signal.addEventListener('abort', () => {
+    pit = undefined;
+    stage = undefined;
+  }, { once: true });
+  const wake = (): void => stage?.wake();
   const shelves = host.querySelectorAll<HTMLElement>('[data-shelf]');
   const measure = (): void => {
     const area = frame.getBoundingClientRect();
@@ -128,7 +138,7 @@ defineExpose({
 <template>
   <canvas v-if="!flat" ref="canvas" class="gift-pit" aria-hidden="true"></canvas>
   <span v-else-if="contents" class="gift-pit loose" aria-hidden="true">
-    <img v-for="gift in contents.count" :key="gift" :src="giftIcons[contents.kind]" alt="" width="288" height="288" />
+    <img v-for="gift in Math.min(contents.count, limit ?? 20)" :key="gift" :src="giftIcons[contents.kind]" alt="" width="288" height="288" />
   </span>
   <img v-else class="gift-pit heap" :src="heap" alt="" width="1950" height="390" />
 </template>

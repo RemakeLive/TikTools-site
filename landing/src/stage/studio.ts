@@ -1,26 +1,13 @@
 import { watch } from 'vue';
-import { clamp } from './math.ts';
-import type { ModelPack } from './models.ts';
+import { clamp } from './engine/math.ts';
+import type { ModelPack } from './engine/models.ts';
 import { loadPack } from './model-loader.ts';
 import { calm, dark } from './motion.ts';
-import { Renderer, type Draw, type Shot } from './renderer.ts';
+import type { Scene, Size } from './engine/scene.ts';
+import { Renderer } from './engine/renderer.ts';
 import giftsUrl from './models/gifts.bin?url';
 import machineUrl from './models/machine.bin?url';
 import shelfUrl from './models/shelf.bin?url';
-
-export interface Size { width: number; height: number }
-
-export type Progress = 'move' | 'work' | 'rest';
-
-export interface Scene {
-  update(dt: number, calm: boolean): Progress;
-  shoot(size: Size): { shot: Shot; draws: Draw[] };
-  /** True when a correct picture of the scene cannot be empty. */
-  solid?(): boolean;
-  enter?(): void;
-  leave?(): void;
-  resize?(size: Size): void;
-}
 
 const packUrls = { gifts: giftsUrl, machine: machineUrl, shelf: shelfUrl };
 export type PackName = keyof typeof packUrls;

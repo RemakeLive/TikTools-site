@@ -27,12 +27,30 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, signal, mount }) =>
   const compact = matchMedia('(max-width: 759px)');
   stacks = new CoinStacks(packs[0]!, () => compact.matches);
   stacks.lead = sound.lead;
-  stacks.onContact = at => sound.effect(() => sound.coinContact(at));
+  stacks.onContact = at => { if (visible) sound.effect(() => sound.coinContact(at, 'points')); };
   stage = mount(stacks);
   stacks.set(messages.value, rate.value);
   stage.wake();
   signal.addEventListener('abort', () => { stacks = undefined; stage = undefined; }, { once: true });
 }, '-12% 0%');
+
+const coins = useTemplateRef('coins');
+let visible = false;
+watch(coins, (element, _, cleanup) => {
+  if (!element) return;
+  const view = new IntersectionObserver(entries => {
+    visible = entries.at(-1)!.intersectionRatio > 0;
+    if (!visible) {
+      stacks?.silence();
+      sound.stop('points');
+    }
+  });
+  view.observe(element);
+  cleanup(() => {
+    view.disconnect();
+    sound.stop('points');
+  });
+}, { flush: 'post' });
 
 watch(sound.soundEnabled, enabled => { if (!enabled) stacks?.silence(); });
 
@@ -49,7 +67,8 @@ watch([messages, rate], async ([nextStacks, nextRate], [oldStacks, oldRate]) => 
   const count = nextStacks * nextRate - Math.min(nextStacks, oldStacks) * Math.min(nextRate, oldRate);
   if (count > 0 && (flat.value || stacks)) {
     await nextTick();
-    sound.coinContacts(count);
+    const area = coins.value?.getBoundingClientRect();
+    if (area && area.bottom > 0 && area.top < innerHeight) sound.coinContacts(count, 0, 'points');
   }
 });
 </script>
@@ -62,7 +81,7 @@ watch([messages, rate], async ([nextStacks, nextRate], [oldStacks, oldRate]) => 
         <p>{{ content.pointsText }}</p>
       </div>
       <div class="points-sample">
-        <div class="coins-stage" aria-hidden="true">
+        <div ref="coins" class="coins-stage" aria-hidden="true">
           <canvas v-if="!flat" ref="canvas"></canvas>
           <div v-else class="flat-stacks">
             <i v-for="message in messages" :key="message" :data-empty="rate === 0 || undefined" :style="{ '--coins': rate, '--coin-face': `url(${coinPicture})` }"></i>

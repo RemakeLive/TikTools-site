@@ -108,10 +108,39 @@ const DEEPEST_PUSH = 5;
 const STIFFEN_AFTER = 2.4;
 const REST_AFTER = 5.6;
 
+// Static text and controls only change on layout. Expand each into the cells
+// reachable by a gift so a substep needs just one lookup, in original order.
+const CELL = 96;
+class Shelves {
+  private readonly rows = new Map<number, Map<number, Box[]>>();
+
+  constructor(readonly boxes: Box[]) {
+    for (const box of boxes) {
+      for (let y = Math.floor(box.bottom / CELL) - 1; y <= Math.floor(box.top / CELL) + 1; y++) {
+        let row = this.rows.get(y);
+        if (!row) this.rows.set(y, row = new Map());
+        for (let x = Math.floor(box.left / CELL) - 1; x <= Math.floor(box.right / CELL) + 1; x++) {
+          let cell = row.get(x);
+          if (!cell) row.set(x, cell = []);
+          cell.push(box);
+        }
+      }
+    }
+  }
+
+  near({ x, y }: Vec3, reach: number): Box[] | undefined {
+    if (reach > CELL) return this.boxes;
+    return this.rows.get(Math.floor(y / CELL))?.get(Math.floor(x / CELL));
+  }
+}
+
 export class World {
   readonly bodies: Body[] = [];
+  readonly impact = { speed: 0, x: 0, y: 0 };
   onContact?: (a: Body, b: Body | null) => void;
-  boxes: Box[] = [];
+  private shelves = new Shelves([]);
+  get boxes(): readonly Box[] { return this.shelves.boxes; }
+  set boxes(boxes: Box[]) { this.shelves = new Shelves(boxes); }
   gravity = 2500;
   floor = 0;
   left = -Infinity;
@@ -133,6 +162,7 @@ export class World {
   }
 
   step(dt: number): void {
+    this.impact.speed = 0;
     if (this.asleep) return;
     this.age += dt;
     this.pair(dt);
@@ -147,22 +177,39 @@ export class World {
     // each sweep bound and speed once rather than evaluating Math.hypot
     // for every candidate pair; preserve the original stable sweep order.
     const sorted = this.sweep;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let maxTravel = 0;
     for (let i = 0; i < this.bodies.length; i++) {
       const body = this.bodies[i]!;
       const left = body.position.x - body.shape.reach;
       const travel = body.speed * dt;
+      maxTravel = Math.max(maxTravel, travel);
+      minX = Math.min(minX, left);
+      maxX = Math.max(maxX, left);
+      minY = Math.min(minY, body.position.y);
+      maxY = Math.max(maxY, body.position.y);
       const cached = sorted[i];
       if (cached) { cached.body = body; cached.left = left; cached.travel = travel; }
       else sorted.push({ body, left, travel });
     }
     sorted.length = this.bodies.length;
+    // Large showers can form tall narrow columns. Sweep along their longer axis.
+    const vertical = sorted.length > 96 && maxY - minY > maxX - minX;
+    if (vertical) {
+      for (const entry of sorted) entry.left = entry.body.position.y - entry.body.shape.reach;
+    }
     sorted.sort((a, b) => a.left - b.left);
     this.hot.length = 0;
     sorted.forEach(({ body: a, travel }, i) => {
       const own = a.shape.reach + 3 + travel;
+      // A slow neighbour must not hide a faster body further down the sweep.
+      const end = (vertical ? a.position.y : a.position.x) + own + maxTravel;
       for (let j = i + 1; j < sorted.length; j++) {
         const { body: b, left, travel: otherTravel } = sorted[j]!;
-        if (left > a.position.x + own + otherTravel) break;
+        if (left > end) break;
         const room = own + b.shape.reach + otherTravel;
         const x = a.position.x - b.position.x;
         const y = a.position.y - b.position.y;
@@ -197,6 +244,11 @@ export class World {
       s.y = turned.y / h * spinDrag;
       s.z = turned.z / h * spinDrag;
       if (hit.speed > BOUNCE_FROM) {
+        if (hit.speed > this.impact.speed) {
+          this.impact.speed = hit.speed;
+          this.impact.x = p.x;
+          this.impact.y = p.y;
+        }
         const lift = hit.speed * BOUNCE - (v.x * hit.x + v.y * hit.y + v.z * hit.z);
         v.x += hit.x * lift; v.y += hit.y * lift; v.z += hit.z * lift;
       }
@@ -256,7 +308,10 @@ export class World {
       }
     }
     const { reach } = body.shape;
-    for (const box of this.boxes) {
+    if (!this.boxes.length) return;
+    const nearby = this.shelves.near(p, reach);
+    if (!nearby) return;
+    for (const box of nearby) {
       if (p.x < box.left - reach || p.x > box.right + reach || p.y > box.top + reach || p.y < box.bottom - reach) continue;
       for (const spot of body.spots) this.shelve(body, spot, box);
     }
@@ -273,8 +328,9 @@ export class World {
     const bottom = box.bottom + round;
     const dx = x - clamp(x, left, right);
     const dy = y - clamp(y, bottom, top);
-    const gap = Math.sqrt(dx * dx + dy * dy);
-    if (gap >= room) return;
+    const squared = dx * dx + dy * dy;
+    if (squared >= room * room) return;
+    const gap = Math.sqrt(squared);
     if (gap > 0) {
       this.press(body, spot, dx / gap, dy / gap, 0, Math.min(room - gap, DEEPEST_PUSH));
       return;

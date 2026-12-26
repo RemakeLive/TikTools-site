@@ -7,7 +7,8 @@ const audioConstructor = (): typeof AudioContext | undefined =>
 
 export const supported = (): boolean => typeof window !== 'undefined' && Boolean(audioConstructor());
 let buffers: Map<Cue, AudioBuffer> | undefined;
-type Scene = 'landing' | 'cabinet';
+export type Part = 'bell' | 'horn' | 'gears' | 'screen' | 'timer' | 'tray';
+type Scene = 'landing' | 'cabinet' | 'points' | Part;
 interface Voice { scene: Scene; gain: GainNode }
 const active = new Map<AudioBufferSourceNode, Voice>();
 const exclusive = new Map<string, AudioBufferSourceNode>();
@@ -65,8 +66,9 @@ export async function enable(): Promise<boolean> {
     if (!speaker || speaker.state === 'closed') {
       speaker = new Context();
       bus = mixer(speaker);
-      speaker.addEventListener('statechange', () => {
-        if (speaker?.state !== 'running') stop();
+      const opened = speaker;
+      opened.addEventListener('statechange', () => {
+        if (speaker === opened && opened.state !== 'running') stop();
       });
     }
     const audio = speaker;
@@ -89,6 +91,17 @@ function release(source: AudioBufferSourceNode): void {
   gain.cancelScheduledValues(now);
   gain.setTargetAtTime(0, now, RELEASE / 4);
   try { source.stop(now + RELEASE); } catch { /* already ended */ }
+}
+
+/** Cancel scheduled strikes and fade sounding notes as soon as their part leaves view. */
+export function silenceHidden(visible: (part: Part) => boolean): void {
+  if (!active.size) return;
+  const checked = new Set<Part>();
+  for (const { scene } of active.values()) {
+    if (scene === 'landing' || scene === 'cabinet' || scene === 'points' || checked.has(scene)) continue;
+    checked.add(scene);
+    if (!visible(scene)) stop(scene);
+  }
 }
 
 export function stop(scene?: Scene): void {
@@ -130,7 +143,8 @@ function open(cue: Cue, scene: Scene, volume: number, pan = 0): { source: AudioB
 
 function play(cue: Cue, options: Options = {}): void {
   const { scene = 'landing', overlap, volume = 1, strength = 1, vary = 0, pan } = options;
-  if (overlap && active.size >= MAX_VOICES) return;
+  // Reserve headroom for the bell and controls during a dense coin shower.
+  if (overlap && active.size >= (scene === 'bell' ? MAX_VOICES : MAX_VOICES - 6)) return;
   const voice = open(cue, scene, volume * strength, pan);
   if (!voice) return;
   const { source } = voice;
@@ -144,21 +158,21 @@ function play(cue: Cue, options: Options = {}): void {
   source.start(speaker!.currentTime + Math.max(0, (options.in ?? 0) - latency()));
 }
 
-export const ring = (at?: Strike) => play('bell', at);
-export const gulp = (at?: Strike) => play('gulp', at);
+export const ring = (at?: Strike) => play('bell', { ...at, scene: 'bell', overlap: true });
+export const gulp = (at?: Strike) => play('gulp', { ...at, scene: 'horn' });
 
 export const rose = () => play('rose');
 export const follow = () => play('follow');
 export const chat = () => play('chat');
 export const cartridge = () => play('cartridge', { vary: .03 });
-export const television = (at?: Strike) => play('tv', at);
-export const gears = () => play('start');
-export const gearTooth = (at?: Strike) => play(teeth[toothIndex++ % teeth.length]!, { ...at, overlap: true, vary: .03 });
-export const detent = (at?: Strike) => play('detent', { ...at, overlap: true, vary: .02 });
-export const slide = () => play('slide');
-export const seat = () => play('seat');
-export const mechanismStart = () => play('start', { strength: .7 });
-export const mechanismStop = () => play('stop');
+export const television = (at?: Strike) => play('tv', { ...at, scene: 'screen' });
+export const gears = () => play('start', { scene: 'gears' });
+export const gearTooth = (at?: Strike) => play(teeth[toothIndex++ % teeth.length]!, { ...at, scene: 'gears', overlap: true, vary: .03 });
+export const detent = (at?: Strike) => play('detent', { ...at, scene: 'timer', overlap: true, vary: .02 });
+export const slide = () => play('slide', { scene: 'tray' });
+export const seat = () => play('seat', { scene: 'timer' });
+export const mechanismStart = () => play('start', { scene: 'gears', strength: .7 });
+export const mechanismStop = () => play('stop', { scene: 'gears' });
 
 const WHIR_EVERY = .05;
 let whir: { source: AudioBufferSourceNode; gain: GainNode; set: number } | undefined;
@@ -176,7 +190,7 @@ export function machinery(speed: number): void {
     return;
   }
   if (!whir) {
-    const voice = open('whir', 'landing', 0);
+    const voice = open('whir', 'gears', 0);
     if (!voice) return;
     whir = { ...voice, set: -Infinity };
     whir.source.loop = true;
@@ -196,22 +210,23 @@ export function machinery(speed: number): void {
 }
 
 /** One voice per coin, on the side where it lands. */
-export function coinContact({ voice = coinIndex++, ...at }: Strike = {}): void {
-  play(coins[voice % coins.length]!, { ...at, volume: .55, overlap: true, vary: .025 });
+export function coinContact({ voice = coinIndex++, ...at }: Strike = {}, scene: 'points' | 'tray' = 'tray'): void {
+  play(coins[voice % coins.length]!, { ...at, scene, volume: .55, overlap: true, vary: .025 });
 }
 /** Coins of a still picture: the same count, spaced like the animated ones. */
-export function coinContacts(count = 1, from = 0): void {
+export function coinContacts(count = 1, from = 0, scene: 'points' | 'tray' = 'tray'): void {
   if (!optedIn.value) return;
   const spacing = Math.min(.045, .9 / Math.max(1, count));
   const strength = Math.max(.35, 1 / Math.sqrt(1 + count / 12));
   for (let i = 0; i < count; i++) {
-    coinContact({ in: from + i * spacing, strength: strength * (.8 + Math.random() * .2), pan: (i % 5 - 2) * .16 });
+    coinContact({ in: from + i * spacing, strength: strength * (.8 + Math.random() * .2), pan: (i % 5 - 2) * .16 }, scene);
   }
 }
 export const wood = () => play('wood', { vary: .03 });
 export const lever = () => play('lever', { vary: .02 });
 export const cable = () => play('cable', { vary: .03 });
 export const bounce = () => play('bounce', { vary: .1 });
+export const impact = (at: Strike) => play('bounce', { ...at, volume: .32, overlap: true, vary: .15 });
 export const replay = () => play('replay');
 export const switchClick = () => play('toggle');
 // Cabinet playback must not interrupt another scene even if it uses the same clip.

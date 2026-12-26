@@ -14,7 +14,7 @@ defineProps<{ kind: AlertKind; name: string; message: string; count: number }>()
       <b dir="auto">{{ name }}</b>
       <span dir="auto">{{ message }}</span>
     </span>
-    <strong v-if="kind === 'gift'" :key="count">×{{ count }}</strong>
+    <strong v-if="kind === 'gift'" :key="count" :class="{ large: count >= 1000 }">×{{ count }}</strong>
   </span>
 </template>
 
@@ -33,6 +33,7 @@ defineProps<{ kind: AlertKind; name: string; message: string; count: number }>()
 .alert-copy { display: grid; min-width: 0; max-width: 14em; gap: .1em; color: #fff7fa; font-weight: 440; }
 .alert-copy b { font-size: 1.24em; font-weight: 680; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .alert-copy span { overflow-wrap: anywhere; }
+.stream-alert strong.large { font-size: 1.1em; overflow-wrap: anywhere; }
 .stream-alert strong {
   font-size: 2.1em; line-height: 1; letter-spacing: -.055em; rotate: -6deg;
   color: var(--spark); text-shadow: 0 .075em #b75618, 0 .09em .38em #ffbe371f;

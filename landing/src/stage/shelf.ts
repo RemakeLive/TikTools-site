@@ -1,10 +1,10 @@
 import { hex, studioLight } from './look.ts';
-import { chain, clamp, damp, pose, turn, vec, type Affine, type Vec3 } from './math.ts';
-import type { ModelPack } from './models.ts';
+import { chain, clamp, damp, pose, turn, vec, type Affine, type Vec3 } from './engine/math.ts';
+import type { ModelPack } from './engine/models.ts';
 import { dark } from './motion.ts';
 import { pageCamera } from './pit.ts';
-import type { Draw, Picture, Shot } from './renderer.ts';
-import type { Progress, Scene, Size } from './studio.ts';
+import type { Draw, Picture, Shot } from './engine/renderer.ts';
+import type { Progress, Scene, Size } from './engine/scene.ts';
 
 export interface Berth { x: number; y: number; width: number }
 

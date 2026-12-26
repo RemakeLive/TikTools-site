@@ -176,7 +176,7 @@ function closeMenu() {
           <IconPlay v-if="paused" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
         </button>
         <div class="counter" aria-hidden="true"></div>
-        <GiftPit ref="heroPit" :limit="64" :opening="heroGifts" :floor="29" playful />
+        <GiftPit ref="heroPit" :opening="heroGifts" :floor="29" playful />
       </section>
 
       <ProvidersSection :locale="props.locale" />
@@ -189,14 +189,14 @@ function closeMenu() {
       <RecipeBox :content="sections.recipes" :docs="docsHref" :all="content.readDocs" />
       <QuestionThread :title="content.faq" :questions="sections.questions" />
       <section class="landing-cta">
-        <h2>{{ content.ctaTitle }}</h2>
+        <h2 data-shelf="letters">{{ content.ctaTitle }}</h2>
         <p>{{ content.ctaText }}</p>
         <div class="action">
           <a class="ts-button" :href="releasesUrl" target="_blank" rel="noreferrer">{{ content.download }}</a>
           <a :href="docsHref('user/installation.html')">{{ content.install }}</a>
         </div>
         <div class="counter" aria-hidden="true"></div>
-        <GiftPit :limit="64" :opening="farewellGifts" :floor="29" playful />
+        <GiftPit :opening="farewellGifts" :floor="29" playful />
       </section>
     </main>
 

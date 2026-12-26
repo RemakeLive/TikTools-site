@@ -1,5 +1,5 @@
-import { pose, turn, vec, type Affine, type Quat, type Vec3 } from './math.ts';
-import { shapeOf, type Ball, type Shape } from './physics.ts';
+import { pose, turn, vec, type Affine, type Quat, type Vec3 } from './engine/math.ts';
+import { shapeOf, type Ball, type Shape } from './engine/physics.ts';
 
 export const giftKinds = ['rose', 'coin', 'heart', 'bubble'] as const;
 export type GiftKind = typeof giftKinds[number];

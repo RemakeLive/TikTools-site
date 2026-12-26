@@ -1,7 +1,7 @@
 import { giftPose, giftShape } from './gifts.ts';
-import { TAU, add, chain, mixVec, random, slerp, times, turn, vec, type Quat, type Vec3 } from './math.ts';
-import { Body, World } from './physics.ts';
-import type { Instance } from './renderer.ts';
+import { TAU, add, chain, mixVec, random, slerp, times, turn, vec, type Quat, type Vec3 } from './engine/math.ts';
+import { Body, World } from './engine/physics.ts';
+import type { Instance } from './engine/renderer.ts';
 
 export interface Pour {
   batches: number[];

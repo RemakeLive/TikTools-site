@@ -85,12 +85,37 @@ test('with a graphics card the gifts, coins and cartridges are drawn in 3D', asy
   expect(errors).toEqual([]);
 });
 
+test('a mounted playful pit cleans up without errors when WebGL is lost', async ({ page }) => {
+  const errors = trackPageErrors(page);
+  await pretendGraphicsCard(page);
+  await page.addInitScript(() => {
+    const { getParameter } = WebGL2RenderingContext.prototype;
+    const renderers = new Set<EventTarget>();
+    WebGL2RenderingContext.prototype.getParameter = function (name) {
+      renderers.add(this.canvas);
+      return getParameter.call(this, name);
+    };
+    window.addEventListener('lose-renderers', () => {
+      for (const canvas of renderers) canvas.dispatchEvent(new Event('webglcontextlost'));
+    }, { once: true });
+  });
+  await page.setViewportSize({ width: 760, height: 600 });
+  await page.goto('landing/es/');
+  await expect.poll(() => paintedShare(page, '.landing-hero > .gift-pit'), { timeout: SOFTWARE_RENDER_TIMEOUT })
+    .toBeGreaterThan(MIN_PAINTED_SHARE);
+  await page.evaluate(() => window.dispatchEvent(new Event('lose-renderers')));
+  await expect(page.locator('.landing-hero > .heap')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('a rule built on the bench runs its actions and then rests', async ({ page }) => {
   await page.goto('landing/es/');
   const bench = page.locator('.bench');
   const status = bench.locator('output');
   const { bench: words } = copy;
   await expect(status).toHaveText(words.status.ready);
+  await expect(bench.locator('input[name=wait][value="0"]')).toBeChecked();
+  await bench.getByText('3 s', { exact: true }).click();
   await bench.getByText(words.events.comment, { exact: true }).click();
   await bench.getByRole('switch', { name: words.actions.screen }).uncheck();
   await bench.getByRole('button', { name: words.throw.comment, exact: true }).click();
@@ -585,4 +610,18 @@ test('the story repaints on re-entry when strict WebGL 2 is rejected', async ({ 
     await page.locator('.points-sample').scrollIntoViewIfNeeded();
     await expect(page.locator(canvas)).toHaveAttribute('width', '1');
   }
+});
+
+test('large rose counts keep the static preview bounded and editable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('landing/es/#features');
+  const roses = page.locator('#rose-count');
+  await roses.fill('1000000');
+  await roses.press('Tab');
+  await expect(page.locator('.sample-scene strong')).toHaveText('×1000000');
+  await expect(page.locator('.gift-pit.loose img')).toHaveCount(20);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await roses.fill('2');
+  await roses.press('Tab');
+  await expect(page.locator('.gift-pit.loose img')).toHaveCount(2);
 });

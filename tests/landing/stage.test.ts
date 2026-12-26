@@ -1,6 +1,10 @@
+import { gunzipSync } from 'node:zlib';
+import { readFileSync } from 'node:fs';
+import { decodePack } from '../../landing/src/stage/engine/models.ts';
 import { describe, expect, test } from 'bun:test';
-import { Body, shapeOf, World } from '../../landing/src/stage/physics.ts';
-import { vec } from '../../landing/src/stage/math.ts';
+import { Body, shapeOf, World } from '../../landing/src/stage/engine/physics.ts';
+import { vec } from '../../landing/src/stage/engine/math.ts';
+import { giftKinds } from '../../landing/src/stage/gifts.ts';
 
 describe('gift physics', () => {
   test('held body remains active beyond the normal rest limit', () => {
@@ -46,11 +50,18 @@ test('rapid accepted gifts retain their actions in order, even while scrolling a
   expect(events.filter((e) => e.endsWith(' alert'))).toEqual(['rose alert', 'heart alert']);
 });
 
-test('only accepted events enter the bounded machine queue', () => {
+test('bursts beyond the old queue limit keep every alert in order', () => {
   const machine = new Machine(pack, pack);
-  for (let i = 0; i < 16; i++) expect(machine.throw('rose', { bell: true, screen: false, coins: false })).toBe(true);
+  machine.target = BENCH;
+  machine.jump();
+  const alerts: number[] = [];
+  const expected = Array.from({ length: 200 }, (_, i) => i);
+  for (const i of expected) {
+    expect(machine.throw('rose', { bell: false, screen: true, coins: false, showAlert: () => alerts.push(i) })).toBe(true);
+  }
   expect(machine.throw('heart', null)).toBe(true);
-  expect(machine.throw('heart', { bell: true, screen: false, coins: false })).toBe(false);
+  for (let i = 0; i < 3000; i++) machine.update(.05, false);
+  expect(alerts).toEqual(expected);
 });
 
 test('a single zero-delay gift moves and eventually settles', () => {
@@ -307,4 +318,97 @@ test('gear teeth keep an even rhythm inside and across frames', () => {
   const gaps = teeth.slice(1).map((time, i) => time - teeth[i]!);
   expect(gaps.length).toBeGreaterThan(5);
   for (let i = 1; i < gaps.length; i++) expect(gaps[i]! / gaps[i - 1]!).toBeWithin(.45, 2.1);
+});
+
+describe('sounds belong to parts on screen', () => {
+  const load = (name: string) => {
+    const bytes = gunzipSync(readFileSync(new URL(`../../landing/src/stage/models/${name}.bin`, import.meta.url)));
+    return decodePack(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
+  };
+  const [model, gifts] = [load('machine'), load('gifts')];
+  const record = (from: number, to: number, size: { width: number; height: number }, window = { top: 0, bottom: 1 }) => {
+    const machine = new Machine(model, gifts);
+    const cues: string[] = [];
+    machine.resize(size);
+    machine.window = window;
+    machine.target = from;
+    machine.enter();
+    machine.onMotion = cue => cues.push(cue);
+    machine.onTurn = speed => { if (speed) cues.push('turning'); };
+    machine.onSwallow = () => cues.push('gulp');
+    machine.onRing = () => cues.push('bell');
+    machine.onScreen = () => cues.push('screen');
+    machine.onContact = () => cues.push('coin');
+    for (let i = 0; i < 240; i++) {
+      machine.target = from + (to - from) * Math.min(1, i / 180);
+      machine.update(1 / 60, false);
+    }
+    return cues;
+  };
+
+  for (const size of [{ width: 1280, height: 720 }, { width: 390, height: 422 }]) {
+    test(`${size.width}px: the gears are silent around the rose and turn aloud once they show`, () => {
+      expect(record(-.5, .4, size)).toEqual([]);
+      expect(record(.4, -.5, size)).toEqual([]);
+      expect(record(1.6, 2.4, size)).toContain('turning');
+      expect(record(2.4, 3.3, size)).toContain('bell');
+      expect(record(4.4, 5.2, size)).toContain('coin');
+    });
+  }
+
+  test('nothing sounds while the canvas is outside the window', () => {
+    expect(record(-.5, BENCH, { width: 1280, height: 720 }, { top: 1, bottom: 1 })).toEqual([]);
+  });
+});
+
+test('pausing mid-burst keeps all pending gifts that fit, newest batches first on overflow', () => {
+  const size = { width: 480, height: 420 };
+  for (const hearts of [7, 1_000_000]) {
+    const pit = new Pit(pack, { limit: 20, floorColor: () => vec() });
+    pit.arrange(size, { boxes: [], floor: 0, size: .7 });
+    pit.burst('heart', hearts, { x: 120, y: 200 });
+    pit.burst('bubble', 7, { x: 240, y: 200 });
+    pit.update(1 / 60, false);
+    expect(pit.count).toBe(1);
+    pit.update(1 / 60, true);
+    const keptHearts = Math.min(hearts, 13);
+    expect(pit.count).toBe(keptHearts + 7);
+    for (let i = 0; i < 90; i++) {
+      if (pit.update(1 / 60, true) === 'rest') break;
+    }
+    const { draws } = pit.shoot(size);
+    expect(draws[giftKinds.indexOf('heart')]!.instances).toHaveLength(keptHearts);
+    expect(draws[giftKinds.indexOf('bubble')]!.instances).toHaveLength(7);
+  }
+});
+
+test('million-gift batches stream into a bounded pile and cancel on edit', () => {
+  const pit = new Pit(pack, { limit: 20, floorColor: () => vec() });
+  pit.arrange({ width: 480, height: 420 }, { boxes: [], floor: 0, size: .7 });
+  pit.keep('rose', 1_000_000);
+  let hits = 0;
+  pit.onImpact = () => hits++;
+  for (let i = 0; i < 180; i++) {
+    expect(pit.update(1 / 60, false)).toBe('move');
+    expect(pit.count).toBe(20);
+  }
+  expect(hits).toBeGreaterThan(0);
+  expect(hits).toBeLessThan(35);
+  pit.keep('heart', 3);
+  for (let i = 0; i < 50; i++) pit.update(1 / 60, true);
+  expect(pit.count).toBe(3);
+  expect(pit.update(1 / 60, true)).toBe('rest');
+});
+
+test('collision cells include neighbouring letter edges and refresh after resize', () => {
+  const world = new World();
+  const ball = new Body(shapeOf([{ x: 0, y: 0, z: 0, r: 5 }]), vec(94, 150));
+  world.bodies.push(ball);
+  world.boxes = [{ left: 96, right: 115, top: 100, bottom: 96, round: 1 }];
+  for (let i = 0; i < 15; i++) world.step(1 / 60);
+  expect(ball.position.x).toBeLessThan(94);
+  world.boxes = [];
+  world.wake();
+  for (let i = 0; i < 60; i++) world.step(1 / 60);
+  expect(ball.position.y).toBeLessThan(10);
 });
