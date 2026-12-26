@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "96ac400476929d25369f866107c4deb64871a54c7b9fa06424a3dacfdc768ae1"
-translationRevision: "486a8aa1e383fb44f436e2b7fe799c2bf453249edfb0f4a4d9150b5dc30a8980"
+sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
+translationRevision: "0bb30e0892d36a6567ecbbcb8f94382d6383b1a1455d20ecc4cad1fe9b01a12e"
 order: 10
 ---
 
@@ -16,9 +16,9 @@ order: 10
 
 ## 在演示中测试提醒 {#demo-alerts}
 
-在插件目录中搜索 **Stage Alerts**，检查并安装插件包。演示会验证与桌面版相同的插件包，并在隔离的框架中打开编辑器。编辑消息后，点击 **Play preview** 预览，再点击 **Save document** 保存。关闭编辑器并播放模拟事件。可从侧边栏重新打开 **Stage Alerts**。重新加载后会重置安装状态和设置。浏览器不会运行原生代码或连接 OBS。
+演示会自动验证并加载 **Stage Alerts**。打开 **快速模板**，编辑 Vue 组件并点击 **运行一次**。隔离预览通过 `text` 接收消息、通过 `kind` 接收本地化标签、通过 `event` 接收事件标识。仅运行可信脚本。重新加载页面后草稿会清空。
 
-使用**提醒向导**安装插件。为要接收的每个事件勾选 **Listen during demo playback**。勾选 **Play sound**、选择音量并在首页开启声音。点击 **Play preview** 向页面发送提醒。在独立演示中展开叠加层预览并选择**重播提醒**。
+点击 **下载项目**，然后在 **完整编辑器** 的项目菜单中打开 `stage-alert.json`。从侧边栏打开 **Stage Alerts** 可配置播放、图像和声音。使用 **Play preview** 测试提醒，点击 **Save document** 将设置应用于示例事件。请在首页开启声音。
 
 ## 将提醒转到桌面应用 {#stage-transfer}
 

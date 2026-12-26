@@ -3,7 +3,8 @@ import type { LandingCopy } from './types.ts';
 const copy: LandingCopy = {
   keys: { feed: 'Live activity', inspector: 'Viewers', automation: 'Automations', points: 'Points' },
   alerts: 'Try alerts',
-  alertsHint: 'Open Alert setup, install Stage Alerts and choose Play preview. Turn on sound here and in the editor to hear it.',
+  studio: 'Full editor',
+  alertsHint: 'Choose an event and run the Vue template once. For layers, scripts and a timeline, open Stage Engine.',
   stageHint: 'Watch sample events arrive and open a viewer’s profile.',
   feed: 'Live activity',
   inspector: 'Viewer inspector',

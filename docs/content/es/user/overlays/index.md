@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "96ac400476929d25369f866107c4deb64871a54c7b9fa06424a3dacfdc768ae1"
-translationRevision: "c0b14754b4dc3340f2241ce778d5b8602ab68c3a5b2c3bc0d1129dcfd98e9f39"
+sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
+translationRevision: "0867c881cdcde0c0eef8317214f5cc97eda15a5d7c33e99668d73974696f410d"
 order: 10
 ---
 
@@ -16,9 +16,9 @@ order: 10
 
 ## Probar alertas en la demo {#demo-alerts}
 
-En **Plugins → Explorar**, busca **Stage Alerts**, revisa el paquete e instálalo. La demo verifica el mismo paquete que la aplicación de escritorio y abre su editor en un marco aislado. Edita el mensaje, pulsa **Play preview** y guarda con **Save document**. Cierra el editor y pulsa **Reproducir** para ver eventos ficticios. Puedes volver a abrir **Stage Alerts** desde la barra lateral. La instalación y los ajustes duran hasta que recargas la demo. El navegador no ejecuta código nativo ni se conecta a OBS.
+La demo verifica y carga **Stage Alerts** al iniciar. Abre **Plantilla rápida**, edita el componente Vue y pulsa **Probar una vez**. La vista aislada recibe el mensaje en `text`, la etiqueta traducida en `kind` y el identificador del evento en `event`. Ejecuta solo scripts de confianza. El borrador se conserva hasta recargar la página.
 
-Usa **Asistente de alertas** para guiarte durante la instalación. Marca **Listen during demo playback** en cada evento que quieras recibir. Para el audio, marca **Play sound**, elige el volumen y activa el sonido en la portada. **Play preview** envía la alerta a la página. En la demo independiente, abre la vista previa del overlay y pulsa **Repetir alerta**.
+Pulsa **Descargar proyecto** y abre `stage-alert.json` en **Editor completo → Proyecto → Abrir un archivo JSON**. Para configurar la reproducción, las imágenes o el sonido, abre **Stage Alerts** en la barra lateral. Usa **Play preview** para probar la alerta y **Save document** para aplicar los ajustes a los eventos de ejemplo. Activa el sonido en la portada para oírla.
 
 ## Pasar una alerta al escritorio {#stage-transfer}
 

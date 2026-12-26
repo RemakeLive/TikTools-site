@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "96ac400476929d25369f866107c4deb64871a54c7b9fa06424a3dacfdc768ae1"
-translationRevision: "96ac400476929d25369f866107c4deb64871a54c7b9fa06424a3dacfdc768ae1"
+sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
+translationRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
 order: 10
 ---
 
@@ -16,9 +16,9 @@ order: 10
 
 ## Try alerts in the demo {#demo-alerts}
 
-In **Plugins → Explore**, search for **Stage Alerts**, review the package and install it. The demo verifies the same package as the desktop app and opens its editor in an isolated frame. Edit the message, select **Play preview** and then **Save document**. Close the editor and press **Play** to see fictional events. Reopen **Stage Alerts** from the sidebar. Installation and settings last until reload. OBS and native code stay offline.
+The demo verifies and loads **Stage Alerts** automatically. Choose **Quick template**, edit the Vue component and click **Run once**. The isolated preview receives the message as `text`, the localized label as `kind` and the event ID as `event`. Only run scripts you trust. Drafts last until reload.
 
-Choose **Alert setup** for a guided installation. Select **Listen during demo playback** for each event you want to receive. For audio, check **Play sound**, choose a level and enable sound on the landing page. **Play preview** sends the alert to the page. In the standalone demo, expand **Open overlay preview** and select **Replay alert**.
+Choose **Download project** and open `stage-alert.json` in **Full editor → Project → Open JSON file**. For playback settings, images or sound, open **Stage Alerts** in the sidebar. Choose **Play preview** to test the alert and **Save document** to apply settings to sample events. Enable sound on the landing page to hear it.
 
 ## Move an alert to desktop {#stage-transfer}
 

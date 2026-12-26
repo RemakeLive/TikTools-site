@@ -126,10 +126,18 @@ test('the Spanish landing finds the plugin and triggers the saved overlay inside
 
   await page.getByTestId(stageTestId.step('alerts')).click();
   await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', guideLink('alerts', '/es'));
-  await expect(frame.getByRole('searchbox').first()).toHaveValue('Overlay');
-  await frame.getByText('Stage Alerts', { exact: true }).click();
-  await frame.getByRole('button', { name: 'Revisar e instalar' }).click();
-  await frame.getByRole('button', { name: 'Instalar', exact: true }).click();
+  const studio = page.getByRole('link', { name: /Editor completo/ });
+  await expect(studio).toHaveAttribute('target', '_blank');
+  await expect(studio).toHaveAttribute('href', 'https://remakelive.github.io/stage-engine/#overlay');
+  const source = frame.getByRole('textbox', { name: 'Alert.vue' });
+  const preview = frame.frameLocator('iframe[title="Vista previa"]').frameLocator('iframe');
+  await expect(preview.locator('strong')).toHaveText('¡Luna envió Rose!', { timeout: 20000 });
+  await source.fill('<template><h1>¡Hola!</h1></template>');
+  await frame.getByRole('button', { name: 'Probar una vez' }).click();
+  await expect(preview.locator('h1')).toHaveText('¡Hola!', { timeout: 15000 });
+  await expect(page.locator('.stage-display')).toHaveAttribute('data-object', 'rose');
+  await source.press('Escape');
+  await frame.getByRole('link', { name: 'Stage Alerts', exact: true }).click();
   // Only the demo host can download. The nested editor is script-only.
   await expect(page.locator(selector.stageFrame)).toHaveAttribute('sandbox', 'allow-scripts allow-downloads');
   expect(await frame.locator('html').evaluate(() => window.origin)).toBe('null');

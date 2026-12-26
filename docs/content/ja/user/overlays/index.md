@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "96ac400476929d25369f866107c4deb64871a54c7b9fa06424a3dacfdc768ae1"
-translationRevision: "2c5756c99244c2241662905399914fc43527f0f855b3ad64a4d24b32fcd17865"
+sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
+translationRevision: "e3b48eedb39f90c242f0949c8c31d8252a73d48ca9f34e65914cda65ffddfed4"
 order: 10
 ---
 
@@ -16,9 +16,9 @@ order: 10
 
 ## デモでアラートを試す {#demo-alerts}
 
-プラグイン一覧で **Stage Alerts** を検索し、パッケージを確認してインストールします。デモはデスクトップ版と同じパッケージを検証し、隔離されたフレームでエディターを開きます。メッセージを編集し、**Play preview** で確認して **Save document** で保存します。エディターを閉じて架空のイベントを再生できます。サイドバーの **Stage Alerts** から再度開けます。再読み込みするとインストール状態と設定はリセットされます。ネイティブコードの実行や OBS への接続は行いません。
+デモでは **Stage Alerts** が自動で検証され、読み込まれます。**クイックテンプレート** で Vue コンポーネントを編集し、**一度実行** を押します。隔離されたプレビューには `text` でメッセージ、`kind` で翻訳されたラベル、`event` でイベント識別子が渡されます。信頼できるスクリプトのみ実行してください。再読み込みすると下書きは消えます。
 
-**通知ガイド**からインストールできます。受信するイベントごとに **Listen during demo playback** を選択します。**Play sound** をオンにして音量を選び、トップページでも音声を有効にします。**Play preview** でページに通知を送ります。単独デモではオーバーレイのプレビューを開き、**通知を再生** を押します。
+**プロジェクトを保存** を押し、**フルエディター** のプロジェクトメニューから `stage-alert.json` を開きます。再生、画像、サウンドの設定はサイドバーの **Stage Alerts** で行います。**Play preview** で確認し、**Save document** でサンプルイベントに適用します。トップページでも音声を有効にしてください。
 
 ## アラートをデスクトップに移す {#stage-transfer}
 
