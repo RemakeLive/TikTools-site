@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import * as sound from './stage/sounds.ts';
-import { computed, ref, useTemplateRef, type Component } from 'vue';
+import type { WebAlert } from '@tiktools/overlay-sdk';
+import { playStage } from '@tiktools/stage-alerts';
+import GiftPit from './GiftPit.vue';
+import { storyContent } from './story-content.ts';
+import { computed, onBeforeUnmount, ref, watchPostEffect, useTemplateRef, type Component } from 'vue';
 import type { DocLocale } from '../../docs/locales.ts';
 import { experienceCopy } from '../../docs/experience/copy.ts';
 import { landingCopy } from '../../docs/experience/landing/index.ts';
@@ -38,6 +42,28 @@ const lesson = computed(() =>
   active.value === 'alerts' ? landing.value.alertsHint :
   active.value === 'feed' ? landing.value.stageHint : active.value === 'inspector' ? landing.value.inspectorHint : copy.value.topics[active.value].task);
 const playLabel = computed(() => (showcase.value.paused ? player.value.play : player.value.pause));
+
+const card = useTemplateRef('card');
+const current = ref<WebAlert>();
+const objects = { gift: 'rose', chat: 'bubble', follow: 'heart', winner: 'coin' } as const;
+const displayId = ref(0);
+let dismiss: ReturnType<typeof setTimeout> | undefined;
+function display(alert: WebAlert) {
+  clearTimeout(dismiss);
+  current.value = alert;
+  displayId.value++;
+  sound.stop('overlay');
+  if (alert.sound) sound.overlay(alert.kind, alert.volume);
+  dismiss = setTimeout(() => { current.value = undefined; }, alert.durationMs);
+}
+watchPostEffect(cleanup => {
+  if (!card.value || !current.value) return;
+  cleanup(playStage(card.value, { ...current.value, image: '', position: 'left', imageSize: 48 }));
+});
+onBeforeUnmount(() => {
+  clearTimeout(dismiss);
+  sound.stop('overlay');
+});
 
 let acknowledgedInstance: string | undefined;
 function follow(state: DemoFrameState): void {
@@ -89,10 +115,21 @@ function toggle(): void {
       </div>
       <div class="landing-stage__window">
         <div class="landing-stage__bar">
-          <span class="landing-stage__brand">TikTools</span>
+          <button v-if="active === 'alerts' && sound.supported()" type="button" class="stage-audio"
+            :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
+            <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
+          </button>
+          <span v-else class="landing-stage__brand">TikTools</span>
           <div id="product-stage-tools" class="landing-stage__tools"></div>
         </div>
-        <DemoFrame :key="locale" ref="frame" scenario="feed" :locale="locale" :title="label" showcase minimal @state="follow" />
+        <DemoFrame :key="locale" ref="frame" scenario="feed" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" />
+        <div v-if="current" :key="displayId" ref="card" class="stage-display"
+          role="status" :data-accent="current.accent" :data-object="objects[current.kind]">
+          <strong>{{ current.text }}</strong>
+          <div v-if="current.badge" class="stage-gifts">
+            <GiftPit :contents="{ kind: objects[current.kind], count: 5 }" :limit="5" :size=".9" silent />
+          </div>
+        </div>
       </div>
     </div>
     <div class="demo-notes">
@@ -138,7 +175,21 @@ function toggle(): void {
   background: linear-gradient(#0a7f7c, #2fd3cd 26%, #58f0e8 72%, #18bcb7);
   box-shadow: inset 0 -2px 0 #c7fffb, 0 2px 0 #0a7f7c, 0 4px 14px #35e0d880;
 }
-.landing-stage__window { overflow: hidden; border-radius: clamp(14px, 1.8vw, 26px); background: var(--wash); box-shadow: 0 0 0 1px #000, 0 -2px 0 1px #0b0918, 0 1px 0 1px #524c82; }
+.stage-audio { display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13px; font-weight: 650; }
+.stage-audio[aria-pressed=true] span { color: #14b8a6; }
+.stage-display {
+  --trim: #ffd06b; position: absolute; z-index: 2; left: 50%; translate: -50%; top: 54px;
+  display: flex; align-items: center; width: max-content; max-width: 94%; min-height: 64px;
+  padding-inline: 18px; color: white; background: #231931; border: 2px solid var(--trim);
+  border-radius: 22px; box-shadow: 0 8px 24px #0006; pointer-events: none;
+}
+.stage-display[data-accent=mint] { --trim: #69edc2; }
+.stage-display[data-accent=pink] { --trim: #ff95c2; }
+.stage-display strong { overflow-wrap: anywhere; max-width: 26ch; line-height: 1.25; padding-block: 10px; }
+.stage-gifts { position: relative; width: clamp(80px, 14vw, 160px); height: 76px; flex: none; overflow: hidden; }
+.stage-gifts :deep(.loose) { align-content: center; }
+.stage-gifts :deep(.loose img) { width: 22%; }
+.landing-stage__window { position: relative; overflow: hidden; border-radius: clamp(14px, 1.8vw, 26px); background: var(--wash); box-shadow: 0 0 0 1px #000, 0 -2px 0 1px #0b0918, 0 1px 0 1px #524c82; }
 .landing-stage__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .landing-stage__brand { font-size: 15px; font-weight: 720; letter-spacing: -.03em; }
 .landing-stage__tools { display: flex; align-items: center; min-width: 0; margin-left: auto; }

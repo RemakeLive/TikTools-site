@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "00f57e9ab694426d53b40bece0566eb13906c5a4c3b4e27dd45c5690397f0b22"
-translationRevision: "d541a2bd509aee82c5d9a67f216c73ad57758b94eb29b7fb6cbbeed5807a2607"
+sourceRevision: "96ac400476929d25369f866107c4deb64871a54c7b9fa06424a3dacfdc768ae1"
+translationRevision: "d8516e741800aa1e1e8c528eebaaab4a3ccc9c5782c6d6243be453f8eca5f137"
 order: 10
 ---
 
@@ -18,13 +18,15 @@ order: 10
 
 Em **Plugins → Explorar**, procure **Stage Alerts**, confira o pacote e instale-o. A demo verifica o mesmo pacote do aplicativo para computador e abre o editor em um quadro isolado. Edite a mensagem, clique em **Play preview** e depois em **Save document**. Feche o editor e reproduza eventos fictícios. Para reabrir **Stage Alerts**, use a barra lateral. A instalação e os ajustes duram até recarregar a demo. O navegador não executa código nativo nem se conecta ao OBS.
 
+Use **Guia de alertas** para instalar o plugin. Selecione **Listen during demo playback** para cada evento desejado. Marque **Play sound**, escolha o volume e ative o som na página inicial. **Play preview** envia o alerta à página. Na demo independente, abra a prévia da sobreposição e escolha **Repetir alerta**.
+
 ## Transferir um alerta para o computador {#stage-transfer}
 
 Antes de recarregar a demo, selecione **Move this document → Export JSON**. O arquivo inclui suas imagens. Guarde o ID do documento.
 
 No computador, procure `RemakeLive/plugins-example-tiktools` em **Plugins → Explorar** e selecione `tiktools.stage-alerts`. Você também pode instalar o arquivo baixado.
 
-Baixe [Stage Alerts 0.2.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.2.0) para TikTools 4.8.0-alpha.4. Este plugin opcional não tem assinatura. Verifique o publicador e o SHA-256 antes de conferir o arquivo `.plugin` em **Plugins**. Ative o plugin e abra **Stage Alerts**. Insira o mesmo ID, escolha **Move this document → Open JSON**, revise o rascunho e selecione **Save document**.
+Baixe [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) para TikTools 4.8.0-alpha.4. Este plugin opcional não tem assinatura. Verifique o publicador e o SHA-256 antes de conferir o arquivo `.plugin` em **Plugins**. Ative o plugin e abra **Stage Alerts**. Insira o mesmo ID, escolha **Move this document → Open JSON**, revise o rascunho e selecione **Save document**.
 
 Em **Automações**, use um modelo do plugin para criar uma regra de presente, novo seguidor, chat ou vencedor do ranking. Use o mesmo ID e ative o evento e a ação. Mantenha a janela do plugin aberta para reproduzir os alertas.
 
@@ -33,7 +35,7 @@ Em **Automações**, use um modelo do plugin para criar uma regra de presente, n
 Com Bun e Node.js 22 ou superior, execute estes comandos em uma pasta de projeto. Deixe o terminal aberto. Um presente simulado aparece a cada quatro segundos.
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.1.2/tiktools-overlay-sdk-0.1.2.tgz
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -53,4 +55,4 @@ Se a fonte ficar em branco, verifique o terminal e teste a simulação. Cada rei
 
 O proxy local é somente leitura. O SDK filtra o histórico e IDs duplicados. Um futuro provedor Cloud poderá implementar `OverlaySource` com suas próprias permissões. Esta versão ainda não transmite pelo Cloud.
 
-[Overlay SDK 0.1.2](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.1.2/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)

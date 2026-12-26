@@ -3,7 +3,7 @@ import type { LandingCopy } from './types.ts';
 export default {
   keys: { feed: 'En directo', inspector: 'Espectadores', automation: 'Automatizar', points: 'Puntos' },
   alerts: 'Probar alertas',
-  alertsHint: 'Instala Stage Alerts, edita el mensaje y pulsa Play preview. Usa Save document para aplicar los cambios a la demo.',
+  alertsHint: 'Abre el asistente de alertas, instala Stage Alerts y pulsa Play preview. Para escuchar la alerta, activa el sonido aquí y en el editor.',
   stageHint: 'Mira cómo llegan los eventos y abre el perfil de un espectador.',
   feed: 'Feed en vivo',
   inspector: 'Inspector de espectadores',

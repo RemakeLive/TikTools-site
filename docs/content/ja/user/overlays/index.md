@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "00f57e9ab694426d53b40bece0566eb13906c5a4c3b4e27dd45c5690397f0b22"
-translationRevision: "cff3123f94b23ca8d656693a5f40c5dfb599a7e81664745abdb8c7fb3ae64b2d"
+sourceRevision: "96ac400476929d25369f866107c4deb64871a54c7b9fa06424a3dacfdc768ae1"
+translationRevision: "2c5756c99244c2241662905399914fc43527f0f855b3ad64a4d24b32fcd17865"
 order: 10
 ---
 
@@ -18,13 +18,15 @@ order: 10
 
 プラグイン一覧で **Stage Alerts** を検索し、パッケージを確認してインストールします。デモはデスクトップ版と同じパッケージを検証し、隔離されたフレームでエディターを開きます。メッセージを編集し、**Play preview** で確認して **Save document** で保存します。エディターを閉じて架空のイベントを再生できます。サイドバーの **Stage Alerts** から再度開けます。再読み込みするとインストール状態と設定はリセットされます。ネイティブコードの実行や OBS への接続は行いません。
 
+**通知ガイド**からインストールできます。受信するイベントごとに **Listen during demo playback** を選択します。**Play sound** をオンにして音量を選び、トップページでも音声を有効にします。**Play preview** でページに通知を送ります。単独デモではオーバーレイのプレビューを開き、**通知を再生** を押します。
+
 ## アラートをデスクトップに移す {#stage-transfer}
 
 再読み込みする前に **Move this document → Export JSON** で画像を含むファイルを書き出し、ドキュメント ID を控えてください。
 
 デスクトップのプラグイン一覧で `RemakeLive/plugins-example-tiktools` を検索し、`tiktools.stage-alerts` を選択します。ダウンロードしたファイルからもインストールできます。
 
-TikTools 4.8.0-alpha.4 用の [Stage Alerts 0.2.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.2.0) をダウンロードします。この追加プラグインは未署名です。配布元と SHA-256 を確認し、**プラグイン**で `.plugin` ファイルを確認してください。有効化して **Stage Alerts** を開きます。同じ ID を入力して **Move this document → Open JSON** を選び、下書きを確認して **Save document** を押します。
+TikTools 4.8.0-alpha.4 用の [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) をダウンロードします。この追加プラグインは未署名です。配布元と SHA-256 を確認し、**プラグイン**で `.plugin` ファイルを確認してください。有効化して **Stage Alerts** を開きます。同じ ID を入力して **Move this document → Open JSON** を選び、下書きを確認して **Save document** を押します。
 
 **オートメーション**でプラグインのテンプレートからギフト、フォロー、チャット、ランキング優勝のルールを作成します。同じ ID を指定してイベントとアクションを有効にし、表示中はプラグインの画面を開いたままにしてください。
 
@@ -33,7 +35,7 @@ TikTools 4.8.0-alpha.4 用の [Stage Alerts 0.2.0](https://github.com/RemakeLive
 Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとに模擬ギフトが表示されます。
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.1.2/tiktools-overlay-sdk-0.1.2.tgz
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -53,4 +55,4 @@ tiktools api events --topics live.event | bun x --no-install tiktools-overlay --
 
 ローカルプロキシは読み取り専用です。SDK は履歴と重複 ID を除外します。将来の Cloud プロバイダーは独自の権限確認を行う `OverlaySource` を実装できます。現時点では Cloud 配信は利用できません。
 
-[Overlay SDK 0.1.2](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.1.2/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)

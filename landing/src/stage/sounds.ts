@@ -9,7 +9,7 @@ export const supported = (): boolean => typeof window !== 'undefined' && Boolean
 let buffers: Map<Cue, AudioBuffer> | undefined;
 export type Part = 'bell' | 'horn' | 'gears' | 'screen' | 'timer' | 'tray';
 type CoinScene = 'tray' | 'points' | 'pit';
-type Scene = 'landing' | 'cabinet' | CoinScene | Part;
+type Scene = 'overlay' | 'landing' | 'cabinet' | CoinScene | Part;
 interface Voice { scene: Scene; gain: GainNode }
 const active = new Map<AudioBufferSourceNode, Voice>();
 const exclusive = new Map<string, AudioBufferSourceNode>();
@@ -107,7 +107,7 @@ export function silenceHidden(visible: (part: Part) => boolean): void {
   if (!active.size) return;
   const checked = new Set<Part>();
   for (const { scene } of active.values()) {
-    if (scene === 'landing' || scene === 'cabinet' || scene === 'points' || scene === 'pit' || checked.has(scene)) continue;
+    if (scene === 'overlay' || scene === 'landing' || scene === 'cabinet' || scene === 'points' || scene === 'pit' || checked.has(scene)) continue;
     checked.add(scene);
     if (!visible(scene)) stop(scene);
   }
@@ -275,6 +275,11 @@ export const cabinet = {
   switchClick: () => play('toggle', { scene: 'cabinet' }),
 };
 export const alert = (kind: 'gift' | 'follow' | 'comment') => effect(kind === 'gift' ? rose : kind === 'follow' ? follow : chat);
+
+export function overlay(kind: 'gift' | 'follow' | 'chat' | 'winner', volume: number): void {
+  const cues = { gift: 'rose', follow: 'follow', chat: 'chat', winner: 'silver' } as const;
+  effect(() => play(cues[kind], { scene: 'overlay', volume: volume / 100 }));
+}
 
 // One opt-in preference shared by all landing components. No audio is loaded
 // until the first explicit toggle, and leaving the page stops all effects.

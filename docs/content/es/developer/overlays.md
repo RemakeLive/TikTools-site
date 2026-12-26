@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6fa9e11825f0f8a1c57dddbad9191da5f5859a11ef40904cadf11369d17458f8"
-translationRevision: "9887e93fe1224fd347ad0f911a8491b862bdf040cd07e9e8c7bc533be960fbb3"
+sourceRevision: "4ada30da1240e2d7ed1095316defa95411595dbc9d7a781016a8e777bc99dab1"
+translationRevision: "3e5229333d5dc1d93ad0cbcc3065851fab477243c35de8972a7023667eabd851"
 order: 170
 ---
 
@@ -19,7 +19,7 @@ order: 170
 Con Bun y Node.js 22 o superior, ejecuta estos comandos en una carpeta de proyecto. Deja la terminal abierta. Verás un regalo simulado cada cuatro segundos.
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.1.2/tiktools-overlay-sdk-0.1.2.tgz
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -48,8 +48,37 @@ const stop = connectOverlay(webViewSource(window), (signal) => {
 window.addEventListener('pagehide', stop, { once: true })
 ```
 
+## Comandos y callbacks tipados {#typed-commands}
+
+Comparte un contrato entre tu interfaz y el host. TypeScript infiere los argumentos, los resultados y los callbacks de cada suscripción. El paquete incluye declaraciones y mapas al código fuente. Devuelve undefined desde un decodificador para rechazar un valor.
+
+```sh
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/plugin-sdk-v4.1.0/tiktools-plugin-sdk-4.1.0.tgz
+```
+
+```ts
+import { command, definePluginApi } from '@tiktools/plugin-sdk/web'
+
+const text = (x: unknown) => typeof x === 'string' && x.length < 80 ? x : undefined
+const api = definePluginApi({
+  commands: { greet: command(text, text) },
+  events: { changed: text },
+})
+const { port1, port2 } = new MessageChannel()
+const host = api.serve(port1, { greet: name => 'Hello ' + name })
+const client = api.connect(port2)
+const off = client.on('changed', value => console.log(value))
+host.emit('changed', 'Luna')
+await client.call('greet', 'Luna')
+off()
+client.dispose()
+host.dispose()
+```
+
+Usa un canal privado por instancia. Verifica el paquete y el marco antes de aceptar su puerto. Registra solo los comandos admitidos. El destino web no hereda permisos de escritorio.
+
 ## Cloud {#use-the-cloud-library}
 
 El proxy local es de solo lectura. El SDK filtra el historial y los ID duplicados. Un futuro proveedor Cloud podrá implementar `OverlaySource` con sus propios permisos. Esta versión todavía no incluye la entrega por Cloud.
 
-[Overlay SDK 0.1.2](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.1.2/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
