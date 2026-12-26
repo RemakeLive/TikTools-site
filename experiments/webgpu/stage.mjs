@@ -133,9 +133,24 @@ export async function createStage(device, {
   const { RENDER_ATTACHMENT, COPY_SRC, TEXTURE_BINDING } = GPUTextureUsage;
   const { VERTEX, INDEX, COPY_DST } = GPUBufferUsage;
   const pipelines = await createPipelines(device, { format, taps, lightweight, multisampled });
-  const context = canvas?.getContext('webgpu');
-  if (canvas && !context) throw Error('WebGPU canvas unavailable');
-  context?.configure({ device, format, usage: RENDER_ATTACHMENT | COPY_SRC, alphaMode: 'premultiplied' });
+  // Submissions share one ordered queue, shadow map, uniforms and pack cache.
+  // Each visible canvas retains only its own swapchain and size-dependent views.
+  const surfaces = new Set();
+  function attach(canvas) {
+    const context = canvas?.getContext('webgpu');
+    if (canvas && !context) throw Error('WebGPU canvas unavailable');
+    context?.configure({ device, format, usage: RENDER_ATTACHMENT | COPY_SRC, alphaMode: 'premultiplied' });
+    const surface = { canvas, context };
+    surfaces.add(surface);
+    return surface;
+  }
+  function detach(surface) {
+    if (!surfaces.delete(surface)) return;
+    surface.target?.dispose();
+    surface.context?.unconfigure();
+    if (last === surface) last = output = undefined;
+  }
+  const primary = attach(canvas);
   const timer = createTimer(device);
   const pictures = createPictures(device, pipelines.mip);
   const scene = uniforms(device, SCENE_BYTES);
@@ -159,7 +174,7 @@ export async function createStage(device, {
   const active = new Set();
   const align = device.limits.minUniformBufferOffsetAlignment;
   const stride = Math.ceil(MESH_BYTES / align) * align;
-  let mesh, offsets, instances, target, output;
+  let mesh, offsets, instances, last, output;
   let packBytes = 0;
   let frame = 0;
   let disposed = false;
@@ -254,18 +269,33 @@ export async function createStage(device, {
     }
   }
 
-  function render(shot, draws, width, height, resting = false) {
-    if (disposed) throw Error('Stage disposed');
+  function render(surface, shot, draws, width, height, resting = false, measure = true) {
+    if (!surfaces.has(surface)) throw Error('Stage surface disposed');
     if (![width, height].every(n => Number.isInteger(n) && n > 0 && n <= device.limits.maxTextureDimension2D)) {
       throw RangeError('Invalid stage dimensions');
     }
     const multi = multisampled && (!lightweight || resting);
     const resolve = lightweight && !multi && pipelines.resolve;
+    const { canvas, context } = surface;
+    // Studio resets offscreen canvases to 1x1. Release those attachments on
+    // the next submission and restore the backing size even on a cache hit.
+    if (surfaces.size > 1) for (const other of surfaces) {
+      if (other !== surface && other.target && other.canvas?.width === 1 && other.canvas.height === 1) {
+        other.target.dispose();
+        other.target = undefined;
+      }
+    }
+    if (canvas) {
+      // Shrink stale axes before expanding the other one on orientation changes.
+      if (canvas.width > width) canvas.width = width;
+      if (canvas.height > height) canvas.height = height;
+      if (canvas.width < width) canvas.width = width;
+      if (canvas.height < height) canvas.height = height;
+    }
+    let target = surface.target;
     if (!target || target.width !== width || target.height !== height || target.multi !== multi) {
       target?.dispose();
-      if (canvas && canvas.width !== width) canvas.width = width;
-      if (canvas && canvas.height !== height) canvas.height = height;
-      target = targets(device, width, height, format, !context, multi, resolve, scene.buffer);
+      surface.target = target = targets(device, width, height, format, !context, multi, resolve, scene.buffer);
     }
     const { eye, sun, direct } = setScene(scene.data, shot, width, height, shadowSize);
     const instanceBytes = prepare(draws, eye, sun);
@@ -275,7 +305,7 @@ export async function createStage(device, {
       triangles: 0, shadowTriangles: 0, instanceBytes,
       uploadBytes: instanceBytes + scene.flush() + meshBytes + active.size * 4,
     };
-    const timing = timer?.start(stats.frame);
+    const timing = measure ? timer?.start(stats.frame) : undefined;
     const encoder = device.createCommandEncoder();
     if (active.size) {
       for (const { motion, frame } of draws) motion?.reset(encoder, frame);
@@ -294,6 +324,7 @@ export async function createStage(device, {
     batches(shadow, draws, stats, null, direct, true);
     shadow.end();
 
+    last = surface;
     output = context ? context.getCurrentTexture() : target.output;
     const view = output.createView();
     const color = encoder.beginRenderPass({
@@ -334,12 +365,19 @@ export async function createStage(device, {
     // encoders and diagnostic buffers. Estimate depth24plus as 4 bytes/texel.
     stats.bufferBytes = SCENE_BYTES + mesh.buffer.size + packBytes + (instances?.size ?? 0);
     for (const motion of motions) stats.bufferBytes += motion.bufferBytes;
-    stats.textureBytes = target.bytes + shadowSize * shadowSize * 4 + pictures.bytes;
+    stats.textureBytes = shadowSize * shadowSize * 4 + pictures.bytes;
+    for (const slot of surfaces) stats.textureBytes += slot.target?.bytes ?? 0;
     return stats;
   }
 
   return {
-    canvas, format, lightweight, taps, shadowSize, render,
+    canvas, format, lightweight, taps, shadowSize, render: render.bind(null, primary),
+    surface(canvas) {
+      if (disposed || !canvas) throw Error('Stage surface unavailable');
+      for (const surface of surfaces) if (surface.canvas === canvas) throw Error('Stage surface already mounted');
+      const surface = attach(canvas);
+      return { render: render.bind(null, surface), dispose: () => detach(surface) };
+    },
     picture(source, previous) {
       if (disposed) throw Error('Stage disposed');
       return pictures.picture(source, previous);
@@ -359,9 +397,8 @@ export async function createStage(device, {
     dispose() {
       if (disposed) return;
       disposed = true;
-      context?.unconfigure();
+      for (const surface of surfaces) detach(surface);
       timer?.dispose();
-      target?.dispose();
       scene.buffer.destroy();
       mesh?.buffer.destroy();
       instances?.destroy();
