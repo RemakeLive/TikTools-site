@@ -289,6 +289,11 @@ for (const width of [320, 400, 640]) {
   test(`standalone Spanish demo keeps LIVE and language controls separate at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 755 });
     await page.goto(demoUrl({ scenario: 'feed', locale: 'es' }));
+    if (width <= 600) {
+      const controls = page.getByTestId(demoTestId.openControls);
+      await expect(controls).toHaveAttribute('aria-expanded', 'false');
+      await controls.click();
+    }
     const language = page.locator(selector.demoControls).getByRole('combobox', { name: 'Idioma' });
     await expect(language).toHaveValue('es');
     await page.evaluate(() => document.fonts.ready);
