@@ -1,3 +1,4 @@
+import { leanOptions } from './lean.ts';
 import { Visible } from './visible.ts';
 import { projectedFragment } from './projected.ts';
 import { FaceFilter } from './face.ts';
@@ -8,12 +9,9 @@ export async function openTrial(mode: 'geometry' | 'lean' | 'projected' | 'webgp
     const { openWebGPU } = await import('../../../../experiments/webgpu/landing-backend.mjs');
     return openWebGPU(detailed, onLost);
   }
+  if (mode === 'lean') return new Visible(detailed, onLost, leanOptions, true);
   return new Visible(detailed, onLost, {
-    filter: mode === 'geometry' || mode === 'lean' ? gl => new FaceFilter(gl, mode === 'lean', mode === 'lean') : undefined,
-    retain: mode === 'lean',
-    colorWork: mode === 'lean',
-    lanternWork: mode === 'lean',
-    shadowWork: mode === 'lean',
+    filter: mode === 'geometry' ? gl => new FaceFilter(gl) : undefined,
     fragment: projectedFragment,
-  }, mode === 'lean');
+  });
 }

@@ -76,7 +76,7 @@ async function measure(config, names, exportFrames = false) {
   if (config.trajectory && (count || config.still || samples * rounds % 56 !== 0)) {
     throw Error('Use complete 56-frame motion trajectories without grid or still mode');
   }
-  if (count && names.some(n => ['lean', 'lit', 'seeds', 'lamp', 'centers', 'shaded', 'opaque', 'retained', 'round2'].includes(n))) {
+  if (count && names.some(n => ['lit', 'seeds', 'lamp', 'centers', 'shaded', 'opaque', 'retained'].includes(n))) {
     throw Error('The interactive variants require landing scenes');
   }
   const tape = count ? null : record(packs, config.css, config.trajectory, config.pointer);
@@ -293,10 +293,12 @@ byId('form').onsubmit = async event => {
     if (strict) {
       for (const [name, info] of Object.entries(await probeAdapters(includeGPU))) requireAdapter(name, info);
     }
-    const samples = Math.max(trajectory ? 28 : 14, +byId('samples').value);
-    const config = { trajectory, width, height, css: { width: cw, height: ch }, count, samples, rounds: 2,
+    const total = 2 * +byId('samples').value;
+    const samples = trajectory ? 14 : total / 2;
+    const config = { trajectory, width, height, css: { width: cw, height: ch }, count, samples, rounds: total / samples,
       pace: count < 100000, mixed: !!count && byId('mixed').checked, still: byId('still').checked, detailed: cw >= 760 };
-    const engines = count ? ['published', 'direct', 'filtered'] : ['published', 'round2', 'lean'];
+    const engines = count ? ['published', 'lean', 'filtered'] : ['published', 'round2', 'lean'];
+    if (includeGPU && count) engines.push('gpuFull');
     if (includeGPU) engines.push('gpu');
     const report = await measure(config, engines);
     report.requireGPU = strict;

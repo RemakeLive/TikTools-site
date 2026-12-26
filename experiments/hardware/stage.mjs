@@ -1,5 +1,6 @@
 // Framework-free ESM entry. Assets, clocks and user preferences are supplied by the host.
 export { Renderer, InstanceStream } from '@stage/engine/renderer.ts';
+export { leanOptions } from '@stage/engine/lean.ts';
 export { FaceFilter } from '@stage/engine/face.ts';
 export { ScreenLod } from '@stage/engine/lod.ts';
 export { projectedFragment } from '@stage/engine/projected.ts';
