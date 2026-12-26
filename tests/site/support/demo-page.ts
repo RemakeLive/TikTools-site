@@ -1,3 +1,4 @@
+import { testMessage } from './test-message.ts';
 import { expect, type Frame, type FrameLocator, type Page } from '@playwright/test';
 import { demoLimits } from '../../../docs/.vizepress/theme/demo/contract.ts';
 import { demoTestId } from '../../../docs/.vizepress/theme/demo/test-ids.ts';
@@ -37,7 +38,9 @@ export async function openStage(page: Page): Promise<FrameLocator> {
   const frame = stageFrame(page);
   const creator = frame.locator('#live-handle');
   await expect(creator).toHaveValue('demo_creator');
-  await creator.press('Enter');
+  const language = await frame.locator('html').getAttribute('lang');
+  const name = testMessage(language ?? 'en', 'connection.connect');
+  await frame.getByRole('button', { name, exact: true }).first().click();
   return frame;
 }
 
