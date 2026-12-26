@@ -8,6 +8,8 @@ export { decodePack, loadPackOnMain, VERTEX_BYTES, POSITION_STEPS } from '@stage
 export { STRIDE, writeInstance } from '@stage/engine/packed.ts';
 export { vec, pose, turn, place, normalize } from '@stage/engine/math.ts';
 export { studioLight, hex } from '@stage/look.ts';
+export { OrbitMotion } from '@stage/engine/orbit.ts';
+export { orbitGrid } from './orbit-grid.mjs';
 export { grid, gridShot } from '../../scripts/engine-bench/grid.mjs';
 export { createStage } from '../webgpu/stage.mjs';
 export { gridPack } from '../webgpu/stage-limit.mjs';

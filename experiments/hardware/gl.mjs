@@ -7,6 +7,7 @@ import { projectedFragment as previousLighting } from '@r2/projected.ts';
 import { Renderer as Published } from '@published';
 import { Renderer } from '@stage/engine/renderer.ts';
 import { sceneFor } from './replay.mjs';
+import { orbitGrid } from './orbit-grid.mjs';
 import { fixedGrid, optimize } from './optional.mjs';
 
 const now = () => performance.now();
@@ -29,7 +30,7 @@ async function drain(gl) {
 }
 
 // Count actual API submissions, including the shadow pass. No synchronous reads during render().
-function profile(renderer) {
+function profile(renderer, motion) {
   const { gl } = renderer;
   const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
   let frame, pass, active;
@@ -60,6 +61,16 @@ function profile(renderer) {
     gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
     active = true;
   }
+  if (motion) {
+    const update = motion.update.bind(motion);
+    motion.update = context => {
+      if (!frame) return update(context);
+      const start = now();
+      switchTo('compute');
+      update(context);
+      frame.computeSubmission += now() - start;
+    };
+  }
   wrap('bindFramebuffer', (target, buffer) => {
     if (target === gl.READ_FRAMEBUFFER) return;
     if (buffer === renderer.shadowTarget) switchTo('shadow');
@@ -77,7 +88,13 @@ function profile(renderer) {
     frame[pass + 'Count'] += instances;
     frame[pass + 'Triangles'] += instances * count / 3;
   });
-  wrap('drawArrays', () => frame.drawCalls++);
+  wrap('drawArrays', (mode, first, count) => {
+    frame.drawCalls++;
+    if (mode === gl.POINTS && pass === 'compute') {
+      frame.computeCalls++;
+      frame.computeCount += count;
+    }
+  });
   function upload(target, src, offset = 0, length = 0, initial = false) {
     if (typeof src === 'number' || !src) return;
     const stride = src.BYTES_PER_ELEMENT ?? 1;
@@ -99,7 +116,8 @@ function profile(renderer) {
     timer: !!ext,
     begin(still) {
       pass = null;
-      frame = { still, shadowReused: true, seedCalls: 0, seedTriangles: 0, instanceBytes: 0, indexBytes: 0, staticBytes: 0, drawCalls: 0, colorCount: 0, shadowCount: 0, colorTriangles: 0, shadowTriangles: 0, uploadBytes: 0 };
+      frame = { still, shadowReused: true, computeCalls: 0, computeCount: 0, computeSubmission: 0,
+        seedCalls: 0, seedTriangles: 0, instanceBytes: 0, indexBytes: 0, staticBytes: 0, drawCalls: 0, colorCount: 0, shadowCount: 0, colorTriangles: 0, shadowTriangles: 0, uploadBytes: 0 };
     },
     stop,
     finish() {
@@ -123,6 +141,8 @@ function profile(renderer) {
 }
 
 export async function webgl(kind, canvas, packs, config, tape) {
+  const stream = kind === 'stream';
+  if (stream && !config.count) throw Error('Stream requires a positive grid count');
   const copy = kind === 'published' || kind === 'copy';
   const baseline = kind === 'published';
   const previous = kind === 'round2';
@@ -134,7 +154,7 @@ export async function webgl(kind, canvas, packs, config, tape) {
   const { width, height, detailed } = config;
   const ctx = copy ? canvas.getContext('2d') : null;
   const renderer = new (baseline ? Published : previous ? RoundTwo : Renderer)({
-    fragment: previous ? previousLighting : diagnostic || ['filtered', 'projected'].includes(kind) ? projectedFragment : undefined,
+    fragment: previous ? previousLighting : diagnostic || stream || ['filtered', 'projected'].includes(kind) ? projectedFragment : undefined,
     filter: config.still ? undefined : previous ? gl => new PreviousFilter(gl)
       : diagnostic || ['filtered', 'faces'].includes(kind) ? gl => new FaceFilter(gl, retain, ['opaque', 'centers'].includes(kind)) : undefined,
     retain, shadowWork: shadows, colorWork: color, lanternWork: lantern,
@@ -150,13 +170,30 @@ export async function webgl(kind, canvas, packs, config, tape) {
   const effectiveSamples = renderer.lightweight && !config.still ? 1 : Math.max(1, samples);
   await renderer.compile();
   const source = kind === 'filtered' && config.count ? fixedGrid(packs, config, renderer.shadowSize) : packs;
-  const scene = sceneFor(renderer, source, config, tape, !baseline);
+  let scene, motionFallback;
+  if (stream) {
+    scene = orbitGrid(source, config);
+    try { scene.motion.compile(gl); }
+    catch (error) {
+      if (renderer.lost) throw error;
+      scene.motion.dispose();
+      motionFallback = String(error);
+      scene = undefined;
+    }
+  }
+  scene ??= sceneFor(renderer, source, config, tape, !baseline);
   const select = !config.count && optimize(kind, renderer);
-  const meter = profile(renderer);
+  const meter = profile(renderer, scene.motion);
   return {
-    info: { adapter, lightweight: renderer.lightweight, shadowSize: renderer.shadowSize,
+    gl,
+    info: { adapter, motion: stream ? (motionFallback ? 'cpu-fallback' : 'transform-feedback') : undefined,
+      motionFallback, lightweight: renderer.lightweight, shadowSize: renderer.shadowSize,
       multisampled: renderer.multisampled, samples, effectiveSamples, backing: [gl.drawingBufferWidth, gl.drawingBufferHeight], timer: meter.timer, copy },
-    dispose: () => renderer.dispose ? renderer.dispose() : gl.getExtension('WEBGL_lose_context')?.loseContext(),
+    dispose() {
+      scene.motion?.dispose();
+      if (renderer.dispose) renderer.dispose();
+      else gl.getExtension('WEBGL_lose_context')?.loseContext();
+    },
     end: () => drain(gl),
     async run(index, capture = false, streaming = false) {
       const still = config.still;
@@ -170,7 +207,7 @@ export async function webgl(kind, canvas, packs, config, tape) {
       const submitted = now();
       if (copy) renderer.present(ctx, width, height);
       const presented = now();
-      if (streaming) return;
+      if (streaming) return target;
       let pixels, presentedPixels;
       if (capture) {
         if (ctx) {

@@ -53,12 +53,21 @@ export interface Picture {
   area?: [number, number, number, number];
 }
 
+/** GPU-generated rows use the same layout as PackedInstances. WebGL renderer only. */
+export interface InstanceMotion {
+  readonly count: number;
+  readonly buffer: WebGLBuffer;
+  update(gl: WebGL2RenderingContext): void;
+}
+
 export interface Draw {
   pack: ModelPack;
   mesh: Mesh;
   instances: Instance[];
   /** Optional dense representation. Leave instances empty when supplying this. */
   packed?: PackedInstances;
+  /** Caller-cull a fixed group conservatively for both camera and shadow. */
+  motion?: InstanceMotion;
   picture?: Picture;
   glass?: boolean;
   casts?: boolean;
@@ -107,13 +116,21 @@ class Program {
 export class InstanceStream {
   data = new Float32Array(INSTANCE_FLOATS * 64);
   readonly batches: Batch[] = [];
+  hasMotion = false;
   private readonly visibility = new PackedVisibility();
   private readonly casters: Instance[] = [];
 
   fill(draws: Draw[], camera: Matrix, light: Matrix): number {
     let total = 0;
     let packed = false;
+    this.hasMotion = false;
     for (const draw of draws) {
+      if (draw.motion) {
+        if (draw.instances.length || draw.packed) throw Error('Motion cannot share a CPU instance range');
+        if (!Number.isSafeInteger(draw.motion.count) || draw.motion.count < 0) throw RangeError('Invalid motion count');
+        this.hasMotion = true;
+        continue;
+      }
       if (draw.packed) {
         if (draw.instances.length) throw new Error('Expected either packed or object instances');
         bounds(draw.packed);
@@ -129,6 +146,13 @@ export class InstanceStream {
     for (let i = 0; i < draws.length; i++) {
       const { mesh, glass, casts, instances } = draws[i]!;
       const batch = batches[i] ??= { first: 0, count: 0, shadowFirst: 0, shadowCount: 0 };
+      const motion = draws[i]!.motion;
+      if (motion) {
+        batch.first = batch.shadowFirst = 0;
+        batch.count = motion.count;
+        batch.shadowCount = glass || casts === false ? 0 : motion.count;
+        continue;
+      }
       batch.first = count;
       const dense = draws[i]!.packed;
       if (dense) {
@@ -471,6 +495,7 @@ export class Renderer {
     else this.faces?.update(viewProjection, lightView, width, height, this.shadowSize);
     const { stream } = this;
     const used = stream.fill(draws, viewProjection, lightView);
+    if (stream.hasMotion) for (const draw of draws) draw.motion?.update(gl);
     if (used) {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
       const allocate = used > this.capacity;
@@ -597,7 +622,9 @@ export class Renderer {
     const offset = first * INSTANCE_FLOATS * 4;
     const { gl } = this;
     gl.bindVertexArray(this.upload(pack));
+    if (draw.motion) gl.bindBuffer(gl.ARRAY_BUFFER, draw.motion.buffer);
     for (let i = 0; i < 4; i++) gl.vertexAttribPointer(4 + i, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, offset + i * 16);
+    if (draw.motion) gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
     program.vector('u_min', mesh.min);
     gl.uniform3f(program.at('u_size'), mesh.size.x / POSITION_STEPS, mesh.size.y / POSITION_STEPS, mesh.size.z / POSITION_STEPS);
     if (program === this.solid) {
@@ -610,7 +637,7 @@ export class Renderer {
         gl.uniform4f(program.at('u_pictureArea'), ...(picture.area ?? [0, 0, 1, 1]));
       }
     }
-    if (count === 1 && this.faces) {
+    if (count === 1 && this.faces && !draw.motion) {
       const shadow = program === this.depth;
       const seed = this.colorWork && !shadow ? program.at('u_depthOnly') : null;
       if (this.faces.draw(draw, this.stream.data, first * INSTANCE_FLOATS, shadow, seed)) return;

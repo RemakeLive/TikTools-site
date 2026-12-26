@@ -26,6 +26,27 @@ test('portable ESM decodes the bundled model and constructs a conservative opaqu
     expect(draws[0].packed.count).toBe(1000);
     expect(draws[0].mesh.count).toBe(180);
     expect(draws[0].packed.data.length).toBe(1000 * mod.STRIDE);
+
+    for (const [width, height] of [[544, 306], [298, 323]]) {
+      for (const count of [1, 1000, 5000, 10000, 10003]) for (const mixed of [false, true]) {
+        const settings = { width, height, count, mixed, packed: true };
+        const scene = mod.orbitGrid({ machine }, settings);
+        const motion = scene.motion;
+        expect(motion).toBeInstanceOf(mod.OrbitMotion);
+        expect(motion.count).toBe(mixed ? Math.ceil(count / 4) : count);
+        const reference = mod.grid({ machine }, settings).frame(17);
+        const frame = scene.frame(17);
+        expect(frame.target).toBe(reference.target);
+        expect(frame.shot).toEqual(reference.shot);
+        expect(frame.draws[0].motion).toBe(motion);
+        expect(frame.draws[0].mesh).toBe(reference.draws[0].mesh);
+        expect(frame.draws[0].mesh.count).toBe(360);
+        expect(motion.phase).toBe(17 * .05);
+        expect(scene.frame(111).draws).toBe(frame.draws);
+        expect(motion.phase).toBe(111 * .05);
+        motion.dispose();
+      }
+    }
   } finally {
     rmSync(out, { recursive: true, force: true });
   }

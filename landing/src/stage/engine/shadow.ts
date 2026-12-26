@@ -32,6 +32,8 @@ export class ShadowCache {
     for (let i = 0; i < draws.length; i++) {
       const { shadowFirst, shadowCount } = stream.batches[i]!;
       if (!shadowCount) continue;
+      // GPU feedback writes no CPU rows. Their stale values cannot identify a pose.
+      if (draws[i]!.motion) return false;
       const prior = this.casters[group++];
       const { pack, mesh } = draws[i]!;
       if (!prior || prior.pack !== pack || prior.mesh !== mesh || prior.count !== shadowCount) return false;
@@ -56,7 +58,7 @@ export class ShadowCache {
     for (let i = 0; i < draws.length; i++) {
       const { shadowFirst, shadowCount } = stream.batches[i]!;
       if (!shadowCount) continue;
-      if (n + shadowCount * AFFINE > this.rows.length) return;
+      if (draws[i]!.motion || n + shadowCount * AFFINE > this.rows.length) return;
       const { pack, mesh } = draws[i]!;
       const slot = this.casters[group++] ??= { pack, mesh, count: shadowCount };
       slot.pack = pack;
