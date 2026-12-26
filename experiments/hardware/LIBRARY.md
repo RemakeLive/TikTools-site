@@ -74,6 +74,6 @@ La prueba de la página utiliza `requestAnimationFrame`, controles de sonido y m
 
 ## Comparar el pase de profundidad
 
-En el recorrido, activa **Comparar sin pase previo de profundidad**. La fila `shaded` conserva el material y las sombras de `lean`, pero evita el dibujo adicional de profundidad. Esta diferencia solo se aplica a la geometría en movimiento del perfil por software. Los dos motores usan las mismas etapas en GPU física. La prueba no cambia la configuración del sitio.
+En el recorrido, activa **Comparar sin pase previo de profundidad**. La fila `shaded` conserva el material y las sombras de `lean`, pero evita el dibujo adicional de profundidad. La diferencia solo se aplica al perfil ligero durante el movimiento. Este perfil se usa en software y cuando el navegador rechaza el contexto preferido. El perfil completo omite este pase. La prueba no cambia la configuración del sitio.
 
 En el módulo, usa `shadedOptions` en lugar de `leanOptions` para medir ese mismo perfil. En la página de prueba, compara `?engine=lean&prepass=off` con `?engine=lean`.
