@@ -16,7 +16,8 @@ const { values: opt } = parseArgs({ options: {
 const [width, height, cw, ch] = opt.size.split('x').map(Number);
 const config = { pace: !!opt.pace, width, height, css: { width: cw, height: ch }, detailed: cw >= 760,
   count: +opt.count, mixed: !!opt.mixed, samples: +opt.samples, rounds: +opt.rounds, still: !!opt.still };
-if (!opt.out || ![width, height, cw, ch, config.samples, config.rounds].every(n => n > 0 && Number.isSafeInteger(n))) {
+if (!Number.isSafeInteger(config.count) || config.count < 0 || config.count > 100000 ||
+    !opt.out || ![width, height, cw, ch, config.samples, config.rounds].every(n => n > 0 && Number.isSafeInteger(n))) {
   throw Error('Pass --out NEW_DIR, --bundle PORTABLE_DIR and positive dimensions / samples');
 }
 if (opt.shadow) {
@@ -40,6 +41,7 @@ try {
     [config, opt.engines.split(',')]);
   report.softwareControl = opt.swiftshader ? 'WebGL + WebGPU SwiftShader' : opt.software ? 'WebGL SwiftShader' : 'system';
   for (const [name, result] of Object.entries(report.results)) {
+    if (config.shadowSize && result.info.shadowSize !== config.shadowSize) throw Error('Requested shadow size was not applied');
     if ((opt.swiftshader || opt.software && !name.startsWith('gpu')) && !/swiftshader/i.test(result.info.adapter)) {
       throw Error('Unexpected adapter ' + name + ' ' + result.info.adapter);
     }

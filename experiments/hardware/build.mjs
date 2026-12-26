@@ -17,7 +17,7 @@ try {
   }
   const versions = { published, candidate: git('rev-parse', 'HEAD'), dirty: !!git('status', '--porcelain', '--untracked-files=normal') };
   const result = await Bun.build({
-    entrypoints: [join(import.meta.dir, 'app.mjs')], target: 'browser',
+    entrypoints: ['app.mjs', 'stage.mjs'].map(name => join(import.meta.dir, name)), target: 'browser',
     define: { __versions: JSON.stringify(versions) },
     plugins: [{ name: 'stage', setup(builder) {
       builder.onResolve({ filter: /^@stage\// }, ({ path }) => ({ path: join(stage, path.slice(7)) }));
@@ -27,9 +27,13 @@ try {
       }));
     } }],
   });
-  if (!result.success || result.outputs.length !== 1) throw Error(String(result.logs));
-  await Bun.write(join(out, 'app.js'), result.outputs[0]);
-  for (const name of ['index.html', 'prueba.py']) copyFileSync(join(import.meta.dir, name), join(out, name));
+  if (!result.success || result.outputs.length !== 2) throw Error(String(result.logs));
+  for (const name of ['app.js', 'stage.js']) {
+    const entry = result.outputs.find(file => file.path.endsWith('/' + name));
+    if (!entry) throw Error('Missing output ' + name);
+    await Bun.write(join(out, name === 'stage.js' ? 'stage.mjs' : name), entry);
+  }
+  for (const name of ['index.html', 'prueba.py', 'LIBRARY.md']) copyFileSync(join(import.meta.dir, name), join(out, name));
   for (const name of ['machine', 'gifts', 'shelf']) {
     writeFileSync(join(out, name + '.raw'), Bun.gunzipSync(await Bun.file(join(stage, 'models', name + '.bin')).arrayBuffer()));
   }

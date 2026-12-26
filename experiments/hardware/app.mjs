@@ -67,6 +67,7 @@ async function measure(config, names, exportFrames = false) {
   byId('rows').replaceChildren();
   byId('previews').replaceChildren();
   const { width, height, count, mixed, samples, rounds } = config;
+  if (exportFrames) byId('form').style.display = 'none';
   const started = now();
   const packs = await models();
   const tape = count ? null : record(packs, config.css);
@@ -218,7 +219,9 @@ async function measure(config, names, exportFrames = false) {
       show(name, result);
     }
     if (exportFrames && tape) report.fixture = { frames: tape.frames, pictures: tape.pictures.map(canvas => canvas.toDataURL()) };
-    progress(report.failures.length ? 'Prueba parcial. Consulta los errores de WebGPU.' : 'Prueba terminada');
+    const title = report.failures.length ? 'Prueba parcial. Consulta los errores de WebGPU.' : 'Prueba terminada';
+    progress([title, count ? count + ' piezas' : '14 vistas', width + ' × ' + height,
+      samples * rounds + ' muestras', config.still ? 'reposo' : 'movimiento'].join(' · '));
     return report;
   } finally {
     for (const stage of stages.values()) stage.dispose();

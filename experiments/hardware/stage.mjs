@@ -1,0 +1,12 @@
+// Framework-free ESM entry. Assets, clocks and user preferences are supplied by the host.
+export { Renderer, InstanceStream } from '@stage/engine/renderer.ts';
+export { FaceFilter } from '@stage/engine/face.ts';
+export { ScreenLod } from '@stage/engine/lod.ts';
+export { projectedFragment } from '@stage/engine/projected.ts';
+export { decodePack, loadPackOnMain, VERTEX_BYTES, POSITION_STEPS } from '@stage/engine/models.ts';
+export { STRIDE, writeInstance } from '@stage/engine/packed.ts';
+export { vec, pose, turn, place, normalize } from '@stage/engine/math.ts';
+export { studioLight, hex } from '@stage/look.ts';
+export { grid, gridShot } from '../../scripts/engine-bench/grid.mjs';
+export { createStage } from '../webgpu/stage.mjs';
+export { gridPack } from '../webgpu/stage-limit.mjs';

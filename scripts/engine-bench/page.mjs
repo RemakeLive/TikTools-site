@@ -197,7 +197,8 @@ async function run(index, url, mobile) {
     scrollTo({ top: stops[2], behavior: 'instant' });
   });
   await settle();
-  result.settleMs = (await page.evaluate(() => samples.at(-1).t)) - finish;
+  result.rest = await page.evaluate(() => window.restState());
+  result.settleMs = result.rest?.verified ? (await page.evaluate(() => samples.at(-1).t)) - finish : null;
   await page.screenshot({ path: join(out, id + '.png') });
   await writeFile(join(out, id + '.json'), JSON.stringify({ ...result, trace }, null, 2));
   if (process.env.SAMPLED) {

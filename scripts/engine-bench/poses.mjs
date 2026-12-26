@@ -7,6 +7,16 @@ export async function traceStage() {
   const studio = await openStudio(() => {});
   if (!studio || typeof studio.paint !== 'function') throw Error('Missing Studio.paint');
   const renderer = studio.renderer;
+  window.restState = () => {
+    const slot = [...studio.slots.values()].find(slot => slot.canvas.parentElement?.classList.contains('story-stage'));
+    if (!slot) return null;
+    const { target, seen } = slot.scene;
+    const atTarget = Math.abs(target - seen) < .0005;
+    const idle = !slot.pending && !slot.dirty && !slot.active;
+    const restored = slot.quality === undefined && slot.canvas.width === (slot.width ?? slot.canvas.width) &&
+      slot.canvas.height === (slot.height ?? slot.canvas.height);
+    return { target, seen, idle, restored, atTarget, verified: idle && restored && atTarget };
+  };
   const records = window.poseRecords = [];
   let active;
   const now = () => performance.now();

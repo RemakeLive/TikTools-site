@@ -5,11 +5,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 class Files(SimpleHTTPRequestHandler):
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, '.mjs': 'text/javascript', '.js': 'text/javascript'}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def send_head(self):
-        if self.path not in ('/', '/index.html', '/app.js', '/machine.raw', '/gifts.raw', '/shelf.raw'):
+        if self.path not in ('/', '/index.html', '/app.js', '/stage.mjs', '/machine.raw', '/gifts.raw', '/shelf.raw'):
             self.send_error(404)
             return None
         return super().send_head()
