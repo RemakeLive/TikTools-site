@@ -260,7 +260,9 @@ onMounted(() => {
   geometry = new ResizeObserver(refreshGeometry);
   geometry.observe(section.value!);
   for (const step of measuredSteps) geometry.observe(step);
-  addEventListener('scroll', scheduleFollow, { signal, passive: true });
+  // Scroll events already precede animation callbacks. Update the target now
+  // so the renderer can use it in this frame, including when waking from rest.
+  addEventListener('scroll', follow, { signal, passive: true });
   addEventListener('resize', refreshGeometry, { signal, passive: true });
   section.value!.addEventListener('pointermove', lean, { signal, passive: true });
   follow();
