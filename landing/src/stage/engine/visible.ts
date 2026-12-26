@@ -158,6 +158,9 @@ export class Visible {
     if (!slot || slot.detachAbort) throw new Error('Missing WebGL surface');
     const submit = () => {
       if (this.slots.get(canvas) !== slot) return;
+      // Loss can precede webglcontextlost. Never acknowledge a missing
+      // picture or dispatch its impact cues in that interval.
+      if (slot.renderer.lost) { this.fail(canvas, slot); return; }
       // Studio checks visibility and generation before calling paint. A stale
       // frame must neither resize the canvas nor replace the displayed image.
       present(() => {

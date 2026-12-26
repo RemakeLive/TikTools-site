@@ -60,7 +60,7 @@ function page() {
 }
 
 function canvas() {
-  const gl = new Proxy({ getExtension: () => null, getParameter: () => 'GPU' }, {
+  const gl = new Proxy({ isContextLost: () => false, getExtension: () => null, getParameter: () => 'GPU' }, {
     get: (target, key) => Reflect.get(target, key) ?? (() => ({})),
   });
   return Object.assign(new EventTarget(), {

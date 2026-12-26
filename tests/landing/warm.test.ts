@@ -196,3 +196,26 @@ test('a rejected label program retries the ordinary material on the same context
     renderer.dispose();
   }
 });
+
+test('a lost context never acknowledges a fresh frame before the browser dispatches its loss event', async () => {
+  const { canvas, gl, counts } = surface();
+  Object.assign(canvas, { width: 1, height: 1, hasAttribute: () => true });
+  let lost = false, acknowledged = 0, failed = 0;
+  Object.assign(gl, { isContextLost: () => lost });
+  const scene = await openTrial('swift', true, () => { failed++; });
+  if (!scene?.warm) throw Error('Expected warmup support');
+  scene.mount(canvas);
+  await Promise.resolve();
+  lost = true;
+  scene.submit(canvas, {} as never, [], 400, 300, false, paint => {
+    acknowledged++;
+    paint();
+  });
+  await Promise.resolve();
+  expect(acknowledged).toBe(0);
+  expect([canvas.width, canvas.height]).toEqual([1, 1]);
+  expect(failed).toBe(1);
+  canvas.dispatchEvent(new Event('webglcontextlost'));
+  expect(failed).toBe(1);
+  expect(counts.releases).toBe(1);
+});
