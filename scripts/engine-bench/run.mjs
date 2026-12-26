@@ -13,7 +13,7 @@ const { values: opt, positionals } = parseArgs({
     out: { type: 'string' }, cases: { type: 'string', default: 'machine,1000' },
     profiles: { type: 'string', default: 'desktop' }, samples: { type: 'string' },
     rounds: { type: 'string', default: '1' }, timeout: { type: 'string', default: '90' },
-    software: { type: 'boolean' }, requireGPU: { type: 'boolean' }, objects: { type: 'boolean' },
+    textured: { type: 'boolean' }, software: { type: 'boolean' }, requireGPU: { type: 'boolean' }, objects: { type: 'boolean' },
     chrome: { type: 'string' }, highResolution: { type: 'boolean' }, visibleOnly: { type: 'boolean' },
   },
 });
@@ -110,7 +110,7 @@ for (const profile of profiles) for (const size of cases) {
     let first;
     for (const checkout of order) {
       const name = [profile, size, mixed ? 'mixed' : 'visible', round, checkout.meta.name].join('-');
-      const config = { profile, count, mixed, width, height, requireGPU: !!opt.requireGPU,
+      const config = { profile, count, mixed, width, height, textured: !!opt.textured, requireGPU: !!opt.requireGPU,
         samples: +(opt.samples ?? (count === 100000 ? 5 : 10)),
         packed: !!count && checkout.meta.name === 'candidate' && !opt.objects };
       const browser = await chromium.launch({ executablePath: opt.chrome,

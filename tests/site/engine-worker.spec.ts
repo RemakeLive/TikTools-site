@@ -104,10 +104,19 @@ test('new coins and visible rebounds start one voice each on the corresponding w
       pending = undefined;
       queueMicrotask(() => { presenting = undefined; });
     } as typeof draw;
+    // The neighbouring pit and the controls also use this mixer. Identify
+    // the actual five synthesized coin buffers without relying on durations.
+    const coins = new WeakSet<AudioBuffer>();
+    const track = new Set(['penny', 'nickel', 'edge', 'silver', 'heavy']);
+    const set = Map.prototype.set;
+    Map.prototype.set = function (key, value) {
+      if (track.has(key) && value instanceof AudioBuffer) coins.add(value);
+      return set.call(this, key, value);
+    };
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args: Parameters<typeof start>) {
       start.apply(this, args);
-      if (!(this.context instanceof AudioContext)) return;
+      if (!(this.context instanceof AudioContext) || !this.buffer || !coins.has(this.buffer)) return;
       if (presenting) presenting.starts++;
       else probe.outsidePaint++;
     };

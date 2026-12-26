@@ -1,3 +1,5 @@
+import { Machine } from '@stage/machine.ts';
+import { cartridgeLabel } from '@stage/pictures.ts';
 import { Renderer } from '@stage/engine/renderer.ts';
 import { decodePack } from '@stage/engine/models.ts';
 import { story, grid, signature } from './scenes.mjs';
@@ -125,6 +127,10 @@ window.setup = async config => {
   const timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
   const stats = instrument(renderer);
   const scene = count ? grid(packs, config) : story(renderer, packs, css);
+  if (count && config.textured) {
+    const texture = renderer.picture(cartridgeLabel('brand', '#ffbf3a', 'TikTools'));
+    scene.frame(0).draws[0].picture = { texture, ...Machine.labelMap };
+  }
   await drain(gl);
   const prepared = now();
   const samples = gl.getParameter(gl.SAMPLES);
