@@ -2,27 +2,26 @@
  * points along its length folds the mesh without moving the message above it. */
 type Band = [number, number, number, number];
 
-function section(x: number, t: number, pulse: number): Band {
+function section(band: Band, x: number, t: number, pulse: number): Band {
   const edge = Math.abs(x * 2 - 1);
   const phase = 9 * x + .6 * Math.sin(t * .68);
   const center = .52 + .062 * Math.sin(phase + t) - .19 * edge * edge;
   const swell = .07 + .18 * edge + pulse;
-  return [
-    center + swell * Math.sin(phase + 1.1 + t * .64),
-    center + swell * 1.45 * Math.sin(phase - t * .85),
-    center + swell * 1.65 * Math.sin(phase * 1.32 + 1.8 + t * .53),
-    center + swell * Math.sin(phase * 1.5 + 4 - t * .73),
-  ];
+  band[0] = center + swell * Math.sin(phase + 1.1 + t * .64);
+  band[1] = center + swell * 1.45 * Math.sin(phase - t * .85);
+  band[2] = center + swell * 1.65 * Math.sin(phase * 1.32 + 1.8 + t * .53);
+  band[3] = center + swell * Math.sin(phase * 1.5 + 4 - t * .73);
+  return band;
 }
 
 // The row's cubic weights do not change while the canvas is the same size.
-type Weights = { u: number; v: number; cubedU: number; cubedV: number };
+type Weights = [number, number, number, number];
 const weights = (v: number): Weights => {
   const u = 1 - v;
-  return { u, v, cubedU: u ** 3, cubedV: v ** 3 };
+  return [u ** 3, 3 * u * u * v, 3 * u * v * v, v ** 3];
 };
-function at([a, b, c, d]: Band, { u, v, cubedU, cubedV }: Weights) {
-  return a * cubedU + 3 * b * u * u * v + 3 * c * u * v * v + d * cubedV;
+function at(band: Band, w: Weights) {
+  return band[0] * w[0] + band[1] * w[1] + band[2] * w[2] + band[3] * w[3];
 }
 
 export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean) {
@@ -42,6 +41,8 @@ export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean)
   let ink: CanvasGradient;
   let dark = false;
   let columns = 0, rows = 0, dx = 0;
+  const bands: Band[] = [];
+  const trail: Band = [0, 0, 0, 0];
   let lines: { weight: Weights; opacity: number; lineWidth: number }[] = [];
   let dots: { weight: Weights; size: number }[] = [];
   const trails = Array.from({ length: 14 }, (_, n) => weights(((n * 13) % 17) / 17));
@@ -50,12 +51,11 @@ export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean)
     if (!width || !height) return;
     const t = elapsed * .74;
     const age = elapsed - fired;
-    const bands: Band[] = [];
     for (let i = 0; i <= columns; i++) {
       const x = i / columns;
       const distance = Math.abs(x - .5);
       const pulse = age < 1.1 ? .13 * Math.exp(-200 * (distance - age * .64) ** 2) : 0;
-      bands.push(section(x, t, pulse));
+      section(bands[i]!, x, t, pulse);
     }
     ctx.clearRect(0, 0, width, height);
     ctx.strokeStyle = ink;
@@ -87,7 +87,7 @@ export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean)
       ctx.beginPath();
       for (let j = 0; j <= 9; j++) {
         const x = .5 + direction * (.5 - progress * .5 + j * .0025);
-        const y = height * at(section(x, t, 0), weight);
+        const y = height * at(section(trail, x, t, 0), weight);
         if (j === 0) {
           ctx.arc(x * width, y, n % 3 === 0 ? 3.6 : 2.3, 0, 2 * Math.PI);
           ctx.fill();
@@ -101,9 +101,14 @@ export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean)
 
   function resize() {
     const ratio = Math.min(devicePixelRatio, 2);
-    width = canvas.clientWidth;
-    height = canvas.clientHeight;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const nextDark = document.documentElement.classList.contains('dark');
+    const pixelsWide = Math.round(w * ratio), pixelsHigh = Math.round(h * ratio);
+    if (width === w && height === h && dark === nextDark && canvas.width === pixelsWide && canvas.height === pixelsHigh) return;
+    width = w;
+    height = h;
     columns = Math.ceil(width / 6);
+    while (bands.length <= columns) bands.push([0, 0, 0, 0]);
     rows = width < 620 ? 42 : 66;
     dx = columns ? width / columns : 0;
     lines = Array.from({ length: rows + 1 }, (_, row) => ({
@@ -111,10 +116,10 @@ export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean)
     }));
     dots = [];
     for (let row = -11; row <= rows + 11; row += 2) dots.push({ weight: weights(row / rows), size: row < 0 || row > rows ? 1.1 : 1.5 });
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    dark = document.documentElement.classList.contains('dark');
+    if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
+    if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
+    ctx.setTransform(width ? pixelsWide / width : 1, 0, 0, height ? pixelsHigh / height : 1, 0, 0);
+    dark = nextDark;
     ink = ctx.createLinearGradient(0, 0, width, 0);
     ink.addColorStop(0, dark ? '#38fff2' : '#00c9c8');
     ink.addColorStop(.32, dark ? '#59c4ff' : '#219ddc');
