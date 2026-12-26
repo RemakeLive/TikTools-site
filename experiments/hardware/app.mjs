@@ -50,12 +50,13 @@ function compare(config, frame, reference, save) {
 function summarize(frames) {
   const result = {};
   for (const key of ['elapsed', 'interval', 'update', 'submission', 'present', 'wait', 'drawCalls',
-    'colorCount', 'shadowCount', 'colorTriangles', 'shadowTriangles', 'uploadBytes']) {
+    'seedCalls', 'seedTriangles', 'colorCount', 'shadowCount', 'colorTriangles', 'shadowTriangles', 'uploadBytes']) {
     result[key] = summary(frames.map(f => f[key]));
   }
   for (const key of ['total', 'shadow', 'color', 'compute', 'resolve']) {
     result[key === 'total' ? 'gpu' : key] = summary(frames.map(f => f.gpu?.[key]));
   }
+  result.shadowReuses = frames.filter(f => f.shadowReused).length;
   result.withinBudget = frames.filter(f => f.elapsed <= 1000 / 60).length;
   return result;
 }

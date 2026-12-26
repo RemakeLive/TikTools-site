@@ -217,7 +217,7 @@ export class Renderer {
   private readonly blank: WebGLTexture;
   private readonly stream = new InstanceStream();
   private readonly faces?: FaceFilter;
-  private readonly resident?: ResidentRange;
+  private resident?: ResidentRange;
   private readonly colorWork: boolean;
   private capacity = 0;
   private readonly multisampled: boolean;
@@ -251,7 +251,6 @@ export class Renderer {
     if (lightweight) this.faces = options.filter?.(gl);
     this.colorWork = !!(this.faces && options.colorWork);
     this.multisampled = !!gl.getContextAttributes()?.antialias;
-    this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
     const taps = this.lightweight ? 4 : options.detailed ? 14 : 8;
     const fragment = options.fragment ?? solidFragment;
     this.solid = new Program(gl, solidVertex, fragment(taps, false, this.colorWork));
@@ -298,6 +297,8 @@ export class Renderer {
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, this.blank);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    // A constructor failure must not notify a surface that never mounted.
+    this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
   }
 
   // useStage needs the adapter policy before it decides which canvases to
@@ -321,6 +322,7 @@ export class Renderer {
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
     this.packs.clear();
     this.shadowCache = undefined;
+    this.resident = undefined;
   }
 
   get lost(): boolean {

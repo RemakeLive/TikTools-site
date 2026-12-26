@@ -51,6 +51,7 @@ function profile(renderer) {
     if (pass === name) return;
     stop();
     pass = name;
+    if (name === 'shadow') frame.shadowReused = false;
     if (!ext) return;
     const q = gl.createQuery();
     if (!q) return;
@@ -63,8 +64,15 @@ function profile(renderer) {
     if (buffer === renderer.shadowTarget) switchTo('shadow');
     else switchTo(buffer || !renderer.resolve || frame.still && renderer.multisampled ? 'color' : 'resolve');
   });
+  let depthOnly = false;
+  wrap('colorMask', (r, g, b, a) => { depthOnly = !(r || g || b || a); });
   wrap('drawElementsInstanced', (mode, count, type, offset, instances) => {
     frame.drawCalls++;
+    if (depthOnly) {
+      frame.seedCalls++;
+      frame.seedTriangles += instances * count / 3;
+      return;
+    }
     frame[pass + 'Count'] += instances;
     frame[pass + 'Triangles'] += instances * count / 3;
   });
@@ -90,7 +98,7 @@ function profile(renderer) {
     timer: !!ext,
     begin(still) {
       pass = null;
-      frame = { still, instanceBytes: 0, indexBytes: 0, staticBytes: 0, drawCalls: 0, colorCount: 0, shadowCount: 0, colorTriangles: 0, shadowTriangles: 0, uploadBytes: 0 };
+      frame = { still, shadowReused: true, seedCalls: 0, seedTriangles: 0, instanceBytes: 0, indexBytes: 0, staticBytes: 0, drawCalls: 0, colorCount: 0, shadowCount: 0, colorTriangles: 0, shadowTriangles: 0, uploadBytes: 0 };
     },
     stop,
     finish() {
@@ -102,6 +110,7 @@ function profile(renderer) {
         gl.deleteQuery(q);
       }
       queries.length = 0;
+      if (valid && frame.shadowReused) gpu.shadow = 0;
       if (valid) gpu.total = Object.values(gpu).reduce((a, b) => a + b, 0);
       const sample = { ...frame, gpu: valid ? gpu : null,
         bufferBytes: [...sizes.values()].reduce((a, b) => a + b, 0),

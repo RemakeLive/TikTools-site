@@ -11,6 +11,7 @@ export async function openTrial(mode: 'geometry' | 'lean' | 'projected' | 'webgp
   return new Visible(detailed, onLost, {
     filter: mode === 'geometry' || mode === 'lean' ? gl => new FaceFilter(gl, mode === 'lean') : undefined,
     retain: mode === 'lean',
+    colorWork: mode === 'lean',
     shadowWork: mode === 'lean',
     fragment: projectedFragment,
   }, mode === 'lean');

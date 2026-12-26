@@ -30,7 +30,7 @@ export class Visible {
   constructor(
     private readonly detailed: boolean,
     private readonly onLost: () => void,
-    private readonly options: Pick<ConstructorParameters<typeof Renderer>[0], 'filter' | 'fragment' | 'retain' | 'shadowWork'> = {},
+    private readonly options: Pick<ConstructorParameters<typeof Renderer>[0], 'filter' | 'fragment' | 'retain' | 'shadowWork' | 'colorWork'> = {},
     warm = false,
   ) {
     if (!warm) this.software = Renderer.probeLightweight();

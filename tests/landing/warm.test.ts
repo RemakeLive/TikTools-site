@@ -3,13 +3,14 @@ import { openTrial } from '../../landing/src/stage/engine/trial.ts';
 
 // Exercise the real Renderer lifecycle without a DOM or driver. A request for
 // a second probe canvas would fail in this environment.
-function surface(software = true) {
+function surface(software = true, failed = false) {
   const counts = { contexts: 0, links: 0, checks: 0, releases: 0 };
   const gl = new Proxy({
     RENDERER: 0x1f01,
     getParameter: (name: number) => name === 0x1f01 ? (software ? 'SwiftShader' : 'GPU') : 4,
     getExtension: (name: string) => name === 'WEBGL_lose_context' ? { loseContext: () => counts.releases++ } : null,
     getContextAttributes: () => ({ antialias: true }),
+    createShader: () => failed ? null : {},
     linkProgram: () => counts.links++,
     getProgramParameter: () => { counts.checks++; return true; },
   }, {
@@ -74,4 +75,15 @@ test('context loss before mount terminates the trial once', async () => {
   expect(lost).toBe(1);
   expect(counts.releases).toBe(1);
   expect(() => scene.mount(canvas)).toThrow();
+});
+
+test('failed shader creation leaves no listener referring to an unmounted slot', async () => {
+  const { canvas } = surface(true, true);
+  let lost = 0;
+  const scene = await openTrial('lean', true, () => { lost++; });
+  if (!scene?.warm) throw Error('Expected warmup support');
+  expect(() => scene.warm!(canvas, new AbortController().signal)).toThrow('WebGL context lost');
+  canvas.dispatchEvent(new Event('webglcontextlost'));
+  expect(lost).toBe(0);
+  scene.dispose();
 });

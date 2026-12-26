@@ -10,10 +10,11 @@ const { values: opt } = parseArgs({ options: {
   trajectory: { type: 'boolean' }, shadow: { type: 'string' }, pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
   swiftshader: { type: 'string' }, chrome: { type: 'string' }, software: { type: 'boolean' }, count: { type: 'string', default: '0' },
   requireGPU: { type: 'boolean' },
-  samples: { type: 'string', default: '14' }, rounds: { type: 'string', default: '2' },
+  samples: { type: 'string' }, rounds: { type: 'string', default: '2' },
   engines: { type: 'string' }, mixed: { type: 'boolean' },
   size: { type: 'string', default: '544x306x1366x768' }, still: { type: 'boolean' },
 } });
+opt.samples ??= opt.trajectory ? '56' : '14';
 opt.engines ??= opt.trajectory ? 'published,round2,lean,gpu' : 'published,direct,filtered,gpu';
 const [width, height, cw, ch] = opt.size.split('x').map(Number);
 if (opt.requireGPU && (opt.software || opt.swiftshader)) throw Error('--requireGPU cannot select a software driver');
