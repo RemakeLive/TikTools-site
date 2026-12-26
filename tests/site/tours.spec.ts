@@ -9,7 +9,6 @@ import {
   timeout,
   trackPageErrors,
 } from './support/index.ts';
-import { RPC } from '../shared/index.ts';
 import { DEMO_STORAGE_PREFIX, demoLimits } from '../../docs/.vizepress/theme/demo/contract.ts';
 import { demoTourScenarios, demoTutorialIds } from '../../docs/.vizepress/theme/demo/catalog.ts';
 import { tourModules } from '../../docs/.vizepress/theme/demo/catalog.ts';
@@ -62,10 +61,6 @@ async function expectStep(page: Page, id: TourId, step: (typeof tourRegistry)[To
   await expect(page.locator(guideTargetSelector(step.target))).toBeVisible();
 }
 
-// The demo deliberately does not emulate the signed package-installation backend.
-// The coordinator capability-skips optional steps behind these methods, so the
-// walkthrough assertion must apply the same availability contract.
-const methodsNotSimulatedByDemo = new Set<string>([RPC.pluginsPackagesInstall]);
 const expectedActionEditorRecord: Partial<Record<TourId, string>> = {
   automationActionHttp: 'Notify webhook',
   automationActionMedia: 'Play applause',
@@ -73,8 +68,7 @@ const expectedActionEditorRecord: Partial<Record<TourId, string>> = {
 };
 
 async function walkTour(page: Page, id: TourId): Promise<void> {
-  const steps = tourRegistry[id].steps.filter((step) => step.demo !== false
-    && step.requiredCapabilities.every((method) => !methodsNotSimulatedByDemo.has(method)));
+  const steps = tourRegistry[id].steps.filter((step) => step.demo !== false);
   for (const [index, step] of steps.entries()) {
     await expectStep(page, id, step);
     const expectedRecord = step.id === 'settings' ? expectedActionEditorRecord[id] : undefined;

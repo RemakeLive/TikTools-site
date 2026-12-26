@@ -326,6 +326,7 @@ test('standalone demo remains usable at desktop and mobile sizes', async ({ page
   await expectFirstChatMessage(page);
   await qaScreenshot(page, 'tiktools-docs-review-demo-desktop.png');
   await page.setViewportSize(viewport.mobile);
+  await page.getByTestId(demoTestId.openControls).click();
   await page.getByTestId(demoTestId.step).click();
   await expect(page.getByTestId(demoTestId.reset)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

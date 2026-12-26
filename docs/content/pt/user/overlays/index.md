@@ -7,41 +7,36 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c0365c559df967699e4220ca7afe9235e9c5db7ba082f7d3f5e2b52a6f97cd57"
-translationRevision: "c741627fd8c46b83777ad08c4110d6ddf7a9ef3612f5204575ec53cda0a2f71b"
+sourceRevision: "8c032f3de1871b5f2cc115dd2666057574ea3394d70ea815ab3eb0410e749540"
+translationRevision: "3972ab730fd6fb7c8f0fc375109c3d2ddd501cdc643eebfb0567004b6242ccf1"
 order: 10
 ---
 
 # Prepare overlays para o OBS {#prepare-overlays-for-obs}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+## OBS {#goal-and-prerequisites}
 
-Estas instruções se aplicam às versões de desktop com [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Versões anteriores podem manter o editor. Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
+Com Bun e Node.js 22 ou superior, execute estes comandos em uma pasta de projeto. Deixe o terminal aberto. Um presente simulado aparece a cada quatro segundos.
 
-## Projete e visualize {#design-and-preview}
+```sh
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.1.2/tiktools-overlay-sdk-0.1.2.tgz
+bun x --no-install tiktools-overlay --demo
+```
 
-Para uma nova fonte, obtenha o ID de um documento publicado por uma ferramenta compatível. O gateway distribuído não cria documentos. No OBS adicione uma fonte de navegador com a URL abaixo, substituindo `<id>` e ajustando a porta. Sem um documento, confira os [requisitos do plugin](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/event-gateway#document-compatibility).
+Use a URL privada do SDK de overlays local como fonte de navegador do OBS no mesmo computador. Não a compartilhe.
 
-`http://127.0.0.1:17452/widgets/cloud-overlay/#doc=<id>`
+## LIVE {#design-and-preview}
 
-Mantenha o ID do documento e a URL original da fonte de navegador. Execute o gateway e o OBS no mesmo computador. Verifique o serviço em `http://127.0.0.1:17452/health`
+Para receber eventos LIVE, pare a simulação com Ctrl+C. Abra o TikTools com uma conta conectada e execute este comando com a CLI no PATH.
 
-O editor do repositório do plugin é experimental. A fonte precisa do manifesto, do JavaScript compilado e do CSS. Iniciar o gateway não recupera documentos perdidos.
+```sh
+tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
+```
 
-## Backup na nuvem {#use-the-cloud-library}
+Se a fonte ficar em branco, verifique o terminal e teste a simulação. Cada reinicialização gera uma nova URL privada. Troque o endereço no OBS. Guarde uma cópia separada dos seus modelos.
 
-Antes de reinstalar, faça uma cópia privada do documento e dos arquivos. O plugin atual não gerencia revisões na Cloud. Importar uma cópia com outro ID muda a URL.
+## Cloud {#use-the-cloud-library}
 
-## Resultado esperado e status {#expected-result-and-status}
+O proxy local é somente leitura. O SDK filtra o histórico e IDs duplicados. Um futuro provedor Cloud poderá implementar `OverlaySource` com suas próprias permissões. Esta versão ainda não transmite pelo Cloud.
 
-Mantenha privadas as URLs antigas com tokens. No gateway atual de mesma origem, preserve o ID e remova o token do fragmento. Atualize a fonte existente e confira um evento de teste no OBS. Não inclua credenciais na URL nem nas capturas.
-
-## Recuperação {#recovery}
-
-Antes de migrar, prepare todos os manifestos e arquivos JavaScript e CSS fora do diretório ativo. Criar o diretório privado muda a origem de todos os IDs de uma vez. Arquivos ausentes retornam 404 mesmo se estiverem no pacote anterior.
-
-Se a saída estiver vazia, confira a porta e restaure os arquivos de uma cópia confiável com o mesmo ID. Sem uma cópia, preserve os arquivos e colete diagnósticos.
-
-## Detalhes de operação {#operational-details}
-
-[RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+[Overlay SDK 0.1.2](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.1.2/overlay-sdk)

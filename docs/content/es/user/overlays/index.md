@@ -7,41 +7,36 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c0365c559df967699e4220ca7afe9235e9c5db7ba082f7d3f5e2b52a6f97cd57"
-translationRevision: "bddf1f340faf8fe412a58fdf6e74be52f8c9f22e80ce985b0d2b1a4304415e91"
+sourceRevision: "8c032f3de1871b5f2cc115dd2666057574ea3394d70ea815ab3eb0410e749540"
+translationRevision: "79ff3fb232dcd7e43f120fe9bd4107eafceff80664312023aff25003117c5ee1"
 order: 10
 ---
 
 # Preparar superposiciones para OBS {#prepare-overlays-for-obs}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+## OBS {#goal-and-prerequisites}
 
-Se aplica a las versiones de escritorio que incluyen [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Las anteriores pueden conservar el editor. Para OBS, instala el plugin opcional Event Gateway desde Plugins y actívalo. La app de escritorio no incluye un editor de widgets.
+Con Bun y Node.js 22 o superior, ejecuta estos comandos en una carpeta de proyecto. Deja la terminal abierta. Verás un regalo simulado cada cuatro segundos.
 
-## Diseñar y previsualizar {#design-and-preview}
+```sh
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.1.2/tiktools-overlay-sdk-0.1.2.tgz
+bun x --no-install tiktools-overlay --demo
+```
 
-Para una fuente nueva necesitas el ID de un documento publicado por una herramienta compatible. El gateway distribuido no crea documentos. En OBS añade una fuente de navegador y usa la URL siguiente con tu ID en lugar de `<id>` y el puerto configurado. Si no tienes un documento, consulta los [requisitos del plugin](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/event-gateway#document-compatibility).
+Usa la URL privada del SDK de overlays local como fuente de navegador de OBS en el mismo equipo. No la compartas.
 
-`http://127.0.0.1:17452/widgets/cloud-overlay/#doc=<id>`
+## LIVE {#design-and-preview}
 
-Conserva el ID del documento y la URL original de la fuente de navegador. Ejecuta el gateway y OBS en el mismo equipo. Comprueba el servicio en `http://127.0.0.1:17452/health`
+Para recibir eventos LIVE, detén la prueba con Ctrl+C. Abre TikTools con una cuenta conectada y ejecuta este comando con la CLI disponible en el PATH.
 
-El editor del repositorio del plugin es experimental. Cada fuente necesita su manifiesto, JavaScript compilado y CSS. Iniciar el gateway no recupera un documento perdido.
+```sh
+tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
+```
 
-## Respaldo en la nube {#use-the-cloud-library}
+Si la fuente queda en blanco, revisa la terminal y prueba la simulación. Cada reinicio genera una URL privada nueva. Actualízala en OBS. Guarda una copia aparte de tus plantillas.
 
-Antes de reinstalar, guarda una copia privada del documento y sus archivos. El plugin actual no permite gestionar revisiones en Cloud. Importar una copia con otro ID cambia la URL.
+## Cloud {#use-the-cloud-library}
 
-## Resultado esperado y estado {#expected-result-and-status}
+El proxy local es de solo lectura. El SDK filtra el historial y los ID duplicados. Un futuro proveedor Cloud podrá implementar `OverlaySource` con sus propios permisos. Esta versión todavía no incluye la entrega por Cloud.
 
-Mantén privadas las URL antiguas con tokens. En el gateway actual del mismo origen, conserva el ID y elimina el token del fragmento. Actualiza la fuente existente y verifica un evento de prueba en OBS. Evita incluir credenciales en la URL o las capturas.
-
-## Recuperación {#recovery}
-
-Antes de migrar un paquete antiguo, prepara todos los manifiestos y archivos JavaScript y CSS fuera del directorio activo. Al crear el directorio privado se cambia el origen de todos los ID. Los archivos ausentes devuelven 404 aunque sigan en el paquete anterior.
-
-Si la salida está en blanco, revisa el puerto y restaura los archivos de una copia fiable con el mismo ID. Si no tienes copia, conserva los archivos originales y recopila diagnósticos.
-
-## Detalles de operación {#operational-details}
-
-[RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+[Overlay SDK 0.1.2](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.1.2/overlay-sdk)

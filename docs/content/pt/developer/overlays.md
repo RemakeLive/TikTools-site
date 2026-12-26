@@ -1,5 +1,5 @@
 ---
-title: "SDK de widgets, gateway e limites de overlays"
+title: "TikTools Overlay SDK"
 docId: "developer.overlays"
 translationKey: "developer.overlays"
 locale: "pt"
@@ -7,49 +7,49 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "23fdfbf7a7f93a64920ca0019cfd14e3de5d3b6215cebd8e04da1f6a88eec6a8"
-translationRevision: "3a95ac5a73643f1d0b3aaab31861208e8095870eca54930b53f31212003a6ba8"
+sourceRevision: "6fa9e11825f0f8a1c57dddbad9191da5f5859a11ef40904cadf11369d17458f8"
+translationRevision: "910708314c06d4408ac84975e70b2197d55c1fdac5bd0f7ba94ea58507cac1fb"
 order: 170
 ---
 
-# SDK de widgets, gateway e limites de overlays {#widget-sdk-gateway-and-overlay-boundaries}
+# TikTools Overlay SDK {#overlay-sdk}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+## OBS {#goal-and-prerequisites}
 
-Estas instruções se aplicam às versões de desktop com [#490](https://github.com/RemakeLive/TikTools-app/pull/490). Versões anteriores podem manter o editor. Para usar o OBS, instale o plugin opcional Event Gateway em Plugins e ative-o. O aplicativo não inclui um editor de widgets.
-
-## Adicione um modelo {#add-a-template}
-
-O editor do repositório do plugin é experimental. A fonte precisa do manifesto, do JavaScript compilado e do CSS. Iniciar o gateway não recupera documentos perdidos.
-
-Compile e teste os widgets no repositório do plugin. Os comportamentos ficam em `src/widgets/runtime/behavior/factory.ts`
-
-[RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+Com Bun e Node.js 22 ou superior, execute estes comandos em uma pasta de projeto. Deixe o terminal aberto. Um presente simulado aparece a cada quatro segundos.
 
 ```sh
-bun install --frozen-lockfile
-bun run widgets
-bun run test
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.1.2/tiktools-overlay-sdk-0.1.2.tgz
+bun x --no-install tiktools-overlay --demo
 ```
 
-## Protocolo do gateway {#gateway-protocol}
+Use a URL privada do SDK de overlays local como fonte de navegador do OBS no mesmo computador. Não a compartilhe.
 
-`src/widgets/shared/gateway-client.ts` é responsável por autenticação, assinaturas, heartbeat, reconexão e relato de lacunas. Widgets consomem envelopes canônicos de domínio, não o TikTok diretamente. O endpoint de widgets é `/ws/widgets`; ele difere da superfície completa de cliente externo do gateway. Analise envelopes pelo analisador compartilhado e preserve limites de credenciais em vez de passar um token completo do gateway pela WebView principal.
+## LIVE {#design-and-preview}
 
-## Resultado esperado e status {#expected-result-and-status}
-
-Mantenha privadas as URLs antigas com tokens. No gateway atual de mesma origem, preserve o ID e remova o token do fragmento. Atualize a fonte existente e confira um evento de teste no OBS. Não inclua credenciais na URL nem nas capturas.
-
-## Recuperação {#recovery}
-
-Antes de migrar, prepare todos os manifestos e arquivos JavaScript e CSS fora do diretório ativo. Criar o diretório privado muda a origem de todos os IDs de uma vez. Arquivos ausentes retornam 404 mesmo se estiverem no pacote anterior.
-
-Se a saída estiver vazia, confira a porta e restaure os arquivos de uma cópia confiável com o mesmo ID. Sem uma cópia, preserve os arquivos e colete diagnósticos.
-
-## Detalhes de operação {#operational-details}
-
-Execute o teste do gateway real no repositório de plugins com Rust e Chromium instalados. Verifique a URL no OBS com eventos ao vivo separadamente.
+Para receber eventos LIVE, pare a simulação com Ctrl+C. Abra o TikTools com uma conta conectada e execute este comando com a CLI no PATH.
 
 ```sh
-bun x --no-install playwright test --config src/widgets/playwright.gateway.config.ts
+tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
+
+Se a fonte ficar em branco, verifique o terminal e teste a simulação. Cada reinicialização gera uma nova URL privada. Troque o endereço no OBS. Guarde uma cópia separada dos seus modelos.
+
+## WebView {#webview}
+
+Uma WebView de confiança pode emitir um CustomEvent `tiktools:overlay` com um envelope `live.event` em `detail`. Envie os campos de exibição ao Stage Engine e cancele a assinatura ao fechar a tela.
+
+```ts
+import { connectOverlay, webViewSource } from '@tiktools/overlay-sdk'
+
+const stop = connectOverlay(webViewSource(window), (signal) => {
+  player.signal(signal.name, signal.data, signal.id)
+})
+window.addEventListener('pagehide', stop, { once: true })
+```
+
+## Cloud {#use-the-cloud-library}
+
+O proxy local é somente leitura. O SDK filtra o histórico e IDs duplicados. Um futuro provedor Cloud poderá implementar `OverlaySource` com suas próprias permissões. Esta versão ainda não transmite pelo Cloud.
+
+[Overlay SDK 0.1.2](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.1.2/overlay-sdk)

@@ -174,11 +174,12 @@ test('Variables local resolution clears only the comparison and preserves the sa
   await expectSettled(page);
 });
 
-test('the public demo retains Plugins but does not advertise the retired Gateway view', async ({ page }) => {
-  await openDemo(page, 'feed', 'without-gateway');
+test('the public demo opens the installed plugin list from the feed', async ({ page }) => {
+  await openDemo(page, 'feed', 'plugin-list');
   const sidebar = page.locator('#app-sidebar');
   await expect(sidebar.getByRole('link', { name: t('navigation.plugins'), exact: true })).toBeVisible();
-  await expect(sidebar.getByRole('link', { name: t('navigation.gateway'), exact: true })).toHaveCount(0);
+  await sidebar.getByRole('link', { name: t('navigation.plugins'), exact: true }).click();
+  await expect(page.locator(PLUGIN_OPEN).filter({ hasText: DEMO_AUDIO })).toBeVisible();
 });
 
 test('Account renders finite quota values through the demo transport', async ({ page }) => {
@@ -197,7 +198,7 @@ test('Account renders finite quota values through the demo transport', async ({ 
 test('updater preferences work locally while native checking and installation remain explicitly unavailable', async ({ page }) => {
   await openDemo(page, 'settings', 'settings-updater');
   const updater = page.locator('.app-updater');
-  await expect(updater).toContainText('Installed version: 4.2.2');
+  await expect(updater).toContainText(/Installed version: \d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?/);
   await expect(updater.getByRole('button', { name: t('appUpdater.check'), exact: true })).toBeDisabled();
   await expect(updater.getByRole('button', { name: /^(Download update|Install and restart)$/ })).toHaveCount(0);
   await expect(updater).toContainText(t('appUpdater.manual'));

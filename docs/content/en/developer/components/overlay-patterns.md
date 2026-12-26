@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b1e344cb72d41fbc719c23cb03e922d2520642ef2aa40801bf6bf5e6e5a5f897"
-translationRevision: "b1e344cb72d41fbc719c23cb03e922d2520642ef2aa40801bf6bf5e6e5a5f897"
+sourceRevision: "4614f9267f8d33e54ff1639ed92aed4ec9b2d7e04d957104fdfc0e4996faf3e4"
+translationRevision: "4614f9267f8d33e54ff1639ed92aed4ec9b2d7e04d957104fdfc0e4996faf3e4"
 ---
 
 # Overlay patterns {#overlay-patterns}
@@ -30,7 +30,7 @@ Open the language dialog from the panel and close it with Escape to check focus 
 
 The following props, defaults, events, slots and model declarations are generated from the component source. Imported types remain linked to that source instead of being manually duplicated. Undeclared attributes follow the component's forwarding contract; review its source before attaching a native event to a wrapper.
 
-<!--@include: @/../.generated/components/overlay-patterns.en.md-->
+<!--@include: @/../.generated/components/panels.en.md-->
 
 ## Executable source {#source}
 

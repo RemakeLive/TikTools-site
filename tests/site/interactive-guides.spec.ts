@@ -147,6 +147,7 @@ for (const locale of docLocales) {
     const copy = experienceCopy[locale].connectionStates;
     await page.setViewportSize(CONNECTION_EMBED_VIEWPORT);
     await page.goto(demoUrl({ scenario: 'connection', embed: 'connection', locale }));
+    await page.getByTestId(demoTestId.openControls).click();
     await expect(page.getByTestId(demoTestId.reset)).toBeEnabled();
     const form = page.locator('.connections-page__live');
     await form.locator('#live-handle').fill('demo_creator');
@@ -231,6 +232,7 @@ for (const [panel, root] of [['automation', '.automations-page'], ['points', '.p
     const errors = trackPageErrors(page);
     await page.setViewportSize(FOCUSED_PAGE_VIEWPORT);
     await page.goto(demoUrl({ scenario: panel, embed: panel }));
+    await page.getByTestId(demoTestId.openControls).click();
     await expect(page.getByTestId(demoTestId.play)).toBeEnabled();
     await expect(page.locator(root)).toBeVisible();
     await expect(page.locator('.app-menu-bar')).toBeHidden();

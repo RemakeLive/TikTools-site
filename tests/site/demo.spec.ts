@@ -197,7 +197,9 @@ for (const locale of demoLocales) {
     await page.setViewportSize(viewport.mobile);
     await page.goto(demoUrl({ scenario: 'settings', locale, route: '/components/buttons', instance: instanceId('preview', locale) }));
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await page.getByTestId(demoTestId.openControls).click();
     await expect(page.getByTestId(demoTestId.play)).toBeEnabled();
+    await page.getByTestId(demoTestId.closeControls).click();
     await expect(page.locator(EXAMPLE_BUTTON)).toBeVisible();
     await page.locator(EXAMPLE_BUTTON).click();
     await expect(page.locator(EXAMPLE_BUTTON)).toContainText('1');
@@ -299,7 +301,15 @@ for (const width of [320, 400, 640]) {
     const toggle = defined(await live.boundingBox());
     const select = defined(await language.boundingBox());
     expect(toggle.x + toggle.width <= select.x || toggle.y + toggle.height <= select.y).toBe(true);
-    expect(select.width).toBeGreaterThanOrEqual(112);
+    // Check the actual selected text against the space left by the control.
+    expect(await language.evaluate((element: HTMLSelectElement) => {
+      const style = getComputedStyle(element);
+      const canvas = document.createElement('canvas').getContext('2d');
+      if (!canvas) return false;
+      canvas.font = style.font;
+      const available = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      return canvas.measureText(element.selectedOptions[0]?.text ?? '').width <= available;
+    })).toBe(true);
     await language.selectOption('pt');
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt');
   });

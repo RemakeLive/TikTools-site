@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c8fc4b4c4c14fea8203f19ef11942ad76b42b8db931c03978593dcc230f7c83b"
-translationRevision: "ddea00cb30a8cfaa4817552661da12076fbcbadfd54dbc6c272195e1386718b1"
+sourceRevision: "c047bc729798fbcedb8e5aa36a2234139b3cdbe6f82dfccb1be05c0547f8e357"
+translationRevision: "1bd55f221c9485a305870bb3a2cc21390c5e52663b496bd11b21b12bd1986063"
 order: 30
 ---
 
@@ -32,7 +32,7 @@ order: 30
 
 自動化が実行されなければ、アクティブなプロファイル、イベント・アクションの有効状態、トリガー、フィルターのパス、クールダウンを確認します。処理を変える前に履歴を読みます。**テストを実行** は音声、HTTP、ポイント、プラグインを実行できます。
 
-プラグインはインストールジョブか接続エラー、Cloud はアカウント状態と対象領域を確認し、TikTok Cookie を置き換えないでください。オーバーレイはゲートウェイとソースを確認します。更新のインストールが使えない場合は[手動更新](../updates.md) に従います。
+プラグインはインストールジョブか接続エラー、Cloud はアカウント状態と対象領域を確認し、TikTok Cookie を置き換えないでください。ローカルプロキシと最新の非公開 URL を確認してください。更新のインストールが使えない場合は[手動更新](../updates.md) に従います。
 
 ## 期待される結果と提供状況 {#expected-result-and-status}
 

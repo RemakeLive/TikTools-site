@@ -7,41 +7,36 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c0365c559df967699e4220ca7afe9235e9c5db7ba082f7d3f5e2b52a6f97cd57"
-translationRevision: "7272fb90a76ba548df9ba4c9809d414b95555bc1458c2fcb183118494ed1dc47"
+sourceRevision: "8c032f3de1871b5f2cc115dd2666057574ea3394d70ea815ab3eb0410e749540"
+translationRevision: "4a9be24dfd3e557ead4f6a57d2660a33ceb2eb93cd9b7942c87cb818ecedaa11"
 order: 10
 ---
 
 # 为 OBS 准备叠加层 {#prepare-overlays-for-obs}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+## OBS {#goal-and-prerequisites}
 
-适用于包含 [#490](https://github.com/RemakeLive/TikTools-app/pull/490) 的桌面版本。旧版可能仍提供编辑器。 如需使用 OBS，请从插件列表中安装并启用可选插件 Event Gateway。桌面应用不含内置组件编辑器。
+安装 Bun 和 Node.js 22 或更高版本，在项目目录中运行以下命令。保持终端开启，每四秒会出现一个模拟礼物。
 
-## 设计与预览 {#design-and-preview}
+```sh
+bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.1.2/tiktools-overlay-sdk-0.1.2.tgz
+bun x --no-install tiktools-overlay --demo
+```
 
-首次使用时，请从兼容发布工具获取已发布的文档 ID。随包提供的网关不能创建文档。在 OBS 中添加浏览器源，使用以下网址并替换 `<id>` 和端口。尚未发布文档时，请查看[插件要求](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/event-gateway#document-compatibility)。
+在同一台电脑上，将本地叠加层 SDK 生成的私密网址添加为 OBS 浏览器源。请勿分享该网址。
 
-`http://127.0.0.1:17452/widgets/cloud-overlay/#doc=<id>`
+## LIVE {#design-and-preview}
 
-保留原文档 ID 和浏览器源网址，在同一台电脑上运行网关和 OBS。默认健康检查地址为 `http://127.0.0.1:17452/health`
+要接收 LIVE 事件，请按 Ctrl+C 停止模拟，在 TikTools 中连接账号，确保 CLI 位于 PATH 中，然后运行以下命令。
 
-插件仓库中的编辑器仍处于实验阶段。现有源需要清单、已编译的 JavaScript 和 CSS。仅启动网关无法恢复丢失的文档。
+```sh
+tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
+```
 
-## 备份到云端 {#use-the-cloud-library}
+如果来源空白，请检查终端并测试模拟模式。每次重启都会生成新的私密网址，请在 OBS 中更新。请单独备份自定义模板。
 
-重新安装前，请私下备份文档和文件。当前插件不支持管理 Cloud 历史版本。以新 ID 导入副本会改变网址。
+## Cloud {#use-the-cloud-library}
 
-## 预期结果与状态 {#expected-result-and-status}
+本地代理只提供读取功能。SDK 会过滤历史记录和重复 ID。未来的 Cloud 提供方可通过 `OverlaySource` 实现自己的权限检查。当前版本尚不支持 Cloud 推送。
 
-请勿公开含令牌的旧网址。对于当前同源网关，请保留文档 ID 并从网址片段中删除令牌。 刷新现有浏览器源，在 OBS 中验证测试事件。网址和截图中请勿包含凭据。
-
-## 恢复方法 {#recovery}
-
-迁移前请在当前目录之外备齐全部清单、JavaScript 和 CSS 文件。创建私有文档目录会一次性切换全部 ID。即使旧包中仍有对应文件，缺失的文件也会返回 404。
-
-如显示空白，请检查端口并从可信备份中恢复相同 ID 的文件。如无备份，请保留原文件并收集诊断信息。
-
-## 运行细节 {#operational-details}
-
-[RemakeLive/plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+[Overlay SDK 0.1.2](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.1.2/overlay-sdk)

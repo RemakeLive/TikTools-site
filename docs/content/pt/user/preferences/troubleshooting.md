@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c8fc4b4c4c14fea8203f19ef11942ad76b42b8db931c03978593dcc230f7c83b"
-translationRevision: "a07b6ccd7a0f75e0d47300b184837d727d4bd031349642f8450c3a894be991e4"
+sourceRevision: "c047bc729798fbcedb8e5aa36a2234139b3cdbe6f82dfccb1be05c0547f8e357"
+translationRevision: "27fbff4ce78c40026d2fa458e402d8e8386b95c55b37fb3de837a45bef1ba271"
 order: 30
 ---
 
@@ -32,7 +32,7 @@ Para um feed vazio, limpe pesquisa e filtros, retome a rolagem e confirme a [con
 
 Para uma automação sem execução, verifique perfil ativo, ativação de evento/ação, acionador, caminhos de campos dos filtros e intervalo de espera. Inspecione o histórico antes de alterar efeitos. **Test** pode executar ações de áudio, HTTP, pontos e plugins.
 
-Para uma falha de plugin, leia o erro da tarefa de instalação ou conexão. Para o Cloud, confira o estado da conta e a área afetada em vez de substituir um cookie do TikTok. Para overlays, inspecione o status do gateway e a configuração da fonte. Para atualizações, use as [instruções de atualização manual](../updates.md) quando a instalação estiver indisponível.
+Para uma falha de plugin, leia o erro da tarefa de instalação ou conexão. Para o Cloud, confira o estado da conta e a área afetada em vez de substituir um cookie do TikTok. Confira o proxy local e a URL privada atual. Para atualizações, use as [instruções de atualização manual](../updates.md) quando a instalação estiver indisponível.
 
 ## Resultado esperado e status {#expected-result-and-status}
 

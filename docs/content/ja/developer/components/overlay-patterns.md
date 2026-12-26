@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b1e344cb72d41fbc719c23cb03e922d2520642ef2aa40801bf6bf5e6e5a5f897"
-translationRevision: "a32bd380ff40fda6a23d3d25e72a7e5856a00d386dee0e036c5ba3a9d0f068a9"
+sourceRevision: "4614f9267f8d33e54ff1639ed92aed4ec9b2d7e04d957104fdfc0e4996faf3e4"
+translationRevision: "997120196bede4362579700f41c257cd61d17e027ce71c55a13ce479d2936889"
 ---
 
 # オーバーレイのパターン {#overlay-patterns}
@@ -30,7 +30,7 @@ translationRevision: "a32bd380ff40fda6a23d3d25e72a7e5856a00d386dee0e036c5ba3a9d0
 
 以下の props、既定値、イベント、スロット、モデル宣言はコンポーネントのソースから生成されます。インポートされた型は手作業で複製せず、元のソースに関連付けたままにします。未宣言の属性はコンポーネントの転送契約に従います。ラッパーにネイティブイベントを結び付ける前にソースを確認してください。
 
-<!--@include: @/../.generated/components/overlay-patterns.ja.md-->
+<!--@include: @/../.generated/components/panels.ja.md-->
 
 ## 実行されるソース {#source}
 

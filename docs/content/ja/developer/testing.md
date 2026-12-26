@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b634009c318452d77c711ab76ec5ed5f49551a1fb31282bc54c4cb420d2b6a4a"
-translationRevision: "1baef9b2887f431d05cf9267bce6272f2e16a3f8aa286fd2e38ea3c60bf8c7c3"
+sourceRevision: "f9f27eab2fd39a0323f5a205971574458db897f84f11095fc82dc9f4c5720a08"
+translationRevision: "edea041c5dbd19c809df76f6cd5e557b4c8177ae3e97192a249cd8287ad7eedd"
 order: 210
 ---
 
@@ -33,7 +33,7 @@ bun scripts/task.ts contracts --check
 
 ## 実際の境界を検証する {#verify-the-actual-boundary}
 
-Vue 部品テストは共有の偽制御クライアントを使います。主要 Playwright テストは移動前に入れた偽 `window.ipc` ホストで同じ SPA を操作します。未知の RPC は明確に失敗し、console・ページエラーも検査します。動くのは Wry ではなく Chromium です。プラグイン UI のブラウザーテストは外部プラグインのリポジトリにあります。ウィジェットゲートウェイのテストは共有通信・クライアントとビルド済みアセットを検証します。
+Vue 部品テストは共有の偽制御クライアントを使います。主要 Playwright テストは移動前に入れた偽 `window.ipc` ホストで同じ SPA を操作します。未知の RPC は明確に失敗し、console・ページエラーも検査します。動くのは Wry ではなく Chromium です。プラグイン UI のブラウザーテストは外部プラグインのリポジトリにあります。ウィジェットのテストでは SDK による配信とコンパイル済みテンプレートを検証します。
 
 アセットのビルド後、許可されたブラウザー作業には `bun scripts/task.ts test e2e` を使います。ブラウザーを起動するため、文書編集や画面なしのソース確認とは意図的に分かれています。ネイティブシェル、OBS、端末、OS 認証情報ストア、更新置換、2 PC テストは実環境と明示的証拠が必要です。
 

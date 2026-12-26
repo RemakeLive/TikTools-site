@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5b46075f9a55a2c93b0533376ef747d4b1cc2e6c7167a61c529f411a5eb8e898"
-translationRevision: "1bf8bec64bec28e88d7399106a1b25a194b2ef60e0a196e39dd8c007d73f0c51"
+sourceRevision: "6b1bc34671a2ed2b42e65b8ab4a2efd3df7719eb9cb38551a81b6e146ec490bd"
+translationRevision: "a647837077da9a5221968b2659c3ddd6ed132026ffdde5d2eca52ccf200e7825"
 order: 220
 ---
 
@@ -28,7 +28,7 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-Uma mudança intencional de versão por um mantenedor usa `bun scripts/task.ts version bump v4.2.3` com a próxima versão selecionada. O aplicativo é distribuído sem o Event Gateway e sem os recursos de navegador do OBS. A prévia local continua disponível. O empacotamento de lançamento coloca o executável nativo ao lado de `web/index.html` e publica somas de verificação. Os fluxos de instaladores também compilam NSIS, DEB e AppImage e verificam seus recursos contra a preparação portátil. Pacotes de plugins continuam sendo instalações de runtime separadas.
+Uma mudança intencional de versão por um mantenedor usa `bun scripts/task.ts version bump v4.2.3` com a próxima versão selecionada. O aplicativo é distribuído sem os recursos de navegador do OBS. A prévia local continua disponível. O empacotamento de lançamento coloca o executável nativo ao lado de `web/index.html` e publica somas de verificação. Os fluxos de instaladores também compilam NSIS, DEB e AppImage e verificam seus recursos contra a preparação portátil. Pacotes de plugins continuam sendo instalações de runtime separadas.
 
 A documentação pública renderiza os cartões de lançamento a partir de `docs/experience/releases.json`. Atualize essa captura explicitamente depois de publicar:
 

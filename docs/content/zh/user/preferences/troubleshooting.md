@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c8fc4b4c4c14fea8203f19ef11942ad76b42b8db931c03978593dcc230f7c83b"
-translationRevision: "4442e0501886cf3de09a5377ceda9cb1d22cacaa8828b4ef7f7e5580265d4faf"
+sourceRevision: "c047bc729798fbcedb8e5aa36a2234139b3cdbe6f82dfccb1be05c0547f8e357"
+translationRevision: "30155f67bcf3563763e1be0216801b950ff6c3598c186ab3d182f352b4ee14e4"
 order: 30
 ---
 
@@ -32,7 +32,7 @@ order: 30
 
 自动化没有运行记录时，检查当前配置、事件/操作启用状态、触发器、筛选字段路径及冷却时间。改变效果前先查看运行历史。**运行测试** 可能执行音频、HTTP、积分及插件操作。
 
-插件故障请阅读安装作业或连接错误。Cloud 故障请检查账户状态及受影响区域，不要更换 TikTok Cookie。叠加层请检查网关状态和源配置。更新无法安装时，请使用[手动更新指南](../updates.md)。
+插件故障请阅读安装作业或连接错误。Cloud 故障请检查账户状态及受影响区域，不要更换 TikTok Cookie。请检查本地代理和最新的私密网址。更新无法安装时，请使用[手动更新指南](../updates.md)。
 
 ## 预期结果与状态 {#expected-result-and-status}
 

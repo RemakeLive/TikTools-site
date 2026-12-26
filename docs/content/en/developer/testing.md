@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b634009c318452d77c711ab76ec5ed5f49551a1fb31282bc54c4cb420d2b6a4a"
-translationRevision: "b634009c318452d77c711ab76ec5ed5f49551a1fb31282bc54c4cb420d2b6a4a"
+sourceRevision: "f9f27eab2fd39a0323f5a205971574458db897f84f11095fc82dc9f4c5720a08"
+translationRevision: "f9f27eab2fd39a0323f5a205971574458db897f84f11095fc82dc9f4c5720a08"
 order: 210
 ---
 
@@ -33,7 +33,7 @@ The default fast suite combines Bun units and web/widget Vitest suites. The targ
 
 ## Verify the actual boundary {#verify-the-actual-boundary}
 
-Vue component tests use the shared fake control client. Main Playwright tests exercise the same SPA against a fake `window.ipc` host installed before navigation. Unknown RPCs fail loudly and console/page errors are checked. They run Chromium, not Wry. Plugin UI browser suites live with the external plugin repository. Widget gateway suites test the shared wire/client and built assets.
+Vue component tests use the shared fake control client. Main Playwright tests exercise the same SPA against a fake `window.ipc` host installed before navigation. Unknown RPCs fail loudly and console/page errors are checked. They run Chromium, not Wry. Plugin UI browser suites live with the external plugin repository. Widget tests cover SDK delivery and compiled templates.
 
 For authorized browser work after building assets, use `bun scripts/task.ts test e2e`. This launches a browser, so it is intentionally separate from documentation editing and headless source review. Native-shell, OBS Browser Source, phone, OS credential-store, updater replacement and two-PC tests need their real environments and explicit evidence.
 

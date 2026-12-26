@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b634009c318452d77c711ab76ec5ed5f49551a1fb31282bc54c4cb420d2b6a4a"
-translationRevision: "a7d024643fe55566014bccad2b47e66342c1655d395869ffd34929f94e1ebb23"
+sourceRevision: "f9f27eab2fd39a0323f5a205971574458db897f84f11095fc82dc9f4c5720a08"
+translationRevision: "d47f2740174fa0bc7c265c7498484c4f7ed5cd899d195fb8372c9d81d9e72b2f"
 order: 210
 ---
 
@@ -33,7 +33,7 @@ bun scripts/task.ts contracts --check
 
 ## 验证实际边界 {#verify-the-actual-boundary}
 
-Vue 组件测试使用共享模拟控制客户端。主 Playwright 测试针对导航前安装的模拟 `window.ipc` 宿主，测试同一个 SPA。未知 RPC 会明确失败，并检查控制台/页面错误。它们运行 Chromium，不是 Wry。插件 UI 浏览器套件位于外部插件仓库。小组件网关套件测试共享线路协议/客户端及构建资源。
+Vue 组件测试使用共享模拟控制客户端。主 Playwright 测试针对导航前安装的模拟 `window.ipc` 宿主，测试同一个 SPA。未知 RPC 会明确失败，并检查控制台/页面错误。它们运行 Chromium，不是 Wry。插件 UI 浏览器套件位于外部插件仓库。组件测试验证 SDK 事件传递和编译后的模板。
 
 获授权的浏览器工作在构建资源后，使用 `bun scripts/task.ts test e2e`。这会启动浏览器，因此有意与文档编辑和无界面源码审查分开。原生外壳、OBS 浏览器源、手机、操作系统凭据存储、更新器替换和双电脑测试，需要真实环境及明确证据。
 

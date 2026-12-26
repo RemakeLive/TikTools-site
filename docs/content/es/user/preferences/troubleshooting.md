@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c8fc4b4c4c14fea8203f19ef11942ad76b42b8db931c03978593dcc230f7c83b"
-translationRevision: "f89ea68fae11ad70bd681a647da6312a271054d0164ab9482ce7b465733507d0"
+sourceRevision: "c047bc729798fbcedb8e5aa36a2234139b3cdbe6f82dfccb1be05c0547f8e357"
+translationRevision: "f1ab4036a6f80e42ea384663a471a47a623ad208696e4dd5d35c90444e0c351b"
 order: 30
 ---
 
@@ -32,7 +32,7 @@ Si el feed está vacío, borra búsqueda y filtros, reanuda el desplazamiento y 
 
 Si no se ejecuta una automatización, comprueba perfil activo, interruptores de evento/acción, disparador, rutas de campos y espera. Inspecciona el historial antes de modificar efectos. **Test** puede ejecutar audio, HTTP, puntos y acciones de plugins.
 
-Para plugins, lee el error del trabajo de instalación o de conexión. Para Cloud, revisa la sesión y el área afectada en lugar de cambiar una cookie de TikTok. Para superposiciones, inspecciona pasarela y fuente. Para actualizaciones, consulta la [vía manual](../updates.md) cuando no se pueda instalar.
+Para plugins, lee el error del trabajo de instalación o de conexión. Para Cloud, revisa la sesión y el área afectada en lugar de cambiar una cookie de TikTok. Revisa el proxy local y la URL privada actual. Para actualizaciones, consulta la [vía manual](../updates.md) cuando no se pueda instalar.
 
 ## Resultado esperado y estado {#expected-result-and-status}
 

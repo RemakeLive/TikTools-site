@@ -44,10 +44,13 @@ test('demo toolbar shares real controls, contains menus and fits desktop and mob
   await test.step('check the toolbar fits each viewport width without overflow', async () => {
     for (const width of [viewport.desktop.width, INTERMEDIATE_WIDTH, viewport.mobile.width]) {
       await page.setViewportSize({ width, height: viewport.desktop.height });
+      if (width === viewport.mobile.width) await page.getByTestId(demoTestId.openControls).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const toolbar = await page.locator(selector.demoControls).boundingBox();
-      const workspace = await page.locator('#app').boundingBox();
-      expect(toolbar && workspace && Math.abs(toolbar.y + toolbar.height - workspace.y) < LAYOUT_TOLERANCE_PX).toBe(true);
+      await expect.poll(async () => {
+        const bar = defined(await page.locator(selector.demoControls).boundingBox());
+        const app = defined(await page.locator('#app').boundingBox());
+        return Math.abs(bar.y + bar.height - app.y);
+      }).toBeLessThan(LAYOUT_TOLERANCE_PX);
       const shell = await page.locator(selector.appLayout).boundingBox();
       expect(shell && shell.y + shell.height <= viewport.desktop.height + LAYOUT_TOLERANCE_PX).toBe(true);
       await expect(page.getByRole('button', { name: /^Diagnostics/ })).toBeInViewport();

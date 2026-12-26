@@ -54,13 +54,20 @@ for (const locale of ['es', 'en'] as const) {
   });
 }
 
-test('the narrow inspector keeps its close action next to its title', async ({ page }) => {
+test('the narrow inspector keeps its close action next to its tabs', async ({ page }) => {
   await page.setViewportSize({ width: 503, height: 637 });
   await page.goto(demoUrl({ scenario: 'feed', locale: 'es', instance: instanceId('inspector', 'es') }));
-  const header = page.locator('.feed-inspector .base-panel__header');
-  await expect(header).toBeVisible();
-  const centers = await header.locator('h2, button').evaluateAll(items =>
-    items.map(item => item.getBoundingClientRect().y + item.getBoundingClientRect().height / 2));
-  expect(centers).toHaveLength(2);
+  await page.locator('[data-guide="feed-inspector-toggle"]').click();
+  const inspector = page.locator('[data-guide="feed-inspector"]');
+  const tabs = inspector.getByRole('tablist');
+  const close = inspector.getByRole('button', { name: testMessage('es', 'feed.inspector.hide'), exact: true });
+  await expect(tabs).toBeVisible();
+  await expect(close).toBeVisible();
+  const centers = await Promise.all([tabs, close].map(control => control.evaluate(item => {
+    const rect = item.getBoundingClientRect();
+    return rect.y + rect.height / 2;
+  })));
   expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(2);
+  await close.click();
+  await expect(inspector).toBeHidden();
 });

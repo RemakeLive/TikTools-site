@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b634009c318452d77c711ab76ec5ed5f49551a1fb31282bc54c4cb420d2b6a4a"
-translationRevision: "d900849a2b41a0a66e9def86791a21651d82bb027787a9861eaec7691cebf6ee"
+sourceRevision: "f9f27eab2fd39a0323f5a205971574458db897f84f11095fc82dc9f4c5720a08"
+translationRevision: "ddc18378deee8ee2137c660a65ee81c1a96f7a9340bbfa2cca335a528b28bebb"
 order: 210
 ---
 
@@ -33,7 +33,7 @@ La suite rapide par défaut réunit les tests unitaires Bun et les suites Vitest
 
 ## Vérifier la frontière réelle {#verify-the-actual-boundary}
 
-Les tests de composants Vue utilisent le faux client de contrôle partagé. Les tests Playwright principaux exercent la même SPA avec un faux hôte `window.ipc` installé avant navigation. Les RPC inconnues échouent explicitement et les erreurs de console/page sont vérifiées. Ils utilisent Chromium, pas Wry. Les suites navigateur de l’interface des plugins se trouvent dans le dépôt externe de plugins. Les suites de passerelle des widgets testent le protocole/client partagé et les ressources compilées.
+Les tests de composants Vue utilisent le faux client de contrôle partagé. Les tests Playwright principaux exercent la même SPA avec un faux hôte `window.ipc` installé avant navigation. Les RPC inconnues échouent explicitement et les erreurs de console/page sont vérifiées. Ils utilisent Chromium, pas Wry. Les suites navigateur de l’interface des plugins se trouvent dans le dépôt externe de plugins. Les tests de widgets vérifient la réception via le SDK et les modèles compilés.
 
 Pour un travail navigateur autorisé après compilation des ressources, utilisez `bun scripts/task.ts test e2e`. Cette commande lance un navigateur ; elle est donc volontairement séparée de l’édition documentaire et de l’examen du code sans interface. Les tests de fenêtre native, source navigateur OBS, téléphone, coffre d’identifiants système, remplacement par mise à jour et deux PC nécessitent leurs environnements réels et des preuves explicites.
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c8fc4b4c4c14fea8203f19ef11942ad76b42b8db931c03978593dcc230f7c83b"
-translationRevision: "57faf7c7701a73e03ef71ee6beb87cddfbf986518eb09a13d9f3ad3f5f1b6303"
+sourceRevision: "c047bc729798fbcedb8e5aa36a2234139b3cdbe6f82dfccb1be05c0547f8e357"
+translationRevision: "de46c372ce5259677ed8ee987446c6932ea678265ea83b59733bd09eb916552e"
 order: 30
 ---
 
@@ -32,7 +32,7 @@ Pour un flux vide, effacez la recherche et les filtres, reprenez le défilement 
 
 Pour une automatisation sans exécution, vérifiez le profil actif, l’activation de l’événement/action, le déclencheur, les chemins des champs de filtre et le délai. Examinez l’historique avant de modifier les effets. **Test** peut exécuter des actions audio, HTTP, points et plugins.
 
-Pour un échec de plugin, lisez l’erreur de tâche d’installation ou de connexion. Pour Cloud, vérifiez l’état du compte et le domaine concerné plutôt que de remplacer un cookie TikTok. Pour les incrustations, examinez l’état de la passerelle et la configuration de source. Pour les mises à jour, utilisez les [conseils de mise à jour manuelle](../updates.md) lorsque l’installation est indisponible.
+Pour un échec de plugin, lisez l’erreur de tâche d’installation ou de connexion. Pour Cloud, vérifiez l’état du compte et le domaine concerné plutôt que de remplacer un cookie TikTok. Vérifiez le proxy local et l’URL privée actuelle. Pour les mises à jour, utilisez les [conseils de mise à jour manuelle](../updates.md) lorsque l’installation est indisponible.
 
 ## Résultat attendu et état {#expected-result-and-status}
 

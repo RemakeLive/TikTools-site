@@ -37,7 +37,7 @@ const en: StoryContent = {
     ['It comes in through a provider', 'Choose a live provider and connect to a channel. TikTok LIVE was the first provider; available events depend on the platform.', 'Connect your first LIVE'],
     ['Your rules turn inside', 'A rule is a trigger, any conditions you want and a list of actions. A cooldown, shared or per viewer, keeps a shower of gifts from burying your stream.', 'Make a rule'],
     ['They hear it', 'Any event can play a sound file of yours. Set the volume and choose what happens when another one arrives: play both, start over or ignore it.', 'See recipes with sound'],
-    ['They see it', 'An overlay is an address that you add to OBS as a browser source. This is still experimental and needs the Event Gateway plugin.', 'How overlays work'],
+    ['They see it', 'Use the private URL from the local Overlay SDK as an OBS browser source on the same computer. Keep it secret.', 'How overlays work'],
     ['They earn it', 'Name your own currency and decide what each message, gift or like is worth. Viewers level up and show on your leaderboard.', 'Hand out points'],
   ),
   bench: {
@@ -69,7 +69,7 @@ const es: StoryContent = {
     ['Entra por un proveedor', 'Elige un proveedor y conecta un canal. TikTok LIVE fue el primero; los eventos disponibles dependen de la plataforma.', 'Conectar tu primer LIVE'],
     ['Por dentro giran tus reglas', 'Una regla es un disparador, las condiciones que quieras y una lista de acciones. El tiempo de espera, general o por espectador, evita que una lluvia de regalos tape tu directo.', 'Crear una regla'],
     ['Se oye', 'Cada evento puede tocar un audio tuyo. Ajusta el volumen y elige qué pasa si llega otro mientras suena: que se mezclen, que empiece de nuevo o que se ignore.', 'Ver recetas con sonido'],
-    ['Se ve', 'Un overlay es una dirección que añades a OBS como fuente de navegador. Todavía es experimental y necesita el plugin Event Gateway.', 'Cómo funcionan los overlays'],
+    ['Se ve', 'Usa la URL privada del SDK de overlays local como fuente de navegador de OBS en el mismo equipo. No la compartas.', 'Cómo funcionan los overlays'],
     ['Se gana', 'Ponle nombre a tu moneda y decide cuánto vale cada mensaje, regalo o like. Tus espectadores suben de nivel y salen en tu clasificación.', 'Repartir puntos'],
   ),
   bench: {
@@ -101,7 +101,7 @@ const pt: StoryContent = {
     ['Entra por um provedor', 'Escolha um provedor e conecte um canal. O TikTok LIVE foi o primeiro; os eventos disponíveis dependem da plataforma.', 'Conectar sua primeira LIVE'],
     ['Por dentro giram as suas regras', 'Uma regra é um gatilho, as condições que você quiser e uma lista de ações. O tempo de espera, geral ou por espectador, impede que uma chuva de presentes encubra a sua transmissão.', 'Criar uma regra'],
     ['Dá para ouvir', 'Qualquer evento pode tocar um áudio seu. Ajuste o volume e escolha o que acontece se chegar outro enquanto ele toca: misturar, recomeçar ou ignorar.', 'Ver receitas com som'],
-    ['Dá para ver', 'Um overlay é um endereço que você adiciona ao OBS como fonte de navegador. Ainda é experimental e precisa do plugin Event Gateway.', 'Como funcionam os overlays'],
+    ['Dá para ver', 'Use a URL privada do SDK de overlays local como fonte de navegador do OBS no mesmo computador. Não a compartilhe.', 'Como funcionam os overlays'],
     ['Dá para ganhar', 'Dê um nome à sua moeda e decida quanto vale cada mensagem, presente ou curtida. Os espectadores sobem de nível e aparecem na sua classificação.', 'Distribuir pontos'],
   ),
   bench: {
@@ -133,7 +133,7 @@ const fr: StoryContent = {
     ['Tout entre par un fournisseur', 'Choisissez un fournisseur et connectez une chaîne. TikTok LIVE a été le premier ; les événements disponibles dépendent de la plateforme.', 'Connecter votre premier LIVE'],
     ['Vos règles tournent à l’intérieur', 'Une règle, c’est un déclencheur, les conditions de votre choix et une liste d’actions. Un délai de repos, commun ou par spectateur, évite qu’une pluie de cadeaux ne recouvre votre direct.', 'Créer une règle'],
     ['Ça s’entend', 'Chaque événement peut lancer un de vos fichiers audio. Réglez le volume et choisissez ce qui se passe si un autre arrive pendant la lecture : superposer, recommencer ou ignorer.', 'Voir des recettes sonores'],
-    ['Ça se voit', 'Un overlay est une adresse que vous ajoutez à OBS comme source navigateur. C’est encore expérimental et il faut le plugin Event Gateway.', 'Comment fonctionnent les overlays'],
+    ['Ça se voit', 'Dans OBS, ajoutez comme source navigateur l’URL privée du SDK local de superposition sur le même ordinateur. Gardez-la secrète.', 'Comment fonctionnent les overlays'],
     ['Ça se gagne', 'Donnez un nom à votre monnaie et décidez de la valeur de chaque message, cadeau ou like. Vos spectateurs montent de niveau et apparaissent dans votre classement.', 'Distribuer des points'],
   ),
   bench: {
@@ -165,7 +165,7 @@ const zh: StoryContent = {
     ['通过直播提供方进入', '选择直播提供方并连接频道。TikTok LIVE 是首个提供方；可用事件取决于平台。', '连接你的第一场 LIVE'],
     ['里面转动的是你的规则', '一条规则由触发器、你想要的条件和一组动作组成。冷却时间可以全局共用，也可以按观众计算，礼物再多也不会淹没直播。', '创建规则'],
     ['听得到', '任何事件都能播放你自己的音频文件。调好音量，再决定播放途中又来一个时怎么办：叠加播放、重新开始或忽略。', '查看带声音的配方'],
-    ['看得到', '叠加层是一个网址，把它作为浏览器源添加到 OBS 即可。此功能仍是实验性的，需要 Event Gateway 插件。', '了解叠加层'],
+    ['看得到', '在同一台电脑上，将本地叠加层 SDK 生成的私密网址添加为 OBS 浏览器源。请勿分享该网址。', '了解叠加层'],
     ['赚得到', '给你的货币起个名字，决定每条消息、每份礼物或每个赞值多少。观众会升级，并出现在你的排行榜上。', '发放积分'],
   ),
   bench: {
@@ -197,7 +197,7 @@ const ja: StoryContent = {
     ['プロバイダーから入ってきます', 'プロバイダーを選び、チャンネルに接続します。TikTok LIVE は最初のプロバイダーで、利用できるイベントはプラットフォームによって異なります。', '最初の LIVE に接続する'],
     ['中ではルールが回ります', 'ルールは、きっかけになるイベント、好みの条件、実行するアクションの組み合わせです。クールダウンは全体でも視聴者ごとでも設定でき、ギフトが続いても配信が埋もれません。', 'ルールを作る'],
     ['聞こえる', 'どのイベントでも、手持ちの音声ファイルを再生できます。音量を決め、再生中に次が来たら重ねる、最初から流す、無視する、のどれにするかを選べます。', '音を使うレシピを見る'],
-    ['見える', 'オーバーレイは、OBS にブラウザソースとして追加するアドレスです。まだ実験的な機能で、Event Gateway プラグインが必要です。', 'オーバーレイの仕組み'],
+    ['見える', '同じパソコンの OBS でブラウザソースを追加し、ローカルのオーバーレイ SDK が発行する非公開 URL を入力します。URL は共有しないでください。', 'オーバーレイの仕組み'],
     ['もらえる', '通貨に名前を付け、メッセージ、ギフト、いいねの価値を決めましょう。視聴者はレベルが上がり、ランキングに載ります。', 'ポイントを配る'],
   ),
   bench: {
