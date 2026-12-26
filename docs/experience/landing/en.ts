@@ -3,7 +3,7 @@ import type { LandingCopy } from './types.ts';
 const copy: LandingCopy = {
   keys: { feed: 'Live activity', inspector: 'Viewers', automation: 'Automations', points: 'Points' },
   alerts: 'Try alerts',
-  alertsHint: 'Open Overlay Preview, review the installation and edit the message. Choose Save and trigger to see it on screen.',
+  alertsHint: 'Install Stage Alerts, edit the message and choose Play preview. Save document applies your changes to demo events.',
   stageHint: 'Watch sample events arrive and open a viewer’s profile.',
   feed: 'Live activity',
   inspector: 'Viewer inspector',

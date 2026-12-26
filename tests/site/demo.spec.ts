@@ -295,7 +295,7 @@ test('copying a demo URL into another tab isolates preferences and reset', async
 });
 
 for (const width of [320, 400, 640]) {
-  test(`standalone Spanish demo keeps LIVE and language controls separate at ${width}px`, async ({ page }) => {
+  test(`standalone Spanish demo keeps local playback and language controls separate at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 755 });
     await page.goto(demoUrl({ scenario: 'feed', locale: 'es' }));
     if (width <= 600) {
@@ -306,15 +306,18 @@ for (const width of [320, 400, 640]) {
     const language = page.locator(selector.demoControls).getByRole('combobox', { name: 'Idioma' });
     await expect(language).toHaveValue('es');
     await page.evaluate(() => document.fonts.ready);
-    const live = page.getByTestId(demoTestId.liveToggle);
+    // The Pages build has no relay. It must stay local even when the viewport changes.
+    await expect(page.getByTestId(demoTestId.liveToggle)).toHaveCount(0);
+    await expect(page.getByText('Datos ficticios', { exact: true })).toBeVisible();
+    const play = page.getByTestId(demoTestId.play);
     const more = page.getByTestId(demoTestId.more);
-    for (const control of [live, language, more]) {
+    for (const control of [play, language, more]) {
       await expect(control).toBeInViewport({ ratio: 1 });
       await control.click({ trial: true });
     }
-    const toggle = defined(await live.boundingBox());
+    const playback = defined(await play.boundingBox());
     const select = defined(await language.boundingBox());
-    expect(toggle.x + toggle.width <= select.x || toggle.y + toggle.height <= select.y).toBe(true);
+    expect(playback.x + playback.width <= select.x || playback.y + playback.height <= select.y).toBe(true);
     // Check the actual selected text against the space left by the control.
     expect(await language.evaluate((element: HTMLSelectElement) => {
       const style = getComputedStyle(element);

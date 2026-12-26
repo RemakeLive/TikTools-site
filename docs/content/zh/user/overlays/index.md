@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
-translationRevision: "9e17e7327dc0b96012b5fa288b64a3444ed9c78cc944e31cbaa4f8035e7731ae"
+sourceRevision: "00f57e9ab694426d53b40bece0566eb13906c5a4c3b4e27dd45c5690397f0b22"
+translationRevision: "67b377fa6d0d25fe5f44ae0fd095918f66b634438bcc6ce2881c4c873ff3a94a"
 order: 10
 ---
 
@@ -16,7 +16,17 @@ order: 10
 
 ## 在演示中测试提醒 {#demo-alerts}
 
-在插件目录中搜索 **Overlay Preview**，检查权限并安装模拟插件。编辑器打开时已启用礼物和关注提醒。修改消息后保存并触发测试，或关闭编辑器播放虚构事件。重新加载演示后安装状态将重置。演示不会连接到 OBS。
+在插件目录中搜索 **Stage Alerts**，检查并安装插件包。演示会验证与桌面版相同的插件包，并在隔离的框架中打开编辑器。编辑消息后，点击 **Play preview** 预览，再点击 **Save document** 保存。关闭编辑器并播放模拟事件。可从侧边栏重新打开 **Stage Alerts**。重新加载后会重置安装状态和设置。浏览器不会运行原生代码或连接 OBS。
+
+## 将提醒转到桌面应用 {#stage-transfer}
+
+重新加载前，选择 **Move this document → Export JSON** 导出包含图片的文件，并记下文档 ID。
+
+在桌面应用的插件目录中搜索 `RemakeLive/plugins-example-tiktools`，然后选择 `tiktools.stage-alerts`。也可以安装下载的文件。
+
+下载适用于 TikTools 4.8.0-alpha.4 的 [Stage Alerts 0.2.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.2.0)。此可选插件未经签名。请先核实发布者和 SHA-256 校验值，再在**插件**中审核 `.plugin` 文件。启用插件并打开 **Stage Alerts**。输入相同的文档 ID，选择 **Move this document → Open JSON**，检查草稿后选择 **Save document**。
+
+在**自动化**中使用插件模板创建礼物、关注、聊天或排行榜获胜提醒规则。使用相同的文档 ID，启用事件和操作，并保持插件窗口打开以显示提醒。
 
 ## OBS {#goal-and-prerequisites}
 

@@ -3,7 +3,7 @@ import type { LandingCopy } from './types.ts';
 const copy: LandingCopy = {
   keys: { feed: 'En direct', inspector: 'Public', automation: 'Automatiser', points: 'Points' },
   alerts: 'Tester les alertes',
-  alertsHint: 'Ouvrez Overlay Preview, vérifiez l’installation et modifiez le message. Cliquez sur Enregistrer et lancer pour afficher l’alerte.',
+  alertsHint: 'Installez Stage Alerts, modifiez le message et cliquez sur Play preview. Appliquez les changements avec Save document.',
   stageHint: 'Regardez les événements arriver et ouvrez le profil d’un spectateur.',
   feed: 'Activité en direct',
   inspector: 'Inspecteur de spectateurs',

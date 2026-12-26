@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f16e93b3c5b9600b00cb19bdeb7e3ac3efceb78359c71ea06d3b521a43fe0ab5"
-translationRevision: "5fa1f01cadf5ba48543b4051e6c84852a36d613d003cc7aaf07f63465cee1bd0"
+sourceRevision: "00f57e9ab694426d53b40bece0566eb13906c5a4c3b4e27dd45c5690397f0b22"
+translationRevision: "cff3123f94b23ca8d656693a5f40c5dfb599a7e81664745abdb8c7fb3ae64b2d"
 order: 10
 ---
 
@@ -16,7 +16,17 @@ order: 10
 
 ## デモでアラートを試す {#demo-alerts}
 
-プラグインの一覧で **Overlay Preview** を検索し、権限を確認してデモ用プラグインをインストールします。ギフトとフォローのアラートが有効な状態でエディターが開きます。メッセージを変更して保存し、テスト表示するか、エディターを閉じて架空のイベントを再生します。デモを再読み込みするとインストール状態がリセットされます。OBS には接続しません。
+プラグイン一覧で **Stage Alerts** を検索し、パッケージを確認してインストールします。デモはデスクトップ版と同じパッケージを検証し、隔離されたフレームでエディターを開きます。メッセージを編集し、**Play preview** で確認して **Save document** で保存します。エディターを閉じて架空のイベントを再生できます。サイドバーの **Stage Alerts** から再度開けます。再読み込みするとインストール状態と設定はリセットされます。ネイティブコードの実行や OBS への接続は行いません。
+
+## アラートをデスクトップに移す {#stage-transfer}
+
+再読み込みする前に **Move this document → Export JSON** で画像を含むファイルを書き出し、ドキュメント ID を控えてください。
+
+デスクトップのプラグイン一覧で `RemakeLive/plugins-example-tiktools` を検索し、`tiktools.stage-alerts` を選択します。ダウンロードしたファイルからもインストールできます。
+
+TikTools 4.8.0-alpha.4 用の [Stage Alerts 0.2.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.2.0) をダウンロードします。この追加プラグインは未署名です。配布元と SHA-256 を確認し、**プラグイン**で `.plugin` ファイルを確認してください。有効化して **Stage Alerts** を開きます。同じ ID を入力して **Move this document → Open JSON** を選び、下書きを確認して **Save document** を押します。
+
+**オートメーション**でプラグインのテンプレートからギフト、フォロー、チャット、ランキング優勝のルールを作成します。同じ ID を指定してイベントとアクションを有効にし、表示中はプラグインの画面を開いたままにしてください。
 
 ## OBS {#goal-and-prerequisites}
 
