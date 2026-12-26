@@ -2,9 +2,12 @@ export const material = {
   enamel: 0, metal: 1, rubber: 2, petal: 3, leaf: 4, glass: 5, screen: 6, label: 7,
 } as const;
 
+const shadowTap = (index: number | 'i'): string =>
+  `sum += textureLod(u_shadowMap, vec3(at.xy + basis * DISK[${index}], at.z), 0.);`;
+
 // Bake the Vogel disk once when building each program. Rotating all samples
 // with a single sin/cos pair preserves the noise pattern without per-tap trig.
-const shadowLookup = (taps: number): string => /* glsl */`
+const shadowLookup = (taps: number, fixedDisk = false): string => /* glsl */`
   const vec2 DISK[TAPS] = vec2[TAPS](
     ${Array.from({ length: taps }, (_, i) => {
       const radius = Math.sqrt((i + .5) / taps);
@@ -18,9 +21,10 @@ const shadowLookup = (taps: number): string => /* glsl */`
     vec2 axis = vec2(cos(turn), sin(turn)) * spread;
     mat2 basis = mat2(axis, vec2(-axis.y, axis.x));
     float sum = 0.;
-    for (int i = 0; i < TAPS; i++) {
-      sum += textureLod(u_shadowMap, vec3(at.xy + basis * DISK[i], at.z), 0.);
-    }
+    ${fixedDisk ? Array.from({ length: taps }, (_, i) => shadowTap(i)).join('\n    ')
+    : `for (int i = 0; i < TAPS; i++) {
+      ${shadowTap('i')}
+    }`}
     return sum / float(TAPS);
   }
 `;
@@ -105,6 +109,7 @@ const lanternLighting = /* glsl */`
     color += lantern * (surface.y * base + .05) * pow(max(dot(mirrored, normalize(toLantern)), 0.), 24.) * 3.;`;
 
 export interface FragmentOptions {
+  fixedDisk?: boolean;
   lantern?: boolean;
   boxes?: BoxProjection;
 }
@@ -116,7 +121,7 @@ const plainLantern = /* glsl */`
   }
 `;
 
-export const solidFragment = (taps: number, plain = false, seed = false, { boxes, lantern }: FragmentOptions = {}): string => /* glsl */`#version 300 es
+export const solidFragment = (taps: number, plain = false, seed = false, { boxes, lantern, fixedDisk }: FragmentOptions = {}): string => /* glsl */`#version 300 es
   ${plain ? '#define PLAIN' : ''}
   precision highp float;
   precision highp int;
@@ -153,7 +158,7 @@ export const solidFragment = (taps: number, plain = false, seed = false, { boxes
     vec4(.38, 0., 1., 0.), vec4(.26, .74, .3, 0.), vec4(.62, 0., .12, 0.), vec4(.58, 0., .1, .62),
     vec4(.5, 0., .2, .4), vec4(.04, 0., 1., 0.), vec4(.2, 0., 1., 0.), vec4(.62, 0., .3, 0.)
   );
-  ${shadowLookup(taps)}
+  ${shadowLookup(taps, fixedDisk)}
   vec3 below;
 
 ${boxes?.studio ?? originalStudio}  vec3 bounce(float open, vec3 albedo) {
