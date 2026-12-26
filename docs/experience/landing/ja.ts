@@ -3,7 +3,8 @@ import type { LandingCopy } from './types.ts';
 const copy: LandingCopy = {
   keys: { feed: 'ライブ', inspector: '視聴者', automation: '自動化', points: 'ポイント' },
   alerts: 'アラートを試す',
-  alertsHint: '通知ガイドを開き、Stage Alerts をインストールして Play preview を押します。音を聞くにはここでもエディターでも音声を有効にします。',
+  studio: 'フルエディター',
+  alertsHint: 'イベントを選び、Vue テンプレートを一度実行します。レイヤー、スクリプト、タイムラインは Stage Engine で編集できます。',
   stageHint: 'サンプルイベントが届き、視聴者のプロフィールを開けます。',
   feed: 'LIVE のアクティビティ',
   inspector: '視聴者インスペクター',

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "96ac400476929d25369f866107c4deb64871a54c7b9fa06424a3dacfdc768ae1"
-translationRevision: "d8516e741800aa1e1e8c528eebaaab4a3ccc9c5782c6d6243be453f8eca5f137"
+sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
+translationRevision: "dd059717d48209cebb12d7e55b85079f09411a25e60d319ddf5ec18a536134d6"
 order: 10
 ---
 
@@ -16,9 +16,9 @@ order: 10
 
 ## Testar alertas na demo {#demo-alerts}
 
-Em **Plugins → Explorar**, procure **Stage Alerts**, confira o pacote e instale-o. A demo verifica o mesmo pacote do aplicativo para computador e abre o editor em um quadro isolado. Edite a mensagem, clique em **Play preview** e depois em **Save document**. Feche o editor e reproduza eventos fictícios. Para reabrir **Stage Alerts**, use a barra lateral. A instalação e os ajustes duram até recarregar a demo. O navegador não executa código nativo nem se conecta ao OBS.
+A demo verifica e carrega **Stage Alerts** automaticamente. Abra **Modelo rápido**, edite o componente Vue e clique em **Testar uma vez**. A prévia isolada recebe a mensagem em `text`, o título traduzido em `kind` e o identificador do evento em `event`. Execute apenas scripts confiáveis. O rascunho fica disponível até recarregar a página.
 
-Use **Guia de alertas** para instalar o plugin. Selecione **Listen during demo playback** para cada evento desejado. Marque **Play sound**, escolha o volume e ative o som na página inicial. **Play preview** envia o alerta à página. Na demo independente, abra a prévia da sobreposição e escolha **Repetir alerta**.
+Clique em **Baixar projeto** e abra `stage-alert.json` no menu de projetos do **Editor completo**. Para configurar reprodução, imagens ou som, abra **Stage Alerts** na barra lateral. Use **Play preview** para testar e **Save document** para aplicar as configurações aos eventos de exemplo. Ative o som na página inicial.
 
 ## Transferir um alerta para o computador {#stage-transfer}
 

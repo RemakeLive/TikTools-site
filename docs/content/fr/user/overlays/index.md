@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "96ac400476929d25369f866107c4deb64871a54c7b9fa06424a3dacfdc768ae1"
-translationRevision: "510eacba2cb15afdd7476871a4f96015d0d297bebe91f067e2200d62069740e3"
+sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
+translationRevision: "fa6229617b0f754b0dda337f806164c42941235eb2642e5039767412243672a0"
 order: 10
 ---
 
@@ -16,9 +16,9 @@ order: 10
 
 ## Tester les alertes dans la démo {#demo-alerts}
 
-Dans **Plugins → Explorer**, recherchez **Stage Alerts**, vérifiez le paquet et installez-le. La démo vérifie le même paquet que la version de bureau et ouvre son éditeur dans un cadre isolé. Modifiez le message, cliquez sur **Play preview**, puis sur **Save document**. Fermez l’éditeur et lancez la lecture des événements fictifs. Rouvrez **Stage Alerts** dans la barre latérale. L’installation et les réglages durent jusqu’au rechargement. Le navigateur n’exécute aucun code natif et ne se connecte pas à OBS.
+La démo vérifie et charge **Stage Alerts** automatiquement. Ouvrez **Modèle rapide**, modifiez le composant Vue et cliquez sur **Tester une fois**. L’aperçu isolé reçoit le message dans `text`, le libellé traduit dans `kind` et l’identifiant de l’événement dans `event`. Utilisez uniquement des scripts fiables. Le brouillon reste disponible jusqu’au prochain rechargement.
 
-Utilisez **Assistant des alertes** pour installer le module. Cochez **Listen during demo playback** pour chaque événement souhaité. Cochez **Play sound**, réglez le volume et activez le son sur la page d’accueil. **Play preview** envoie l’alerte à la page. Dans la démo autonome, ouvrez l’aperçu de la superposition et cliquez sur **Rejouer l’alerte**.
+Cliquez sur **Télécharger le projet**, puis ouvrez `stage-alert.json` dans le menu des projets de l’**Éditeur complet**. Pour régler la lecture, les images ou le son, ouvrez **Stage Alerts** dans la barre latérale. Utilisez **Play preview** pour tester et **Save document** pour appliquer les réglages aux événements fictifs. Activez le son sur la page d’accueil.
 
 ## Transférer une alerte sur ordinateur {#stage-transfer}
 

@@ -3,7 +3,8 @@ import type { LandingCopy } from './types.ts';
 const copy: LandingCopy = {
   keys: { feed: 'En direct', inspector: 'Public', automation: 'Automatiser', points: 'Points' },
   alerts: 'Tester les alertes',
-  alertsHint: 'Ouvrez l’assistant des alertes, installez Stage Alerts et cliquez sur Play preview. Activez le son ici et dans l’éditeur.',
+  studio: 'Éditeur complet',
+  alertsHint: 'Choisissez un événement et testez le modèle Vue une fois. Ouvrez Stage Engine pour modifier les calques, les scripts et la chronologie.',
   stageHint: 'Regardez les événements arriver et ouvrez le profil d’un spectateur.',
   feed: 'Activité en direct',
   inspector: 'Inspecteur de spectateurs',
