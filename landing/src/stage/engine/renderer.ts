@@ -1,3 +1,4 @@
+import { ResidentRange } from './resident.ts';
 import type { FaceFilter } from './face.ts';
 import {
   add, cross, normalize, orthographic, outside, product, through, times, vec, view,
@@ -214,6 +215,7 @@ export class Renderer {
   private readonly blank: WebGLTexture;
   private readonly stream = new InstanceStream();
   private readonly faces?: FaceFilter;
+  private readonly resident?: ResidentRange;
   private capacity = 0;
   private readonly multisampled: boolean;
   private readonly resolve?: Program;
@@ -232,12 +234,14 @@ export class Renderer {
     filter?: (gl: WebGL2RenderingContext) => FaceFilter;
     fragment?: typeof solidFragment;
     shadowSize?: 512 | 1024 | 2048;
+    retain?: boolean;
   }) {
     this.canvas = options.canvas ?? document.createElement('canvas');
     const { gl, lightweight } = openContext(this.canvas);
     this.lightweight = lightweight;
     this.onLost = options.onLost;
     this.gl = gl;
+    if (options.retain) this.resident = new ResidentRange();
     if (lightweight) this.faces = options.filter?.(gl);
     this.multisampled = !!gl.getContextAttributes()?.antialias;
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
@@ -423,11 +427,13 @@ export class Renderer {
     const used = stream.fill(draws, viewProjection, lightView);
     if (used) {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
-      if (used > this.capacity) {
+      const allocate = used > this.capacity;
+      if (allocate) {
         this.capacity = Math.max(used, this.capacity * 2);
         gl.bufferData(gl.ARRAY_BUFFER, this.capacity * Float32Array.BYTES_PER_ELEMENT, gl.DYNAMIC_DRAW);
       }
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, stream.data, 0, used);
+      if (this.resident) this.resident.update(gl, gl.ARRAY_BUFFER, stream.data, used, allocate);
+      else gl.bufferSubData(gl.ARRAY_BUFFER, 0, stream.data, 0, used);
     }
 
     gl.enable(gl.DEPTH_TEST);

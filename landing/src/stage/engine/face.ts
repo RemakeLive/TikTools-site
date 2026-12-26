@@ -1,3 +1,4 @@
+import { ResidentRange } from './resident.ts';
 import type { Matrix } from './math.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
 import type { Draw } from './renderer.ts';
@@ -14,6 +15,7 @@ class Submission {
   height = 0;
   count = -1;
   buffer?: WebGLBuffer;
+  resident?: ResidentRange;
 
   // Tint and glow do not affect either vertex position. Cache each projection
   // separately so a moving camera can reuse a stationary light's index list.
@@ -161,7 +163,7 @@ export class FaceFilter {
   private height = 0;
   private shadowSize = 0;
 
-  constructor(private readonly gl: WebGL2RenderingContext) {
+  constructor(private readonly gl: WebGL2RenderingContext, private readonly retain = false) {
     this.subpixel = 2 ** -(gl.getParameter(gl.SUBPIXEL_BITS) || 4);
   }
 
@@ -207,7 +209,10 @@ export class FaceFilter {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, job.buffer);
     try {
       if (allocate) gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.count * 2, gl.DYNAMIC_DRAW);
-      if (changed) gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, geometry.indices, 0, job.count);
+      if (changed) {
+        if (this.retain) (job.resident ??= new ResidentRange()).update(gl, gl.ELEMENT_ARRAY_BUFFER, geometry.indices, job.count, allocate);
+        else gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, geometry.indices, 0, job.count);
+      }
       gl.drawElementsInstanced(gl.TRIANGLES, job.count, gl.UNSIGNED_SHORT, 0, 1);
     } finally {
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, geometry.original);
