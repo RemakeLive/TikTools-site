@@ -41,14 +41,12 @@ defineProps<{ title: string; questions: SectionsContent['questions'] }>();
 @media (max-width: 759px) {
   .questions { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .thread details { interpolate-size: allow-keywords; }
-  .thread details::details-content {
+html[data-landing-motion="on"] .thread details { interpolate-size: allow-keywords; }
+html[data-landing-motion="on"] .thread details::details-content {
     block-size: 0; overflow: clip; contain: layout; opacity: 0;
     transition: block-size .28s cubic-bezier(.2, .8, .3, 1), opacity .2s, content-visibility .28s allow-discrete;
   }
-  .thread details[open]::details-content { block-size: auto; opacity: 1; }
-  .thread summary::before { transition: rotate .2s, translate .2s; }
-}
+html[data-landing-motion="on"] .thread details[open]::details-content { block-size: auto; opacity: 1; }
+html[data-landing-motion="on"] .thread summary::before { transition: rotate .2s, translate .2s; }
 html.dark .thread details { --asked: #0d4446; }
 </style>

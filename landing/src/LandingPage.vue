@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { mountWaves } from '../../design/waves.ts';
 import { docCopy, docLocales, type DocLocale } from '../../docs/locales.ts';
 import { userGuidePath } from '../../docs/experience/landing/guides.ts';
@@ -19,7 +19,7 @@ import QuestionThread from './QuestionThread.vue';
 import RatingPlate from './RatingPlate.vue';
 import RecipeBox from './RecipeBox.vue';
 import { sectionsContent } from './sections-content.ts';
-import { paused } from './stage/motion.ts';
+import { paused, toggleMotion } from './stage/motion.ts';
 import * as sound from './stage/sounds.ts';
 import type { GiftKind } from './stage/gifts.ts';
 import { storyContent } from './story-content.ts';
@@ -56,7 +56,7 @@ const waveCanvas = ref<HTMLCanvasElement>();
 let waves: ReturnType<typeof mountWaves>;
 
 function toggleTheme(event: MouseEvent) {
-  if (!document.startViewTransition || paused.value || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!document.startViewTransition || paused.value) {
     applyTheme();
     return;
   }
@@ -70,13 +70,12 @@ function toggleTheme(event: MouseEvent) {
 }
 
 onMounted(() => {
-  if (waveCanvas.value) waves = mountWaves(waveCanvas.value);
+  if (waveCanvas.value) waves = mountWaves(waveCanvas.value, paused.value);
 });
-function toggleMotion() {
-  paused.value = !paused.value;
-  waves?.pause(paused.value);
-  if (paused.value) sound.stop();
-}
+watch(paused, value => {
+  waves?.pause(value);
+  if (value) sound.stop();
+});
 
 onUnmounted(() => { waves?.dispose(); sound.quiet(); });
 

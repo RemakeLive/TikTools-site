@@ -25,13 +25,15 @@ function at([a, b, c, d]: Band, { u, v, cubedU, cubedV }: Weights) {
   return a * cubedU + 3 * b * u * u * v + 3 * c * u * v * v + d * cubedV;
 }
 
-export function mountWaves(canvas: HTMLCanvasElement) {
+export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean) {
   const context = canvas.getContext('2d');
   if (!context) return;
   const ctx = context;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  // The docs directory still follows the OS independently. The landing
+  // supplies its explicit motion state and updates it through pause().
+  const systemMotion = initiallyPaused === undefined ? matchMedia('(prefers-reduced-motion: reduce)') : undefined;
   let visible = false;
-  let stopped = false;
+  let stopped = initiallyPaused ?? false;
   let frame = 0;
   let last = 0;
   let elapsed = 0;
@@ -131,7 +133,7 @@ export function mountWaves(canvas: HTMLCanvasElement) {
   }
   function sync() {
     cancelAnimationFrame(frame);
-    const playing = visible && !document.hidden && !stopped && !motion.matches;
+    const playing = visible && !document.hidden && !stopped && !systemMotion?.matches;
     canvas.dataset.playing = String(playing);
     if (playing) frame = requestAnimationFrame(tick);
   }
@@ -142,10 +144,10 @@ export function mountWaves(canvas: HTMLCanvasElement) {
   size.observe(canvas);
   view.observe(canvas);
   document.addEventListener('visibilitychange', sync);
-  motion.addEventListener('change', sync);
+  systemMotion?.addEventListener('change', sync);
   resize();
   return {
-    pulse() { if (!stopped && !motion.matches) fired = elapsed; },
+    pulse() { if (!stopped && !systemMotion?.matches) fired = elapsed; },
     pause(value: boolean) { stopped = value; sync(); },
     dispose() {
       cancelAnimationFrame(frame);
@@ -153,7 +155,7 @@ export function mountWaves(canvas: HTMLCanvasElement) {
       size.disconnect();
       view.disconnect();
       document.removeEventListener('visibilitychange', sync);
-      motion.removeEventListener('change', sync);
+      systemMotion?.removeEventListener('change', sync);
     },
   };
 }

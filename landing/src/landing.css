@@ -190,18 +190,13 @@ body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 
   .landing-header__nav a:is(:hover, :focus-visible) { background: transparent; }
   .landing-header__tools .menu-toggle { display: none; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-  ::view-transition-new(root) { animation: switch-theme .55s ease-out; }
-  @keyframes switch-theme {
+html[data-landing-motion="on"]::view-transition-old(root), html[data-landing-motion="on"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-landing-motion="on"]::view-transition-new(root) { animation: switch-theme .55s ease-out; }
+@keyframes switch-theme {
     from { clip-path: circle(0 at var(--theme-origin)); }
     to { clip-path: circle(145vmax at var(--theme-origin)); }
   }
-  .landing-header__nav.expanded { animation: unfold .22s ease-out; }
-  @keyframes unfold { from { opacity: 0; translate: 0 -8px; } }
-  .action a { transition: translate .08s, box-shadow .08s; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .motion-toggle { display: none; }
-}
+html[data-landing-motion="on"] :is(.landing-header__nav.expanded) { animation: unfold .22s ease-out; }
+@keyframes unfold { from { opacity: 0; translate: 0 -8px; } }
+html[data-landing-motion="on"] :is(.action a) { transition: translate .08s, box-shadow .08s; }
+html[data-landing-motion="off"] { scroll-behavior: auto; }

@@ -181,11 +181,9 @@ defineProps<{ locale: DocLocale }>();
   .output-meter { height: 20px; }
   .output-vents i { height: 9px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .provider-key, .patch-wires path { transition:none; }
-  .provider-key:is(:hover,:focus-visible,:active) { translate:none; }
-  .provider-console .output-meter i { animation:none !important; }
-}
+html[data-landing-motion="off"] .provider-key, html[data-landing-motion="off"] .patch-wires path { transition:none; }
+html[data-landing-motion="off"] .provider-key:is(:hover,:focus-visible,:active) { translate:none; }
+html[data-landing-motion="off"] .provider-console .output-meter i { animation:none !important; }
 @media (forced-colors: active) {
   .providers, .provider-console, .provider-deck, .provider-key, .provider-output, .output-badge { color: CanvasText; background: Canvas; box-shadow: none; border: 1px solid CanvasText; }
   .provider-copy p, .provider-label > span { color: CanvasText; }

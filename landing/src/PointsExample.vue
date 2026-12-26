@@ -184,9 +184,7 @@ watch([messages, rate], async ([nextStacks, nextRate], [oldStacks, oldRate]) => 
   .score output { max-width: 100%; font-size: clamp(37px, 13vw, 76px); white-space: normal; overflow-wrap: anywhere; }
   .points-controls { margin-top: 0; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .score-level .earned { transition: stroke-dashoffset .4s ease-out; }
-}
+html[data-landing-motion="on"] .score-level .earned { transition: stroke-dashoffset .4s ease-out; }
 html.dark .points { --groove: #7fb9b5; --set: #07393b; --set-ink: #e9fffb; --set-soft: #a5dcd8; }
 html.dark .points { background: radial-gradient(ellipse 60% 74% at 34% 72%, #0f5f60, transparent), var(--set); }
 html.dark .points .track { stroke: #ffffff30; }
