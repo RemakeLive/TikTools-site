@@ -315,6 +315,13 @@ test('the mobile patchbay sends only visible, opted-in signals and never powers 
   await expect.poll(activeWires).toEqual(['tiktok']);
   await page.keyboard.press('Tab');
   await expect.poll(activeWires).toEqual(['twitch']);
+  await page.setViewportSize({ width: 752, height: 600 });
+  await panel.scrollIntoViewIfNeeded();
+  await expect(panel.locator('.across .pulse.twitch')).toBeVisible();
+  await expect(panel.locator('.twitch.provider-key')).toBeFocused();
+  await page.setViewportSize({ width: 320, height: 760 });
+  await panel.scrollIntoViewIfNeeded();
+  await expect.poll(activeWires).toEqual(['twitch']);
   await page.keyboard.press('Tab');
   await expect(panel.locator('.expansion')).toBeFocused();
   await expect.poll(motion).toBe(0);
