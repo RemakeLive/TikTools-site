@@ -29,6 +29,15 @@ async function run(url, mobile, prefix) {
   await page.addInitScript(() => {
     const draw = CanvasRenderingContext2D.prototype.drawImage;
     window.framesSeen = [];
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...args) {
+      const gl = context.apply(this, args);
+      if (args[0] === 'webgl2' && gl) {
+        const debug = gl.getExtension('WEBGL_debug_renderer_info');
+        window.adapter = gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+      }
+      return gl;
+    };
     CanvasRenderingContext2D.prototype.drawImage = function (...args) {
       const value = draw.apply(this, args);
       if (this.canvas.parentElement?.classList.contains('story-stage')) {
@@ -64,7 +73,7 @@ async function run(url, mobile, prefix) {
       scrollTo({ top: window.stops[from] + (window.stops[from + 1] - window.stops[from]) * (i % 12) / 12, behavior: 'instant' });
     }
     await raf();
-    return { paints: window.framesSeen, timestamps, width: document.querySelector('.story-stage').clientWidth };
+    return { adapter: window.adapter, dpr: devicePixelRatio, paints: window.framesSeen, timestamps, width: document.querySelector('.story-stage').clientWidth };
   });
   const taskMs = 1000 * (await task() - startTask), cpuMs = 1000 * (await cpu() - startCPU);
   if (data.paints.length < 30) throw new Error('Too few 3D frames');
@@ -84,7 +93,7 @@ async function run(url, mobile, prefix) {
   await writeFile(join(out, prefix + '.png'), Buffer.from(still.png.split(',')[1], 'base64'));
   delete still.png;
   await page.screenshot({ path: join(out, prefix + '-viewport.png') });
-  const result = { browser: browser.version(), url, viewport, mobile, still, taskMs, cpuMs,
+  const result = { browser: browser.version(), url, viewport, mobile, adapter: data.adapter, dpr: data.dpr, still, taskMs, cpuMs,
     count: data.paints.length, frame50: pct(frames, .5), frame95: pct(frames, .95),
     paint50: pct(paints, .5), paint95: pct(paints, .95), scale50: pct(scales, .5), minScale: Math.min(...scales) };
   console.log(prefix, JSON.stringify(result));

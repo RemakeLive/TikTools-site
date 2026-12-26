@@ -19,6 +19,7 @@ interface Slot {
   size: Size;
   quality?: number;
   budget: FrameBudget;
+  contacts: Array<() => void>;
   visible: boolean;
   dirty: boolean;
   /** Painted frames that came out empty; undefined once one shows something. */
@@ -28,10 +29,13 @@ interface Slot {
 
 export interface Stage {
   wake(): void;
+  readonly predicting: boolean;
+  contact(play: () => void): void;
   dispose(): void;
 }
 
 const BLANK_FRAMES = 6;
+const MAX_STEP = .05;
 
 export class Studio {
   readonly renderer: Renderer;
@@ -39,6 +43,7 @@ export class Studio {
   private readonly slots = new Map<Element, Slot>();
   private frame = 0;
   private last = 0;
+  private stalled = 0;
   private readonly views = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       const slot = this.slots.get(target);
@@ -99,14 +104,20 @@ export class Studio {
     if (!context) throw new Error('2D canvas is not available');
     const slot: Slot = {
       canvas, context, scene, size: { width: 0, height: 0 },
-      budget: new FrameBudget(), visible: false, dirty: true, blank: 0, onFailure,
+      budget: new FrameBudget(), contacts: [], visible: false, dirty: true, blank: 0, onFailure,
     };
     this.slots.set(canvas, slot);
     try { this.fit(slot); }
     catch (error) { this.unmount(slot); throw error; }
     this.sizes.observe(canvas);
     this.views.observe(canvas);
+    const studio = this;
     return {
+      get predicting() { return studio.stalled === 0; },
+      contact: play => {
+        if (this.stalled) slot.contacts.push(play);
+        else play();
+      },
       wake: () => {
         if (this.slots.get(canvas) !== slot) return;
         slot.dirty = true;
@@ -161,11 +172,15 @@ export class Studio {
     // A fresh rAF timestamp can precede the performance.now() in wake().
     const elapsed = Math.max(0, (now - this.last) / 1000);
     this.last = now;
+    // Once simulation time is clamped, predicting a contact on the audio
+    // clock can lead the actual picture by hundreds of milliseconds. Queue
+    // hits until the copy completes, then recover after three healthy frames.
+    this.stalled = elapsed > MAX_STEP ? 3 : Math.max(0, this.stalled - 1);
     let busy = false;
     for (const slot of this.slots.values()) {
       if (!slot.visible || !slot.size.width) continue;
       this.trySlot(slot, () => {
-        const progress = slot.scene.update(Math.min(elapsed, .05), calm.value);
+        const progress = slot.scene.update(Math.min(elapsed, MAX_STEP), calm.value);
         const quality = progress === 'move' ? slot.budget.sample(elapsed) : undefined;
         if (quality !== slot.quality) {
           slot.quality = quality;
@@ -174,6 +189,8 @@ export class Studio {
         }
         if (progress === 'move') slot.dirty = true;
         if (slot.dirty && progress !== 'work') this.paint(slot);
+        for (const play of slot.contacts) play();
+        slot.contacts.length = 0;
         busy ||= progress !== 'rest' || slot.dirty;
       });
     }

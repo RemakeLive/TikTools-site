@@ -46,6 +46,9 @@ export class Body {
   /** Strongest approach during this tick, across all spots and substeps. */
   impact = 0;
   measurePairImpacts = false;
+  private neighbors: Body[] = [];
+  private previousNeighbors: Body[] = [];
+
   contacts = 0;
   previousContacts = 0;
   held = false;
@@ -59,6 +62,22 @@ export class Body {
 
   constructor(readonly shape: Shape, readonly position: Vec3) {
     this.spots = shape.balls.map(from => ({ x: from.x, y: from.y, z: from.z, r: from.r, from }));
+  }
+
+  beginStep(): void {
+    this.impact = 0;
+    this.previousContacts = this.contacts;
+    this.contacts = 0;
+    if (!this.measurePairImpacts) return;
+    const spare = this.previousNeighbors;
+    this.previousNeighbors = this.neighbors;
+    spare.length = 0;
+    this.neighbors = spare;
+  }
+
+  approach(other: Body, speed: number): void {
+    if (!this.neighbors.includes(other)) this.neighbors.push(other);
+    if (speed > BOUNCE_FROM && speed > this.impact && !this.previousNeighbors.includes(other)) this.impact = speed;
   }
 
   get speed(): number {
@@ -125,7 +144,7 @@ const BOUNCE = .32;
 const BOUNCE_FROM = 130;
 // Ignore repeated solver contacts on the same surface while still hearing
 // the floor, for instance, if a coin slides down a wall and lands.
-const PAIR = 1, SIDE = 2, VERTICAL = 4, DEPTH = 8;
+const SIDE = 1, VERTICAL = 2, DEPTH = 4;
 /** A wall that appears around a body moves it out over several steps instead of shooting it away. */
 const DEEPEST_PUSH = 5;
 const STIFFEN_AFTER = 2.4;
@@ -184,11 +203,7 @@ export class World {
   }
 
   step(dt: number): void {
-    for (const body of this.bodies) {
-      body.impact = 0;
-      body.previousContacts = body.contacts;
-      body.contacts = 0;
-    }
+    for (const body of this.bodies) body.beginStep();
     if (this.asleep) return;
     this.age += dt;
     this.pair(dt);
@@ -305,15 +320,11 @@ export class World {
         if (a.measurePairImpacts || b.measurePairImpacts) {
           // Only approaching coins strike. A stationary pile under one
           // falling coin must not sound every coin in the pile.
-          a.contacts |= PAIR;
-          b.contacts |= PAIR;
           const va = -(a.velocity.x * x + a.velocity.y * y + a.velocity.z * z) / distance;
           const vb = (b.velocity.x * x + b.velocity.y * y + b.velocity.z * z) / distance;
           const closing = va + vb;
-          if (closing > BOUNCE_FROM) {
-            if (a.measurePairImpacts && !(a.previousContacts & PAIR) && va > BOUNCE_FROM) a.impact = Math.max(a.impact, Math.min(va, closing));
-            if (b.measurePairImpacts && !(b.previousContacts & PAIR) && vb > BOUNCE_FROM) b.impact = Math.max(b.impact, Math.min(vb, closing));
-          }
+          if (a.measurePairImpacts) a.approach(b, Math.min(va, closing));
+          if (b.measurePairImpacts) b.approach(a, Math.min(vb, closing));
         }
         this.onContact?.(a, b);
         this.push(a, b, i, j, x / distance, y / distance, z / distance, room - distance);

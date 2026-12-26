@@ -2,6 +2,7 @@ import {
   add, cross, normalize, orthographic, outside, product, through, times, vec, view,
   type Affine, type Camera, type Matrix, type Vec3,
 } from './math.ts';
+import { MAX_PIXELS } from './resolution.ts';
 import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
 import { depthVertex, depthFragment, groundFragment, groundVertex, resolveFragment, resolveVertex, solidFragment, solidVertex } from './shaders.ts';
 
@@ -325,6 +326,14 @@ export class Renderer {
   render(shot: Shot, draws: Draw[], width: number, height: number, resting = false): void {
     const { gl } = this;
     if (this.lost) return;
+    // Independent maxima can retain a square after a portrait/landscape
+    // switch. Shrink the stale axis before allocating the new long axis.
+    const maxWidth = Math.max(width, this.canvas.width);
+    const maxHeight = Math.max(height, this.canvas.height);
+    if (maxWidth * maxHeight > MAX_PIXELS) {
+      if (this.canvas.width > width) this.canvas.width = width;
+      if (this.canvas.height > height) this.canvas.height = height;
+    }
     if (this.canvas.width < width) this.canvas.width = width;
     if (this.canvas.height < height) this.canvas.height = height;
     const { focus, light, camera } = shot;

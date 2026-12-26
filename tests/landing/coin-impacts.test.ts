@@ -99,3 +99,17 @@ test('sliding against a wall still allows the next floor strike', () => {
   world.step(1 / 60);
   expect(body.impact).toBeGreaterThan(390);
 });
+
+test('a coin grazing one neighbor can hit a different one on the next tick', () => {
+  const world = new World();
+  world.gravity = 0;
+  const shape = shapeOf([{ ...vec(), r: 5 }]);
+  const moving = new Body(shape, vec(0, 100));
+  moving.measurePairImpacts = true;
+  world.bodies.push(moving, new Body(shape, vec(9.999, 100)), new Body(shape, vec(0, 85)));
+  world.step(1 / 60);
+  expect(moving.impact).toBe(0);
+  moving.velocity.y = -600;
+  world.step(1 / 60);
+  expect(moving.impact).toBeGreaterThan(500);
+});
