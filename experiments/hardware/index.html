@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>TikTools · Laboratorio de renderizado</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#111220;color:#fdf8f2;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1150px,100%);margin:auto;padding:clamp(16px,4vw,56px)}
+header{border-top:4px solid #fcb940;display:flex;justify-content:space-between;padding:16px 0;letter-spacing:.08em}
+strong{color:#ffbd46} h1{font-size:clamp(30px,5vw,49px);letter-spacing:-.04em;line-height:1.05;margin:20px 0}
+p,small,pre{color:#c7c8da;max-width:84ch} form{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:26px 0 12px}
+button,select{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid #5a5975;background:#23253c;color:inherit;cursor:pointer}
+select{display:block;margin-top:5px} button:disabled{opacity:.5;cursor:default} button[type=submit]{background:#ffbb42;color:#161225;font-weight:750}
+label{font-size:14px} input{accent-color:#ffbb42} .actions{display:flex;flex-wrap:wrap;gap:12px;width:100%}
+#stage,#previews{display:flex;gap:14px;flex-wrap:wrap;background:#22253c;border-radius:14px;justify-content:center}
+#stage canvas{display:block;max-width:100%;max-height:45vh;object-fit:contain}
+figure{margin:0;flex:1;min-width:160px} figcaption{text-align:center;padding:6px;color:#ffbd46} img{display:block;width:100%;height:auto}
+pre{white-space:pre-wrap} .table{overflow-x:auto;margin:28px 0} table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:right;white-space:nowrap;border-bottom:1px solid #393955;padding:10px} th:first-child,td:first-child{text-align:left}
+th{color:#c4c5dc;font-weight:500} #progress{margin:18px 0;font-weight:650} a{color:#ffbd46}
+</style>
+<main>
+<header><strong>TIKTOOLS</strong><span>PRUEBA LOCAL / 3D</span></header>
+<h1>¿Cuánto tarda cada fotograma?</h1>
+<p>Compara los mismos modelos, luces y sombras en tu navegador. Cada motor repite las mismas poses a resolución fija. Mantén esta pestaña visible y cierra las aplicaciones que hagan uso intensivo de la GPU.</p>
+<form id="form">
+<label>Escena<select id="scene"><option value="0">Sitio · 14 vistas</option><option value="1000">1.000 piezas</option><option value="5000">5.000 piezas</option><option value="10000">10.000 piezas</option><option value="100000">100.000 · carga extrema</option></select></label>
+<label>Resolución interna<select id="size"><option value="544x306x1366x768">544 × 306</option><option value="298x323x390x422">298 × 323</option><option value="1280x720x1280x720">1280 × 720</option><option value="1920x1080x1920x1080">1920 × 1080</option><option value="780x844x390x422">780 × 844</option></select></label>
+<label>Muestras por motor<select id="samples"><option value="14">28</option><option value="56">112</option><option value="112">224</option></select></label>
+<label><input type="checkbox" id="mixed">75 % fuera de vista en la cuadrícula</label>
+<label><input type="checkbox" id="still">Calidad en reposo</label>
+<div class="actions"><button id="start" type="submit">Iniciar prueba</button><button type="button" id="stop" disabled>Detener</button><button type="button" id="save" disabled>Guardar JSON</button></div>
+</form>
+<small>La carga extrema puede tardar varios minutos y agotar la memoria de algunos equipos. Empieza con 1.000 piezas. Los resultados se quedan en este navegador.</small>
+<div id="progress" role="status">Listo para empezar</div>
+<div id="stage"></div><div id="previews"></div>
+<pre id="details"></pre>
+<div class="table"><table><thead><tr><th>Motor</th><th>n</th><th>p50</th><th>p95</th><th>p99</th><th>Intervalo p95</th><th>GPU p95</th><th>Instancias</th><th>Triángulos</th><th>MAE máx.</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>Los tiempos en ms incluyen la espera de la GPU. El intervalo entre inicios incluye el ritmo del navegador. Para 60 Hz, cada fotograma dispone de 16,67 ms. La raya indica un dato no disponible. Los percentiles altos necesitan más muestras.</p>
+<p><strong>published</strong> usa la versión publicada con copia a 2D. <strong>direct</strong> dibuja en WebGL directo. <strong>filtered</strong> prueba geometría adaptativa. <strong>gpu</strong> usa WebGPU cuando el dispositivo lo permite. El recuento muestra la mediana enviada al pase de color tras el descarte, antes de comprobar la profundidad. MAE mide la diferencia media absoluta por canal de 0 a 255 frente al primer motor.</p>
+</main><script src="app.js"></script></html>

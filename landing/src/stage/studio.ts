@@ -81,7 +81,7 @@ export class Studio {
     this.wake();
   });
 
-  constructor(readonly renderer: Backend | Visible) {
+  constructor(readonly renderer: Backend | Pick<Visible, keyof Visible>) {
     watch(calm, () => this.repaint(true));
     watch(dark, () => this.repaint());
     // Moving between monitors can change DPR without resizing any CSS box.
@@ -306,9 +306,15 @@ export function openStudio(onLost: () => void): Promise<Studio | null> {
     try {
       const mode = new URLSearchParams(location.search).get('engine');
       const detailed = matchMedia('(min-width: 760px)').matches;
-      const backend = mode === 'visible'
-        ? new (await import('./engine/visible.ts')).Visible(detailed, onLost)
-        : await openBackend(detailed, onLost, mode === 'worker');
+      // A failed experiment must not consume a landing canvas before fallback.
+      let trial: Pick<Visible, keyof Visible> | null = null;
+      if (mode === 'visible') trial = new (await import('./engine/visible.ts')).Visible(detailed, onLost);
+      else if (mode === 'geometry' || mode === 'webgpu') {
+        try {
+          trial = await (await import('./engine/trial.ts')).openTrial(mode, detailed, onLost);
+        } catch { /* Missing experimental chunk. Use the shared WebGL backend. */ }
+      }
+      const backend = trial ?? await openBackend(detailed, onLost, mode === 'worker');
       const studio = new Studio(backend);
       if (!backend.lightweight) {
         try { await studio.pack('gifts'); }

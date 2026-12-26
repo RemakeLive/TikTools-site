@@ -42,11 +42,7 @@ export function grid({ machine: pack }, config) {
       data[i * 16 + 14] = b;
     } else draw.instances.push({ at: pose(vec()), tint: vec(r, g, b) });
   });
-  const shot = {
-    camera: { eye: vec(0, 0, 6), target: vec(), fov: 2 * Math.atan(1 / 6), near: 1, far: 10 },
-    focus: { center: vec(), radius: Math.hypot(aspect, 1) + .1 },
-    light: studioLight(vec(.65, .45, .5), false, { softness: .04 }),
-  };
+  const shot = gridShot(aspect);
   const draws = [draw];
   function frame(index) {
     for (let i = 0; i < count; i++) {
@@ -72,4 +68,12 @@ export function grid({ machine: pack }, config) {
     return { shot, draws, target: index };
   }
   return { frame, captures: 1, seed, stateBytes: state.byteLength, packedBytes: data?.byteLength ?? 0 };
+}
+
+export function gridShot(aspect) {
+  return {
+    camera: { eye: vec(0, 0, 6), target: vec(), fov: 2 * Math.atan(1 / 6), near: 1, far: 10 },
+    focus: { center: vec(), radius: Math.hypot(aspect, 1) + .1 },
+    light: studioLight(vec(.65, .45, .5), false, { softness: .04 }),
+  };
 }

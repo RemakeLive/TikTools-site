@@ -1,0 +1,67 @@
+// Launch the exact portable bundle. No hardware flags unless explicitly selecting the software control.
+import { softwareOptions } from './software.mjs';
+import { chromium } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+const { values: opt } = parseArgs({ options: {
+  pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
+  swiftshader: { type: 'string' }, chrome: { type: 'string' }, software: { type: 'boolean' }, count: { type: 'string', default: '0' },
+  samples: { type: 'string', default: '14' }, rounds: { type: 'string', default: '2' },
+  engines: { type: 'string', default: 'published,direct,filtered,gpu' }, mixed: { type: 'boolean' },
+  size: { type: 'string', default: '544x306x1366x768' }, still: { type: 'boolean' },
+} });
+const [width, height, cw, ch] = opt.size.split('x').map(Number);
+const config = { pace: !!opt.pace, width, height, css: { width: cw, height: ch }, detailed: cw >= 760,
+  count: +opt.count, mixed: !!opt.mixed, samples: +opt.samples, rounds: +opt.rounds, still: !!opt.still };
+if (!opt.out || ![width, height, cw, ch, config.samples, config.rounds].every(n => n > 0 && Number.isSafeInteger(n))) {
+  throw Error('Pass --out NEW_DIR, --bundle PORTABLE_DIR and positive dimensions / samples');
+}
+mkdirSync(opt.out);
+const server = spawn('python3', [join(opt.bundle, 'prueba.py')], { stdio: ['ignore', 'pipe', 'inherit'] });
+let browser;
+try {
+  const url = String((await once(server.stdout, 'data'))[0]).match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
+  browser = await chromium.launch({ executablePath: opt.chrome,
+    args: opt.software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [], ...softwareOptions(opt.swiftshader) });
+  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  page.on('console', msg => { if (msg.type() === 'error') console.error(msg.text()); });
+  page.on('pageerror', console.error);
+  await page.goto(url);
+  const report = await page.evaluate(([settings, engines]) => window.measure(settings, engines, true),
+    [config, opt.engines.split(',')]);
+  report.softwareControl = opt.swiftshader ? 'WebGL + WebGPU SwiftShader' : opt.software ? 'WebGL SwiftShader' : 'system';
+  for (const [name, result] of Object.entries(report.results)) {
+    if ((opt.swiftshader || opt.software && !name.startsWith('gpu')) && !/swiftshader/i.test(result.info.adapter)) {
+      throw Error('Unexpected adapter ' + name + ' ' + result.info.adapter);
+    }
+  }
+  function write(name, data) { writeFileSync(join(opt.out, name), data); }
+  function png(name, data) { write(name, Buffer.from(data.split(',')[1], 'base64')); }
+  if (report.fixture) {
+    report.fixture.pictures.forEach((src, i) => png('picture-' + i + '.png', src));
+    write('frames.json', JSON.stringify(report.fixture.frames));
+    delete report.fixture;
+  }
+  for (const [name, result] of Object.entries(report.results)) {
+    const { elapsed, gpu, color, shadow, colorCount, colorTriangles } = result.summary;
+    console.log(name, JSON.stringify({ elapsed, gpu, color, shadow, colorCount, colorTriangles }));
+    for (const im of result.images) {
+      png(name + '-' + im.index + '.png', im.png);
+      write(name + '-' + im.index + '.rgba', Buffer.from(im.rgba, 'base64'));
+      delete im.png;
+      delete im.rgba;
+    }
+  }
+  console.log('Warnings', report.warnings);
+  write('report.json', JSON.stringify(report, null, 2));
+  await page.screenshot({ path: join(opt.out, 'report.png'), fullPage: true });
+  if (report.failures.length || (opt.swiftshader && report.warnings.length)) {
+    throw Error('Incomplete GPU trial ' + report.warnings.join(', '));
+  }
+} finally {
+  await browser?.close();
+  server.kill();
+}

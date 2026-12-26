@@ -165,6 +165,10 @@ export class FaceFilter {
     this.subpixel = 2 ** -(gl.getParameter(gl.SUBPIXEL_BITS) || 4);
   }
 
+  suspend(): void {
+    this.camera = this.light = undefined;
+  }
+
   update(camera: Matrix, light: Matrix, width: number, height: number, shadowSize: number): void {
     this.camera = camera;
     this.light = light;

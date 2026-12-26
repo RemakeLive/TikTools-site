@@ -24,7 +24,11 @@ export class Visible {
   private handle = 0;
   private disposed = false;
 
-  constructor(private readonly detailed: boolean, private readonly onLost: () => void) {}
+  constructor(
+    private readonly detailed: boolean,
+    private readonly onLost: () => void,
+    private readonly options: Pick<ConstructorParameters<typeof Renderer>[0], 'filter' | 'fragment'> = {},
+  ) {}
 
   mount(canvas: HTMLCanvasElement): void {
     if (this.disposed || this.slots.has(canvas) || this.slots.size >= MAX_CONTEXTS) {
@@ -35,7 +39,7 @@ export class Visible {
       this.dispose();
       this.onLost();
     };
-    const renderer = new Renderer({ canvas, detailed: this.detailed, onLost: fail });
+    const renderer = new Renderer({ ...this.options, canvas, detailed: this.detailed, onLost: fail });
     const slot: Surface = { renderer, textures: new Map() };
     this.slots.set(canvas, slot);
     slot.compiling = renderer.compile().then(() => { slot.compiling = undefined; }, fail);

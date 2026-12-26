@@ -27,6 +27,9 @@ export default defineConfig({
     enforce: 'pre',
     load(id) {
       const file = id.split('?')[0]!;
+      if (file === resolve(root, '../experiments/webgpu/stage-motion.wgsl')) {
+        return 'export default ' + JSON.stringify(readFileSync(file, 'utf8'));
+      }
       return file.endsWith('/docs/contracts/site-api.json') ? demoContractOnly(file) : null;
     },
   }, {
@@ -41,7 +44,7 @@ export default defineConfig({
     },
   }],
   resolve: {
-    alias: [{ find: /^@remakelive\/vizepress$/, replacement: resolve(root, 'src/vizepress-shim.ts') }],
+    alias: [{ find: '@stage', replacement: resolve(root, 'src/stage') }, { find: /^@remakelive\/vizepress$/, replacement: resolve(root, 'src/vizepress-shim.ts') }],
   },
   build: {
     outDir: resolve(root, '../dist/landing'),

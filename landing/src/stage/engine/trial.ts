@@ -1,0 +1,12 @@
+import { Visible } from './visible.ts';
+import { projectedFragment } from './projected.ts';
+import { FaceFilter } from './face.ts';
+
+/** Loaded only on explicit experimental entry. No physics, audio or timing ownership. */
+export async function openTrial(mode: 'geometry' | 'webgpu', detailed: boolean, onLost: () => void) {
+  if (mode === 'webgpu') {
+    const { openWebGPU } = await import('../../../../experiments/webgpu/landing-backend.mjs');
+    return openWebGPU(detailed, onLost);
+  }
+  return new Visible(detailed, onLost, { filter: gl => new FaceFilter(gl), fragment: projectedFragment });
+}

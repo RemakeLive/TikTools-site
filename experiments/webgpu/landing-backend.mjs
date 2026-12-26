@@ -110,7 +110,7 @@ export async function openWebGPU(detailed, onLost, {
   }
 
   async function open() {
-    const adapter = await gpu.requestAdapter();
+    const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
     if (closed || !adapter) return null;
     const requiredFeatures = measure && adapter.features.has('timestamp-query') ? ['timestamp-query'] : [];
     const acquired = await adapter.requestDevice({ requiredFeatures });

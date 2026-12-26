@@ -1,15 +1,18 @@
+import { softwareOptions } from '../../experiments/hardware/software.mjs';
 import { chromium } from '@playwright/test';
 import { writeFile, mkdir } from 'node:fs/promises';
 const out = process.argv[2];
+const mode = process.env.ENGINE || 'worker';
+if (!['worker', 'geometry', 'webgpu'].includes(mode)) throw Error('Invalid engine');
 if (!out || process.argv.length < 4) throw Error('Expected output directory and local port(s)');
 await mkdir(out, { recursive: true });
-const b = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader'] });
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader'], ...softwareOptions(process.env.SWIFTSHADER) });
 try {
   const mobile = true;
   for (const port of process.argv.slice(3)) {
     if (!/^\d+$/.test(port)) throw Error('Expected a loopback port');
     const name = 'phone-' + port,
-      url = 'http://127.0.0.1:' + port + '/TikTools-app/landing/es/?engine=worker';
+      url = 'http://127.0.0.1:' + port + '/TikTools-app/landing/es/?engine=' + mode;
     const p = await b.newPage({
       viewport: { width: 390, height: 844 },
       deviceScaleFactor: 3,
@@ -25,7 +28,15 @@ try {
         'const real=WebGL2RenderingContext.prototype.getParameter; WebGL2RenderingContext.prototype.getParameter=function(k){const v=real.call(this,k);return typeof v==="string"?"Graphics card":v;};';
       await route.fulfill({ response, body: shim + (await response.text()) });
     });
-    await p.addInitScript(() => {
+    await p.addInitScript((mode) => {
+      if (mode === 'webgpu' && globalThis.GPUAdapter) {
+        // Exercise the non-story scenes that software mode normally omits.
+        // This affects only the adapter policy in this functional test. The
+        // browser still uses the same software Vulkan device and limits.
+        const proto = GPUAdapter.prototype;
+        Object.defineProperty(proto, 'info', { configurable: true, get: () => ({ vendor: 'full-scene test' }) });
+        if ('isFallbackAdapter' in proto) Object.defineProperty(proto, 'isFallbackAdapter', { configurable: true, get: () => false });
+      }
       const get = WebGL2RenderingContext.prototype.getParameter;
       WebGL2RenderingContext.prototype.getParameter = function (key) {
         const v = get.call(this, key);
@@ -84,7 +95,40 @@ try {
           });
         return result;
       };
-    });
+      // In a direct renderer the last GL draw or GPUQueue.submit replaces the 2D copy.
+      let current, output;
+      function submitted(canvas, source) {
+        if (!canvas?.parentElement?.classList.contains('coins-stage')) return;
+        if (!current) {
+          current = { source, width: canvas.width, height: canvas.height };
+          paints.push(current);
+          queueMicrotask(() => { current = undefined; });
+        }
+        current.at = performance.now();
+        current.time = window.ctx?.currentTime;
+      }
+      const gl = WebGL2RenderingContext.prototype;
+      for (const method of ['drawElementsInstanced', 'drawArrays']) {
+        const call = gl[method];
+        gl[method] = function (...args) {
+          const result = call.apply(this, args);
+          submitted(this.canvas, 'visible-gl');
+          return result;
+        };
+      }
+      if (globalThis.GPUCanvasContext && globalThis.GPUQueue) {
+        const proto = GPUCanvasContext.prototype;
+        const acquire = proto.getCurrentTexture;
+        proto.getCurrentTexture = function () { output = this.canvas; return acquire.call(this); };
+        const submit = GPUQueue.prototype.submit;
+        GPUQueue.prototype.submit = function (...args) {
+          const result = submit.apply(this, args);
+          submitted(output, 'visible-webgpu');
+          output = undefined;
+          return result;
+        };
+      }
+    }, mode);
     await p.goto(url);
     await p.locator('.coins-stage').evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
     await p.waitForFunction(
@@ -147,6 +191,8 @@ try {
     });
     await writeFile(out + '/' + name + '.webm', Buffer.from(data.audio.split(',')[1], 'base64'));
     delete data.audio;
+    const expected = mode === 'webgpu' ? 'visible-webgpu' : mode === 'geometry' ? 'visible-gl' : null;
+    if (expected && !data.paints.every(p => p.source === expected)) throw Error('Unexpected presentation path');
     const timing = data.touches.map((t) => {
       const voice = t.stack + 4;
       const i = data.cues.findIndex((c) => c.voice === voice && !c.seen);
@@ -189,6 +235,8 @@ try {
           url,
           browser: b.version(),
           forcedLive: true,
+          mode,
+          softwareControl: !!process.env.SWIFTSHADER,
           viewport: p.viewportSize(),
           dpr: mobile ? 3 : 1,
           timing,

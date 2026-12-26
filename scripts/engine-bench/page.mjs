@@ -1,4 +1,5 @@
 // Node + Playwright. Use loopback builds with a real, identical demo app in each.
+import { softwareOptions } from '../../experiments/hardware/software.mjs';
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -8,7 +9,7 @@ const [out, ...urls] = process.argv.slice(2);
 if (!urls.length || !out) throw Error('Expected output directory and landing URL(s)');
 await mkdir(out, { recursive: true });
 const duration = Number(process.env.DURATION || 6000);
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM, args: ['--enable-unsafe-swiftshader'], ...softwareOptions(process.env.SWIFTSHADER) });
 const system = await browser.newBrowserCDPSession();
 const cpu = async () => (await system.send('SystemInfo.getProcessInfo')).processInfo;
 function summary(values) {
@@ -56,21 +57,27 @@ async function run(index, url, mobile) {
       }
       return ret;
     };
-    // A visible GL canvas has no copy. Group draw calls in each JS task.
-    let pending = false;
-    const gl = WebGL2RenderingContext.prototype;
-    const submit = gl.drawElementsInstanced;
-    gl.drawElementsInstanced = function (...args) {
-      const ret = submit.apply(this, args);
-      if (!pending && story(this.canvas)) {
-        pending = true;
-        queueMicrotask(() => {
-          pending = false;
-          samples.push({ t: performance.now(), w: this.canvas.width, h: this.canvas.height, source: 'visible-gl' });
-        });
-      }
-      return ret;
-    };
+    // Direct paths never call drawImage. Sample at the end of this task,
+    // after WebGL commands or the WebGPU command buffer have been submitted.
+    const pending = new WeakSet();
+    function watch(proto, method, source) {
+      if (!proto) return;
+      const original = proto[method];
+      proto[method] = function (...args) {
+        const ret = original.apply(this, args);
+        const { canvas } = this;
+        if (!pending.has(canvas) && story(canvas)) {
+          pending.add(canvas);
+          queueMicrotask(() => {
+            pending.delete(canvas);
+            samples.push({ t: performance.now(), w: canvas.width, h: canvas.height, source });
+          });
+        }
+        return ret;
+      };
+    }
+    watch(WebGL2RenderingContext.prototype, 'drawElementsInstanced', 'visible-gl');
+    watch(globalThis.GPUCanvasContext?.prototype, 'getCurrentTexture', 'visible-webgpu');
   });
   const first = async () => {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
@@ -157,6 +164,8 @@ async function run(index, url, mobile) {
     viewport,
     url,
     sandbox,
+    sources: [...new Set(samples.map(s => s.source))],
+    webgpuFallback: new URL(url).searchParams.get('engine') === 'webgpu' && !samples.some(s => s.source === 'visible-webgpu'),
     cold,
     warm,
     workers,

@@ -1,3 +1,4 @@
+import type { FaceFilter } from './face.ts';
 import {
   add, cross, normalize, orthographic, outside, product, through, times, vec, view,
   type Affine, type Camera, type Matrix, type Vec3,
@@ -212,6 +213,7 @@ export class Renderer {
   private readonly shadowSize: number;
   private readonly blank: WebGLTexture;
   private readonly stream = new InstanceStream();
+  private readonly faces?: FaceFilter;
   private capacity = 0;
   private readonly multisampled: boolean;
   private readonly resolve?: Program;
@@ -223,17 +225,25 @@ export class Renderer {
     height: number;
   };
 
-  constructor(options: { detailed: boolean; onLost: () => void; canvas?: HTMLCanvasElement | OffscreenCanvas }) {
+  constructor(options: {
+    detailed: boolean;
+    onLost: () => void;
+    canvas?: HTMLCanvasElement | OffscreenCanvas;
+    filter?: (gl: WebGL2RenderingContext) => FaceFilter;
+    fragment?: typeof solidFragment;
+  }) {
     this.canvas = options.canvas ?? document.createElement('canvas');
     const { gl, lightweight } = openContext(this.canvas);
     this.lightweight = lightweight;
     this.onLost = options.onLost;
     this.gl = gl;
+    if (lightweight) this.faces = options.filter?.(gl);
     this.multisampled = !!gl.getContextAttributes()?.antialias;
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
     const taps = this.lightweight ? 4 : options.detailed ? 14 : 8;
-    this.solid = new Program(gl, solidVertex, solidFragment(taps));
-    this.plain = new Program(gl, solidVertex, solidFragment(taps, true));
+    const fragment = options.fragment ?? solidFragment;
+    this.solid = new Program(gl, solidVertex, fragment(taps));
+    this.plain = new Program(gl, solidVertex, fragment(taps, true));
     this.depth = new Program(gl, depthVertex, depthFragment);
     this.ground = new Program(gl, groundVertex, groundFragment(taps));
     // A software adapter can accept the high-performance context, including
@@ -406,6 +416,8 @@ export class Renderer {
     const viewProjection = through(camera, width / height);
     const softness = light.softness / (focus.radius * 2);
 
+    if (resting) this.faces?.suspend();
+    else this.faces?.update(viewProjection, lightView, width, height, this.shadowSize);
     const { stream } = this;
     const used = stream.fill(draws, viewProjection, lightView);
     if (used) {
@@ -511,7 +523,8 @@ export class Renderer {
     target.drawImage(this.canvas, 0, this.canvas.height - height, width, height, 0, 0, width, height);
   }
 
-  private instanced(program: Program, { pack, mesh, picture }: Draw, first: number, count: number): void {
+  private instanced(program: Program, draw: Draw, first: number, count: number): void {
+    const { pack, mesh, picture } = draw;
     const offset = first * INSTANCE_FLOATS * 4;
     const { gl } = this;
     gl.bindVertexArray(this.upload(pack));
@@ -528,6 +541,7 @@ export class Renderer {
         gl.uniform4f(program.at('u_pictureArea'), ...(picture.area ?? [0, 0, 1, 1]));
       }
     }
+    if (count === 1 && this.faces?.draw(draw, this.stream.data, first * INSTANCE_FLOATS, program === this.depth)) return;
     gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, mesh.first * 4, count);
   }
 
