@@ -14,6 +14,7 @@ export interface Opening {
 const OPENING_WAIT = 15_000;
 const unavailable = ref(false);
 const lightweight = ref(false);
+let nearStory: { canvas: HTMLCanvasElement; signal: AbortSignal } | undefined;
 
 export function useStage(
   canvas: Readonly<Ref<HTMLCanvasElement | null>>, names: PackName[], open: (opening: Opening) => void | Promise<void>, margin = '100% 0%',
@@ -23,9 +24,15 @@ export function useStage(
   const flat = computed(() => unavailable.value || missing.value || (lightweight.value && !isStory));
 
   async function start(element: HTMLCanvasElement, signal: AbortSignal): Promise<void> {
-    // The story canvas only exists with motion enabled. Let it request the
-    // adapter first when the hero and story enter their margins together.
+    // The story canvas only exists with motion enabled. The hero may resume
+    // from the shared import first, so register a near story before waiting.
     const warm = isStory && new URLSearchParams(location.search).get('engine') === 'lean';
+    if (warm) {
+      nearStory = { canvas: element, signal };
+      signal.addEventListener('abort', () => {
+        if (nearStory?.signal === signal) nearStory = undefined;
+      }, { once: true });
+    }
     const fonts = document.fonts.ready;
     const { openStudio } = await import('./studio.ts');
     if (!warm) await fonts;
@@ -37,7 +44,9 @@ export function useStage(
       return;
     }
     try {
-      if (warm && 'warm' in studio.renderer) studio.renderer.warm?.(element, signal);
+      const target = nearStory;
+      nearStory = undefined;
+      if (target && 'warm' in studio.renderer) studio.renderer.warm?.(target.canvas, target.signal);
       // Reserve the software rendering budget for the scroll-driven story.
       lightweight.value = studio.renderer.lightweight;
     } catch {
