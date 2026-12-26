@@ -136,7 +136,40 @@ await json(join(out, 'method.json'), method);
 // Draw events identify the actual backend. They are never used as paint timestamps.
 function observeBackend() {
   if (window !== top) return;
-  const trace = (window.__captureStage = { draws: [], startup: [], stalls: [] });
+  const trace = (window.__captureStage = { draws: [], startup: [], stalls: [], fonts: [], packs: [], labels: [] });
+  // Observe the original font promise and worker payloads. Do not start
+  // fetches early, modify the response, or block shader/model execution.
+  const proto = Object.getPrototypeOf(document.fonts);
+  const ready = Object.getOwnPropertyDescriptor(proto, 'ready');
+  if (ready?.get && ready.configurable) Object.defineProperty(proto, 'ready', { ...ready, get() {
+    const result = ready.get.call(this);
+    if (!trace.draws.length && trace.fonts.length < 24) {
+      const entry = { at: performance.now(), status: this.status };
+      trace.fonts.push(entry);
+      result.then(() => { entry.ready = performance.now(); });
+    }
+    return result;
+  } });
+  const send = Worker.prototype.postMessage;
+  Worker.prototype.postMessage = function (message, ...args) {
+    if (!trace.draws.length && typeof message === 'string' && /\/(machine|gifts)-.*\.bin$/.test(message)) {
+      const record = { url: message, requested: performance.now() };
+      trace.packs.push(record);
+      this.addEventListener('message', event => {
+        record.delivered = performance.now();
+        record.decoded = !!event.data?.vertices && !!event.data?.indices;
+      }, { once: true, capture: true });
+    }
+    return send.call(this, message, ...args);
+  };
+  const fill = CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText = function (...args) {
+    if (!trace.draws.length && trace.labels.length < 16 && /public sans/i.test(this.font)) {
+      trace.labels.push({ at: performance.now(), font: this.font, width: this.canvas.width,
+        height: this.canvas.height, status: document.fonts.status });
+    }
+    return fill.apply(this, args);
+  };
   // Only instrument synchronous setup calls. Do not force shader completion
   // or schedule a GL readback in order to observe initialization.
   for (const [proto, method] of [[HTMLCanvasElement.prototype, 'getContext'],
@@ -332,7 +365,7 @@ async function visit(context, browser, profile, mode, pass, viewport) {
       const box = canvas.getBoundingClientRect();
       const resources = performance
         .getEntriesByType('resource')
-        .filter((r) => /\/(machine|gifts|render-worker|renderer|studio|trial|landing-backend)-[^/]+\.(js|bin)(\?|$)/.test(r.name))
+        .filter((r) => /\/(machine|pictures|gifts|model-worker|render-worker|renderer|studio|trial|landing-backend)-[^/]+\.(js|bin)(\?|$)/.test(r.name))
         .map((r) => ({
           name: r.name,
           transferSize: r.transferSize,
@@ -347,6 +380,9 @@ async function visit(context, browser, profile, mode, pass, viewport) {
         rect: [box.left, box.top, box.width, box.height],
         draws: window.__captureStage.draws,
         startup: window.__captureStage.startup,
+        fonts: window.__captureStage.fonts,
+        packs: window.__captureStage.packs,
+        labels: window.__captureStage.labels,
         stalls: window.__captureStage.stalls,
         backing: [canvas.width, canvas.height],
         resources,
