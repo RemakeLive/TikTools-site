@@ -1,4 +1,6 @@
-# Stage experiment results
+# Stage experiment results · first round
+
+See the [follow-up trial](max/README.md) for the full WebGPU port, equivalent lighting and shadow tests, direct WebGL filtering, fixed-duration pose traces and the standalone laboratory. The results below describe the earlier branch before the WebGPU landing integration.
 
 **Keep this branch in draft.** The isolated Machine usually finished sooner on the desktop profile. The full landing did not consistently deliver more frames. Test a physical GPU and the target WebView before recommending any new default. The branch keeps window WebGL2 and a 2D copy as its default. Select `?engine=worker` to evaluate scroll responsiveness or `?engine=visible` to skip the explicit copy.
 

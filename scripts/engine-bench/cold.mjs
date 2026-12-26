@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Run with "node scripts/engine-bench/cold.mjs" while the two local builds are served.
 // --check validates the classifier without opening a browser or writing files.
-// PROFILES=desktop,phone MODES=base,direct,worker,visible VIDEO=worker|all|off
+// PROFILES=desktop,phone MODES=base,direct,worker,visible,geometry,projected,webgpu VIDEO=worker|all|off
 // OUT=./engine-cold BASE_URL=... CANDIDATE_URL=... (loopback only)
 import { chromium } from '@playwright/test';
+import { softwareOptions } from '../../experiments/hardware/software.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -20,11 +21,19 @@ direct.searchParams.set('engine', 'direct');
 const visible = new URL(target);
 visible.searchParams.set('engine', 'visible');
 const urls = { base, direct: direct.href, worker: worker.href, visible: visible.href };
+for (const name of ['projected', 'geometry', 'webgpu']) {
+  const route = new URL(target);
+  route.searchParams.set('engine', name);
+  urls[name] = route.href;
+}
 const sources = {
   base: 'HTMLCanvasElement',
   direct: 'HTMLCanvasElement',
   worker: 'ImageBitmap',
   visible: 'visible-gl',
+  geometry: 'visible-gl',
+  projected: 'visible-gl',
+  webgpu: 'visible-webgpu',
 };
 const profiles = (env.PROFILES || 'desktop,phone').split(',');
 const modes = (env.MODES || 'base,direct,worker,visible').split(',');
@@ -32,6 +41,7 @@ const video = env.VIDEO || 'worker';
 const deferredClips = [];
 const json = (path, data) => writeFile(path, JSON.stringify(data, null, 2) + '\n');
 const method = {
+  softwareControl: env.SWIFTSHADER ? 'WebGL and WebGPU SwiftShader' : 'WebGL SwiftShader',
   cold: 'Fresh headless process and temporary browser context, loopback page. OS caches are uncontrolled.',
   warm: 'Fresh tab in that context, HTTP cache enabled. Inspect transferSize for actual asset reuse.',
   scroll: 'After DOMContentLoaded, live story and document.fonts.ready, instant scroll to first story stop.',
@@ -118,12 +128,14 @@ function observeBackend() {
   if (window !== top) return;
   const trace = (window.__captureStage = { draws: [] });
   function watch(proto, method) {
+    if (!proto) return;
     const original = proto[method];
     proto[method] = function (...args) {
       const result = original.apply(this, args);
       const c = this.canvas;
       if (trace.draws.length < 5 && c?.parentElement?.classList.contains('story-stage')) {
-        const source = method === 'drawImage' ? args[0].constructor.name : 'visible-gl';
+        const source = method === 'drawImage' ? args[0].constructor.name
+          : method === 'getCurrentTexture' ? 'visible-webgpu' : 'visible-gl';
         trace.draws.push({ time: performance.now(), source, backing: [c.width, c.height] });
       }
       return result;
@@ -131,6 +143,7 @@ function observeBackend() {
   }
   watch(CanvasRenderingContext2D.prototype, 'drawImage');
   watch(WebGL2RenderingContext.prototype, 'drawElementsInstanced');
+  watch(globalThis.GPUCanvasContext?.prototype, 'getCurrentTexture');
 }
 
 async function startCast(session, viewport, format) {
@@ -283,7 +296,7 @@ async function visit(context, browser, profile, mode, pass, viewport) {
       const box = canvas.getBoundingClientRect();
       const resources = performance
         .getEntriesByType('resource')
-        .filter((r) => /\/(machine|gifts|render-worker|renderer|studio)-[^/]+\.(js|bin)(\?|$)/.test(r.name))
+        .filter((r) => /\/(machine|gifts|render-worker|renderer|studio|trial|landing-backend)-[^/]+\.(js|bin)(\?|$)/.test(r.name))
         .map((r) => ({
           name: r.name,
           transferSize: r.transferSize,
@@ -401,6 +414,7 @@ for (const profile of profiles) {
       executablePath: env.CHROMIUM || '/usr/bin/chromium',
       headless: true,
       args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+      ...softwareOptions(env.SWIFTSHADER),
     });
     try {
       const context = await browser.newContext({

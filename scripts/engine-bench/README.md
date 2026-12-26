@@ -104,6 +104,11 @@ node scripts/engine-bench/audio.mjs /tmp/contacts 4420 4421
   stage pixels in a separate compositor capture using a same-page hidden control.
   The stream may skip frames. Its silent replay uses sampled timestamps. Neither
   capture measures physical display latency. Use `VIDEO=off` to skip encoding.
+  Select `MODES=base,geometry,webgpu VIDEO=geometry` for the newer trial. The
+  cold-capture tool uses WebGL SwiftShader. For the explicit all-software
+  WebGPU control also set `SWIFTSHADER` to the Chromium SwiftShader Vulkan ICD
+  as in the [matched lab instructions](../../experiments/hardware/README.md).
+  The tool rejects a fallback copy when the requested path was WebGPU.
 - `audio.mjs` changes the reported adapter name for functional coverage of the
   full scene set. It records the mixer while moving from 20 to 30 coins, including
   rebounds, and compares callbacks, starts and their associated canvas copies.
