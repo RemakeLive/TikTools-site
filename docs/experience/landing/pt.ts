@@ -3,7 +3,8 @@ import type { LandingCopy } from './types.ts';
 export default {
   keys: { feed: 'Ao vivo', inspector: 'Público', automation: 'Automações', points: 'Pontos' },
   alerts: 'Testar alertas',
-  alertsHint: 'Abra o guia de alertas, instale Stage Alerts e use Play preview. Ative o som aqui e no editor para ouvir.',
+  studio: 'Editor completo',
+  alertsHint: 'Escolha um evento e teste o modelo Vue uma vez. Para editar camadas, scripts e a linha do tempo, abra o Stage Engine.',
   stageHint: 'Veja os eventos chegarem e abra o perfil de um espectador.',
   feed: 'Atividade ao vivo',
   inspector: 'Inspetor de espectadores',

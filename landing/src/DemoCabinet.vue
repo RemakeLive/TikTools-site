@@ -120,6 +120,8 @@ function toggle(): void {
             <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
           </button>
           <span v-else class="landing-stage__brand">TikTools</span>
+          <a v-if="active === 'alerts'" class="stage-studio" target="_blank" rel="noopener noreferrer"
+            href="https://remakelive.github.io/stage-engine/#overlay">{{ landing.studio }} ↗</a>
           <div id="product-stage-tools" class="landing-stage__tools"></div>
         </div>
         <DemoFrame :key="locale" ref="frame" scenario="feed" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" />
@@ -175,6 +177,8 @@ function toggle(): void {
   background: linear-gradient(#0a7f7c, #2fd3cd 26%, #58f0e8 72%, #18bcb7);
   box-shadow: inset 0 -2px 0 #c7fffb, 0 2px 0 #0a7f7c, 0 4px 14px #35e0d880;
 }
+.stage-studio { color: var(--ink); font-size: 13px; font-weight: 650; white-space: nowrap; padding-block: 8px; }
+.stage-studio:hover { text-decoration: underline; }
 .stage-audio { display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13px; font-weight: 650; }
 .stage-audio[aria-pressed=true] span { color: #14b8a6; }
 .stage-display {
@@ -213,7 +217,7 @@ function toggle(): void {
   .landing-stage__steps li:last-child .landing-stage__step { justify-content: center; }
   .landing-stage__step { align-content: center; justify-content: start; gap: 7px; height: 54px; padding: 3px 8px; border-radius: 11px; font-size: 13px; line-height: 1.1; }
   .landing-stage__step[aria-current] { height: 50px; margin-top: 4px; padding-bottom: 3px; }
-  .landing-stage__bar { padding: 4px 8px; }
+  .landing-stage__bar { padding: 4px 8px; flex-wrap: wrap; gap: 4px 8px; }
   .landing-stage__tools :deep(.demo-frame__overlay-zoom) { max-width: min(62vw, 242px); min-height: 42px; }
   .landing-stage__tools :deep(.demo-frame__overlay a) { min-width: 42px; min-height: 42px; justify-content: center; }
 }
