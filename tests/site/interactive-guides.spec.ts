@@ -135,6 +135,15 @@ for (const locale of docLocales) {
     await page.getByTestId(stageTestId.step('points')).click();
     await expect(frame.locator(guideTargetSelector('points-leaderboard'))).toBeVisible();
     await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', guideLink('points', `/${locale}`));
+    for (const width of [390, 768]) {
+      await page.setViewportSize({ ...viewport.mobile, width });
+      const clipped = await page.locator(selector.stageStep).evaluateAll(keys =>
+        keys.filter(key => key.scrollHeight > key.clientHeight || key.scrollWidth > key.clientWidth ||
+          (key.querySelector('span')?.getBoundingClientRect().top ?? 0) < key.getBoundingClientRect().top - 1)
+          .map(key => key.textContent));
+      expect(clipped).toEqual([]);
+    }
+    await page.setViewportSize(viewport.desktop);
     const source = await page.locator(selector.stageFrame).getAttribute('src');
     await page.locator('.landing-hero__actions a').first().click();
     await expect(page).toHaveURL(/#demo$/);

@@ -33,7 +33,7 @@ const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused:
 const active = computed<ShowcaseStepId>(() => steps[Math.min(showcase.value.step, steps.length - 1)]!);
 const title = (step: ShowcaseStepId): string =>
   step === 'alerts' ? landing.value.alerts : step === 'feed' ? landing.value.feed : step === 'inspector' ? landing.value.inspector : copy.value.topics[step].title;
-const breakable = (text: string): string => text.replace(/(\p{Script=Han})(?=\p{Script=Katakana})/gu, '$1\u200b');
+const keyLabel = (step: ShowcaseStepId) => step === 'alerts' ? landing.value.alerts : landing.value.keys[step];
 const lesson = computed(() =>
   active.value === 'alerts' ? landing.value.alertsHint :
   active.value === 'feed' ? landing.value.stageHint : active.value === 'inspector' ? landing.value.inspectorHint : copy.value.topics[active.value].task);
@@ -81,8 +81,8 @@ function toggle(): void {
         <ol class="landing-stage__steps" :aria-label="copy.interactive">
           <li v-for="(step, index) in steps" :key="step">
             <button type="button" class="landing-stage__step" :aria-current="index === showcase.step ? 'step' : undefined"
-              :data-testid="stageTestId.step(step)" @click="goTo(index)">
-              <component :is="icons[step]" aria-hidden="true" /><span>{{ breakable(title(step)) }}</span>
+              :title="title(step)" :data-testid="stageTestId.step(step)" @click="goTo(index)">
+              <component :is="icons[step]" aria-hidden="true" /><span>{{ keyLabel(step) }}</span>
             </button>
           </li>
         </ol>
@@ -166,7 +166,10 @@ function toggle(): void {
   .landing-stage__tools :deep(.demo-frame__overlay-zoom) { max-width: min(62vw, 242px); min-height: 42px; }
   .landing-stage__tools :deep(.demo-frame__overlay a) { min-width: 42px; min-height: 42px; justify-content: center; }
 }
-@media (max-width: 379px) {
+@media (min-width: 760px) and (max-width: 949px) {
+  .landing-stage__step { grid-auto-flow: row; justify-items: center; gap: 4px; padding-inline: 3px; text-align: center; }
+}
+@media (max-width: 419px) {
   .landing-stage__step { padding-inline: 5px; font-size: 12.5px; text-wrap: wrap; }
   .landing-stage__step svg { display: none; }
 }
