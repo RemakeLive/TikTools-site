@@ -92,8 +92,8 @@ node scripts/engine-bench/audio.mjs /tmp/contacts 4420 4421
 ```
 
 - Serve both roots at `/TikTools-app/` with the landing index as the root document.
-  Use the same browser cache policy on both origins. The browser has no overrides
-  for reduced motion, image quality or adapter identity during performance trials.
+  Use the same browser cache policy on both origins. The page probes select no motion preference
+  and leave the application’s image quality and adapter detection intact.
 - `page.mjs` records the intervals between main-thread animation callbacks and
   between story copies or visible GL submissions. It also measures the duration
   of drawImage separately. The first two visits use a fresh context and a repeated
