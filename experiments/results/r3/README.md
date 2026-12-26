@@ -1,5 +1,7 @@
 # Round 3 · Desktop progress and remaining stalls
 
+[Follow-up on smaller screens](MOBILE.md) · An optional `?engine=lean&prepass=off` improved completion p95 in two more matched runs. Long pauses remain on the full page. The primary tests below used the original `lean` profile.
+
 **Keep the public renderer.** Direct WebGL 2 with `?engine=lean` is the next candidate to test on physical GPUs. The software replay improved desktop completion and pacing at fixed quality. The phone-sized pacing p95 still trails round 2. A repeat visit can stall for close to a second even after the first-image check changed. WebGPU's original-scene cadence and pixel outliers rule it out as the default here. The worker shortened main-thread animation callback gaps but increased sampled pose age vs direct GL. No path demonstrated sustained 16.7 ms frames.
 
 [Reproduce the test](../../hardware/README.md) · [Use the module](../../hardware/LIBRARY.md) · [Renderer data](render.csv) · [Interaction phases](phases.csv) · [Live visits](visits.csv) · [Startup](waterfall.csv) · [Coin impacts](sound.csv) · [Other variants](controls.csv)
