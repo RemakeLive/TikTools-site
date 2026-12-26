@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Frame, type Page } from '@playwright/test';
 import {
   cjkLocales,
   demoTestId,
@@ -6,6 +6,8 @@ import {
   guideScopeSelector,
   guideTargetSelector,
   instanceId,
+  readyPanelFrame,
+  frameTestId,
   timeout,
   trackPageErrors,
 } from './support/index.ts';
@@ -37,7 +39,7 @@ const catalog = {
   detailTitle: '.tutorial-catalog__detail h3',
 } as const;
 
-async function pickCatalogTour(page: Page, title: string): Promise<void> {
+async function pickCatalogTour(page: Page | Frame, title: string): Promise<void> {
   const dialog = page.locator(catalog.dialog);
   await dialog.locator(catalog.search).fill(title);
   await dialog.locator(catalog.card).filter({ has: page.locator('strong').getByText(title, { exact: true }) }).click();
@@ -98,6 +100,38 @@ for (const locale of cjkLocales) test(`${locale}: playback and a selected walkth
   await expect(page.getByTestId(demoTestId.guideStatus)).toHaveAttribute('data-status', 'dismissed');
 });
 
+async function checkPointsPreview(page: Page | Frame): Promise<void> {
+  const dialog = page.locator(catalog.dialog);
+  const pointsTitle = catalogCard('en', 'points').title;
+  await pickCatalogTour(page, pointsTitle);
+  const preview = dialog.frameLocator('.rm-tutorial-frame iframe');
+  await expect(preview.locator(driver.title)).toHaveText(tourCatalogs.en.points.rules.title);
+  const stepButtons = dialog.locator('.rm-tutorial-steps button');
+  await stepButtons.nth(1).click();
+  await expect(preview.locator(driver.title)).toHaveText(await stepButtons.nth(1).locator('span').last().innerText());
+  await preview.locator(driver.prev).click();
+  await expect(stepButtons.first()).toHaveAttribute('aria-current', 'step');
+}
+
+test('a sandboxed article demo synchronizes its nested tutorial preview and starts the tour', async ({ page }) => {
+  await page.goto('en/user/live/feed.html');
+  const frame = await readyPanelFrame(page);
+  const instance = new URL(frame.url()).searchParams.get('instance');
+  await frame.locator('.app-menu-bar').getByRole('menuitem', { name: 'Help', exact: true }).click();
+  await frame.getByRole('menuitem', { name: 'Guides and tutorials', exact: true }).click();
+  await checkPointsPreview(frame);
+  await frame.locator(catalog.dialog).locator(catalog.start).click();
+  await expect(frame.locator(driver.title)).toBeVisible();
+  const launched = new URL(frame.url()).searchParams;
+  expect(launched.get('tour')).toBe('points');
+  expect(launched.get('instance')).toBe(instance);
+  await frame.locator(driver.close).press('Enter');
+  await expect(frame.locator(driver.popover)).toBeHidden();
+  await expect(page.getByTestId(frameTestId.step)).toBeEnabled();
+  await page.getByTestId(frameTestId.step).click();
+  await expect(page.locator('.demo-frame__count')).toHaveText('1');
+});
+
 // Per-tour catalog launches are covered by the walkthrough loops below
 // (every demo tour is launched from the catalog and walked there); the
 // menu-catalog test underneath pins scenario preparation itself.
@@ -112,15 +146,7 @@ test('the in-app demo catalog keeps unsupported tours out and delegates scenario
   await expect(page.locator(catalog.categoryCard)).toHaveCount(visibleCategories.size);
   await expect(page.locator(catalog.categoryCard).filter({ hasText: 'Account' })).toHaveCount(0);
   const dialog = page.locator(catalog.dialog);
-  const pointsTitle = catalogCard('en', 'points').title;
-  await pickCatalogTour(page, pointsTitle);
-  const preview = dialog.frameLocator('.rm-tutorial-frame iframe');
-  await expect(preview.locator(driver.title)).toHaveText(tourCatalogs.en.points.rules.title);
-  const stepButtons = dialog.locator('.rm-tutorial-steps button');
-  await stepButtons.nth(1).click();
-  await expect(preview.locator(driver.title)).toHaveText(await stepButtons.nth(1).locator('span').last().innerText());
-  await preview.locator(driver.prev).click();
-  await expect(stepButtons.first()).toHaveAttribute('aria-current', 'step');
+  await checkPointsPreview(page);
   await dialog.locator(catalog.start).click();
   await expect(page.locator(driver.popover)).toBeVisible();
   expect(new URL(page.url()).searchParams.get('scenario')).toBe('points');

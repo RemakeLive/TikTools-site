@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   demoTestId, demoUrl, docLocales, eventCountText, expectFirstChatMessage, FIRST_CHAT_MESSAGE, frameTestId, guideLink,
-  guideTargetSelector, openStage, panelFrameFor, qaArtifacts, qaScreenshot, retiredLandingSelectors, selector, stageTestId,
+  guideTargetSelector, openStage, panelFrameFor, qaArtifacts, qaScreenshot, readyPanelFrame, retiredLandingSelectors, selector, stageTestId,
   trackOutbound, trackPageErrors, viewport,
 } from './support/index.ts';
 import { defined } from '../shared/index.ts';
@@ -58,10 +58,8 @@ for (const locale of docLocales) {
       await page.goto(`${locale}/user/live/feed.html`);
     });
     const panel = page.locator('.demo-frame');
-    const frameHandle = defined(await panel.locator('iframe').elementHandle(), 'the demo iframe');
-    const frame = defined(await frameHandle.contentFrame(), 'the iframe content frame');
+    const frame = await readyPanelFrame(page);
     await test.step('check the demo is isolated at laptop width and play its first step', async () => {
-      await expect(frame.locator(selector.demoControls)).toBeHidden();
       await expect(panel.getByTestId(frameTestId.step)).toBeEnabled();
       expect(await frame.evaluate(() => innerWidth)).toBe(viewport.laptop.width);
       await panel.getByTestId(frameTestId.step).click();

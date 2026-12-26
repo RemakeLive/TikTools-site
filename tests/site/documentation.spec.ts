@@ -19,6 +19,7 @@ import { readArticles } from '../../docs/scripts/content.ts';
 import { docCopy, localizedDocumentPath, type DocLocale } from '../../docs/locales.ts';
 import { siteConfig } from '../../scripts/lib/site-config.ts';
 import { STORAGE_KEY, defined } from '../shared/index.ts';
+import { DEMO_STORAGE_PREFIX, frameMessageType } from '../../docs/.vizepress/theme/demo/contract.ts';
 
 /** Longer than the mobile navigation's exit animation, so QA captures never catch a transition. */
 const NAV_SETTLE_MS = 550;
@@ -205,13 +206,28 @@ test('docs load demo iframes automatically without native IPC or external reques
   await page.setViewportSize(viewport.desktop);
   await page.goto('es/user/live/feed.html');
   await expect(page.locator('iframe')).toHaveCount(1);
-  expect(requests.some((url) => new URL(url).pathname.startsWith(`${site.base}demo/`))).toBe(true);
   const frame = await readyPanelFrame(page);
+  await expect.poll(() => requests.some(url => new URL(url).pathname.startsWith(`${site.base}demo/`))).toBe(true);
   await expect(frame.locator('html')).toHaveAttribute('lang', 'es');
   expect(new URL(frame.url()).origin).toBe(new URL(defined(baseURL)).origin);
   expect(await frame.evaluate(() => Object.hasOwn(window, 'ipc'))).toBe(false);
   expect(await frame.evaluate(() => Object.hasOwn(window, '__TIKTOOLS_E2E_STATE__'))).toBe(false);
-  await expect(page.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin');
+  const iframe = page.locator(selector.panelFrame);
+  await expect(iframe).toHaveAttribute('sandbox', 'allow-scripts');
+  expect(await iframe.evaluate((node: HTMLIFrameElement) => node.contentDocument === null)).toBe(true);
+  // The document is served locally, but its security origin must be opaque.
+  expect(await frame.evaluate(() => {
+    function denied(read: () => unknown) {
+      try { read(); return false; }
+      catch (error) { return error instanceof DOMException && error.name === 'SecurityError'; }
+    }
+    return {
+      origin: window.origin,
+      parentDOM: denied(() => parent.document),
+      local: denied(() => localStorage),
+      session: denied(() => sessionStorage),
+    };
+  })).toEqual({ origin: 'null', parentDOM: true, local: true, session: true });
   await expect(page.getByRole('button', { name: 'Cargar demo interactiva', exact: true })).toHaveCount(0);
   await qaScreenshot(page, 'tiktools-docs-review-docs-desktop.png');
   expect(network.external).toEqual([]);
@@ -219,84 +235,107 @@ test('docs load demo iframes automatically without native IPC or external reques
   expect(errors).toEqual([]);
 });
 
-test('two same-origin demo frames isolate preferences and reset preserves app plus other frame storage', async ({ page, baseURL }) => {
+test('reset and reload discard only the affected frame’s in-memory preferences', async ({ page, baseURL }) => {
   const network = await localNetworkOnly(page, defined(baseURL));
-  await test.step('open the feed and seed the real app storage', async () => {
-    await page.goto('en/user/live/feed.html');
-    await page.evaluate((keys) => {
-      localStorage.setItem(keys.locale, 'fr');
-      localStorage.setItem('tiktok-live-username', 'real-app-sentinel');
-      localStorage.setItem(keys.viewState, JSON.stringify({ version: 1, feed: { searchQuery: 'real-app-query' } }));
-      sessionStorage.setItem('real-app-session-sentinel', 'keep-session');
-    }, STORAGE_KEY);
-  });
+  await page.goto('en/user/live/feed.html');
   const first = await readyPanelFrame(page);
-  const firstId = defined(new URL(first.url()).searchParams.get('instance'));
-  await test.step('open a second demo frame on the same origin', async () => {
-    const secondURL = new URL(first.url());
-    secondURL.searchParams.set('instance', `${firstId.slice(0, 50)}-b`);
-    await page.evaluate((url) => {
-      const frame = document.createElement('iframe');
-      frame.id = 'isolated-second-demo';
-      frame.title = 'Second isolated demo';
-      frame.src = url;
-      frame.style.cssText = 'display:block;width:100%;height:650px';
-      document.body.append(frame);
-    }, secondURL.href);
+  const iframe = page.locator(selector.panelFrame);
+  const src = defined(await iframe.getAttribute('src'));
+  const instance = defined(new URL(src, page.url()).searchParams.get('instance'));
+  expect(new URL(first.url()).searchParams.get('instance')).toBe(instance);
+  const prefix = `${DEMO_STORAGE_PREFIX}${instance}.`;
+  await page.evaluate(({ keys, prefix }) => {
+    localStorage.setItem(keys.locale, 'fr');
+    localStorage.setItem('tiktok-live-username', 'real-app-sentinel');
+    localStorage.setItem(keys.viewState, JSON.stringify({ version: 1, feed: { searchQuery: 'real-app-query' } }));
+    sessionStorage.setItem('real-app-session-sentinel', 'keep-session');
+    localStorage.setItem(prefix + 'review-sentinel', 'keep-local');
+    sessionStorage.setItem(prefix + 'review-sentinel', 'keep-session');
+  }, { keys: STORAGE_KEY, prefix });
+  // Even a second copy of the exact same URL must have independent state.
+  await iframe.evaluate((node: HTMLIFrameElement) => {
+    const copy = node.cloneNode(false) as HTMLIFrameElement;
+    copy.id = 'isolated-second-demo';
+    copy.loading = 'eager';
+    copy.style.cssText = 'display:block;width:100%;height:650px';
+    document.body.append(copy);
   });
-  const second = defined((await defined((await page.locator('#isolated-second-demo').elementHandle())).contentFrame()));
-  await expect(second.locator(selector.appLayout)).toBeVisible();
-  const secondId = defined(new URL(second.url()).searchParams.get('instance'));
-  const secondReloadURL = second.url();
-  expect(secondId).not.toBe(firstId);
-  const firstSearch = first.locator(`${selector.liveFeed} input[type="search"]`);
-  const secondSearch = second.locator(`${selector.liveFeed} input[type="search"]`);
-  await test.step('fill each frame search, reset only the first frame, and compare stored values', async () => {
-    await expect(firstSearch).toHaveValue('');
-    await expect(secondSearch).toHaveValue('');
-    await firstSearch.fill('only-first-frame');
-    await secondSearch.fill('only-second-frame');
-    await expect.poll(() => page.evaluate(
-      (id) => localStorage.getItem(`tiktools.demo.${id}.tiktok-live-view-state`),
-      firstId,
-    )).toContain('only-first-frame');
-    await expect.poll(() => page.evaluate(
-      (id) => localStorage.getItem(`tiktools.demo.${id}.tiktok-live-view-state`),
-      secondId,
-    )).toContain('only-second-frame');
-    await page.evaluate((ids) => {
-      ids.forEach((id, index) => {
-        const value = index === 0 ? 'first' : 'second';
-        localStorage.setItem(`tiktools.demo.${id}.review-sentinel`, value);
-        sessionStorage.setItem(`tiktools.demo.${id}.review-sentinel`, value);
-      });
-    }, [firstId, secondId]);
-    await page.locator('.demo-frame').getByTestId(frameTestId.reset).click();
-    await expect(page.locator('.demo-frame').getByTestId(frameTestId.reset)).toBeEnabled();
-    await expect(firstSearch).toHaveValue('');
-    await expect(secondSearch).toHaveValue('only-second-frame');
-    const stored = await page.evaluate(({ ids: [a, b], localeKey, viewKey }) => ({
-      appLocale: localStorage.getItem(localeKey), appCreator: localStorage.getItem('tiktok-live-username'),
-      appView: localStorage.getItem(viewKey), appSession: sessionStorage.getItem('real-app-session-sentinel'),
-      firstLocal: localStorage.getItem(`tiktools.demo.${a}.review-sentinel`), firstSession: sessionStorage.getItem(`tiktools.demo.${a}.review-sentinel`),
-      secondLocal: localStorage.getItem(`tiktools.demo.${b}.review-sentinel`), secondSession: sessionStorage.getItem(`tiktools.demo.${b}.review-sentinel`),
-    }), { ids: [firstId, secondId], localeKey: STORAGE_KEY.locale, viewKey: STORAGE_KEY.viewState });
-    expect(stored).toEqual({
-      appLocale: 'fr',
-      appCreator: 'real-app-sentinel',
-      appView: JSON.stringify({ version: 1, feed: { searchQuery: 'real-app-query' } }),
-      appSession: 'keep-session',
-      firstLocal: null,
-      firstSession: null,
-      secondLocal: 'second',
-      secondSession: 'second',
-    });
+  const secondElement = defined(await page.locator('#isolated-second-demo').elementHandle());
+  const second = defined(await secondElement.contentFrame());
+  const search = `${selector.liveFeed} input[type="search"]`;
+  const firstSearch = first.locator(search);
+  const secondSearch = second.locator(search);
+  await expect(firstSearch).toHaveValue('');
+  await expect(secondSearch).toHaveValue('');
+  expect(new URL(second.url()).searchParams.get('instance')).toBe(instance);
+  await firstSearch.fill('only-first-frame');
+  await secondSearch.fill('only-second-frame');
+  await expect(firstSearch).toHaveValue('only-first-frame');
+  await page.getByTestId(frameTestId.reset).click();
+  await expect(firstSearch).toHaveValue('');
+  await expect(page.getByTestId(frameTestId.step)).toBeEnabled();
+  await expect(secondSearch).toHaveValue('only-second-frame');
+  await second.evaluate(() => location.reload());
+  await expect(secondSearch).toHaveValue('');
+  const stored = await page.evaluate(({ keys, prefix }) => ({
+    appLocale: localStorage.getItem(keys.locale),
+    appCreator: localStorage.getItem('tiktok-live-username'),
+    appView: localStorage.getItem(keys.viewState),
+    appSession: sessionStorage.getItem('real-app-session-sentinel'),
+    local: Object.entries(localStorage).filter(([key]) => key.startsWith(prefix)),
+    session: Object.entries(sessionStorage).filter(([key]) => key.startsWith(prefix)),
+  }), { keys: STORAGE_KEY, prefix });
+  expect(stored).toEqual({
+    appLocale: 'fr',
+    appCreator: 'real-app-sentinel',
+    appView: JSON.stringify({ version: 1, feed: { searchQuery: 'real-app-query' } }),
+    appSession: 'keep-session',
+    local: [[prefix + 'review-sentinel', 'keep-local']],
+    session: [[prefix + 'review-sentinel', 'keep-session']],
   });
-  await test.step('reload the second frame and check the network stayed local', async () => {
-    await second.goto(secondReloadURL);
-    await expect(secondSearch).toHaveValue('only-second-frame');
-    expect(network.external).toEqual([]);
-    expect(network.sockets).toEqual([]);
+  expect(network.external).toEqual([]);
+  expect(network.sockets).toEqual([]);
+});
+
+test('the docs toolbar rejects forged, misdirected and out-of-bounds frame state', async ({ page }) => {
+  await page.goto('en/user/first-live.html');
+  const panel = page.locator('.demo-frame[data-panel="connection"]');
+  await panel.scrollIntoViewIfNeeded();
+  await expect(panel.getByTestId(frameTestId.step)).toBeEnabled();
+  const feed = page.locator('.demo-frame[data-panel="feed"]');
+  await feed.scrollIntoViewIfNeeded();
+  await expect(feed.getByTestId(frameTestId.step)).toBeEnabled();
+  const counts = await panel.evaluate(async (node, type) => {
+    const frame = node.querySelector('iframe');
+    const sibling = document.querySelector<HTMLIFrameElement>('.demo-frame[data-panel="feed"] iframe');
+    if (!frame?.contentWindow || !sibling?.contentWindow) throw new Error('Expected both demo windows');
+    const instance = new URL(frame.src).searchParams.get('instance');
+    const data = { type, instance, ready: true, paused: true, busy: false, events: 42, status: 'paused', connectionCase: 'normal' };
+    const valid = { source: frame.contentWindow, origin: 'null', data };
+    const cases = {
+      wrongOrigin: { ...valid, origin: location.origin },
+      wrongWindow: { ...valid, source: sibling.contentWindow },
+      wrongInstance: { ...valid, data: { ...data, instance: 'another-valid-instance' } },
+      oversizeHeight: { ...valid, data: { ...data, height: 1e9 } },
+      negativeEvents: { ...valid, data: { ...data, events: -1 } },
+      extraField: { ...valid, data: { ...data, command: 'reset' } },
+      valid: { ...valid, data: { ...data, height: 640 } },
+    };
+    const results: Record<string, string | null | undefined> = {};
+    for (const [name, { source, ...init }] of Object.entries(cases)) {
+      // Firefox rejects a cross-origin WindowProxy in the event constructor.
+      const event = new MessageEvent('message', init);
+      Object.defineProperty(event, 'source', { value: source });
+      window.dispatchEvent(event);
+      // Read each render before the real app's periodic status can overwrite it.
+      await Promise.resolve();
+      results[name] = node.querySelector('.demo-frame__count')?.textContent;
+    }
+    return results;
+  }, frameMessageType.state);
+  expect(counts).toEqual({
+    wrongOrigin: '0', wrongWindow: '0', wrongInstance: '0',
+    oversizeHeight: '0', negativeEvents: '0', extraField: '0', valid: '42',
   });
 });
 

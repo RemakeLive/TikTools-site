@@ -7,7 +7,7 @@ import type { Topic } from '../../../experience/types.ts';
 import { parseDemoOptions } from '../demo/scenarios.ts';
 import { frameCopy } from '../../../experience/frame/index.ts';
 import { toolbarCopy } from '../demo/toolbar-copy.ts';
-import { isDemoFrameState, type DemoFrameState, type FrameAction } from '../demo/frame-messages.ts';
+import { isDemoFrameState, parseFrameCommand, type DemoFrameState, type FrameAction } from '../demo/frame-messages.ts';
 import { demoParam, demoSearchParams, frameMessageType, frameOnlyParams } from '../demo/contract.ts';
 import { frameTestId } from '../demo/test-ids.ts';
 import IconPlay from './icons/IconPlay.vue';
@@ -21,7 +21,7 @@ const emit = defineEmits<{ state: [DemoFrameState] }>();
 /** Logical width of the demo document; the CSS below mirrors it with literal px. */
 const FRAME_WIDTH = 1280;
 /** Logical frame heights in px; measured content is clamped to min..max. */
-const logicalHeights = { showcase: 720, connection: 480, default: 800, min: 400, max: 1200 };
+const logicalHeights = { showcase: 720, connection: 480, default: 800 };
 const FIT_ZOOM = 'fit';
 /** The landing page docks the showcase tools in its toolbar. */
 const chromeTargetSelector = '#product-stage-tools';
@@ -40,7 +40,7 @@ const logicalHeight = computed(() => {
   if (props.viewportHeight) return props.viewportHeight;
   if (props.showcase) return logicalHeights.showcase;
   if (!props.minimal && props.panel === 'connection') return logicalHeights.connection;
-  if (props.minimal && measuredHeight.value) return Math.max(logicalHeights.min, Math.min(logicalHeights.max, measuredHeight.value));
+  if (props.minimal && measuredHeight.value) return measuredHeight.value;
   return logicalHeights.default;
 });
 // The showcase can use the app's responsive layout at native scale.
@@ -51,36 +51,18 @@ const frameStyle = computed(() => ({ '--frame-scale': String(effectiveScale.valu
 const canRun = computed(() => runtime.value?.ready && !runtime.value.busy && runtime.value.status !== 'limit');
 let observer: ResizeObserver | undefined;
 const instance = ref(`docs-${useId().replaceAll(/[^a-zA-Z0-9_-]/g, '_')}`);
-/** Fit the landing frame to its content instead of reserving a fixed 800px canvas. */
-function measureHeight(): void {
-  // Keep a stable viewport as the showcase changes views.
-  if (!props.minimal || props.showcase) return;
-  const doc = iframe.value?.contentDocument;
-  if (!doc) return;
-  const content = doc.querySelector('.app-layout__content');
-  if (!content) return;
-  const top = content.getBoundingClientRect().top;
-  const list = doc.querySelector('.live-stage__cards, .live-feed [role="list"]');
-  let natural = list ? list.getBoundingClientRect().bottom - top + 24 : 0;
-  if (!natural) {
-    let bottom = 0;
-    for (const element of content.querySelectorAll('*')) {
-      if (element.children.length) continue;
-      const rect = element.getBoundingClientRect();
-      if (rect.height > 0 && rect.height < 160) bottom = Math.max(bottom, rect.bottom);
-    }
-    natural = bottom - top + 48;
-  }
-  const chrome = (doc.querySelector('.app-menu-bar')?.getBoundingClientRect().height ?? 0)
-    + (doc.querySelector('.app-status-bar')?.getBoundingClientRect().height ?? 0);
-  const height = Math.ceil(natural + chrome);
-  if (height >= logicalHeights.min && Math.abs(height - measuredHeight.value) > 8) measuredHeight.value = height;
-}
 function receiveState(event: MessageEvent) {
-  if (event.origin !== location.origin || event.source !== iframe.value?.contentWindow || !isDemoFrameState(event.data)) return;
+  // All opaque documents serialize their origin as "null". Bind the report to
+  // this live frame and the ID we generated before letting it update the UI.
+  const source = iframe.value?.contentWindow;
+  if (!source || event.source !== source || event.origin !== 'null'
+    || !isDemoFrameState(event.data) || event.data.instance !== instance.value) return;
+  const { height } = event.data;
+  if (props.minimal && !props.showcase && height !== undefined && Math.abs(height - measuredHeight.value) > 8) {
+    measuredHeight.value = height;
+  }
   runtime.value = event.data;
   emit('state', event.data);
-  measureHeight();
 }
 onMounted(() => {
   instance.value = `docs-${crypto.randomUUID()}`;
@@ -118,6 +100,7 @@ const url = computed(() => {
     [demoParam.locale]: props.locale ?? articleLocale.value,
     [demoParam.instance]: instance.value,
     [demoParam.framed]: true,
+    [demoParam.fit]: props.minimal && !props.showcase && !props.viewportHeight,
     [demoParam.theme]: initialTheme,
     [demoParam.route]: props.route,
     [demoParam.tour]: props.showcase || props.panel ? undefined : props.tour,
@@ -141,8 +124,20 @@ function command(action: FrameAction) {
     if (action.action === 'showcase-goto') queuedStep = action;
     return;
   }
-  iframe.value?.contentWindow?.postMessage({ type: frameMessageType.command, instance: runtime.value.instance, ...action }, location.origin);
+  const target = iframe.value?.contentWindow;
+  const envelope = { ...action, type: frameMessageType.command, instance: instance.value };
+  const allowed = parseFrameCommand(envelope, instance.value);
+  if (!target || !allowed) return;
+  // Opaque destinations require '*'. Only send the public playback controls
+  // reconstructed by the allowlist, never arbitrary values from callers.
+  target.postMessage({ type: frameMessageType.command, instance: instance.value, ...allowed }, '*');
   if (action.action === 'reset') { ready.value = false; runtime.value = null; }
+}
+function frameLoaded() {
+  ready.value = true;
+  // A tour can navigate to a fresh scenario without changing the iframe src.
+  // Reapply the current theme even if both documents reported ready.
+  command({ action: 'theme', value: isDark.value ? 'dark' : 'light' });
 }
 defineExpose({ command });
 watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDark], ([frameReady, showcaseReady, dark]) => {
@@ -196,7 +191,7 @@ watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDar
             </select>
           </div>
         </Teleport>
-        <div class="demo-frame__canvas"><iframe ref="iframe" :src="url" :title="title" :loading="autoload ? 'eager' : 'lazy'" :style="{ visibility:measuredWidth ? 'visible' : 'hidden' }" sandbox="allow-scripts allow-same-origin" referrerpolicy="no-referrer" @load="ready = true; measureHeight()" /></div>
+        <div class="demo-frame__canvas"><iframe ref="iframe" :src="url" :title="title" :loading="autoload ? 'eager' : 'lazy'" :style="{ visibility:measuredWidth ? 'visible' : 'hidden' }" :sandbox="showcase ? 'allow-scripts allow-downloads' : 'allow-scripts'" referrerpolicy="no-referrer" @load="frameLoaded" /></div>
       </div>
     </template>
     <div v-if="panel && !minimal" class="demo-frame__outcome"><span aria-hidden="true">↳</span><p><b>{{ panel === 'feed' ? copy.success : copy.task }}</b> {{ panel === 'feed' ? copy.topics[topic].result : copy.topics[topic].task }}</p></div>

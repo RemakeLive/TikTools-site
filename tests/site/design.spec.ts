@@ -130,12 +130,22 @@ test('the Spanish landing finds the plugin and triggers the saved overlay inside
   await frame.getByText('Stage Alerts', { exact: true }).click();
   await frame.getByRole('button', { name: 'Revisar e instalar' }).click();
   await frame.getByRole('button', { name: 'Instalar', exact: true }).click();
+  // An export in the nested Stage editor needs the showcase's permission.
+  await expect(page.locator(selector.stageFrame)).toHaveAttribute('sandbox', 'allow-scripts allow-downloads');
+  expect(await frame.locator('html').evaluate(() => window.origin)).toBe('null');
   const editor = frame.frameLocator('iframe[title="Configurar alertas"]');
   await editor.locator('#message').fill('Gracias por {gift}, {name}');
   await editor.locator('#preview').click();
   await expect(editor.locator('article')).toContainText('Gracias por Rose, Luna');
   await editor.locator('#save').click();
   await expect(editor.locator('output')).toContainText('Saved');
+  await editor.locator('summary').click();
+  const downloading = page.waitForEvent('download');
+  await editor.getByRole('button', { name: 'Export JSON' }).click();
+  expect((await downloading).suggestedFilename()).toBe('main.json');
+  await editor.locator('#message').press('Escape');
+  await frame.getByRole('link', { name: 'Stage Alerts', exact: true }).click();
+  await expect(editor.locator('#message')).toHaveValue('Gracias por {gift}, {name}');
   expect(errors).toEqual([]);
 });
 

@@ -6,7 +6,7 @@ import { DEMO_STORAGE_PREFIX, demoTiming } from '../../docs/.vizepress/theme/dem
 import { demoScenarios as scenarios } from '../../docs/.vizepress/theme/demo/catalog.ts';
 import { testMessage } from './support/test-message.ts';
 import { experienceCopy } from '../../docs/experience/copy.ts';
-import { defined } from '../shared/index.ts';
+import { STORAGE_KEY, defined } from '../shared/index.ts';
 
 
 const AUTOMATION_RESULT = 'Hello Luna';
@@ -257,6 +257,20 @@ test('the component catalog displays the source of the selected example', async 
   await page.goto(demoUrl({ scenario: 'settings', route: '/components/buttons', instance: 'catalog-source' }));
   await page.getByRole('button', { name: 'Example source', exact: true }).click();
   await expect(page.locator('.component-catalog code')).toContainText('ButtonsExample');
+});
+
+test('standalone feed preferences survive a reload until reset', async ({ page }) => {
+  await page.goto(demoUrl({ scenario: 'feed', instance: 'standalone-prefs' }));
+  const search = page.locator(`${selector.liveFeed} input[type="search"]`);
+  await search.fill('remember-this-query');
+  const instance = defined(new URL(page.url()).searchParams.get('instance'));
+  const key = `${DEMO_STORAGE_PREFIX}${instance}.${STORAGE_KEY.viewState}`;
+  await expect.poll(() => page.evaluate(key => localStorage.getItem(key), key)).toContain('remember-this-query');
+  await page.reload();
+  await expect(search).toHaveValue('remember-this-query');
+  await page.getByTestId(demoTestId.reset).click();
+  await expect(search).toHaveValue('');
+  expect(new URL(page.url()).searchParams.get('instance')).toBe(instance);
 });
 
 test('copying a demo URL into another tab isolates preferences and reset', async ({ page, context }) => {
