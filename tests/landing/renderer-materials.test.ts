@@ -17,6 +17,8 @@ test('the direct-light shader excludes translucent, textured and mixed special m
   for (const name of ['glass', 'tv_screen', 'petal_1', 'rose_base', 'cartridge_label']) {
     expect(plainSurface(machine, machine.meshes.get(name)!)).toBe(false);
   }
+  expect(plainSurface(machine, machine.meshes.get('cartridge_label')!, false)).toBe(true);
+  expect(plainSurface(machine, machine.meshes.get('cartridge_label')!, true)).toBe(false);
   expect(plainSurface(gifts, gifts.meshes.get('coin')!)).toBe(true);
   expect(plainSurface(gifts, gifts.meshes.get('rose')!)).toBe(false);
   expect(plainSurface(shelf, shelf.meshes.get('label')!)).toBe(false);

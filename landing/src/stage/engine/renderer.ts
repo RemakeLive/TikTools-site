@@ -120,7 +120,7 @@ export class InstanceStream {
     }
     if (packed) this.visibility.update(camera, light);
     const needed = total * 2 * INSTANCE_FLOATS;
-    if (this.data.length < needed) this.data = new Float32Array(needed);
+    if (this.data.length < needed) this.data = new Float32Array(Math.max(needed, this.data.length * 2));
     const { casters, batches } = this;
     let count = 0;
     for (let i = 0; i < draws.length; i++) {
@@ -153,20 +153,24 @@ export class InstanceStream {
 
 // Pack buffers are immutable after upload. Check all indexed vertices once,
 // including mixed-material meshes, without hardcoding assets or draw order.
-const surfaces = new WeakMap<Mesh, { pack: ModelPack; plain: boolean }>();
-export function plainSurface(pack: ModelPack, mesh: Mesh): boolean {
-  const cached = surfaces.get(mesh);
-  if (cached?.pack === pack) return cached.plain;
-  const vertices = new Uint8Array(pack.vertices);
-  let plain = true;
-  for (let i = mesh.first; i < mesh.first + mesh.count; i++) {
-    if (vertices[pack.indices[i]! * VERTEX_BYTES + 6]! > material.rubber) {
-      plain = false;
-      break;
+const surfaces = new WeakMap<Mesh, { pack: ModelPack; plain: boolean; hasLabel: boolean }>();
+export function plainSurface(pack: ModelPack, mesh: Mesh, textured = true): boolean {
+  let cached = surfaces.get(mesh);
+  if (cached?.pack !== pack) {
+    const vertices = new Uint8Array(pack.vertices);
+    cached = { pack, plain: true, hasLabel: false };
+    for (let i = mesh.first; i < mesh.first + mesh.count; i++) {
+      const code = vertices[pack.indices[i]! * VERTEX_BYTES + 6]!;
+      // An untextured label uses its base color and has zero translucency.
+      if (code === material.label) cached.hasLabel = true;
+      else if (code > material.rubber) {
+        cached.plain = false;
+        break;
+      }
     }
+    surfaces.set(mesh, cached);
   }
-  surfaces.set(mesh, { pack, plain });
-  return plain;
+  return cached.plain && (!textured || !cached.hasLabel);
 }
 
 function drawsInSoftware(gl: WebGL2RenderingContext): boolean {
@@ -208,6 +212,7 @@ export class Renderer {
   private readonly shadowSize: number;
   private readonly blank: WebGLTexture;
   private readonly stream = new InstanceStream();
+  private capacity = 0;
   private readonly multisampled: boolean;
   private readonly resolve?: Program;
   private readonly singleSample?: {
@@ -405,7 +410,11 @@ export class Renderer {
     const used = stream.fill(draws, viewProjection, lightView);
     if (used) {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
-      gl.bufferData(gl.ARRAY_BUFFER, stream.data, gl.STREAM_DRAW, 0, used);
+      if (used > this.capacity) {
+        this.capacity = Math.max(used, this.capacity * 2);
+        gl.bufferData(gl.ARRAY_BUFFER, this.capacity * Float32Array.BYTES_PER_ELEMENT, gl.DYNAMIC_DRAW);
+      }
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, stream.data, 0, used);
     }
 
     gl.enable(gl.DEPTH_TEST);
@@ -467,7 +476,7 @@ export class Renderer {
     draws.forEach((draw, i) => {
       const { first, count } = stream.batches[i]!;
       if (draw.glass || !count) return;
-      const program = direct && plainSurface(draw.pack, draw.mesh) ? plain : solid;
+      const program = direct && plainSurface(draw.pack, draw.mesh, !!draw.picture) ? plain : solid;
       if (active !== program) gl.useProgram(program.handle);
       active = program;
       this.instanced(program, draw, first, count);
