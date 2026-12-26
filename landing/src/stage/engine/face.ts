@@ -1,5 +1,5 @@
 import { STRIDE as INSTANCE_FLOATS } from './packed.ts';
-import { TrianglePage } from './page.ts';
+import { PAGE_BYTES, TrianglePage, pageCapacity, pageVertex } from './page.ts';
 import { ResidentRange } from './resident.ts';
 import { DepthSeeds, MIN_DOUBLE_AREA, MIN_SEED_INDICES } from './color.ts';
 import type { Matrix } from './math.ts';
@@ -40,7 +40,7 @@ class Submission {
   }
 }
 
-interface Range { first: number; end: number; camera: Submission; light: Submission }
+interface Range { first: number; end: number; camera: Submission; light: Submission; page?: TrianglePage }
 
 class Geometry {
   readonly vertices: Uint16Array;
@@ -49,7 +49,7 @@ class Geometry {
   readonly flags: Uint8Array;
   indices = new Uint16Array(0);
 
-  constructor(readonly pack: ModelPack, readonly original: WebGLBuffer) {
+  constructor(readonly pack: ModelPack, public original?: WebGLBuffer) {
     this.vertices = new Uint16Array(pack.vertices);
     const count = pack.vertices.byteLength / VERTEX_BYTES;
     this.xy = new Float64Array(count * 2);
@@ -209,9 +209,12 @@ export class FaceFilter {
   private height = 0;
   private shadowSize = 0;
 
+  readonly pages: boolean;
+
   /** sampleCull requires single-sample color and shadow targets. */
   constructor(private readonly gl: WebGL2RenderingContext, private readonly retain = false, private readonly sampleCull = false,
-    private readonly spans = false, private readonly pages = false) {
+    private readonly spans = false, pages = false) {
+    this.pages = pages && sampleCull && PAGE_BYTES % gl.getParameter(gl.UNIFORM_BUFFER_OFFSET_ALIGNMENT) === 0;
     this.subpixel = 2 ** -(gl.getParameter(gl.SUBPIXEL_BITS) || 4);
   }
 
@@ -227,40 +230,41 @@ export class FaceFilter {
     this.shadowSize = shadowSize;
   }
 
-  private readonly pageCache = new WeakMap<ModelPack, TrianglePage>();
+  vertex(source: string): string { return this.pages ? pageVertex(source) : source; }
+  capacity(used: number): number { return this.pages ? pageCapacity(used) : used; }
   activePage?: TrianglePage;
 
   repeated({ pack, mesh, glass }: Draw, rows: Float32Array, offset: number, count: number,
-    shadow: boolean, restore: WebGLBuffer): boolean {
+    shadow: boolean, restore: WebGLBuffer, location: WebGLUniformLocation | null): boolean {
     const matrix = shadow ? this.light : this.camera;
-    if (!this.pages || !matrix || !this.sampleCull || glass || mesh.count > 3072 || count < 128
+    if (!this.pages || !location || !matrix || glass || !mesh.count || mesh.count > 3072 || count < 128
       || pack.vertices.byteLength > 65535 * VERTEX_BYTES) return false;
     const { gl } = this;
     let geometry = this.packs.get(pack);
-    if (!geometry) {
-      const original = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
-      if (!original) return false;
-      geometry = new Geometry(pack, original);
-      this.packs.set(pack, geometry);
-    }
+    if (!geometry) this.packs.set(pack, geometry = new Geometry(pack));
     const range = geometry.range(mesh);
     // Shared packs may contain a sparse mesh that indexes unrelated spans.
     if (range.end - range.first > mesh.count * 2) return false;
-    let page = this.pageCache.get(pack);
-    if (!page) this.pageCache.set(pack, page = new TrianglePage(gl, pack));
+    const page = range.page ??= new TrianglePage(gl, pack, range.first, range.end, mesh.count);
     const job = new Submission();
     job.width = shadow ? this.shadowSize : this.width;
     job.height = shadow ? this.shadowSize : this.height;
     this.activePage = page;
     try {
-      for (let i = 0; i < count; i++, offset += INSTANCE_FLOATS) {
-        const epsilon = combine(this.transform, mesh, matrix, rows, offset);
-        const error = project(geometry, range, this.transform, job.width, job.height, epsilon);
-        const n = compact(geometry, mesh, error + this.subpixel, job, true, undefined, this.spans);
-        page.append(rows, offset, geometry.indices, n);
+      while (count > 0) {
+        const first = offset / INSTANCE_FLOATS;
+        const slots = page.begin(first, count);
+        for (let i = 0; i < slots; i++, offset += INSTANCE_FLOATS) {
+          const epsilon = combine(this.transform, mesh, matrix, rows, offset);
+          const error = project(geometry, range, this.transform, job.width, job.height, epsilon);
+          const n = compact(geometry, mesh, error + this.subpixel, job, true, undefined, this.spans);
+          page.append(i, geometry.indices, n);
+        }
+        page.flush(restore, first, location);
+        count -= slots;
       }
-      page.flush();
     } finally {
+      gl.uniform2i(location, 0, 0);
       this.activePage = undefined;
       gl.bindBuffer(gl.ARRAY_BUFFER, restore);
     }
@@ -283,11 +287,12 @@ export class FaceFilter {
     if (!matrix || glass || mesh.count < (this.spans ? 3 * 120 : MIN_INDICES) || pack.vertices.byteLength > 65535 * VERTEX_BYTES) return false;
     const { gl } = this;
     let geometry = this.packs.get(pack);
-    if (!geometry) {
-      const original = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
+    if (!geometry?.original) {
+      // A prior tiled draw doesn't need or bind the original pack's EBO.
+      const original: WebGLBuffer | null = gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);
       if (!original) return false;
-      geometry = new Geometry(pack, original);
-      this.packs.set(pack, geometry);
+      if (!geometry) this.packs.set(pack, geometry = new Geometry(pack));
+      geometry.original = original;
     }
     const range = geometry.range(mesh);
     let job = shadow ? range.light : range.camera;

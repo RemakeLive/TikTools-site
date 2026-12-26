@@ -279,10 +279,11 @@ export class Renderer {
     this.multisampled = !!gl.getContextAttributes()?.antialias;
     const taps = this.lightweight ? 4 : options.detailed ? 14 : 8;
     const fragment = options.fragment ?? solidFragment;
-    this.solid = new Program(gl, solidVertex, fragment(taps, false, this.colorWork));
+    const vertex = this.faces?.vertex(solidVertex) ?? solidVertex;
+    this.solid = new Program(gl, vertex, fragment(taps, false, this.colorWork));
     this.lanternWork = !!options.lanternWork;
-    this.plain = new Program(gl, solidVertex, fragment(taps, true, this.colorWork, { lantern: this.lanternWork }));
-    this.depth = new Program(gl, depthVertex, depthFragment);
+    this.plain = new Program(gl, vertex, fragment(taps, true, this.colorWork, { lantern: this.lanternWork }));
+    this.depth = new Program(gl, this.faces?.vertex(depthVertex) ?? depthVertex, depthFragment);
     this.ground = new Program(gl, groundVertex, groundFragment(taps));
     // A software adapter can accept the high-performance context, including
     // MSAA. Rasterize the meshes once per pixel and smooth edges in one pass.
@@ -496,15 +497,18 @@ export class Renderer {
     const { stream } = this;
     const used = stream.fill(draws, viewProjection, lightView);
     if (stream.hasMotion) for (const draw of draws) draw.motion?.update(gl);
-    if (used) {
+    const needed = this.faces?.capacity(used) ?? used;
+    if (needed) {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
-      const allocate = used > this.capacity;
+      const allocate = needed > this.capacity;
       if (allocate) {
-        this.capacity = Math.max(used, this.capacity * 2);
+        this.capacity = Math.max(needed, this.capacity * 2);
         gl.bufferData(gl.ARRAY_BUFFER, this.capacity * Float32Array.BYTES_PER_ELEMENT, gl.DYNAMIC_DRAW);
       }
+      // A linked page program requires a valid block even for an ordinary draw.
+      if (this.faces?.pages) gl.bindBufferBase(gl.UNIFORM_BUFFER, 0, this.instances);
       if (this.resident) this.resident.update(gl, gl.ARRAY_BUFFER, stream.data, used, allocate);
-      else gl.bufferSubData(gl.ARRAY_BUFFER, 0, stream.data, 0, used);
+      else if (used) gl.bufferSubData(gl.ARRAY_BUFFER, 0, stream.data, 0, used);
     }
 
     gl.enable(gl.DEPTH_TEST);
@@ -621,10 +625,6 @@ export class Renderer {
     const { pack, mesh, picture } = draw;
     const offset = first * INSTANCE_FLOATS * 4;
     const { gl } = this;
-    gl.bindVertexArray(this.upload(pack));
-    if (draw.motion) gl.bindBuffer(gl.ARRAY_BUFFER, draw.motion.buffer);
-    for (let i = 0; i < 4; i++) gl.vertexAttribPointer(4 + i, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, offset + i * 16);
-    if (draw.motion) gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
     program.vector('u_min', mesh.min);
     gl.uniform3f(program.at('u_size'), mesh.size.x / POSITION_STEPS, mesh.size.y / POSITION_STEPS, mesh.size.z / POSITION_STEPS);
     if (program === this.solid) {
@@ -638,7 +638,13 @@ export class Renderer {
       }
     }
     if (count > 1 && !draw.motion && this.faces?.repeated(draw, this.stream.data,
-      first * INSTANCE_FLOATS, count, program === this.depth, this.instances)) return;
+      first * INSTANCE_FLOATS, count, program === this.depth, this.instances,
+      this.faces.pages ? program.at('u_page') : null)) return;
+    // Page draws own their tiled VAO. Upload the full pack only on demand.
+    gl.bindVertexArray(this.upload(pack));
+    if (draw.motion) gl.bindBuffer(gl.ARRAY_BUFFER, draw.motion.buffer);
+    for (let i = 0; i < 4; i++) gl.vertexAttribPointer(4 + i, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, offset + i * 16);
+    if (draw.motion) gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
     if (this.faces && !draw.motion && (count === 1 || this.faces.split(draw, count))) {
       const shadow = program === this.depth;
       const seed = this.colorWork && !shadow ? program.at('u_depthOnly') : null;

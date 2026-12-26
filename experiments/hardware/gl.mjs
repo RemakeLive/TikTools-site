@@ -114,6 +114,11 @@ function profile(renderer, motion) {
     else if (target === gl.ELEMENT_ARRAY_BUFFER) frame.indexBytes += bytes;
     else frame.instanceBytes += bytes;
   }
+  if (renderer.faces?.pages) wrap('uniform2i', () => {
+    if (!renderer.faces.activePage) return;
+    frame.pageUniformBytes += 8;
+    frame.uploadBytes += 8;
+  });
   wrap('bindBuffer', (target, buffer) => bound.set(target, buffer));
   wrap('deleteBuffer', buffer => sizes.delete(buffer));
   wrap('bufferData', (target, src, usage, offset = 0, length = 0) => {
@@ -127,7 +132,7 @@ function profile(renderer, motion) {
     begin(still) {
       pass = null;
       incomplete = false;
-      frame = { still, shadowReused: true, computeCalls: 0, computeCount: 0, computeSubmission: 0,
+      frame = { still, shadowReused: true, pageUniformBytes: 0, computeCalls: 0, computeCount: 0, computeSubmission: 0,
         seedCalls: 0, seedTriangles: 0, instanceBytes: 0, indexBytes: 0, staticBytes: 0, drawCalls: 0, colorCount: 0, shadowCount: 0, colorTriangles: 0, shadowTriangles: 0, uploadBytes: 0 };
     },
     stop,
@@ -197,7 +202,7 @@ export async function webgl(kind, canvas, packs, config, tape) {
   const select = !config.count && optimize(kind, renderer);
   const meter = profile(renderer, scene.motion);
   return {
-    gl, page: () => renderer.faces?.activePage,
+    gl, page: renderer.faces?.pages ? () => renderer.faces.activePage : undefined,
     info: { adapter, motion: stream ? (motionFallback ? 'cpu-fallback' : 'transform-feedback') : undefined,
       motionFallback, lightweight: renderer.lightweight, shadowSize: renderer.shadowSize,
       multisampled: renderer.multisampled, samples, effectiveSamples, backing: [gl.drawingBufferWidth, gl.drawingBufferHeight], timer: meter.timer, copy },
