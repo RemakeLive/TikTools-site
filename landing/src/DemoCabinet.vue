@@ -33,13 +33,14 @@ const icons: Record<ShowcaseStepId, Component> = { feed: IconChat, inspector: Ic
 
 const frame = useTemplateRef('frame');
 const cabinet = useTemplateRef('cabinet');
-const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused: false, done: false });
+const intro = ref(true);
+const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused: true, done: false });
 const active = computed<ShowcaseStepId>(() => steps[Math.min(showcase.value.step, steps.length - 1)]!);
 const title = (step: ShowcaseStepId): string =>
-  step === 'alerts' ? landing.value.alerts : step === 'feed' ? landing.value.feed : step === 'inspector' ? landing.value.inspector : copy.value.topics[step].title;
-const keyLabel = (step: ShowcaseStepId) => step === 'alerts' ? landing.value.alerts : landing.value.keys[step];
+  intro.value && step === 'feed' ? copy.value.topics.connection.title : step === 'alerts' ? landing.value.alerts : step === 'feed' ? landing.value.feed : step === 'inspector' ? landing.value.inspector : copy.value.topics[step].title;
+const keyLabel = (step: ShowcaseStepId) => intro.value && step === 'feed' ? landing.value.connect : step === 'alerts' ? landing.value.alerts : landing.value.keys[step];
 const lesson = computed(() =>
-  active.value === 'alerts' ? landing.value.alertsHint :
+  intro.value ? copy.value.topics.connection.task : active.value === 'alerts' ? landing.value.alertsHint :
   active.value === 'feed' ? landing.value.stageHint : active.value === 'inspector' ? landing.value.inspectorHint : copy.value.topics[active.value].task);
 const playLabel = computed(() => (showcase.value.paused ? player.value.play : player.value.pause));
 
@@ -68,6 +69,11 @@ onBeforeUnmount(() => {
 let acknowledgedInstance: string | undefined;
 function follow(state: DemoFrameState): void {
   if (!state.showcase) return;
+  if (state.events || state.showcase.step !== 0 || !state.showcase.paused) intro.value = false;
+  if (steps[state.showcase.step] !== 'alerts' && current.value) {
+    current.value = undefined;
+    sound.stop('overlay');
+  }
   // Use acknowledged frame state, not an optimistic click or scroll.
   const previous = showcase.value;
   showcase.value = state.showcase;
@@ -84,6 +90,7 @@ function follow(state: DemoFrameState): void {
   } else if (previous.step !== state.showcase.step && !state.showcase.paused) sound.effect(sound.cabinet.detent);
 }
 function goTo(index: number): void {
+  intro.value = false;
   sound.effect(sound.cabinet.wood);
   frame.value?.command({ action: 'showcase-goto', value: index });
 }
@@ -120,11 +127,9 @@ function toggle(): void {
             <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
           </button>
           <span v-else class="landing-stage__brand">TikTools</span>
-          <a v-if="active === 'alerts'" class="stage-studio" target="_blank" rel="noopener noreferrer"
-            href="https://remakelive.github.io/stage-engine/#overlay">{{ landing.studio }} ↗</a>
           <div id="product-stage-tools" class="landing-stage__tools"></div>
         </div>
-        <DemoFrame :key="locale" ref="frame" scenario="feed" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" />
+        <DemoFrame :key="locale" ref="frame" scenario="feed" route="/connections" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" />
         <div v-if="current" :key="displayId" ref="card" class="stage-display"
           role="status" :data-accent="current.accent" :data-object="objects[current.kind]">
           <strong>{{ current.text }}</strong>
@@ -139,7 +144,7 @@ function toggle(): void {
         <h3>{{ title(active) }}</h3>
         <p>{{ lesson }}</p>
       </div>
-      <a class="landing-stage__guide" :href="docs(`user/${userGuidePath[active]}`)">{{ copy.readGuide }}</a>
+      <a class="landing-stage__guide" :href="docs(`user/${userGuidePath[intro ? 'connection' : active]}`)">{{ copy.readGuide }}</a>
     </div>
   </section>
 </template>
@@ -177,12 +182,10 @@ function toggle(): void {
   background: linear-gradient(#0a7f7c, #2fd3cd 26%, #58f0e8 72%, #18bcb7);
   box-shadow: inset 0 -2px 0 #c7fffb, 0 2px 0 #0a7f7c, 0 4px 14px #35e0d880;
 }
-.stage-studio { color: var(--ink); font-size: 13px; font-weight: 650; white-space: nowrap; padding-block: 8px; }
-.stage-studio:hover { text-decoration: underline; }
 .stage-audio { display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13px; font-weight: 650; }
 .stage-audio[aria-pressed=true] span { color: #14b8a6; }
 .stage-display {
-  --trim: #ffd06b; position: absolute; z-index: 2; left: 50%; translate: -50%; top: 54px;
+  --trim: #ffd06b; position: relative; margin: 10px auto;
   display: flex; align-items: center; width: max-content; max-width: 94%; min-height: 64px;
   padding-inline: 18px; color: white; background: #231931; border: 2px solid var(--trim);
   border-radius: 22px; box-shadow: 0 8px 24px #0006; pointer-events: none;
@@ -210,13 +213,14 @@ function toggle(): void {
 }
 @media (max-width: 759px) {
   .cabinet { margin-inline: -8px; }
-  .cabinet-keys { align-items: center; gap: 13px; padding: 10px 4px 18px 9px; }
-  .landing-stage__toggle { width: 52px; height: 52px; margin-top: 0; }
-  .landing-stage__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 5px; }
-  .landing-stage__steps li:last-child { grid-column: 1 / -1; }
-  .landing-stage__steps li:last-child .landing-stage__step { justify-content: center; }
-  .landing-stage__step { align-content: center; justify-content: start; gap: 7px; height: 54px; padding: 3px 8px; border-radius: 11px; font-size: 13px; line-height: 1.1; }
-  .landing-stage__step[aria-current] { height: 50px; margin-top: 4px; padding-bottom: 3px; }
+  .cabinet-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 7px; padding: 6px 2px 10px; }
+  .landing-stage__toggle { width: 42px; height: 42px; margin: 0 auto; box-shadow: none; }
+  .landing-stage__steps, .landing-stage__steps li { display: contents; }
+  .landing-stage__step, .landing-stage__step[aria-current] {
+    align-content: center; justify-content: center; gap: 4px; height: 44px; margin: 0; padding: 3px 5px;
+    border-radius: 8px; font-size: 12px; line-height: 1.15; text-align: center; box-shadow: 0 2px 0 #0005;
+  }
+  .landing-stage__step svg { width: 15px; height: 15px; }
   .landing-stage__bar { padding: 4px 8px; flex-wrap: wrap; gap: 4px 8px; }
   .landing-stage__tools :deep(.demo-frame__overlay-zoom) { max-width: min(62vw, 242px); min-height: 42px; }
   .landing-stage__tools :deep(.demo-frame__overlay a) { min-width: 42px; min-height: 42px; justify-content: center; }

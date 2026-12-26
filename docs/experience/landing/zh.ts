@@ -3,8 +3,8 @@ import type { LandingCopy } from './types.ts';
 const copy: LandingCopy = {
   keys: { feed: '直播动态', inspector: '观众', automation: '自动化', points: '积分' },
   alerts: '试用提醒',
-  studio: '完整编辑器',
-  alertsHint: '选择事件，运行一次 Vue 模板。打开 Stage Engine 即可编辑图层、脚本和时间轴。',
+  connect: '连接',
+  alertsHint: '安装 Stage Alerts，选择项目模板并点击测试。开启监听即可接收演示事件。',
   stageHint: '观看示例事件到达，并打开观众资料。',
   feed: '实时活动',
   inspector: '观众检查器',

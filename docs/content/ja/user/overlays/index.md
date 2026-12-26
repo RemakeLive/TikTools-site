@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
-translationRevision: "e3b48eedb39f90c242f0949c8c31d8252a73d48ca9f34e65914cda65ffddfed4"
+sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
+translationRevision: "a201e5e7c730ae5d95968d6f8764d98ee61a72d56f7b70d6a4a2006204ab7338"
 order: 10
 ---
 
@@ -16,17 +16,17 @@ order: 10
 
 ## デモでアラートを試す {#demo-alerts}
 
-デモでは **Stage Alerts** が自動で検証され、読み込まれます。**クイックテンプレート** で Vue コンポーネントを編集し、**一度実行** を押します。隔離されたプレビューには `text` でメッセージ、`kind` で翻訳されたラベル、`event` でイベント識別子が渡されます。信頼できるスクリプトのみ実行してください。再読み込みすると下書きは消えます。
+`demo_creator` に接続し、デモで **Stage Alerts** を確認してインストールします。開いたタブでテンプレートを選び、**テスト**を押します。**受信**をオンにすると架空のイベントが届きます。各プロジェクトは独立した ID を持ち、初期状態では受信しません。
 
-**プロジェクトを保存** を押し、**フルエディター** のプロジェクトメニューから `stage-alert.json` を開きます。再生、画像、サウンドの設定はサイドバーの **Stage Alerts** で行います。**Play preview** で確認し、**Save document** でサンプルイベントに適用します。トップページでも音声を有効にしてください。
+**コンポーネントをコピー**で選択した Vue レイヤーをコピーできます。再読み込み前に Ctrl/Cmd+S で保存します。単独のデモが開いている間、同じブラウザープロファイルの別タブでローカル URL を使えます。**オートメーション**の**クイックテンプレート**に信頼できる Vue コンポーネントを貼り付けて一度実行します。
 
 ## アラートをデスクトップに移す {#stage-transfer}
 
-再読み込みする前に **Move this document → Export JSON** で画像を含むファイルを書き出し、ドキュメント ID を控えてください。
+Stage Engine プロジェクトとデスクトップ設定は JSON 形式が異なります。同じ文書 ID でデスクトップのルールを作り直します。
 
 デスクトップのプラグイン一覧で `RemakeLive/plugins-example-tiktools` を検索し、`tiktools.stage-alerts` を選択します。ダウンロードしたファイルからもインストールできます。
 
-TikTools 4.8.0-alpha.4 用の [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) をダウンロードします。この追加プラグインは未署名です。配布元と SHA-256 を確認し、**プラグイン**で `.plugin` ファイルを確認してください。有効化して **Stage Alerts** を開きます。同じ ID を入力して **Move this document → Open JSON** を選び、下書きを確認して **Save document** を押します。
+TikTools 4.8.0-alpha.4 用の [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) をダウンロードします。この追加プラグインは未署名です。配布元と SHA-256 を確認し、**プラグイン**で `.plugin` ファイルを確認してください。有効化して **Stage Alerts** を開きます。 文書 ID を設定し、**Save document** を押します。
 
 **オートメーション**でプラグインのテンプレートからギフト、フォロー、チャット、ランキング優勝のルールを作成します。同じ ID を指定してイベントとアクションを有効にし、表示中はプラグインの画面を開いたままにしてください。
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
-translationRevision: "f331ca5fd66d3d61117dce139ba5ceb302e6cd11606fe3edf50fa92e9e579e61"
+sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
+translationRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
 order: 10
 ---
 
@@ -16,17 +16,17 @@ order: 10
 
 ## Try alerts in the demo {#demo-alerts}
 
-The demo verifies and loads **Stage Alerts** automatically. Choose **Quick template**, edit the Vue component and click **Run once**. The isolated preview receives the message as `text`, the localized label as `kind` and the event ID as `event`. Only run scripts you trust. Drafts last until reload.
+Connect as `demo_creator`, open **Try alerts** and review and install **Stage Alerts**. The plugin tab opens automatically. Pick a project template and choose **Test**. **Listen** connects the project to fictional events. Each project has its own ID and starts with listening off.
 
-Choose **Download project** and open `stage-alert.json` in **Full editor → Project → Open JSON file**. For playback settings, images or sound, open **Stage Alerts** in the sidebar. Choose **Play preview** to test the alert and **Save document** to apply settings to sample events. Enable sound on the landing page to hear it.
+Use **Copy component** for the selected Vue layer. Save the project with Ctrl/Cmd+S before reloading. **Copy local URL** works between tabs in the same browser profile while the standalone demo remains open. In **Automations**, paste one trusted Vue component into **Quick template** and run it once.
 
 ## Move an alert to desktop {#stage-transfer}
 
-Before reloading, choose **Move this document → Export JSON**. The file includes your images. Keep the document ID.
+Stage Engine projects and desktop plugin settings use different JSON formats. Recreate the rule with the same document ID on desktop.
 
 On desktop, search for `RemakeLive/plugins-example-tiktools` in **Plugins → Explore** and select `tiktools.stage-alerts`. You can also install the downloaded file.
 
-Download [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) for TikTools 4.8.0-alpha.4. This optional plugin is unsigned. Verify the publisher and SHA-256 before reviewing the `.plugin` file in **Plugins**. Enable it and open **Stage Alerts**. Enter the same document ID, choose **Move this document → Open JSON**, review the draft and select **Save document**.
+Download [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) for TikTools 4.8.0-alpha.4. This optional plugin is unsigned. Verify the publisher and SHA-256 before reviewing the `.plugin` file in **Plugins**. Enable it and open **Stage Alerts**. Set the document ID and choose **Save document**.
 
 In **Automations**, create a gift, follow, chat or ranking winner rule from a plugin template. Use the same document ID and enable both the event and action. Keep the plugin view open for playback.
 
