@@ -3,7 +3,7 @@ import { lightOptions } from './light.ts';
 import { FaceFilter } from './face.ts';
 
 // Both paths use full original meshes, PCF samples and material programs.
-// The renderer never installs the sample filters on accelerated adapters.
+// Sample filters apply exclusively to lightweight, single-sample motion.
 export const swiftOptions = {
   ...leanOptions,
   ...lightOptions,

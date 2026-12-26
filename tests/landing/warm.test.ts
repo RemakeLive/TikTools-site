@@ -26,10 +26,10 @@ function surface(software = true, failed = false) {
   return { canvas, counts, gl };
 }
 
-for (const software of [true, false]) {
-  test(`lean links once on the story canvas and delays blocking checks (software=${software})`, async () => {
+for (const mode of ['lean', 'swift'] as const) for (const software of [true, false]) {
+  test(`${mode} links once on the story canvas and delays blocking checks (software=${software})`, async () => {
     const { canvas, counts } = surface(software);
-    const scene = await openTrial('lean', true, () => { throw Error('Unexpected context loss'); });
+    const scene = await openTrial(mode, true, () => { throw Error('Unexpected context loss'); });
     if (!scene?.warm) throw Error('Expected warmup support');
     const visit = new AbortController();
     scene.warm(canvas, visit.signal);

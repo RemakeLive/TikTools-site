@@ -148,11 +148,14 @@ function measure(result, config, reference, probe) {
       [f.update, f.submission, f.present, f.elapsed].every(v => Number.isFinite(v) && v >= 0) &&
       f.elapsed > 0 && [f.colorCount, f.colorTriangles, f.drawCalls].every(v => Number.isInteger(v) && v > 0) &&
       (count ? f.colorCount === count && f.shadowCount === count &&
+        f.colorTriangles === count * 120 && f.shadowTriangles === count * 120 &&
         (result === reference || f.computeCount === count && f.computeCalls === 1) :
-        f.shadowReused === true || f.shadowCount > 0 && f.shadowTriangles > 0),
+        f.colorCount === reference.frames[i].colorCount && f.colorTriangles === reference.frames[i].colorTriangles &&
+        (f.shadowReused === true || f.shadowCount > 0 && f.shadowTriangles > 0 &&
+          f.shadowCount === reference.frames[i].shadowCount && f.shadowTriangles === reference.frames[i].shadowTriangles)),
     'mismatched serialized pose or workload ' + i);
   }
-  const captures = Array.from({ length: count ? 8 : poses }, (_, i) => count ? Math.round(i * (frames.length - 1) / 7) : i);
+  const captures = Array.from({ length: count ? 8 : poses }, (_, i) => count ? Math.round(i * (config.gateFrames - 1) / 7) : i);
   requireEvidence(images.length === captures.length, 'incomplete image coverage');
   const valid = im => im.visible > 0 && im.visible <= width * height && Number.isFinite(im.mae) &&
     im.mae >= 0 && im.mae <= limits.maxMAE && im.silhouetteIoU >= limits.minIoU && im.silhouetteIoU <= 1 &&
@@ -166,11 +169,11 @@ function measure(result, config, reference, probe) {
     requireEvidence(v && v.samples === 1 && Number.isInteger(v.covered) && v.covered > 0 &&
         v.covered === reference.images[i].visibility?.covered &&
         v.covered <= v.submitted && v.pixels >= v.covered && v.pixels <= width * height &&
-        (!count || v.submitted === count && (count > 10_000 || v.covered === count)),
+        (!count || v.submitted === count && v.covered === count),
       'incomplete or mismatched pixel coverage ' + i);
   }
   const gpu = timed(frames.map(f => f.gpu?.total).filter(v => Number.isFinite(v) && v > 0));
-  requireEvidence(info.timer === false || gpu.n >= .9 * frames.length, 'incomplete GPU timer evidence');
+  requireEvidence(info.timer === false || gpu.n === frames.length, 'incomplete GPU timer evidence');
   return { serialized: timed(frames.map(f => f.elapsed)), gpu, stream: streaming(result, config) };
 }
 
@@ -207,6 +210,10 @@ export function gate60(report, candidate) {
     return verdict;
   }
   const { stream: s, gpu } = metrics.candidate;
+  if (gpu.p95 == null || metrics.published.gpu.p95 == null) {
+    reasons.push('GPU timer unavailable, see observed fence timings');
+    return verdict;
+  }
   if (s.submitInterval.p95 > limits.interval95 || s.submitInterval.p99 > limits.interval99 ||
       s.submitInterval.worst > limits.longestGap) reasons.push('submission jitter');
   if (s.rolling60Intervals.worst > limits.rolling60) reasons.push('rolling cadence');

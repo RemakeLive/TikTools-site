@@ -1,3 +1,4 @@
+import { FrameEncoder } from '../../landing/src/stage/engine/frame.ts';
 import { expect, test } from 'bun:test';
 import { orthographic, pose, vec } from '../../landing/src/stage/engine/math.ts';
 import { OrbitMotion } from '../../landing/src/stage/engine/orbit.ts';
@@ -58,6 +59,8 @@ test('GPU groups do not consume CPU offsets or reuse stale shadow rows across mi
   const cpu: Draw = { pack, mesh, instances: [{ at: pose(vec(0, 0, -10)) }] };
   const gpu: Draw = { pack, mesh, instances: [], motion: new OrbitMotion(new Float32Array(8), shape) };
   const stream = new InstanceStream(), cache = new ShadowCache(), matrix = orthographic(50, 1, 100);
+  const worker = new FrameEncoder(() => { throw Error('Unexpected transfer'); });
+  expect(() => worker.submit(1, {} as never, [cpu, gpu], 100, 100, false)).toThrow('GPU motion');
   const draws = [cpu, gpu, { ...gpu, glass: true }, { ...gpu, casts: false }, cpu];
   expect(stream.fill(draws, matrix, matrix)).toBe(32);
   expect(stream.batches.map(b => [b.first, b.count, b.shadowCount])).toEqual([

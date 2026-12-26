@@ -44,7 +44,9 @@ try {
   const url = String((await once(server.stdout, 'data'))[0]).match(/http:\/\/127\.0\.0\.1:\d+\//)[0];
   browser = await chromium.launch({ executablePath: opt.chrome,
     args: opt.software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [], ...softwareOptions(opt.swiftshader) });
-  const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  const page = await browser.newPage(config.detailed ? {
+    viewport: { width: 1366, height: 900 },
+  } : { viewport: { width: cw, height: ch * 2 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   page.on('console', msg => { if (msg.type() === 'error') console.error(msg.text()); });
   page.on('pageerror', console.error);
   await page.goto(url);
@@ -58,7 +60,7 @@ try {
     const { stageMarkers } = await import('../../scripts/engine-bench/markers.mjs');
     const session = await page.context().newCDPSession(page);
     await page.exposeFunction('observeStage', (name, source) =>
-      stageMarkers(page, session, page.viewportSize(), 6000, source, opt.out, name).then(() => { observed.add(name); }));
+      stageMarkers(page, session, page.viewportSize(), 0, source, opt.out, name, config.count ? 16 : 56).then(() => { observed.add(name); }));
   }
   const report = await page.evaluate(([settings, engines]) => window.measure(settings, engines, true),
     [config, opt.engines.split(',')]);

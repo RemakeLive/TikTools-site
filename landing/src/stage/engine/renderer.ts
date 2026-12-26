@@ -639,10 +639,17 @@ export class Renderer {
     }
     if (count > 1 && !draw.motion && this.faces?.repeated(draw, this.stream.data,
       first * INSTANCE_FLOATS, count, program === this.depth, this.instances)) return;
-    if (count === 1 && this.faces && !draw.motion) {
+    if (this.faces && !draw.motion && (count === 1 || this.faces.split(draw, count))) {
       const shadow = program === this.depth;
       const seed = this.colorWork && !shadow ? program.at('u_depthOnly') : null;
-      if (this.faces.draw(draw, this.stream.data, first * INSTANCE_FLOATS, shadow, seed)) return;
+      for (let j = 0; j < count; j++) {
+        const row = (first + j) * INSTANCE_FLOATS;
+        if (j) for (let k = 0; k < 4; k++) gl.vertexAttribPointer(4 + k, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, row * 4 + k * 16);
+        if (!this.faces.draw(draw, this.stream.data, row, shadow, seed, j)) {
+          gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, mesh.first * 4, 1);
+        }
+      }
+      return;
     }
     gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, mesh.first * 4, count);
   }

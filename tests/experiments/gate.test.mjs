@@ -17,11 +17,11 @@ function trial(count = 0) {
       frames: Array.from({ length: n }, (_, i) => ({
         index: i, target: target(count ? i : i % 56), still: false,
         elapsed: 10, update: 1, submission: 2, present: copy ? .5 : 0, gpu: { total: 5 }, drawCalls: 2,
-        colorCount: count || 20, colorTriangles: 25000, shadowCount: count || 12, shadowTriangles: 20000,
+        colorCount: count || 20, colorTriangles: count * 120 || 25000, shadowCount: count || 12, shadowTriangles: count * 120 || 20000,
         computeCount: count, computeCalls: 1,
       })),
       images: Array.from({ length: count ? 8 : 56 }, (_, i) => {
-        const index = count ? Math.round(i * (n - 1) / 7) : i;
+        const index = count ? Math.round(i * (gateFrames - 1) / 7) : i;
         return { ...image, index, target: target(index), copy: copy ? { ...image } : undefined,
           visibility: { samples: 1, submitted: count || 20, covered: count || 11, pixels: 10000 } };
       }),
@@ -52,6 +52,7 @@ test('success only describes measured pipeline evidence, never a display or a so
   for (const f of report.results.swift.frames) f.gpu = null;
   expect(gate60(report, 'swift').status).toBe('inconclusive');
   report.results.swift.info.timer = false;
+  expect(gate60(report, 'swift').status).toBe('inconclusive');
   expect(gate60(report, 'swift').metrics.candidate.gpu.p95).toBeNull();
 });
 
@@ -79,6 +80,8 @@ test('wrong workload, low resolution, missing poses, stale IDs or empty visual e
     r => r.config.trajectory = false, r => r.config.mixed = true, r => r.config.still = true,
     r => r.config.shadowSize = 512, r => r.results.swift.info.shadowSize = 1024,
     r => r.results.swift.info.samples = 2, r => r.results.swift.info.backing = [544, 306],
+    r => r.results.swift.frames[4].colorTriangles--, r => r.results.swift.frames[4].shadowTriangles--,
+    r => r.results.swift.frames[8].gpu = null,
     r => r.results.published.images.pop(), r => r.results.swift.images[25].mae = 1,
     r => r.results.published.images[41].copy.visible = 0,
     r => r.results.swift.frames[50].target = 'pointer-1', r => r.results.swift.frames[50].drawCalls = 0,
@@ -95,11 +98,16 @@ test('wrong workload, low resolution, missing poses, stale IDs or empty visual e
 
 test('full-grid acceptance requires actual GPU motion, both passes, and matching pixel coverage', () => {
   expect(gate60(trial(1000), 'stream').status).toBe('pipeline-pass');
+  const extreme = trial(100_000);
+  for (const result of Object.values(extreme.results)) for (const im of result.images) im.visibility.covered = 1;
+  expect(gate60(extreme, 'stream').status).toBe('inconclusive');
   for (const mutate of [
     r => r.results.stream.info.motion = 'cpu-fallback', r => r.results.stream.frames[0].computeCalls = 0,
     r => r.results.stream.frames[7].computeCount--, r => r.results.stream.frames[3].colorCount--,
     r => r.results.published.frames[13].shadowCount--, r => r.results.stream.images[6].visibility.covered--,
     r => delete r.results.stream.images[0].visibility,
+    r => r.results.stream.frames[2].colorTriangles--, r => r.results.stream.frames[10].shadowTriangles = 0,
+    r => r.results.stream.images[7].index = 111,
   ]) {
     const report = trial(1000);
     mutate(report);

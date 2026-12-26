@@ -97,7 +97,7 @@ async function measure(config, names, exportFrames = false) {
   const tape = count ? null : record(packs, config.css, config.trajectory, config.pointer, await artwork());
   const results = {};
   const report = { versions: __versions, config, userAgent: navigator.userAgent, dpr: devicePixelRatio,
-    preparation: now() - started, order: [], failures: [], results };
+    viewport: [innerWidth, innerHeight], preparation: now() - started, order: [], failures: [], results };
   const stages = new Map();
   const warning = [];
   const pane = byId('stage');
@@ -243,11 +243,12 @@ async function measure(config, names, exportFrames = false) {
         pane.replaceChildren(stage.canvas);
         pane.scrollIntoView({ block: 'center' });
         window.markedRun = i => stage.run(i, false, true);
+        window.markedEnd = stage.end;
         try { await window.observeStage(name, stage.info.copy ? '2d' : 'visible-gl'); }
-        finally { delete window.markedRun; }
+        finally { delete window.markedRun; delete window.markedEnd; }
       }
     }
-    const n = samples * rounds;
+    const n = config.gateFrames ?? samples * rounds;
     const captures = !count ? tape.frames.map((_, i) => i)
       : n < 28 ? [0, Math.max(1, n - 1)] : Array.from({ length: 8 }, (_, j) => Math.round(j * (n - 1) / 7));
     progress('Verificando imágenes…');

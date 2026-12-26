@@ -105,7 +105,7 @@ export async function markers(page, session, viewport, duration, source, out, id
   return stageMarkers(page, session, viewport, duration, source, out, id);
 }
 
-export async function stageMarkers(page, session, viewport, duration, source, out, id) {
+export async function stageMarkers(page, session, viewport, duration, source, out, id, fixed = 0) {
   await page.evaluate(install, source);
   const frames = [];
   const origin = await page.evaluate(() => performance.timeOrigin);
@@ -116,20 +116,21 @@ export async function stageMarkers(page, session, viewport, duration, source, ou
   session.on('Page.screencastFrame', receive);
   await session.send('Page.startScreencast', { format: 'jpeg', quality: 91, everyNthFrame: 1,
     maxWidth: viewport.width, maxHeight: viewport.height });
-  const { start, end } = await page.evaluate(async duration => {
+  const { start, end } = await page.evaluate(async ([duration, fixed]) => {
     const start = performance.now();
     if (window.markedRun) {
       window.poseRecords = [];
       while (true) {
         await new Promise(requestAnimationFrame);
         const offered = performance.now();
-        if (offered >= start + duration) break;
+        if (poseRecords.length >= fixed) break;
         const pose = { id: poseRecords.length + 1, offered };
         pose.target = await window.markedRun(pose.id - 1);
         pose.submitted = performance.now();
         markPose(pose);
         poseRecords.push(pose);
       }
+      await window.markedEnd();
       return { start, end: performance.now() };
     }
     while (true) {
@@ -140,7 +141,10 @@ export async function stageMarkers(page, session, viewport, duration, source, ou
       if (t === 5) break;
     }
     return { start, end: performance.now() };
-  }, duration);
+  }, [duration, fixed]);
+  // Allow the last completed pose to reach the sampled compositor. This
+  // diagnostic has a fixed pose count. Never use its duration for throughput.
+  if (fixed) duration = end - start + 500;
   await page.waitForTimeout(800);
   await session.send('Page.stopScreencast');
   session.off('Page.screencastFrame', receive);
@@ -160,7 +164,7 @@ export async function stageMarkers(page, session, viewport, duration, source, ou
   const fresh = [...first.values()];
   const ages = fresh.map(item => item.age).sort((a, b) => a - b);
   const evidence = { id, source, extraBitmapBlit: source === 'bitmap', method: 'Intrusive replay, sampled compositor frames. No physical display or scanout timing.',
-    start, end, duration, samples: frames.filter(f => within(f.at)).length, marked: eligible.size,
+    start, end, duration, fixed, samples: frames.filter(f => within(f.at)).length, marked: eligible.size,
     outOfOrderTimes: observations.filter(p => p.afterSubmit < 0).length,
     distinct: fresh.length, offerToFirstSample: [.5, .95, .99].map(q => ages[Math.ceil(q * ages.length) - 1] ?? null),
     poses, observations, viewport, receipt: frames.map(({ index, at }) => ({ index, at })) };

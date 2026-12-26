@@ -267,11 +267,20 @@ export class FaceFilter {
     return true;
   }
 
+  // Repeated hero coins use the same mesh. Process a bounded number of
+  // opaque instances in source order, keeping per-instance cache slots.
+  split(draw: Draw, count: number): boolean {
+    return !!(this.camera && this.sampleCull && this.spans && !draw.glass &&
+      count > 1 && count <= 12 && draw.mesh.count >= MIN_INDICES);
+  }
+
+  private readonly extra = new WeakMap<Submission, Submission[]>();
+
   /** Called only for a singleton after binding its VAO and instance rows.
    * Offset is in floats. False means the caller must issue the original draw. */
-  draw({ pack, mesh, glass }: Draw, rows: Float32Array, offset: number, shadow: boolean, depthOnly?: WebGLUniformLocation | null): boolean {
+  draw({ pack, mesh, glass }: Draw, rows: Float32Array, offset: number, shadow: boolean, depthOnly?: WebGLUniformLocation | null, slot = 0): boolean {
     const matrix = shadow ? this.light : this.camera;
-    if (!matrix || glass || mesh.count < MIN_INDICES || pack.vertices.byteLength > 65535 * VERTEX_BYTES) return false;
+    if (!matrix || glass || mesh.count < (this.spans ? 3 * 120 : MIN_INDICES) || pack.vertices.byteLength > 65535 * VERTEX_BYTES) return false;
     const { gl } = this;
     let geometry = this.packs.get(pack);
     if (!geometry) {
@@ -281,7 +290,12 @@ export class FaceFilter {
       this.packs.set(pack, geometry);
     }
     const range = geometry.range(mesh);
-    const job = shadow ? range.light : range.camera;
+    let job = shadow ? range.light : range.camera;
+    if (slot) {
+      let slots = this.extra.get(job);
+      if (!slots) this.extra.set(job, slots = []);
+      job = slots[slot - 1] ??= new Submission();
+    }
     const width = shadow ? this.shadowSize : this.width;
     const height = shadow ? this.shadowSize : this.height;
     const seed = !shadow && mesh.count >= MIN_SEED_INDICES && depthOnly;

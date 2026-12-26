@@ -35,7 +35,7 @@ async function drain(gl) {
 function profile(renderer, motion) {
   const { gl } = renderer;
   const ext = gl.getExtension('EXT_disjoint_timer_query_webgl2');
-  let frame, pass, active;
+  let frame, pass, active, incomplete;
   const queries = [];
   // Buffer storage requested after instrumentation. Excludes texture storage,
   // constructor geometry, driver bookkeeping and swapchain attachments.
@@ -58,7 +58,7 @@ function profile(renderer, motion) {
     if (name === 'shadow') frame.shadowReused = false;
     if (!ext) return;
     const q = gl.createQuery();
-    if (!q) return;
+    if (!q) { incomplete = true; return; }
     queries.push([name, q]);
     gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
     active = true;
@@ -126,13 +126,14 @@ function profile(renderer, motion) {
     timer: !!ext,
     begin(still) {
       pass = null;
+      incomplete = false;
       frame = { still, shadowReused: true, computeCalls: 0, computeCount: 0, computeSubmission: 0,
         seedCalls: 0, seedTriangles: 0, instanceBytes: 0, indexBytes: 0, staticBytes: 0, drawCalls: 0, colorCount: 0, shadowCount: 0, colorTriangles: 0, shadowTriangles: 0, uploadBytes: 0 };
     },
     stop,
     finish() {
       const gpu = {};
-      let valid = !!queries.length && !gl.getParameter(ext.GPU_DISJOINT_EXT);
+      let valid = !incomplete && !!queries.length && !gl.getParameter(ext.GPU_DISJOINT_EXT);
       for (const [name, q] of queries) {
         valid = valid && gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE);
         if (valid) gpu[name] = (gpu[name] ?? 0) + gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6;
