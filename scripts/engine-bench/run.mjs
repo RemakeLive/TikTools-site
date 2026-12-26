@@ -19,7 +19,7 @@ const { values: opt, positionals } = parseArgs({
 });
 const cases = opt.cases.split(','), profiles = opt.profiles.split(',');
 if (!opt.out || !positionals.length || positionals.length > 2 || (opt.software && opt.requireGPU)
-  || !cases.every(c => ['machine', '1000', '10000', '100000'].includes(c))
+  || !cases.every(c => ['machine', '1000', '5000', '10000', '100000'].includes(c))
   || !profiles.every(p => ['desktop', 'phone'].includes(p))
   || ![opt.samples ?? 1, opt.rounds, opt.timeout].every(n => Number.isSafeInteger(+n) && +n > 0)) {
   throw Error('Usage: bun scripts/engine-bench/run.mjs BASE [CANDIDATE] --out NEW_DIR [--software|--requireGPU]');

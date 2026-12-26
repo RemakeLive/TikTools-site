@@ -9,7 +9,7 @@ directory to avoid mixing runs.
 bun test scripts/engine-bench/metrics.test.mjs
 bun scripts/engine-bench/run.mjs ../base . --out /tmp/stage-quick --software
 bun scripts/engine-bench/run.mjs ../base . --out /tmp/stage-large --software \
-  --cases machine,1000,10000,100000 --profiles desktop,phone --rounds 3
+  --cases machine,1000,5000,10000,100000 --profiles desktop,phone --rounds 3
 ```
 
 - Use `--chrome /path/to/chromium` to select a specific executable.
