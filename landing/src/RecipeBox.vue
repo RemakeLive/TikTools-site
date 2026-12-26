@@ -63,9 +63,9 @@ defineProps<{ content: SectionsContent['recipes']; docs: (path: string) => strin
   .recipes li { width: calc(92% + var(--at) * 1.2%); }
   .recipes li a { grid-template-columns: minmax(0, 1fr); align-content: center; min-height: 106px; padding-bottom: 20px; }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .recipes li a { transition: translate .22s cubic-bezier(.2, .8, .3, 1.35); }
-  .recipes li a:hover { translate: 0 -16px; }
+@media (hover: hover) {
+html[data-landing-motion="on"] .recipes li a { transition: translate .22s cubic-bezier(.2, .8, .3, 1.35); }
+html[data-landing-motion="on"] .recipes li a:hover { translate: 0 -16px; }
 }
 html.dark .recipes li { --paper: #ecdcbb; }
 html.dark .recipes li a { background: linear-gradient(#ff334f, #ff334f) bottom 9px left / 100% 2px no-repeat, linear-gradient(#f8ecd2, var(--paper) 30%); }

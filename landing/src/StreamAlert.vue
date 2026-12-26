@@ -64,46 +64,44 @@ defineProps<{ kind: AlertKind; name: string; message: string; count: number }>()
   background: var(--spark); clip-path: polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);
 }
 .alert-icon::before { width: .65em; top: 8%; right: 91%; }
-@media (prefers-reduced-motion: no-preference) {
-  .stream-alert { animation: arrive .47s cubic-bezier(.2,.86,.25,1.24); }
-  .stream-alert::after {
+html[data-landing-motion="on"] .stream-alert { animation: arrive .47s cubic-bezier(.2,.86,.25,1.24); }
+html[data-landing-motion="on"] .stream-alert::after {
     content: ""; position: absolute; inset: -.1em; border: .15em solid var(--spark); border-radius: inherit;
     animation: echo .78s .12s ease-out both; pointer-events: none;
   }
-  .alert-icon img { animation: bloom .72s .06s cubic-bezier(.21,.9,.28,1.18) backwards; transform-origin: 50% 80%; }
-  [data-kind="follow"] img { animation-name: beat; }
-  [data-kind="follow"] .alert-icon::after { animation: pop .42s .32s backwards; }
-  [data-kind="comment"] img { animation-name: bounce; }
-  .alert-copy b, .alert-copy span { animation: write-in .35s .12s ease-out backwards; }
-  .alert-copy span { animation-delay: .2s; }
-  .stream-alert strong { animation: pop .42s cubic-bezier(.24,.8,.27,1.45) backwards; }
-  .stream-alert::before, .alert-icon::before { animation: glint .86s .15s backwards; }
-  .alert-icon::before { animation-delay: .31s; }
-  /* Each event throws a different pair of accents above the notification. */
-  .alert-copy::before, .alert-copy::after {
+html[data-landing-motion="on"] .alert-icon img { animation: bloom .72s .06s cubic-bezier(.21,.9,.28,1.18) backwards; transform-origin: 50% 80%; }
+html[data-landing-motion="on"] [data-kind="follow"] img { animation-name: beat; }
+html[data-landing-motion="on"] [data-kind="follow"] .alert-icon::after { animation: pop .42s .32s backwards; }
+html[data-landing-motion="on"] [data-kind="comment"] img { animation-name: bounce; }
+html[data-landing-motion="on"] .alert-copy b, html[data-landing-motion="on"] .alert-copy span { animation: write-in .35s .12s ease-out backwards; }
+html[data-landing-motion="on"] .alert-copy span { animation-delay: .2s; }
+html[data-landing-motion="on"] .stream-alert strong { animation: pop .42s cubic-bezier(.24,.8,.27,1.45) backwards; }
+html[data-landing-motion="on"] .stream-alert::before, html[data-landing-motion="on"] .alert-icon::before { animation: glint .86s .15s backwards; }
+html[data-landing-motion="on"] .alert-icon::before { animation-delay: .31s; }
+/* Each event throws a different pair of accents above the notification. */
+html[data-landing-motion="on"] .alert-copy::before, html[data-landing-motion="on"] .alert-copy::after {
     content: ""; position: absolute; bottom: 94%; left: 18%; width: .45em; height: .8em;
     background: var(--spark); border-radius: .16em; box-shadow: 1.4em -.9em #fa6192, 2.4em .2em #ffa45c;
     pointer-events: none; animation: scatter 1.05s .17s ease-out both;
   }
-  .alert-copy::after { left: auto; right: 18%; scale: -1 1; animation-delay: .3s; }
-  [data-kind="follow"] .alert-copy::before, [data-kind="follow"] .alert-copy::after {
+html[data-landing-motion="on"] .alert-copy::after { left: auto; right: 18%; scale: -1 1; animation-delay: .3s; }
+html[data-landing-motion="on"] [data-kind="follow"] .alert-copy::before, html[data-landing-motion="on"] [data-kind="follow"] .alert-copy::after {
     width: 1.4em; height: 1.4em; background: url('./pictures/heart.webp') center/contain no-repeat; box-shadow: none;
   }
-  [data-kind="comment"] .alert-copy::before, [data-kind="comment"] .alert-copy::after {
+html[data-landing-motion="on"] [data-kind="comment"] .alert-copy::before, html[data-landing-motion="on"] [data-kind="comment"] .alert-copy::after {
     height: .45em; border-radius: 50%; box-shadow: .8em 0 #07bccf, 1.6em 0 #6abaff;
   }
-  @keyframes scatter {
+@keyframes scatter {
     0% { opacity: 0; transform: translateY(.6em) scale(.4); }
     30% { opacity: 1; }
     100% { opacity: 0; transform: translate(-1.8em,-2.6em) rotate(-26deg); }
   }
-  @keyframes arrive { from { opacity: 0; transform: translateY(.7em) scale(.86); } }
-  @keyframes echo { from { opacity: .66; } to { opacity: 0; transform: scale(1.22,1.62); } }
-  @keyframes bloom { from { transform: rotate(-42deg) scale(.24); } 60% { transform: rotate(12deg) scale(1.14); } }
-  @keyframes beat { 0%, 58% { transform: scale(.72); } 34%, 78% { transform: scale(1.16); } }
-  @keyframes bounce { from { transform: translateY(-1em) rotate(20deg); } 45% { transform: translateY(.25em) scale(1.1,.83); } }
-  @keyframes write-in { from { opacity: 0; transform: translateX(-.6em); } }
-  @keyframes pop { from { transform: scale(.55); } 65% { transform: scale(1.16); } }
-  @keyframes glint { from { transform: scale(0) rotate(-95deg); } 50% { transform: scale(1.55) rotate(90deg); } }
-}
+@keyframes arrive { from { opacity: 0; transform: translateY(.7em) scale(.86); } }
+@keyframes echo { from { opacity: .66; } to { opacity: 0; transform: scale(1.22,1.62); } }
+@keyframes bloom { from { transform: rotate(-42deg) scale(.24); } 60% { transform: rotate(12deg) scale(1.14); } }
+@keyframes beat { 0%, 58% { transform: scale(.72); } 34%, 78% { transform: scale(1.16); } }
+@keyframes bounce { from { transform: translateY(-1em) rotate(20deg); } 45% { transform: translateY(.25em) scale(1.1,.83); } }
+@keyframes write-in { from { opacity: 0; transform: translateX(-.6em); } }
+@keyframes pop { from { transform: scale(.55); } 65% { transform: scale(1.16); } }
+@keyframes glint { from { transform: scale(0) rotate(-95deg); } 50% { transform: scale(1.55) rotate(90deg); } }
 </style>

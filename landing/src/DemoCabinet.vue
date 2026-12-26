@@ -173,9 +173,7 @@ function toggle(): void {
   .landing-stage__step { padding-inline: 5px; font-size: 12.5px; text-wrap: wrap; }
   .landing-stage__step svg { display: none; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .landing-stage__step { transition: height .1s, box-shadow .1s; }
-  .landing-showcase__lesson { animation: lesson .3s ease-out; }
-  @keyframes lesson { from { opacity: 0; } }
-}
+html[data-landing-motion="on"] .landing-stage__step { transition: height .1s, box-shadow .1s; }
+html[data-landing-motion="on"] .landing-showcase__lesson { animation: lesson .3s ease-out; }
+@keyframes lesson { from { opacity: 0; } }
 </style>

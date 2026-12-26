@@ -125,10 +125,10 @@ function replay(): void {
   .sample-scene { margin-top: 12px; }
   .editor-controls { margin-top: 14px; }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .alert-types button { transition: translate .08s, box-shadow .08s; }
-  .alert-types img, .scene-replay svg { transition: rotate .4s cubic-bezier(.2, .85, .3, 1.5); }
-  .alert-types button:hover img { rotate: -12deg; }
-  .sample-scene:hover .scene-replay svg { rotate: 180deg; }
+@media (hover: hover) {
+html[data-landing-motion="on"] .alert-types button { transition: translate .08s, box-shadow .08s; }
+html[data-landing-motion="on"] .alert-types img, html[data-landing-motion="on"] .scene-replay svg { transition: rotate .4s cubic-bezier(.2, .85, .3, 1.5); }
+html[data-landing-motion="on"] .alert-types button:hover img { rotate: -12deg; }
+html[data-landing-motion="on"] .sample-scene:hover .scene-replay svg { rotate: 180deg; }
 }
 </style>

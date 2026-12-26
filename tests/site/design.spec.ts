@@ -185,7 +185,16 @@ test('waves respond to pause, alert changes, visibility and reduced motion on mo
   await expect(canvas).toHaveAttribute('data-playing', 'true');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(canvas).toHaveAttribute('data-playing', 'false');
-  await expect(pause).toBeHidden();
+  await expect(pause).toBeVisible();
+  await expect(pause).toHaveAccessibleName(docCopy.es.resumeMotion);
+  await expect(page.locator('.alert-replay .stream-alert')).toHaveCSS('animation-name', 'none');
+  await pause.click();
+  await expect(canvas).toHaveAttribute('data-playing', 'true');
+  await expect(page.locator('.story')).toHaveAttribute('data-mode', 'live');
+  await expect(page.locator('.alert-replay .stream-alert')).not.toHaveCSS('animation-name', 'none');
+  await pause.click();
+  await expect(canvas).toHaveAttribute('data-playing', 'false');
+  await expect(page.locator('.story')).toHaveAttribute('data-mode', 'flat');
 });
 
 test('the embedded demo follows the landing theme without reloading', async ({ page }) => {
