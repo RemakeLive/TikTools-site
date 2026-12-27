@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7b7467c98c296a9b813fb597103294e6f6c1b94e567933085229f023319e8022"
-translationRevision: "ea86946260e311e80b83126df64dff0998f3b59eb095d6fbb24d826c7cf1af2e"
+sourceRevision: "2276f8e998732087c5d86455f7c9930f5e14c02cb2ea78cc8fe11d9b5e0c4eef"
+translationRevision: "57ba700222ed25b7dfde7e7e0ad36fdcc5febeffe9bd90c2efbafbdc50b71f02"
 order: 10
 ---
 
@@ -30,7 +30,7 @@ order: 10
 
 升级前请备份个人配置和项目。TikTools `4.8.0-alpha.6` 需手动安装，自动更新已禁用。Stage Engine 项目与桌面插件设置使用不同的 JSON 格式，请在桌面应用中使用相同的文档 ID 重新创建提醒。
 
-从 [Stage Alerts 0.7.1](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.1) 下载 [tiktools.stage-alerts-0.7.1.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/tiktools.stage-alerts-0.7.1.plugin)。桌面插件未经签名。请先核实发布者，并确认文件的 SHA-256 与 [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/SHA256SUMS.txt) 中的值一致，再到**插件**中安装。`.tgz` 用于构建网页版。
+从 [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2) 下载 [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin)。桌面插件未经签名。请先核实发布者，并确认文件的 SHA-256 与 [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) 中的值一致，再到**插件**中安装。`.tgz` 用于构建网页版。
 
 启用 **Stage Alerts**，打开插件标签页并点击 **New project**。在 **Target document** 中输入 `main` 或自定义 ID，点击 **Play preview** 预览，然后点击 **Save document** 保存。使用其他 ID 保存会创建副本。
 
