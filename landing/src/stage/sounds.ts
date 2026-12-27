@@ -1,6 +1,7 @@
 import { ref, readonly } from 'vue';
 import type { GiftKind } from './gifts.ts';
 import type { Cue } from './synthesis.ts';
+import { softImpact, texture } from './contact-audio.ts';
 
 let speaker: AudioContext | undefined;
 const audioConstructor = (): typeof AudioContext | undefined =>
@@ -283,9 +284,43 @@ export const liftCoins = () => play('stack', { scene: 'points', speed: .8, volum
 export const wood = () => play('wood', { vary: .03 });
 export const lever = () => play('lever', { vary: .02 });
 export const cable = () => play('cable', { vary: .03 });
-export const bounce = () => play('bounce', { vary: .1 });
-const impacts = { rose: 'petal', bubble: 'drop', heart: 'bounce', coin: 'single' } as const;
-export const impact = (kind: GiftKind, at: Strike) => play(impacts[kind], { ...at, scene: 'pit', volume: .32, overlap: true, vary: .15 });
+export function materialImpact(kind: GiftKind, other: GiftKind | 'floor', at: Strike): void {
+  const hit = softImpact(kind, other);
+  if (!hit) {
+    coinContact({ ...at, grouped: other === 'coin' || (at.strength ?? 1) < .5 }, 'pit');
+    return;
+  }
+  play(hit.cue, { ...at, scene: 'pit', volume: hit.volume, speed: hit.speed, overlap: true, vary: .01 });
+}
+
+let rubbing: { source: AudioBufferSourceNode; gain: GainNode; cue: Cue; pan: number; updated: number } | undefined;
+
+/** Follow the dominant moving contact with one loop. Renew its stop time
+ * on the audio clock so it also dies if animation frames simply cease. */
+export function friction(kind: GiftKind, other: GiftKind | 'floor', speed: number, rolling: number, pan: number): void {
+  if (!speaker || !optedIn.value || document.hidden) return;
+  const now = speaker.currentTime;
+  if (rubbing && (!active.has(rubbing.source) || now - rubbing.updated >= .18)) rubbing = undefined;
+  if (rubbing && now - rubbing.updated < .024) return;
+  const sound = texture(kind, other, speed, rolling);
+  if (!sound) return;
+  if (!rubbing || rubbing.cue !== sound.cue || Math.abs(rubbing.pan - pan) > .4) {
+    if (rubbing) release(rubbing.source);
+    const voice = open(sound.cue, 'pit', 0, pan);
+    if (!voice) return;
+    rubbing = { ...voice, cue: sound.cue, pan, updated: now };
+    voice.source.loop = true;
+    voice.source.start(now, Math.random() * voice.source.buffer!.duration);
+  }
+  const { gain, source } = rubbing;
+  rubbing.updated = now;
+  source.playbackRate.setTargetAtTime(sound.speed, now, .022);
+  gain.gain.cancelScheduledValues(now);
+  gain.gain.setTargetAtTime(sound.volume, now, .014);
+  gain.gain.setTargetAtTime(0, now + .06, .02);
+  source.stop(now + .18);
+}
+
 export const replay = () => play('replay', { vary: .008 });
 export const switchClick = () => play('toggle');
 // Cabinet playback must not interrupt another scene even if it uses the same clip.

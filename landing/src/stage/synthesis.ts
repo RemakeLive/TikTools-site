@@ -92,6 +92,29 @@ const sparkle = (delay: number): Part[] => later(delay, [
   part(3710, .36, .09, { delay: .218, pan: .5 }),
 ]);
 
+// A yielding surface rounds off the first few milliseconds. A coin
+// touching it retains a short rim vibration within the same voice.
+const petal: Part[] = [
+  noise(1220, .115, 1.35, { endHz: 630, attack: .008 }),
+  noise(2880, .083, .62, { delay: .012, attack: .014, q: 1.7 }),
+  part(262, .074, .28, { endHz: 174, attack: .005 }),
+];
+const rubber: Part[] = [
+  noise(740, .072, .87, { attack: .004, endHz: 400 }),
+  part(204, .14, .85, { endHz: 266, attack: .006, glide: .046 }),
+  part(415, .077, .24, { endHz: 506, attack: .008 }),
+];
+const drop: Part[] = [
+  noise(930, .074, .88, { attack: .004 }),
+  part(458, .103, .76, { endHz: 642, glide: .036, attack: .006 }),
+  part(226, .082, .46, { endHz: 145, attack: .006 }),
+];
+const cushioned = (parts: Part[]): Effect => ({ peak: .4, parts: [
+  ...parts, noise(1640, .042, .63, { attack: .003 }),
+  part(1420, .048, .24, { attack: .003 }), part(2480, .035, .14, { attack: .003 }),
+] });
+const grain = (hz: number, level: number, q = 1) => noise(hz, 1.3, level, { steady: true, q });
+
 const effects = {
   bell: bell(6400, 2.3, .9), bellRim: bell(7200, 1.85, 1.2), bellSoft: bell(4300, 1.5, .52),
   gulp: { peak: .48, parts: [
@@ -161,14 +184,9 @@ const effects = {
   cable: { peak: .5, parts: [
     noise(2200, .07, .5, { endHz: 4200, attack: .025 }), ...later(.05, thud(185, .1)), ...later(.054, metal(2050, .055)),
   ] },
-  petal: { peak: .4, parts: [
-    noise(4200, .09, .72, { endHz: 1120 }), ...wooden(510, .079), ...louder(.5, thud(270, .082)),
-  ] },
-  drop: { peak: .36, parts: bubble(515, 0, .095) },
-  bounce: { peak: .45, parts: [
-    ...louder(.42, thud(172, .094)),
-    part(210, .24, 1, { endHz: 430, attack: .003 }), part(424, .13, .3, { endHz: 850 }), noise(1100, .025, .6),
-  ] },
+  petal: { peak: .4, parts: petal }, petalCoin: cushioned(petal),
+  rubber: { peak: .4, parts: rubber }, rubberCoin: cushioned(rubber),
+  drop: { peak: .4, parts: drop }, dropCoin: cushioned(drop),
   motor: { peak: .42, parts: [
     ...latch(1180, .056), part(58, .75, 1, { endHz: 172, wave: 'triangle', attack: .22 }), part(116.6, .7, .55, { endHz: 345, attack: .22 }),
     noise(1200, .62, 1.2, { endHz: 6100, attack: .28, q: .8 }),
@@ -184,6 +202,19 @@ const effects = {
       delay: i / 19, attack: .009, endHz: 4600, q: 1.3,
     })),
     noise(620, 1.3, 1.1, { steady: true, q: 1.6 }), noise(2400, 1.3, .3, { steady: true, q: 2 }),
+  ] },
+  rub: { peak: .32, loop: true, parts: [grain(285, 1.3), grain(710, .6, 2.4), grain(1320, .14)] },
+  rustle: { peak: .31, loop: true, parts: [
+    grain(1560, .65), grain(3420, .36), grain(750, .65),
+    ...[.05, .12, .19, .35, .384, .56, .82, .94, 1.11].map(delay =>
+      noise(2660, .097, .7, { delay, endHz: 1380, attack: .018 })),
+  ] },
+  scrape: { peak: .33, loop: true, parts: [grain(560, .9), grain(1450, .75), grain(2920, .5, 4), grain(4360, .27, 5)] },
+  rim: { peak: .36, loop: true, parts: [
+    grain(410, .65), grain(1200, .45),
+    ...Array.from({ length: 19 }, (_, i) => noise(1740 + i % 3 * 180, .056, .8 + i % 2 * .3, {
+      delay: i / 15, q: 2.6, attack: .005,
+    })),
   ] },
 } satisfies Record<string, Effect>;
 
