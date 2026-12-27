@@ -72,6 +72,15 @@ export class CoinStacks implements Scene {
 
   silence(): void { for (const coin of this.coins) coin.audible = false; }
 
+  /** Resume pending opening impacts without replaying settled or outgoing coins. */
+  armPendingContacts(): void {
+    for (const coin of this.coins) {
+      if (coin.resting || coin.leaving) continue;
+      coin.audible = true;
+      coin.sounded = false;
+    }
+  }
+
   private strike(coin: Coin, seconds: number): void {
     if (coin.sounded || !coin.audible) return;
     coin.sounded = true;

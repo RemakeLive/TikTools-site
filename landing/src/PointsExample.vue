@@ -57,7 +57,11 @@ function playOpening(at?: sound.Strike): void {
 }
 
 function staticOpening(): void {
+  if (!opening || !inFocus || !sound.soundEnabled.value || document.hidden) return;
   if (flat.value || calm.value || stacks?.solid()) playOpening();
+  // A muted initial drop still has physical contacts ahead of it. Re-arm
+  // them only while the opening is pending and the section is in focus.
+  else stacks?.armPendingContacts();
 }
 watch([flat, calm], staticOpening);
 watch(coins, (element, _, cleanup) => {
