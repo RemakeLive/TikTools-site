@@ -1,7 +1,7 @@
 import { FixedClock } from './engine/clock.ts';
 import { Queue } from './engine/queue.ts';
 import { clamp, damp, random, rotate, times, vec, type Vec3 } from './engine/math.ts';
-import { giftKinds, giftPose, giftShape, type GiftKind } from './gifts.ts';
+import { giftKinds, giftPose, giftShape, impactGlow, type GiftKind } from './gifts.ts';
 import { hex, studioLight } from './look.ts';
 import type { ModelPack } from './engine/models.ts';
 import { dark } from './motion.ts';
@@ -16,6 +16,8 @@ interface Gift {
   age: number;
   leaving: number;
   scale: number;
+  hitAt: number;
+  strength: number;
 }
 
 export interface PitLayout {
@@ -55,7 +57,7 @@ export class Pit implements Scene {
   private size: Size = { width: 0, height: 0 };
   private layout: PitLayout = { boxes: [], floor: 0, size: 1 };
   private held: { gift: Gift; x: number; y: number } | undefined;
-  onImpact?: (x: number, y: number, strength: number) => void;
+  onImpact?: (x: number, y: number, strength: number, kind: GiftKind) => void;
   onCoinImpact?: (x: number, y: number, strength: number, voice: number) => void;
   private voice = 0;
   private quietFor = 0;
@@ -284,7 +286,7 @@ export class Pit implements Scene {
     Object.assign(body.rotation, tumble(this.next));
     Object.assign(body.velocity, velocity);
     Object.assign(body.spin, vec((this.next() - .5) * 9, (this.next() - .5) * 9, (this.next() - .5) * 9));
-    this.gifts.push({ kind, size, body, age: -wait, leaving: 0, scale: 0 });
+    this.gifts.push({ kind, size, body, age: -wait, leaving: 0, scale: 0, hitAt: -Infinity, strength: 0 });
     if (wait === 0) this.world.bodies.push(body);
     let extra = this.count - this.capacity;
     for (const gift of this.gifts) {
@@ -302,6 +304,7 @@ export class Pit implements Scene {
     for (const gift of this.gifts) {
       const waited = gift.age < 0;
       gift.age += dt;
+      if (calm) gift.hitAt = -Infinity;
       if (waited && gift.age >= 0) {
         world.bodies.push(gift.body);
         world.wake();
@@ -335,19 +338,23 @@ export class Pit implements Scene {
     world.step(dt);
     if (calm) return;
     this.quietFor -= dt;
-    let strongest: Body | undefined;
-    for (const { body, kind } of this.gifts) {
+    let strongest: Gift | undefined;
+    for (const gift of this.gifts) {
+      const { body, kind } = gift;
       if (!body.impact) continue;
       const { x, y } = body.position;
       if (x < 0 || x > this.size.width || y < 0 || y > this.size.height) continue;
+      gift.hitAt = gift.age;
+      gift.strength = clamp(body.impact / 1600);
       if (kind === 'coin') {
-        this.onCoinImpact?.(x, y, clamp(body.impact / 1600), this.voice++);
-      } else if (this.quietFor <= 0 && body.impact > (strongest?.impact ?? 400)) {
-        strongest = body;
+        this.onCoinImpact?.(x, y, gift.strength, this.voice++);
+      } else if (this.quietFor <= 0 && body.impact > (strongest?.body.impact ?? 400)) {
+        strongest = gift;
       }
     }
     if (strongest) {
-      this.onImpact?.(strongest.position.x, strongest.position.y, clamp(strongest.impact / 1600));
+      const { body: { position }, strength, kind } = strongest;
+      this.onImpact?.(position.x, position.y, strength, kind);
       this.quietFor = .09;
     }
   }
@@ -362,12 +369,12 @@ export class Pit implements Scene {
       mesh: pack.meshes.get(kind)!,
       instances: [],
     }));
-    for (const { age, body, kind, size: own, leaving, scale } of this.gifts) {
+    for (const { age, body, kind, size: own, leaving, scale, hitAt, strength } of this.gifts) {
       if (age < 0) continue;
       const radius = body.shape.reach;
       if (body.position.y - radius > height + 20) continue;
       const at = giftPose(kind, body.position, body.rotation, own * scale * (1 - clamp(leaving / EXIT)));
-      draws[giftKinds.indexOf(kind)]!.instances.push({ at });
+      draws[giftKinds.indexOf(kind)]!.instances.push({ at, glow: body.held ? .32 : impactGlow(age - hitAt, strength) });
     }
     return {
       draws,

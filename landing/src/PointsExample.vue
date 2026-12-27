@@ -83,15 +83,15 @@ watch([messages, rate], async ([nextStacks, nextRate], [oldStacks, oldRate]) => 
       <div class="points-sample">
         <div ref="coins" class="coins-stage" aria-hidden="true">
           <canvas v-if="!flat" ref="canvas"></canvas>
-          <div v-else class="flat-stacks">
-            <i v-for="message in messages" :key="message" :data-empty="rate === 0 || undefined" :style="{ '--coins': rate, '--coin-face': `url(${coinPicture})` }"></i>
+          <div v-else class="flat-stacks" :style="{ '--coins': rate, '--coin-face': `url(${coinPicture})` }">
+            <i v-for="message in messages" :key="message + '-' + rate" :data-empty="rate === 0 || undefined"></i>
           </div>
         </div>
         <div class="score">
           <bdi>{{ viewer }}</bdi>
           <output>{{ total }} {{ total === 1 ? content.point : content.points }}</output>
           <div class="score-level">
-            <span>{{ level }}</span>
+            <span :key="level">{{ level }}</span>
             <svg viewBox="0 0 400 18" aria-hidden="true">
               <path class="track" d="M9 9H391" />
               <path class="earned" d="M9 9H391" pathLength="100" stroke-dasharray="100" :stroke-dashoffset="100 - total" />
@@ -130,12 +130,15 @@ watch([messages, rate], async ([nextStacks, nextRate], [oldStacks, oldRate]) => 
 .points-copy { grid-area: copy; padding-top: clamp(48px, 7vw, 112px); }
 .points p { color: var(--set-soft); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.52; text-wrap: pretty; }
 .points-copy p { margin-top: 16px; }
-.points-sample { grid-area: sample; position: relative; min-width: 0; min-height: clamp(480px, 52vw, 740px); }
-.coins-stage { position: absolute; inset: 0; }
-.points-sample canvas { position: absolute; inset: 0 -10% 0 -18%; width: 128%; height: 100%; }
+.points-sample {
+  grid-area: sample; display: flex; flex-direction: column-reverse; gap: 10px;
+  min-width: 0; min-height: clamp(480px, 52vw, 740px);
+}
+.coins-stage { position: relative; flex: 1; }
+.points-sample canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .score { position: relative; z-index: 1; display: grid; justify-items: start; gap: 2px; padding-top: clamp(48px, 7vw, 112px); }
 .score bdi { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: clamp(18px, 1.7vw, 25px); font-weight: 660; line-height: 1.2; }
-.score output { font-size: clamp(50px, 7.4vw, 116px); font-weight: 780; letter-spacing: -.055em; line-height: .94; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.score output { font-size: clamp(50px, 7.4vw, 108px); font-weight: 780; letter-spacing: -.055em; line-height: .94; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .score-level { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: clamp(16px, 1.35vw, 20px); font-weight: 680; }
 .score-level svg { width: clamp(170px, 21vw, 300px); height: auto; }
 .score-level path { fill: none; stroke-width: 14; stroke-linecap: round; }
@@ -148,36 +151,36 @@ watch([messages, rate], async ([nextStacks, nextRate], [oldStacks, oldRate]) => 
 .points-controls input { grid-column: 1 / -1; }
 .points-controls a { display: inline-flex; align-items: center; min-height: 44px; margin-top: -10px; font-weight: 660; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .points-controls a:hover { text-decoration-thickness: 4px; }
-.flat-stacks { position: absolute; inset: auto 0 9%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 26px 10px; }
+.flat-stacks { position: absolute; inset: auto 0 6%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 42px 10px; }
 .flat-stacks i {
-  --edge: 13px;
-  position: relative; height: calc(var(--coins) * var(--edge)); border-radius: 0 0 50% 50% / 0 0 18px 18px;
-  background: repeating-linear-gradient(to top, #b97a12 0 2px, #ffcf5a 3px 8px, #f0a92c 9px 11px, #b97a12 12px 13px);
+  --edge: clamp(7px, .96vw, 13px);
+  --face: clamp(24px, 3vw, 42px);
+  position: relative; width: 90%; justify-self: center; height: calc(var(--coins) * var(--edge) + var(--face) / 2);
+  border-radius: 0 0 50% 50% / 0 0 calc(var(--face) / 2) calc(var(--face) / 2);
+  background:
+    linear-gradient(90deg, #73310088, #fff4c088 22%, transparent 46%, #993d0044 75%, #78360099),
+    repeating-linear-gradient(90deg, #66310030 0 1px, transparent 1px 3px),
+    linear-gradient(to top, #905016 0 10%, #e5a73e 20% 42%, #ffdc7a 70%, #bd7420 96%) 0 0 / 100% var(--edge);
+  filter: drop-shadow(0 4px 3px #043a354d);
+}
+.flat-stacks i[data-empty] { height: 0; visibility: hidden; }
+.flat-stacks i::before, .flat-stacks i::after {
+  content: ""; position: absolute; inset: calc(var(--face) / -2) 0 auto; height: var(--face); border-radius: 50%;
 }
 .flat-stacks i::before {
-  content: ""; position: absolute; inset: -17px 0 auto; height: 34px; border-radius: 50%;
-  background: radial-gradient(ellipse, #ffd874 52%, #f2ac30 54% 60%, #ffe29a 62% 92%, #c98a1c); opacity: min(1, var(--coins));
+  background: var(--coin-face) center / 105% 111% no-repeat, #e8a22f;
+  box-shadow: inset 0 1px 1px #fff7d6, inset 0 -2px 1px #c98523;
+}
+.flat-stacks i::after {
+  background: linear-gradient(115deg, transparent 28%, #fff6bd99 50%, transparent 72%) 100% 0 / 300% 100%;
+  opacity: 0;
 }
 @media (max-width: 759px) {
   .points-inside { grid-template: "copy" "sample" "controls" / minmax(0, 1fr); }
-  .points-sample { display: flex; flex-direction: column-reverse; min-height: 0; gap: 10px; }
-  .coins-stage { position: relative; inset: auto; height: clamp(190px, 53vw, 280px); }
-  .points-sample canvas { inset: 0; width: 100%; height: 100%; }
-  .flat-stacks { inset: 0 4% 0; place-content: center; gap: 16px 9px; padding-top: 16px; }
-  .flat-stacks i {
-    --edge: clamp(4px, 1.35vw, 7px);
-    border-radius: 0 0 50% 50% / 0 0 9px 9px;
-    background: repeating-linear-gradient(to top, #956416 0 10%, #e9ae41 15% 26%, #ffd578 38% 63%, #bc7d20 80% 100%);
-    background-size: 100% var(--edge);
-    width: 90%; justify-self: center;
-    filter: drop-shadow(0 3px 2px #043a3544);
-  }
-  .flat-stacks i[data-empty] { filter: none; }
-  .flat-stacks i::before {
-    inset: -11px 0 auto; height: 23px;
-    background: var(--coin-face) center / 100% 100% no-repeat;
-    border-radius: 50%;
-  }
+  .points-sample { min-height: 0; }
+  .coins-stage { flex: none; height: clamp(190px, 53vw, 280px); }
+  .flat-stacks { inset: 0 4% 0; place-content: center; gap: 19px 9px; padding-top: 16px; }
+  .flat-stacks i { --edge: clamp(4px, 1.35vw, 7px); --face: 22px; }
   .score-level { gap: 8px; width: 100%; }
   .score-level svg { flex: 1; min-width: 0; max-width: 300px; }
   .score { padding-top: 26px; }
@@ -185,6 +188,13 @@ watch([messages, rate], async ([nextStacks, nextRate], [oldStacks, oldRate]) => 
   .points-controls { margin-top: 0; }
 }
 html[data-landing-motion="on"] .score-level .earned { transition: stroke-dashoffset .4s ease-out; }
+html[data-landing-motion="on"] .score-level span { animation: level-change .42s ease-out; }
+html[data-landing-motion="on"] .flat-stacks i:not([data-empty])::after { animation: catch-light .36s ease-out; }
+@keyframes level-change { 38% { transform: translateY(-.2em) scale(1.1); } }
+@keyframes catch-light {
+  30% { opacity: 1; }
+  to { background-position: 0 0; }
+}
 html.dark .points { --groove: #7fb9b5; --set: #07393b; --set-ink: #e9fffb; --set-soft: #a5dcd8; }
 html.dark .points { background: radial-gradient(ellipse 60% 74% at 34% 72%, #0f5f60, transparent), var(--set); }
 html.dark .points .track { stroke: #ffffff30; }

@@ -1,4 +1,4 @@
-import { giftPose, giftShape } from './gifts.ts';
+import { giftPose, giftShape, impactGlow } from './gifts.ts';
 import { TAU, add, chain, mixVec, random, slerp, times, turn, vec, type Quat, type Vec3 } from './engine/math.ts';
 import { Body, World } from './engine/physics.ts';
 import type { Instance } from './engine/renderer.ts';
@@ -69,12 +69,12 @@ export function* recordPour(): Generator<undefined, Pour> {
   const batches: number[] = [];
   let step = 0;
   const contacts: number[] = [];
-  const landed = new Set<Body>();
+  const landed = new Map<Body, number>();
   const contact = (body: Body) => {
     // Count the first floor or coin-to-coin contact, not contacts with
     // the guiding mouth walls or later resting solver iterations.
     if (landed.has(body)) return;
-    landed.add(body);
+    landed.set(body, step * STEP);
     // at() indexes the post-step pose by this same zero-based step.
     contacts.push(step * STEP);
   };
@@ -99,15 +99,20 @@ export function* recordPour(): Generator<undefined, Pour> {
     }
     batches.push(step * STEP);
   }
+  const hits = world.bodies.map(body => landed.get(body));
   return {
     batches, contacts,
-    at: (time) => tracks.flatMap(({ from, frames }) => {
+    at: (time) => tracks.flatMap(({ from, frames }, index) => {
       const t = time / STEP - from;
       if (t < 0) return [];
       const a = frames[Math.min(Math.floor(t), frames.length - 1)]!;
       const b = frames[Math.min(Math.floor(t) + 1, frames.length - 1)]!;
       const k = t % 1;
-      return [{ at: giftPose('coin', mixVec(a.position, b.position, k), slerp(a.rotation, b.rotation, k), COIN) }];
+      const hit = hits[index];
+      return [{
+        at: giftPose('coin', mixVec(a.position, b.position, k), slerp(a.rotation, b.rotation, k), COIN),
+        glow: hit === undefined ? 0 : impactGlow(time - hit),
+      }];
     }),
   };
 }

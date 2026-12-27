@@ -41,14 +41,20 @@ const paintedShare = (page: Page, canvas: string): Promise<number> =>
     return painted / (node.width * node.height);
   });
 
-test('without WebGL 2 every toy is a picture and no model is downloaded', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
+// A browser with hardware acceleration can still paint a motionless canvas.
+// Explicitly exercise the image fallback in tests that assert its DOM.
+async function withoutWebGL(page: Page): Promise<void> {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, options?: unknown) {
       return kind === 'webgl2' ? null : original.call(this, kind, options);
     } as typeof original;
   });
+}
+
+test('without WebGL 2 every toy is a picture and no model is downloaded', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await withoutWebGL(page);
   const errors = trackPageErrors(page);
   const models = trackModels(page);
   await page.goto('landing/es/');
@@ -396,6 +402,7 @@ test.describe('shared landing audio', () => {
 
 for (const width of [320, 390, 540]) {
   test(`mobile points at ${width}px keep ten full stacks below the score`, async ({ page }) => {
+    await withoutWebGL(page);
     await page.setViewportSize({ width, height: 844 });
     await page.goto('landing/es/');
     const section = page.locator('.point-example');
@@ -481,6 +488,7 @@ test('synthesis is opt-in, cached, and plays a non-silent cartridge without audi
 });
 
 test('flat points plays one voice for each newly visible coin and none for removals', async ({ page }) => {
+  await withoutWebGL(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
     let starts = 0;
@@ -675,6 +683,7 @@ test('the story repaints on re-entry when strict WebGL 2 and offscreen refinemen
 });
 
 test('large rose counts keep the static preview bounded and editable', async ({ page }) => {
+  await withoutWebGL(page);
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('landing/es/#features');
   const roses = page.locator('#rose-count');
@@ -717,4 +726,13 @@ test('the software Machine refines once at rest and releases that image on movem
   expect(await canvas.evaluate(el => (el as HTMLCanvasElement).width)).toBeLessThanOrEqual(800);
   await page.locator('.points-sample').scrollIntoViewIfNeeded();
   await expect(canvas).toHaveAttribute('width', '1');
+});
+
+test('the landing stays interactive without an offline audio renderer', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'OfflineAudioContext', { value: undefined }));
+  await page.goto('landing/es/');
+  const hero = page.locator('.alert-replay');
+  await hero.click();
+  await expect(hero.locator('.stream-alert')).toHaveAttribute('data-kind', 'follow');
+  await expect(page.locator('.landing-sound-toggle, .editor-audio, .bench-sound')).toHaveCount(0);
 });

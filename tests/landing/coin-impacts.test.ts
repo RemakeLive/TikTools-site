@@ -9,6 +9,38 @@ const { Pit } = await import('../../landing/src/stage/pit.ts');
 const pack = { meshes: new Map(), vertices: new ArrayBuffer(0), indices: new Uint32Array() };
 const size = { width: 390, height: 220 };
 
+test('a muted coin levels out on impact and its highlight clears on pause', () => {
+  const scene = new CoinStacks(pack);
+  const coin = () => scene.shoot(size).draws[0]!.instances[0]!;
+  scene.set(1, 1);
+  scene.update(1 / 60, false);
+  expect(coin().at.yy).toBeLessThan(1.45);
+  for (let i = 0; i < 60 && coin().at.y > 6.38 / 2; i++) {
+    expect(coin().glow).toBe(0);
+    scene.update(1 / 60, false);
+  }
+  expect(coin().at.yy).toBe(1.45);
+  expect(coin().glow).toBeGreaterThan(0);
+  scene.update(1 / 60, true);
+  expect(coin().glow).toBe(0);
+});
+
+test('a gift and its sound identify the same illuminated impact', () => {
+  for (const kind of ['rose', 'bubble', 'heart'] as const) {
+    const pit = new Pit(pack, { floorColor: () => vec() });
+    pit.arrange(size, { boxes: [], floor: 0, size: 1 });
+    pit.rain([kind], 0);
+    const hits: string[] = [];
+    pit.onImpact = (_x, _y, _strength, name) => hits.push(name);
+    for (let i = 0; i < 120 && !hits.length; i++) pit.update(1 / 60, false);
+    expect(hits).toEqual([kind]);
+    const gift = () => pit.shoot(size).draws.flatMap(draw => draw.instances)[0]!;
+    expect(gift().glow).toBeGreaterThan(0);
+    pit.update(1 / 60, true);
+    expect(gift().glow).toBe(0);
+  }
+});
+
 test('stack cues land on rendered contact frames, including only rebounds that visibly lift', () => {
   for (const hz of [20, 24, 30, 50, 60, 90, 100, 120, 144, 240]) {
     for (const lead of [0, .08]) {
@@ -84,6 +116,9 @@ test('the first tray coin sounds at the recorded low point, before the rebound',
   const pour = pourCoins();
   const t = pour.contacts[0]!;
   const y = (time: number) => pour.at(time)[0]!.at.y;
+  expect(pour.at(t - 1 / 60)[0]!.glow).toBe(0);
+  expect(pour.at(t)[0]!.glow).toBeGreaterThan(0);
+  expect(pour.at(t + .2)[0]!.glow).toBe(0);
   expect(y(t - 1 / 60)).toBeGreaterThan(y(t));
   expect(y(t + 1 / 60)).toBeGreaterThan(y(t));
 });

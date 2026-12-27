@@ -39,6 +39,14 @@ contracts), pinned under `docs/contracts/`.
   `World.step(clock.step)` once per returned tick, and inspect body positions.
   Run `bun test tests/landing` for regressions and `bun scripts/bench-physics.ts`
   for CPU timings.
+- `landing/src/stage/synthesis.ts` renders the sound bank with Web Audio on
+  first opt-in. The browser caches the buffers for this visit. No audio
+  files are fetched. Keep short impacts mono so `sounds.ts` can pan each
+  contact at its screen position. For alerts, use `pan` on accents and
+  keep the main tone centered. The editor's sound toggle auditions the
+  current event and shares mute with the header, bench and demo. To check
+  event routing, replay, mute and coin timing, run
+  `bun run test:site landing-audio.spec.ts` against a built site.
 - `docs/content/` — articles in six locales (source of truth: `en`),
   including the docs home (`DocsHome`, without the demo showcase, which
   lives on the landing now). Docs serve the language picker at `/docs/` and every
