@@ -162,7 +162,8 @@ function adapterName(gl: WebGL2RenderingContext): string {
 }
 
 export class Renderer {
-  readonly canvas: HTMLCanvasElement;
+  readonly canvas: HTMLCanvasElement | OffscreenCanvas;
+  readonly sources = new WeakMap<WebGLTexture, HTMLCanvasElement>();
   readonly lightweight: boolean;
   private readonly gl: WebGL2RenderingContext;
   private readonly solid: Program;
@@ -170,6 +171,7 @@ export class Renderer {
   private readonly ground: Program;
   private readonly packs = new Map<ModelPack, { array: WebGLVertexArrayObject; indices: WebGLBuffer }>();
   private readonly faces?: FaceFilter;
+  private motionMesh = false;
   private readonly instances: WebGLBuffer;
   private readonly corners: WebGLVertexArrayObject;
   private readonly shadowTarget: WebGLFramebuffer;
@@ -186,14 +188,14 @@ export class Renderer {
     height: number;
   };
 
-  constructor(options: { detailed: boolean; onLost: () => void }) {
-    this.canvas = document.createElement('canvas');
+  constructor(options: { detailed: boolean; onLost: () => void; canvas?: OffscreenCanvas }) {
+    this.canvas = options.canvas ?? document.createElement('canvas');
     const preferred = this.canvas.getContext('webgl2', {
-      alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true,
+      alpha: true, antialias: true, preserveDrawingBuffer: !!options.canvas, premultipliedAlpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true,
     });
     // Some browsers reject the high-performance request even when they
     // can supply a usable default WebGL 2 context.
-    const gl = preferred ?? this.canvas.getContext('webgl2', { alpha: true, antialias: false });
+    const gl = preferred ?? this.canvas.getContext('webgl2', { alpha: true, antialias: false, preserveDrawingBuffer: !!options.canvas });
     if (!gl) throw new Error('WebGL 2 unavailable');
     const adapter = adapterName(gl);
     this.lightweight = !preferred || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(adapter);
@@ -291,9 +293,12 @@ export class Renderer {
     return uploaded;
   }
 
-  picture(source: HTMLCanvasElement, previous?: WebGLTexture): WebGLTexture {
+  picture(source: HTMLCanvasElement | ImageBitmap, previous?: WebGLTexture): WebGLTexture {
     const { gl } = this;
     const texture = previous ?? gl.createTexture();
+    if (this.lightweight && typeof HTMLCanvasElement !== 'undefined' && source instanceof HTMLCanvasElement) {
+      this.sources.set(texture, source);
+    }
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -311,7 +316,10 @@ export class Renderer {
   }
 
   deletePicture(texture: WebGLTexture | undefined): void {
-    if (texture) this.gl.deleteTexture(texture);
+    if (texture) {
+      this.sources.delete(texture);
+      this.gl.deleteTexture(texture);
+    }
   }
 
   private bindTarget(): void {
@@ -331,7 +339,7 @@ export class Renderer {
     singleSample.height = height;
   }
 
-  render(shot: Shot, draws: Draw[], width: number, height: number, resting = false): void {
+  render(shot: Shot, draws: Draw[], width: number, height: number, resting = false, staged = false): void | Promise<void> {
     const { gl } = this;
     if (this.lost) return;
     // Independent maxima can retain a square after a portrait/landscape
@@ -347,6 +355,8 @@ export class Renderer {
     }
     if (this.canvas.width < width) this.canvas.width = width;
     if (this.canvas.height < height) this.canvas.height = height;
+    // Keep full geometry on the detailed profile and every final still.
+    this.motionMesh = this.lightweight && !resting;
     const { focus, light, camera } = shot;
     const key = normalize(light.key);
     const reach = focus.radius * 2;
@@ -383,19 +393,62 @@ export class Renderer {
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);
 
+    if (staged) {
+      return this.refine(height, (bottom, rows) => this.color(shot, draws, width, height, resting, viewProjection, lightView, key, softness, bottom, rows));
+    }
+    this.color(shot, draws, width, height, resting, viewProjection, lightView, key, softness, 0, height);
+  }
+
+  // A canceled worker cannot retract work already submitted to a shared GPU.
+  // Queue at most one strip and wait off the main thread before submitting more.
+  private async refine(height: number, draw: (bottom: number, rows: number) => void): Promise<void> {
+    const { gl } = this;
+    const stride = Math.ceil(height / 16);
+    for (let bottom = 0; bottom < height; bottom += stride) {
+      const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      if (!fence) throw Error('Still fence unavailable');
+      gl.flush();
+      try {
+        while (true) {
+          const status = gl.clientWaitSync(fence, 0, 0);
+          if (status === gl.WAIT_FAILED || this.lost) throw Error('Lost still context');
+          if (status !== gl.TIMEOUT_EXPIRED) break;
+          await new Promise(resolve => setTimeout(resolve, 4));
+        }
+      } finally {
+        gl.deleteSync(fence);
+      }
+      draw(bottom, Math.min(stride, height - bottom));
+    }
+    gl.disable(gl.SCISSOR_TEST);
+  }
+
+  private color(shot: Shot, draws: Draw[], width: number, height: number, resting: boolean, viewProjection: Matrix,
+    lightView: Matrix, key: Vec3, softness: number, bottom: number, rows: number): void {
+    const { gl, solid, stream } = this;
+    const { focus, light, camera } = shot;
+    // Restrict only the visibility test to this strip. Preserve the original
+    // projection and fragment coordinates for lighting, derivatives and MSAA.
+    const strip = rows === height ? undefined : viewProjection.slice();
+    if (strip) {
+      const scale = height / (rows + 4);
+      const shift = (height - 2 * bottom - rows) / (rows + 4);
+      for (let i = 1; i < 16; i += 4) strip[i] = scale * viewProjection[i]! + shift * viewProjection[i + 2]!;
+      gl.disable(gl.BLEND);
+      gl.enable(gl.DEPTH_TEST);
+    }
     // Restore native multisampling for the final still when the browser
     // offers it. The cheaper motion pass also handles non-MSAA fallbacks.
     const resolve = resting && this.multisampled ? undefined : this.resolve;
     if (resolve) this.bindTarget();
     else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, width, height);
-    gl.scissor(0, 0, width, height);
+    gl.scissor(0, bottom, width, rows);
     gl.enable(gl.SCISSOR_TEST);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.disable(gl.SCISSOR_TEST);
+    if (rows === height) gl.disable(gl.SCISSOR_TEST);
 
-    const { solid } = this;
     gl.useProgram(solid.handle);
     gl.activeTexture(gl.TEXTURE1);
     gl.uniform1i(solid.at('u_shadowMap'), 0);
@@ -417,7 +470,9 @@ export class Renderer {
     gl.uniform1f(solid.at('u_lanternReach'), light.lantern?.reach ?? 1);
     draws.forEach((draw, i) => {
       const { first, count } = stream.batches[i]!;
-      if (!draw.glass && count) this.instanced(solid, draw, first, count);
+      if (draw.glass || !count) return;
+      if (strip && draw.instances.every(i => outside(strip, i.at, draw.mesh.min, draw.mesh.size))) return;
+      this.instanced(solid, draw, first, count);
     });
 
     gl.enable(gl.BLEND);
@@ -428,7 +483,9 @@ export class Renderer {
       gl.useProgram(solid.handle);
       draws.forEach((draw, i) => {
         const { first, count } = stream.batches[i]!;
-        if (draw.glass && count) this.instanced(solid, draw, first, count);
+        if (!draw.glass || !count) return;
+        if (strip && draw.instances.every(i => outside(strip, i.at, draw.mesh.min, draw.mesh.size))) return;
+        this.instanced(solid, draw, first, count);
       });
     }
     gl.depthMask(true);
@@ -452,7 +509,8 @@ export class Renderer {
   private instanced(program: Program, draw: Draw, first: number, count: number): void {
     const offset = first * INSTANCE_FLOATS * 4;
     const { gl } = this;
-    const { pack, mesh, picture } = draw;
+    const { pack, picture } = draw;
+    const mesh = this.motionMesh && draw.mesh.motion ? draw.mesh.motion : draw.mesh;
     const { array, indices } = this.upload(pack);
     gl.bindVertexArray(array);
     for (let i = 0; i < 4; i++) gl.vertexAttribPointer(4 + i, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, offset + i * 16);
@@ -467,7 +525,7 @@ export class Renderer {
         gl.uniform4f(program.at('u_pictureArea'), ...(picture.area ?? [0, 0, 1, 1]));
       }
     }
-    if (count === 1 && this.faces?.draw(draw, this.stream.data, first * INSTANCE_FLOATS, program === this.depth, indices)) return;
+    if (count === 1 && this.faces?.draw(draw, this.stream.data, first * INSTANCE_FLOATS, program === this.depth, indices, mesh)) return;
     const bytes = pack.indices.BYTES_PER_ELEMENT;
     gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, bytes === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT, mesh.first * bytes, count);
   }

@@ -25,7 +25,13 @@ contracts), pinned under `docs/contracts/`.
   saver on, every scene stays a picture from
   `landing/src/pictures/`, rendered from the same models.
   `stage/models/*.bin` are compressed meshes of original models made for
-  this site; `stage/engine/models.ts` reads them.
+  this site. `stage/engine/models.ts` reads them. Run
+  `bun scripts/machine-motion.mjs` to rebuild the alternate triangle ranges
+  from the full-detail model and regenerate the curved gear window.
+  The lightweight profile uses these ranges while moving. At rest the
+  machine restores the original geometry. Where worker WebGL is available,
+  it can then refine one still up to 1200 px and approximately one megapixel.
+  New motion, resizing or leaving the scene cancels that work.
   The standalone `stage/engine/` modules have no Vue or site dependencies.
   Implement `Scene.update` (seconds) and `Scene.shoot` (camera and draws)
   to add a scene. Keep browser lifecycle and asset selection in `Studio`.

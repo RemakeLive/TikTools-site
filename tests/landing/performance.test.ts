@@ -23,8 +23,13 @@ describe('rendering hot paths preserve baseline output', () => {
         const pack = decodePack(source);
         expect(pack.indices).toBeInstanceOf(Uint16Array);
         // Compare values in the original 32-bit layout against the unchanged hashes.
-        const widened = new Uint32Array(pack.indices);
-        expect(createHash('sha256').update(new Uint8Array(pack.vertices)).update(new Uint8Array(widened.buffer)).digest('hex')).toBe(hash);
+        // The original model is the prefix. Extra motion-only ranges are
+        // verified separately and must never alter any full-detail byte.
+        const vertexBytes = name === 'machine' ? 40_842 * 16 : pack.vertices.byteLength;
+        const count = name === 'machine' ? 71_080 * 3 : pack.indices.length;
+        expect([...pack.meshes.values()].reduce((sum, mesh) => sum + mesh.count, 0)).toBe(count);
+        const widened = new Uint32Array(pack.indices.subarray(0, count));
+        expect(createHash('sha256').update(new Uint8Array(pack.vertices, 0, vertexBytes)).update(new Uint8Array(widened.buffer)).digest('hex')).toBe(hash);
       }
     });
   }

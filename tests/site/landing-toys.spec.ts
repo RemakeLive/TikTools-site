@@ -652,10 +652,11 @@ for (const fault of ['shaders never report completion', 'every frame comes out e
   });
 }
 
-test('the story repaints on re-entry when strict WebGL 2 is rejected', async ({ page }) => {
+test('the story repaints on re-entry when strict WebGL 2 and offscreen refinement are unavailable', async ({ page }) => {
   test.slow();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.addInitScript(() => {
+    Object.defineProperty(window, 'OffscreenCanvas', { value: undefined });
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, options?: WebGLContextAttributes) {
       if (kind === 'webgl2' && options?.failIfMajorPerformanceCaveat) return null;
@@ -685,4 +686,35 @@ test('large rose counts keep the static preview bounded and editable', async ({ 
   await roses.fill('2');
   await roses.press('Tab');
   await expect(page.locator('.gift-pit.loose img')).toHaveCount(2);
+});
+
+test('the software Machine refines once at rest and releases that image on movement and exit', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, options?: WebGLContextAttributes) {
+      if (kind === 'webgl2' && options?.failIfMajorPerformanceCaveat) return null;
+      return original.call(this, kind, options);
+    } as typeof original;
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (...args: Parameters<typeof draw>) {
+      if (this.canvas.parentElement?.classList.contains('story-stage')) {
+        this.canvas.dataset.lastSource = args[0] instanceof ImageBitmap ? 'refined' : 'live';
+      }
+      return draw.apply(this, args);
+    };
+  });
+  await page.goto('landing/es/');
+  const canvas = page.locator('.story-stage canvas');
+  await page.locator('.story-step').nth(2).evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(canvas).toHaveAttribute('data-last-source', 'refined', { timeout: SOFTWARE_RENDER_TIMEOUT });
+  await expect(canvas).toHaveAttribute('width', '1200');
+  expect(await paintedShare(page, '.story-stage canvas')).toBeGreaterThan(MIN_PAINTED_SHARE);
+  await page.evaluate(() => scrollBy({ top: 150, behavior: 'instant' }));
+  await expect(canvas).toHaveAttribute('data-last-source', 'live');
+  expect(await canvas.evaluate(el => (el as HTMLCanvasElement).width)).toBeLessThanOrEqual(800);
+  await page.locator('.points-sample').scrollIntoViewIfNeeded();
+  await expect(canvas).toHaveAttribute('width', '1');
 });

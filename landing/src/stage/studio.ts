@@ -1,3 +1,4 @@
+import { StillJob, stillSize } from './still.ts';
 import { watch } from 'vue';
 import { FrameBudget, pixelRatio } from './engine/resolution.ts';
 import type { ModelPack } from './engine/models.ts';
@@ -19,6 +20,8 @@ interface Slot {
   size: Size;
   quality?: number;
   budget: FrameBudget;
+  still?: StillJob;
+  refined?: boolean;
   contacts: Array<() => void>;
   visible: boolean;
   dirty: boolean;
@@ -54,6 +57,7 @@ export class Studio {
           this.fit(slot);
           slot.scene.enter?.();
         } else {
+          this.cancelStill(slot);
           slot.scene.leave?.();
           slot.canvas.width = slot.canvas.height = 1;
         }
@@ -85,6 +89,7 @@ export class Studio {
     watchDensity();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
+        for (const slot of this.slots.values()) this.cancelStill(slot);
         cancelAnimationFrame(this.frame);
         this.frame = 0;
       } else {
@@ -120,6 +125,7 @@ export class Studio {
       },
       wake: () => {
         if (this.slots.get(canvas) !== slot) return;
+        this.cancelStill(slot);
         slot.dirty = true;
         if (slot.visible) this.wake();
       },
@@ -129,6 +135,7 @@ export class Studio {
 
   private unmount(slot: Slot): void {
     if (this.slots.get(slot.canvas) !== slot) return;
+    this.cancelStill(slot);
     this.slots.delete(slot.canvas);
     this.sizes.unobserve(slot.canvas);
     this.views.unobserve(slot.canvas);
@@ -143,11 +150,16 @@ export class Studio {
   }
 
   repaint(): void {
-    for (const slot of this.slots.values()) slot.dirty = true;
+    for (const slot of this.slots.values()) {
+      this.cancelStill(slot);
+      slot.dirty = true;
+    }
     this.wake();
   }
 
   private fit(slot: Slot, width = slot.canvas.clientWidth, height = slot.canvas.clientHeight): void {
+    this.cancelStill(slot);
+    slot.refined = false;
     const { canvas, size } = slot;
     const ratio = pixelRatio(width, height, devicePixelRatio, this.renderer.lightweight, slot.quality);
     const pixelsWide = Math.max(1, Math.round(width * ratio));
@@ -188,7 +200,10 @@ export class Studio {
           this.fit(slot, slot.size.width, slot.size.height);
         }
         if (progress === 'move') slot.dirty = true;
-        if (slot.dirty && progress !== 'work') this.paint(slot);
+        if (slot.dirty && progress !== 'work') {
+          if (slot.refined) this.fit(slot, slot.size.width, slot.size.height);
+          this.paint(slot, progress === 'rest');
+        }
         for (const play of slot.contacts) play();
         slot.contacts.length = 0;
         busy ||= progress !== 'rest' || slot.dirty;
@@ -198,17 +213,37 @@ export class Studio {
     if (!this.frame) this.frame = requestAnimationFrame(this.tick);
   };
 
-  private paint(slot: Slot): void {
+  private cancelStill(slot: Slot): void {
+    slot.still?.cancel();
+    slot.still = undefined;
+  }
+
+  private paint(slot: Slot, settled: boolean): void {
     const { canvas, context, scene, size } = slot;
     const { width, height } = canvas;
     const { shot, draws } = scene.shoot(size);
     this.renderer.render(shot, draws, width, height, slot.quality === undefined);
     this.renderer.present(context, width, height);
     slot.dirty = false;
-    if (slot.blank === undefined || !scene.solid?.()) return;
-    if (this.painted(canvas)) slot.blank = undefined;
-    else if (++slot.blank >= BLANK_FRAMES) throw new Error('The browser draws an empty scene');
-    else slot.dirty = true;
+    if (slot.blank !== undefined && scene.solid?.()) {
+      if (this.painted(canvas)) slot.blank = undefined;
+      else if (++slot.blank >= BLANK_FRAMES) throw new Error('The browser draws an empty scene');
+      else slot.dirty = true;
+    }
+    if (!settled || !this.renderer.lightweight || slot.blank !== undefined || !slot.visible ||
+        typeof OffscreenCanvas === 'undefined' || typeof Worker === 'undefined' || typeof createImageBitmap === 'undefined') return;
+    const target = stillSize(size.width, size.height, devicePixelRatio);
+    if (target.width <= width || target.height <= height) return;
+    this.cancelStill(slot);
+    const job = new StillJob(this.renderer, { shot, draws }, target.width, target.height, image => {
+      if (slot.still !== job || this.slots.get(canvas) !== slot || document.hidden ||
+          !slot.visible || slot.dirty || slot.quality !== undefined || this.renderer.lost) return;
+      canvas.width = image.width;
+      canvas.height = image.height;
+      slot.refined = true;
+      context.drawImage(image, 0, 0);
+    });
+    slot.still = job;
   }
 
   /** Some browsers accept every WebGL call and still hand back an empty picture. */

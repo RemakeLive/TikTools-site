@@ -181,7 +181,7 @@ export class FaceFilter {
 
   /** Called only for a singleton after binding its VAO and instance rows.
    * Offset is in floats. False means the caller must issue the original draw. */
-  draw({ pack, mesh, glass }: Draw, rows: Float32Array, offset: number, shadow: boolean, original: WebGLBuffer): boolean {
+  draw({ pack, mesh: full, glass }: Draw, rows: Float32Array, offset: number, shadow: boolean, original: WebGLBuffer, mesh = full): boolean {
     const matrix = shadow ? this.light : this.camera;
     if (!matrix || glass || mesh.count < MIN_INDICES || pack.vertices.byteLength > 65535 * VERTEX_BYTES) return false;
     const { gl } = this;
