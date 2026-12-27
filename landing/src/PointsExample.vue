@@ -50,6 +50,8 @@ let opening = true;
 
 function playOpening(at?: sound.Strike): void {
   if (!opening || !inFocus || !sound.soundEnabled.value || document.hidden) return;
+  // Scrolling into focus can also catch a partially settled pile.
+  if (!at) stacks?.silence();
   opening = false;
   sound.effect(() => sound.initialPile(at));
 }
