@@ -21,10 +21,28 @@ describe('rendering hot paths preserve baseline output', () => {
       // Run twice to exercise both cached and uncached coordinates.
       for (let i = 0; i < 2; i++) {
         const pack = decodePack(source);
-        expect(createHash('sha256').update(new Uint8Array(pack.vertices)).update(new Uint8Array(pack.indices.buffer)).digest('hex')).toBe(hash);
+        expect(pack.indices).toBeInstanceOf(Uint16Array);
+        // Compare values in the original 32-bit layout against the unchanged hashes.
+        const widened = new Uint32Array(pack.indices);
+        expect(createHash('sha256').update(new Uint8Array(pack.vertices)).update(new Uint8Array(widened.buffer)).digest('hex')).toBe(hash);
       }
     });
   }
+
+  test('reserves the primitive restart index even when individual meshes fit in 16 bits', () => {
+    const entry = (name: string, vertices: number) => ({
+      name, vertices, indices: 1, min: [0, 0, 0], size: [1, 1, 1], parts: [[vertices, '#ffffff', 0]],
+    });
+    for (const base of [65534, 65535]) {
+      const header = new TextEncoder().encode(JSON.stringify([entry('first', base), entry('last', 1)]));
+      const bytes = new Uint8Array(4 + header.length + 2 + (base + 1) * 9);
+      new DataView(bytes.buffer).setUint32(0, header.length, true);
+      bytes.set(header, 4);
+      const pack = decodePack(bytes.buffer);
+      expect(pack.indices.BYTES_PER_ELEMENT).toBe(base === 65534 ? 2 : 4);
+      expect(Array.from(pack.indices)).toEqual([0, base]);
+    }
+  });
 
   test('keeps fixed-seed 60-body collision trajectories unchanged', () => {
     const next = random(777);

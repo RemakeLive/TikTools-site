@@ -11,7 +11,7 @@ export interface Mesh {
 export interface ModelPack {
   meshes: Map<string, Mesh>;
   vertices: ArrayBuffer;
-  indices: Uint32Array<ArrayBuffer>;
+  indices: Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>;
 }
 
 interface Entry {
@@ -55,7 +55,10 @@ export function decodePack(buffer: ArrayBuffer): ModelPack {
   const headerLength = new DataView(buffer).getUint32(0, true);
   const entries: Entry[] = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + headerLength)));
   const vertexTotal = entries.reduce((sum, entry) => sum + entry.vertices, 0);
-  const indices = new Uint32Array(entries.reduce((sum, entry) => sum + entry.indices, 0));
+  // WebGL 2 reserves 0xffff for primitive restart. Count the entire pack,
+  // since every mesh shares one buffer and uses absolute vertex indices.
+  const Index = vertexTotal <= 0xffff ? Uint16Array : Uint32Array;
+  const indices = new Index(entries.reduce((sum, entry) => sum + entry.indices, 0));
   const vertices = new ArrayBuffer(vertexTotal * VERTEX_BYTES);
   const out = new DataView(vertices);
   const meshes = new Map<string, Mesh>();

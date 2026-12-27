@@ -1,3 +1,4 @@
+import { FaceFilter } from './face.ts';
 import {
   add, cross, normalize, orthographic, outside, product, through, times, vec, view,
   type Affine, type Camera, type Matrix, type Vec3,
@@ -167,7 +168,8 @@ export class Renderer {
   private readonly solid: Program;
   private readonly depth: Program;
   private readonly ground: Program;
-  private readonly packs = new Map<ModelPack, WebGLVertexArrayObject>();
+  private readonly packs = new Map<ModelPack, { array: WebGLVertexArrayObject; indices: WebGLBuffer }>();
+  private readonly faces?: FaceFilter;
   private readonly instances: WebGLBuffer;
   private readonly corners: WebGLVertexArrayObject;
   private readonly shadowTarget: WebGLFramebuffer;
@@ -193,7 +195,9 @@ export class Renderer {
     // can supply a usable default WebGL 2 context.
     const gl = preferred ?? this.canvas.getContext('webgl2', { alpha: true, antialias: false });
     if (!gl) throw new Error('WebGL 2 unavailable');
-    this.lightweight = !preferred || drawsInSoftware(gl);
+    const software = drawsInSoftware(gl);
+    this.lightweight = !preferred || software;
+    if (software) this.faces = new FaceFilter(gl);
     this.gl = gl;
     this.multisampled = !!gl.getContextAttributes()?.antialias;
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
@@ -260,7 +264,7 @@ export class Renderer {
     if (!programs.every((program) => program.ready)) throw new Error('Shaders did not link');
   }
 
-  private upload(pack: ModelPack): WebGLVertexArrayObject {
+  private upload(pack: ModelPack) {
     const known = this.packs.get(pack);
     if (known) return known;
     const { gl } = this;
@@ -272,15 +276,17 @@ export class Renderer {
     gl.vertexAttribPointer(1, 2, gl.UNSIGNED_BYTE, false, VERTEX_BYTES, 6);
     gl.vertexAttribPointer(2, 3, gl.BYTE, true, VERTEX_BYTES, 8);
     gl.vertexAttribPointer(3, 3, gl.UNSIGNED_BYTE, true, VERTEX_BYTES, 12);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    const indices = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, pack.indices, gl.STATIC_DRAW);
     for (let i = 0; i < 8; i++) gl.enableVertexAttribArray(i);
     for (let i = 4; i < 8; i++) gl.vertexAttribDivisor(i, 1);
     // ARRAY_BUFFER is global state. Restore it here so subsequent batches
     // only need to update their instance offsets.
     gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
-    this.packs.set(pack, array);
-    return array;
+    const uploaded = { array, indices };
+    this.packs.set(pack, uploaded);
+    return uploaded;
   }
 
   picture(source: HTMLCanvasElement, previous?: WebGLTexture): WebGLTexture {
@@ -347,6 +353,8 @@ export class Renderer {
     const softness = light.softness / (focus.radius * 2);
 
     const { stream } = this;
+    if (resting) this.faces?.suspend();
+    else this.faces?.update(viewProjection, lightView, width, height, this.shadowSize);
     const used = stream.fill(draws, viewProjection, lightView);
     if (used) {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.instances);
@@ -436,10 +444,12 @@ export class Renderer {
     target.drawImage(this.canvas, 0, this.canvas.height - height, width, height, 0, 0, width, height);
   }
 
-  private instanced(program: Program, { pack, mesh, picture }: Draw, first: number, count: number): void {
+  private instanced(program: Program, draw: Draw, first: number, count: number): void {
     const offset = first * INSTANCE_FLOATS * 4;
     const { gl } = this;
-    gl.bindVertexArray(this.upload(pack));
+    const { pack, mesh, picture } = draw;
+    const { array, indices } = this.upload(pack);
+    gl.bindVertexArray(array);
     for (let i = 0; i < 4; i++) gl.vertexAttribPointer(4 + i, 4, gl.FLOAT, false, INSTANCE_FLOATS * 4, offset + i * 16);
     program.vector('u_min', mesh.min);
     gl.uniform3f(program.at('u_size'), mesh.size.x / POSITION_STEPS, mesh.size.y / POSITION_STEPS, mesh.size.z / POSITION_STEPS);
@@ -452,7 +462,9 @@ export class Renderer {
         gl.uniform4f(program.at('u_pictureArea'), ...(picture.area ?? [0, 0, 1, 1]));
       }
     }
-    gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, mesh.first * 4, count);
+    if (count === 1 && this.faces?.draw(draw, this.stream.data, first * INSTANCE_FLOATS, program === this.depth, indices)) return;
+    const bytes = pack.indices.BYTES_PER_ELEMENT;
+    gl.drawElementsInstanced(gl.TRIANGLES, mesh.count, bytes === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT, mesh.first * bytes, count);
   }
 
   private floor(ground: Ground, viewProjection: Matrix, lightView: Matrix, softness: number): void {
