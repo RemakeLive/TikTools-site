@@ -30,7 +30,7 @@ A software diagnostic repeated all 56 moving poses at 544×306 with 1366×768 fr
 
 ## Six-second interactive Machine scroll
 
-Each local ES landing loaded the real demo and verified the sandbox. The first run was interrupted. The complete rerun after reconnect used the same Chromium version and SwiftShader on both sides. Desktop ran reference first, phone-sized ran candidate first. Both returned to a verified full-resolution resting pose. The fixed-pose run above was measured before reconnect. Compare within a trial only.
+Each local ES landing loaded the real demo and verified the sandbox. The first run was interrupted. The complete rerun after reconnect used the same Chromium version and SwiftShader on both sides. Desktop ran reference first, phone-sized ran candidate first. Both returned to a verified resting pose at the software renderer’s normal capped resolution (800 px maximum on the longest axis). The fixed-pose run above was measured before reconnect. Compare within a trial only.
 
 | View and engine | Submit gaps p50 / p95 / p99, ms | Distinct compositor IDs | Sampled fresh gaps p50 / p95 / p99, ms | Offer to sampled output p95, ms |
 | --- | --- | ---: | --- | ---: |
