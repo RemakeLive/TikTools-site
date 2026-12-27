@@ -64,6 +64,8 @@ jobs:
       # The deployed site always reflects what is actually published; the
       # checked-in snapshot remains the offline fallback for local builds.
       - name: Refresh release snapshot from published releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bun scripts/release/refresh-docs-releases.ts || echo "::warning::release snapshot refresh failed; using the checked-in snapshot"
 
       - name: Check documentation
