@@ -1,0 +1,210 @@
+[
+  {
+    "id": "desktop-0",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "source": "HTMLCanvasElement",
+    "ms": 6000,
+    "warmFirstSubmission": 506.3,
+    "coldFirstSubmission": 645.9,
+    "poses": {
+      "offered": 91,
+      "accepted": 91,
+      "canceled": 0,
+      "submitted": 90,
+      "pending": 1,
+      "age": [
+        64.19999999999709,
+        101,
+        166.70000000000437
+      ],
+      "interval": [
+        67.20000000000437,
+        103,
+        170.20000000000437
+      ],
+      "leading": 90.59999999999854,
+      "trailing": 14,
+      "longestGap": 170.20000000000437,
+      "overrun": 46.5
+    },
+    "scale": [
+      0.39824304538799415,
+      0.5856515373352855,
+      0.5856515373352855
+    ],
+    "gpuProcessCPUms": 22910,
+    "rendererCPUms": 850,
+    "heap": 8533712,
+    "markerCount": 102,
+    "markerAge": [
+      66.2,
+      112.1,
+      128.8
+    ],
+    "markerGap": [
+      50.0,
+      83.3,
+      116.7
+    ],
+    "matchedRest": true
+  },
+  {
+    "id": "desktop-1",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "source": "visible-gl",
+    "ms": 6000,
+    "warmFirstSubmission": 155.6,
+    "coldFirstSubmission": 211.4,
+    "poses": {
+      "offered": 96,
+      "accepted": 96,
+      "canceled": 0,
+      "submitted": 96,
+      "pending": 0,
+      "age": [
+        5.099999999991269,
+        16.30000000000291,
+        39.5
+      ],
+      "interval": [
+        54.30000000000291,
+        118.69999999999709,
+        201.5
+      ],
+      "leading": 41.20000000001164,
+      "trailing": 67,
+      "longestGap": 201.5,
+      "overrun": 11.30000000000291
+    },
+    "scale": [
+      0.39824304538799415,
+      0.5856515373352855,
+      0.5856515373352855
+    ],
+    "gpuProcessCPUms": 21170,
+    "rendererCPUms": 1560,
+    "heap": 12300740,
+    "markerCount": 113,
+    "markerAge": [
+      61.0,
+      109.2,
+      123.9
+    ],
+    "markerGap": [
+      50.0,
+      100.0,
+      116.7
+    ],
+    "matchedRest": true
+  },
+  {
+    "id": "phone-0",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "source": "HTMLCanvasElement",
+    "ms": 6000,
+    "warmFirstSubmission": 401.9,
+    "coldFirstSubmission": 332.8,
+    "poses": {
+      "offered": 114,
+      "accepted": 114,
+      "canceled": 0,
+      "submitted": 113,
+      "pending": 1,
+      "age": [
+        46.60000000000582,
+        81.30000000000291,
+        92.5
+      ],
+      "interval": [
+        49.30000000000291,
+        83.89999999999418,
+        94.69999999999709
+      ],
+      "leading": 62.79999999998836,
+      "trailing": 76.40000000000873,
+      "longestGap": 109.90000000000873,
+      "overrun": 32.5
+    },
+    "scale": [
+      0.764102564102564,
+      1.1256410256410256,
+      1.1256410256410256
+    ],
+    "gpuProcessCPUms": 22870,
+    "rendererCPUms": 970,
+    "heap": 11117600,
+    "markerCount": 106,
+    "markerAge": [
+      60.7,
+      98.4,
+      130.0
+    ],
+    "markerGap": [
+      50.0,
+      83.3,
+      116.7
+    ],
+    "matchedRest": true
+  },
+  {
+    "id": "phone-1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "source": "visible-gl",
+    "ms": 6000,
+    "warmFirstSubmission": 146.3,
+    "coldFirstSubmission": 157.3,
+    "poses": {
+      "offered": 142,
+      "accepted": 142,
+      "canceled": 0,
+      "submitted": 142,
+      "pending": 0,
+      "age": [
+        4.600000000005821,
+        7.19999999999709,
+        13.60000000000582
+      ],
+      "interval": [
+        36.10000000000582,
+        78.09999999999127,
+        122.90000000000873
+      ],
+      "leading": 39.19999999999709,
+      "trailing": 28.10000000000582,
+      "longestGap": 123,
+      "overrun": 17.80000000000291
+    },
+    "scale": [
+      0.764102564102564,
+      1.1256410256410256,
+      1.1256410256410256
+    ],
+    "gpuProcessCPUms": 21580,
+    "rendererCPUms": 1520,
+    "heap": 11201236,
+    "markerCount": 148,
+    "markerAge": [
+      43.5,
+      76.9,
+      94.5
+    ],
+    "markerGap": [
+      33.3,
+      66.7,
+      83.3
+    ],
+    "matchedRest": true
+  }
+]

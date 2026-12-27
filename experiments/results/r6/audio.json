@@ -1,0 +1,18 @@
+{
+  "r6-audio": {
+    "variant": "swift",
+    "adapter_full_override": true,
+    "audio_latency_seconds": 0.048,
+    "unique_rates": 20,
+    "unique_voices": 10,
+    "unique_durations": 5,
+    "max_abs_simulation_vs_paint_ms": 0.0,
+    "sha256": "713c0eb4eadef74fc48a5da2066d36ca414965333542bb3db802b1affd883a5e",
+    "seconds": 3.18,
+    "mono_24kHz_peak": 0.5713233947753906,
+    "mono_rms_dbfs": -30.208587657507383,
+    "starts": 20,
+    "submission_groups": 12,
+    "within_one_paint": true
+  }
+}
