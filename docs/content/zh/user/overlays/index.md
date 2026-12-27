@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
-translationRevision: "48596e1a0bc34498accb9264bcdee12f537a403be3bacce635615146a8825932"
+sourceRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
+translationRevision: "07a1558e3397db6a91b4488dc469a13748af6867bd82b537bde1d1592aa0973a"
 order: 10
 ---
 
@@ -28,7 +28,9 @@ Stage Engine 项目与桌面插件设置的 JSON 格式不同。请使用相同�
 
 在桌面应用的插件目录中搜索 `RemakeLive/plugins-example-tiktools`，然后选择 `tiktools.stage-alerts`。也可以安装下载的文件。
 
-下载适用于 TikTools 4.8.0-alpha.4 的 [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0)。此可选插件未经签名。请先核实发布者和 SHA-256 校验值，再在**插件**中审核 `.plugin` 文件。启用插件并打开 **Stage Alerts**。 输入文档 ID 并点击 **Save document**。
+升级前请备份个人配置。此 Alpha 版本需要手动安装，自动更新已禁用。
+
+下载适用于 TikTools [4.8.0-alpha.5](https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.5) 的 [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0)。此可选插件未经签名。请先核实发布者和 SHA-256 校验值，再在**插件**中审核 `.plugin` 文件。启用插件并打开 **Stage Alerts**。 输入文档 ID 并点击 **Save document**。
 
 在**自动化**中使用插件模板创建礼物、关注、聊天或排行榜获胜提醒规则。使用相同的文档 ID，启用事件和操作，并保持插件窗口打开以显示提醒。
 
