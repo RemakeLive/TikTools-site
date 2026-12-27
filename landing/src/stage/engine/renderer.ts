@@ -9,6 +9,12 @@ import { depthVertex, depthFragment, groundFragment, groundVertex, resolveFragme
 
 export type { Camera };
 
+// The edge filter samples one row above each pixel. Defer the last row
+// until its neighbor exists, except at the clamped top of the image.
+export function resolvedRows(rendered: number, height: number): number {
+  return rendered === height ? height : Math.max(0, rendered - 1);
+}
+
 export interface Light {
   key: Vec3;
   keyColor: Vec3;
@@ -490,6 +496,10 @@ export class Renderer {
     }
     gl.depthMask(true);
     if (resolve) {
+      if (strip) {
+        const start = resolvedRows(bottom, height);
+        gl.scissor(0, start, width, resolvedRows(bottom + rows, height) - start);
+      }
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.disable(gl.BLEND);
       gl.disable(gl.DEPTH_TEST);

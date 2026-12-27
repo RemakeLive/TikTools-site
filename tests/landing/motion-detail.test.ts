@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { gunzipSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { decodePack, POSITION_STEPS, VERTEX_BYTES } from '../../landing/src/stage/engine/models.ts';
+import { resolvedRows } from '../../landing/src/stage/engine/renderer.ts';
 import { stillSize } from '../../landing/src/stage/still.ts';
 
 const bytes = Uint8Array.from(gunzipSync(readFileSync(new URL('../../landing/src/stage/models/machine.bin', import.meta.url))));
@@ -68,4 +69,20 @@ test('optional stills respect DPR, long side and memory budgets', () => {
   expect(stillSize(390, 422, 3)).toEqual({ width: 961, height: 1040 });
   expect(stillSize(390, 422, 1)).toEqual({ width: 390, height: 422 });
   expect(stillSize(4096, 4096, 3)).toEqual({ width: 1000, height: 1000 });
+});
+
+test('single-sample stills resolve each row once and only after both neighbors exist', () => {
+  for (const height of [1, 2, 15, 16, 17, 338, 675, 1040]) {
+    const stride = Math.ceil(height / 16);
+    let next = 0;
+    for (let bottom = 0; bottom < height; bottom += stride) {
+      const rendered = Math.min(height, bottom + stride);
+      expect(resolvedRows(bottom, height)).toBe(next);
+      while (next < resolvedRows(rendered, height)) {
+        expect(Math.min(next + 1, height - 1)).toBeLessThan(rendered);
+        next++;
+      }
+    }
+    expect(next).toBe(height);
+  }
 });
