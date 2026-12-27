@@ -1,5 +1,5 @@
 import { Queue } from './engine/queue.ts';
-import { giftFacing, giftPose, type GiftKind } from './gifts.ts';
+import { giftFacing, giftPose, impactGlow, type GiftKind } from './gifts.ts';
 import { hex, studioLight } from './look.ts';
 import {
   TAU, add, chain, clamp, damp, dot, euler, hinge, identity, mix, mixVec, outside, place, pose, smooth, still, through, times, turn, vec,
@@ -438,13 +438,17 @@ export class Machine implements Scene {
     }
     put('crank', hinge(crankHub, turn(vec(1, 0, 0), crank)));
     put('lamp', still, { glow: .1 + 2.4 * Math.max(decay(gulp, 2.6), this.shown * .8) });
-    put('bell', hinge(bellTop, chain(turn(vec(0, 0, 1), swing(ring, 1.7, 26) * .09), turn(vec(1, 0, 0), swing(ring, 1.7, 21) * .06))));
-    const reach = ring === null ? 0 : ring < .07 ? smooth(0, .07, ring) : Math.exp(-(ring - .07) * 7) * Math.cos((ring - .07) * 30);
+    // The hammer starts moving first. Ring and reflect light only once it hits.
+    const hit = ring === null || ring < STRIKE_TIME ? null : ring - STRIKE_TIME;
+    const swingBell = chain(turn(vec(0, 0, 1), -swing(hit, 1.7, 26) * .09), turn(vec(1, 0, 0), swing(hit, 1.7, 21) * .06));
+    put('bell', hinge(bellTop, swingBell), { glow: hit === null ? 0 : impactGlow(hit) });
+    const reach = hit === null ? smooth(0, STRIKE_TIME, ring ?? 0) : Math.exp(-hit * 7) * Math.cos(hit * 30);
     put('striker', hinge(strikerFoot, turn(vec(0, 0, 1), .227 * reach)));
     const nod = hinge(televisionNeck, chain(turn(vec(0, 0, 1), swing(show, 3.2, 15) * .07 - wobble * .5), turn(televisionRight, swing(show, 3, 12) * .05)));
     put('tv', nod);
-    const flicker = show !== null && show < .4 ? .6 + .4 * Math.sin(show * 90) : 1;
-    put('tv_screen', nod, { picture: this.shown > .01 ? (this.submittedVisible ? this.submittedScreen : this.screen) : undefined, glow: this.shown * flicker * 1.15 });
+    // One warm-up swell instead of rapid cycling between bright and dark.
+    const warmup = show === null ? 1 : 1 + .38 * Math.sin(this.shown * Math.PI);
+    put('tv_screen', nod, { picture: this.shown > .01 ? (this.submittedVisible ? this.submittedScreen : this.screen) : undefined, glow: this.shown * warmup * 1.15 });
     put('cartridge');
     put('cartridge_label', still, { picture: this.label });
     const landing = smooth(BENCH - .6, SEATED, seen);

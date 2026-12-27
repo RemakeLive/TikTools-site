@@ -86,14 +86,14 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, canvas: frame, sign
   if (signal.aborted) return;
   const host = frame.parentElement!;
   const pile = pit = new Pit(packs[0]!, { limit: props.limit, floorColor: () => hex(props.bounce) });
-  const impact = (x: number, y: number, strength: number, voice?: number) => sound.effect(() => {
+  const impact = (x: number, y: number, strength: number, contact: GiftKind | number) => sound.effect(() => {
     const area = frame.getBoundingClientRect();
     const top = area.bottom - y;
     const left = area.left + x;
     if (top < 0 || top >= innerHeight || left < 0 || left >= innerWidth || area.width <= 0) return;
     const pan = x / area.width * 2 - 1;
-    if (voice === undefined) sound.impact({ strength, pan });
-    else stage?.contact(() => sound.coinContact({ strength, pan, voice }, 'pit'));
+    if (typeof contact === 'string') sound.impact(contact, { strength, pan });
+    else stage?.contact(() => sound.coinContact({ strength, pan, voice: contact }, 'pit'));
   });
   if (!props.silent) {
     pile.onImpact = impact;

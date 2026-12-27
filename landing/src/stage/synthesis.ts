@@ -11,6 +11,10 @@ interface Part {
   attack: number;
   /** Sharpness of the band of filtered noise. */
   q: number;
+  /** Time to reach endHz. A pluck settles well before its tail dies. */
+  glide?: number;
+  /** Only spatial accents need a stereo buffer. Impacts pan at playback. */
+  pan?: number;
   steady?: boolean;
 }
 
@@ -32,26 +36,33 @@ const modal = (hz: number, seconds: number, modes: readonly Mode[], beat = 0): P
 
 const disc: Mode[] = [[1, 1, 1], [1.73, .7, .8], [2.33, .5, .62], [3.91, .28, .38], [4.11, .22, .34]];
 const bar: Mode[] = [[1, 1, 1], [2.76, .42, .5], [5.4, .18, .26]];
-const dome: Mode[] = [[1, 1, 1], [2.32, .62, .62], [4.25, .4, .36], [6.63, .24, .2], [9.38, .12, .1]];
+const dome: Mode[] = [[1, 1, 1], [2.28, .46, .53], [3.88, .34, .39], [5.62, .16, .17], [8.4, .08, .1]];
 const marimba: Mode[] = [[1, 1, 1], [3.98, .26, .34], [9.9, .07, .13]];
 
-// The metal, the initial scrape and the body it lands on have separate decays.
-// Damp the bright edge first, so a shower of coins doesn't mask the next attack.
-const coin = (hz: number, seconds: number): Effect => ({
-  peak: .46,
+// The edge skids briefly before the disc rings. Vary the contact surface as
+// well as the pitch, without baking extra bounces into physics-driven hits.
+const coin = (hz: number, seconds: number, hardness: number): Effect => ({
+  peak: .44,
   parts: [
-    noise(hz * 2.5, .013, .76, { q: .7 }), part(420, .045, .4, { endHz: 240 }),
-    ...louder(.32, wooden(340, .065)), ...modal(hz, seconds, disc, .004),
+    noise(7600, .041, 3.5 * hardness, { endHz: 3600, q: .78 }),
+    noise(2900, .061, 1.95, { endHz: 7100, attack: .004, q: 2 }),
+    ...louder(.6 - .27 * hardness, wooden(410, .085)),
+    ...louder(.33, thud(240, .075)), ...louder(.54, modal(hz, seconds, disc, .006)),
+    part(5700 + hardness * 1650, .135, hardness * .69, { delay: .002 }),
+    part(5200 + hardness * 1840, .16, .32, { delay: .005 }),
+    part(3870 + hardness * 3250, .078, .39, { delay: .008 }),
+    noise(5100, .031, 1.6 * hardness, { delay: .006 }),
   ],
 });
-// The same dome struck near its rim, on its shoulder, or lightly on the side.
-// Keep its fundamental while changing the mallet transient and higher modes.
+// The clapper and its spring recoil are separate from the beating brass.
 const bell = (contact: number, decay: number, brightness: number): Effect => ({
-  peak: .45,
+  peak: .48,
   parts: [
-    noise(contact, .016, .6), part(520, .035, .5, { endHz: 350 }),
+    noise(contact, .037, 2.35, { q: .8 }), ...louder(.48, wooden(515, .085)),
+    ...louder(.52, metal(1220, .05)), ...later(.046, louder(.16, metal(1960, .032))),
     ...modal(1568, decay, dome.map(([ratio, level, tail]) =>
-      [ratio, ratio === 1 ? level : level * brightness, tail]), .0022),
+      [ratio, ratio === 1 ? level : level * brightness, tail]), .0016),
+    part(3880, .19, .63 * brightness), part(6100, .34, .55 * brightness, { delay: .003 }),
   ],
 });
 const wooden = (hz: number, seconds = .12): Part[] => [noise(hz * 4, .02, .8, { q: .8 }), ...modal(hz, seconds, bar)];
@@ -60,63 +71,132 @@ const thud = (hz: number, seconds = .14): Part[] => [part(hz, seconds, 1, { endH
 const note = (hz: number, delay: number, seconds = .75): Part[] => later(delay, [
   noise(2600, .012, .28), ...modal(hz, seconds, marimba), part(hz * 2.003, seconds * .8, .16, { attack: .012 }),
 ]);
-const tooth = (hz: number): Effect => ({ peak: .3, parts: [...metal(hz, .045), ...louder(.5, thud(310, .04))] });
-/** A rising resonance is what makes a bubble sound like one. */
+// A spring snap in a hollow case, followed by a quieter return of the pawl.
+const latch = (hz: number, delay: number): Part[] => [
+  noise(3100, .031, 2.8), ...metal(hz, .034), ...louder(.74, wooden(420, .062)),
+  noise(680, .068, 2, { q: 1.8, endHz: 3400, attack: .012 }),
+  ...later(delay, [noise(1560, .048, 2.8), ...thud(175, .105), ...wooden(310, .076), ...louder(.8, metal(1260, .065))]),
+  ...later(delay + .017, louder(.31, metal(2380, .04))),
+];
+const tooth = (hz: number): Effect => ({ peak: .28, parts: [
+  ...metal(hz, .038), ...louder(.68, thud(310, .055)),
+  noise(5300, .026, .8, { endHz: 1700 }), ...later(.008, louder(.44, wooden(670, .03))),
+] });
+
 const bubble = (hz: number, delay: number, seconds = .12): Part[] => later(delay, [
-  part(hz, seconds, 1, { endHz: hz * 1.9, attack: .006 }), part(hz * 2.02, seconds * .6, .2, { endHz: hz * 3.7, attack: .006 }),
+  noise(2200, .018, .35), part(hz * .55, .05, .34, { endHz: hz * .32 }),
+  part(hz, seconds, 1, { endHz: hz * 1.94, glide: seconds * .36, attack: .006 }),
+  part(hz * 2.02, seconds * .6, .21, { endHz: hz * 3.7, glide: seconds * .32, attack: .005 }),
+]);
+
+// A few short, off-centre partials give the glass its width. Keep the
+// fundamental centred so the cue still reads on a single phone speaker.
+const crystal = (hz: number, delay: number, level: number, pan: number): Part[] => later(delay, [
+  part(hz * 1.018, .78, level, { endHz: hz, glide: .018, attack: .005 }),
+  part(hz * 1.004, .58, level * .4, { attack: .014, pan }),
+  part(hz * 2.64, .25, level * .28, { pan: -pan }),
+  part(hz * 4.51, .15, level * .16, { pan }),
+  noise(4800, .025, level * .48),
+]);
+const sparkle = (delay: number): Part[] => later(delay, [
+  part(5920, .39, .19, { pan: -.54 }), part(5870, .24, .1, { pan: .47 }),
+  part(4380, .34, .15, { delay: .046, pan: .58 }),
+  part(5280, .22, .12, { delay: .13, pan: -.42 }),
+  part(3710, .36, .09, { delay: .218, pan: .5 }),
 ]);
 
 const effects = {
   bell: bell(6400, 2.3, .9), bellRim: bell(7200, 1.85, 1.2), bellSoft: bell(4300, 1.5, .52),
-  gulp: { peak: .55, parts: [
-    part(290, .16, 1, { endHz: 92, attack: .008 }), noise(520, .2, 1.1, { endHz: 1300, delay: .05, attack: .05, q: 3 }),
-    ...bubble(170, .11, .16), ...louder(.55, bubble(330, .21, .1)),
+  gulp: { peak: .48, parts: [
+    noise(440, .19, 1.6, { endHz: 2350, attack: .092, q: 2 }),
+    part(320, .16, .62, { endHz: 96, attack: .028 }),
+    ...bubble(285, .09, .16), ...louder(.72, bubble(410, .14, .125)), ...louder(.45, bubble(340, .26, .11)),
   ] },
-  rose: { peak: .5, parts: [
-    ...note(523.25, 0), ...note(659.25, .075), ...note(783.99, .15), ...note(1046.5, .225, 1.1), ...louder(.3, note(1567.98, .3, .9)),
+  rose: { peak: .46, parts: [
+    ...louder(.76, note(523.25, 0, .5)), noise(8900, .53, .83, { endHz: 3400, attack: .12, pan: -.32 }),
+    noise(2400, .42, .59, { endHz: 7300, attack: .088, pan: .4 }),
+    ...crystal(784, .082, .8, -.42), ...crystal(1318.5, .171, .62, .46),
+    ...crystal(1046.5, .255, .92, -.22), ...sparkle(.18),
+    ...crystal(2093, .44, .23, .53), ...louder(.47, sparkle(.473)),
   ] },
-  follow: { peak: .5, parts: [...note(587.33, 0), ...note(880, .11, 1), ...louder(.3, note(1174.66, .11, .8))] },
-  chat: { peak: .48, parts: [...bubble(420, 0, .11), ...louder(.8, bubble(640, .085, .15))] },
-  replay: { peak: .48, parts: [
-    noise(900, .2, .5, { endHz: 3600, attack: .12, q: 1.6 }), ...note(392, .06), ...note(587.33, .13), ...note(783.99, .2, .9),
+  follow: { peak: .49, parts: [
+    ...thud(155, .21), ...later(.23, louder(.91, thud(142, .22))),
+    part(110, .33, .68, { attack: .025 }), part(220, .26, .3, { attack: .02 }),
+    part(305, .44, .87, { endHz: 587.33, glide: .116, attack: .045 }),
+    part(609, .36, .22, { endHz: 1174.66, glide: .118, attack: .05, pan: -.36 }),
+    ...crystal(880, .143, .96, .48), ...crystal(1174.66, .343, .42, -.4),
+  ] },
+  chat: { peak: .43, parts: [
+    ...bubble(428, 0, .115), ...louder(.84, bubble(563, .082, .135)),
+    ...louder(.45, bubble(296, .153, .14)), ...louder(.22, bubble(382, .208, .11)),
+    part(868, .29, .14, { delay: .091, pan: .42 }),
+  ] },
+  winner: { peak: .48, parts: [
+    ...thud(184, .28), noise(5700, .19, 1.3), ...note(392, 0),
+    ...crystal(587.33, .085, .9, -.4), ...crystal(784, .18, .8, .44),
+    ...crystal(1174.66, .31, .67, -.35), ...sparkle(.32),
+    part(293.66, 1.18, .64, { delay: .175, attack: .055 }),
+    part(784, 1.25, .72, { delay: .3, attack: .078 }),
+    part(1569, .82, .27, { delay: .36, attack: .09, pan: .58 }),
+  ] },
+  replay: { peak: .42, parts: [
+    noise(900, .2, .64, { endHz: 3600, attack: .12, q: 1.6 }), ...note(392, .06), ...crystal(783.99, .16, .72, .35),
   ] },
   cartridge: { peak: .55, parts: [
     noise(1500, .16, .55, { endHz: 2900, attack: .06, q: 1.4 }), ...later(.085, thud(165)),
-    ...later(.093, metal(1480)), ...later(.12, louder(.45, metal(2150, .05))),
+    ...later(.093, latch(1480, .042)), ...later(.168, louder(.23, wooden(580))),
   ] },
   tv: { peak: .45, parts: [
-    ...louder(.9, metal(980, .05)), ...thud(140, .12), noise(6800, .26, .42, { attack: .02, q: .6, delay: .02 }),
+    ...louder(.9, metal(980, .05)), ...thud(140, .12), noise(6800, .32, .72, { attack: .02, q: .6, delay: .02 }),
+    noise(3200, .165, .6, { delay: .072, q: .48, pan: -.32 }),
+    noise(5900, .15, .42, { delay: .12, q: .88, pan: .5 }),
+    part(60, .45, .42, { attack: .045, delay: .032 }),
     part(180, .22, .3, { endHz: 1150, attack: .05, delay: .02 }), ...louder(.5, note(783.99, .13, .8)), ...louder(.35, note(1174.66, .2, .8)),
   ] },
-  penny: coin(2480, .3), nickel: coin(2210, .36), edge: coin(2930, .24), silver: coin(2690, .42), heavy: coin(1870, .46),
+  penny: coin(2480, .3, .67), nickel: coin(2210, .36, .56), edge: coin(2930, .24, 1), silver: coin(2690, .42, .86), heavy: coin(1870, .46, .35),
   tooth: tooth(1720), toothSoft: tooth(1610), toothBright: tooth(1850),
   detent: { peak: .36, parts: [...metal(2350, .04), ...later(.011, louder(.6, metal(1650, .05))), ...louder(.4, thud(260, .05))] },
   slide: { peak: .3, parts: [
-    noise(700, .42, 1, { endHz: 2300, attack: .16, q: 1.2 }), noise(3800, .34, .25, { endHz: 5200, attack: .14, q: 2 }),
+    ...louder(.45, wooden(420, .08)),
+    noise(700, .42, 1.95, { endHz: 2300, attack: .16, q: 1.2 }), noise(3800, .34, .53, { endHz: 5200, attack: .14, q: 2 }),
+    ...[.034, .092, .137, .172, .202, .237, .281].map(delay => noise(1260, .056, 1.15, { delay, q: 5 })),
+    ...later(.327, louder(.68, latch(1160, .038))),
   ] },
   seat: { peak: .5, parts: [...thud(125, .2), ...wooden(290, .1), ...later(.014, louder(.4, metal(1320, .08)))] },
   start: { peak: .45, parts: [...metal(1180, .06), ...thud(150, .16), noise(420, .34, .6, { endHz: 1300, attack: .1, q: 1.4 })] },
   stop: { peak: .4, parts: [
     noise(1500, .18, .5, { endHz: 420, attack: .004, q: 1.6 }), ...later(.1, thud(135)), ...later(.106, louder(.6, metal(1050, .06))),
   ] },
-  toggle: { peak: .42, parts: [...metal(1900, .035), ...later(.032, metal(2380, .04)), ...later(.032, louder(.5, thud(280, .05)))] },
+  toggle: { peak: .42, parts: latch(1900, .047) },
   wood: { peak: .48, parts: [...wooden(410), ...louder(.4, thud(170, .08))] },
   lever: { peak: .48, parts: [
-    noise(1300, .1, .4, { endHz: 2400, attack: .04, q: 1.8 }), ...metal(1350, .04), ...later(.075, thud(160, .13)), ...later(.078, wooden(330, .1)),
+    noise(1300, .1, .4, { endHz: 2400, attack: .04, q: 1.8 }), ...latch(1350, .078), ...later(.109, louder(.4, thud(118, .13))),
   ] },
   cable: { peak: .5, parts: [
     noise(2200, .07, .5, { endHz: 4200, attack: .025 }), ...later(.05, thud(185, .1)), ...later(.054, metal(2050, .055)),
   ] },
-  bounce: { peak: .5, parts: [
+  petal: { peak: .4, parts: [
+    noise(4200, .09, .72, { endHz: 1120 }), ...wooden(510, .079), ...louder(.5, thud(270, .082)),
+  ] },
+  drop: { peak: .36, parts: bubble(515, 0, .095) },
+  bounce: { peak: .45, parts: [
+    ...louder(.42, thud(172, .094)),
     part(210, .24, 1, { endHz: 430, attack: .003 }), part(424, .13, .3, { endHz: 850 }), noise(1100, .025, .6),
   ] },
   motor: { peak: .42, parts: [
-    ...metal(1180, .05), part(58, .75, 1, { endHz: 172, wave: 'triangle', attack: .22 }), part(116.6, .7, .55, { endHz: 345, attack: .22 }),
+    ...latch(1180, .056), part(58, .75, 1, { endHz: 172, wave: 'triangle', attack: .22 }), part(116.6, .7, .55, { endHz: 345, attack: .22 }),
+    noise(1200, .62, 1.2, { endHz: 6100, attack: .28, q: .8 }),
     part(291, .6, .2, { endHz: 860, attack: .2 }), noise(500, .7, .8, { endHz: 1700, attack: .24, q: 1.8 }),
   ] },
   /** Loops under the turning gears; playback follows their speed. */
   whir: { peak: .3, loop: true, parts: [
-    part(98, 1.3, .7, { steady: true, wave: 'triangle' }), part(147, 1.3, .35, { steady: true }), part(294, 1.3, .22, { steady: true }),
+    part(80, 1.3, .48, { steady: true, wave: 'triangle' }), part(160, 1.3, .27, { steady: true }),
+    part(322, 1.3, .14, { steady: true }), part(319, 1.3, .07, { steady: true }),
+    noise(7100, 1.3, .33, { steady: true, q: 1.8 }),
+    // A slightly uneven rotating brush. Crossfade through a whole turn.
+    ...Array.from({ length: 23 }, (_, i) => noise(1480 + i % 4 * 230, .082, .52 + i % 3 * .18, {
+      delay: i / 19, attack: .009, endHz: 4600, q: 1.3,
+    })),
     noise(620, 1.3, 1.1, { steady: true, q: 1.6 }), noise(2400, 1.3, .3, { steady: true, q: 2 }),
   ] },
 } satisfies Record<string, Effect>;
@@ -151,11 +231,16 @@ function whiteNoise(audio: AudioContext, random: Random): AudioBuffer {
 async function render(audio: AudioContext, effect: Effect, hiss: AudioBuffer, random: Random): Promise<AudioBuffer> {
   const rate = audio.sampleRate;
   const length = Math.max(...effect.parts.map(({ delay, seconds }) => delay + seconds)) + (effect.loop ? 0 : FADE);
-  const context = new OfflineAudioContext(1, Math.ceil(rate * length), rate);
-  for (const { hz, endHz, seconds, level, wave, delay: start, attack, q, steady } of effect.parts) {
+  const channels = effect.parts.some(p => p.pan) ? 2 : 1;
+  const context = new OfflineAudioContext(channels, Math.ceil(rate * length), rate);
+  for (const { hz, endHz, seconds, level, wave, delay: start, attack, q, steady, glide, pan } of effect.parts) {
     const end = start + seconds;
     const gain = context.createGain();
-    gain.connect(context.destination);
+    if (pan && typeof context.createStereoPanner === 'function') {
+      const position = context.createStereoPanner();
+      position.pan.value = pan;
+      gain.connect(position).connect(context.destination);
+    } else gain.connect(context.destination);
     if (steady) gain.gain.setValueAtTime(level, start);
     else {
       gain.gain.setValueAtTime(0, start);
@@ -181,7 +266,7 @@ async function render(audio: AudioContext, effect: Effect, hiss: AudioBuffer, ra
     const oscillator = context.createOscillator();
     oscillator.type = wave;
     oscillator.frequency.setValueAtTime(hz, start);
-    oscillator.frequency.exponentialRampToValueAtTime(endHz, end);
+    oscillator.frequency.exponentialRampToValueAtTime(endHz, start + (glide ?? seconds));
     oscillator.connect(gain);
     oscillator.start(start);
     oscillator.stop(until);
@@ -192,11 +277,16 @@ async function render(audio: AudioContext, effect: Effect, hiss: AudioBuffer, ra
     buffer = audio.createBuffer(1, loop.length, rate);
     buffer.copyToChannel(loop, 0);
   }
-  const samples = buffer.getChannelData(0);
+  // Share a single gain across both channels to preserve the stereo image.
+  const tracks = Array.from({ length: buffer.numberOfChannels }, (_, i) => buffer.getChannelData(i));
   let peak = 1e-6;
-  for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]!));
+  for (const samples of tracks) {
+    for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]!));
+  }
   const scale = effect.peak / peak;
-  for (let i = 0; i < samples.length; i++) samples[i]! *= scale;
+  for (const samples of tracks) {
+    for (let i = 0; i < samples.length; i++) samples[i]! *= scale;
+  }
   return buffer;
 }
 

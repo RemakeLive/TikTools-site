@@ -181,7 +181,7 @@ function closeMenu() {
       <ProvidersSection :locale="props.locale" />
       <MachineStory :content="storyContent[props.locale]" :locale="props.locale" :draft="draft" :guide="(path) => docsHref(`user/${path}`)" />
       <DemoCabinet :locale="props.locale" :content="sections.stage" :label="content.showcaseTitle" :docs="docsHref" />
-      <AlertEditor :draft="draft" :content="content" />
+      <AlertEditor :draft="draft" :content="content" :sound-label="storyContent[props.locale].bench.sound" />
       <PointsExample :viewer="draft.name" :content="content" :sections="sections" :guide="docsHref(`user/${userGuidePath.points}`)" />
       <PluginShelf :content="sections.plugins" :docs="docsHref" />
       <RatingPlate :content="sections.plate" />

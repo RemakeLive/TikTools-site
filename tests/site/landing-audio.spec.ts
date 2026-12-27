@@ -4,6 +4,8 @@ import { storyContent } from '../../landing/src/story-content.ts';
 test.use({ hasTouch: true, isMobile: true, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
 
 interface Played {
+  buffer: number;
+  stereo: boolean;
   time: number;
   duration: number;
   rate: number;
@@ -13,16 +15,23 @@ interface Played {
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const played: Played[] = [];
+    const buffers: AudioBuffer[] = [];
     Object.assign(window, { played });
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args: Parameters<AudioBufferSourceNode['start']>) {
       start.apply(this, args);
       if (!(this.context instanceof AudioContext) || !this.buffer) return;
+      const buffer = this.buffer;
+      if (!buffers.includes(buffer)) buffers.push(buffer);
+      const left = buffer.getChannelData(0);
+      const right = buffer.numberOfChannels === 2 ? buffer.getChannelData(1) : undefined;
       played.push({
+        buffer: buffers.indexOf(buffer),
+        stereo: !!right && left.some((value, i) => Math.abs(value - right[i]!) > .001),
         time: args[0] ?? this.context.currentTime,
         duration: this.buffer.duration,
         rate: this.playbackRate.value,
-        audible: this.buffer.getChannelData(0).some(value => Math.abs(value) > .01),
+        audible: left.some(value => Math.abs(value) > .01),
       });
     };
   });
@@ -65,4 +74,25 @@ test('repeated accepted bench actions vary the strike and the control click', as
   expect(bells).toHaveLength(3);
   expect(new Set(bells.map(cue => cue.duration)).size).toBe(3);
   expect(cues[0]!.rate).not.toBe(cues[15]!.rate);
+});
+
+test('editor auditions and replays the selected stereo alert and shares mute with the header', async ({ page }) => {
+  const sound = page.locator('.editor-audio');
+  const replay = page.locator('.sample-scene');
+  await replay.tap();
+  expect(await page.evaluate(readPlayed)).toHaveLength(0);
+  await sound.tap();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await replay.tap();
+  for (const kind of ['follow', 'comment']) {
+    await page.locator(`.alert-types button[data-kind="${kind}"]`).tap();
+    await replay.tap();
+  }
+  const cues = await page.evaluate(readPlayed);
+  expect(cues.map(cue => cue.buffer)).toEqual([0, 0, 1, 1, 2, 2]);
+  expect(cues.every(cue => cue.audible && cue.stereo)).toBe(true);
+  await page.locator('.landing-sound-toggle').tap();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await replay.tap();
+  expect(await page.evaluate(readPlayed)).toHaveLength(6);
 });

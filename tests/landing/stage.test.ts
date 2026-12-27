@@ -99,7 +99,7 @@ test('coin stack edits preserve pending and outgoing coins in deterministic orde
     for (let i = 0; i < frames; i++) coins.update(1 / 60, false);
     checkpoints.push(coins.shoot(size).draws[0]!.instances);
   }
-  expect(createHash('sha256').update(JSON.stringify(checkpoints)).digest('hex')).toBe('3213680ebc8b26b16202c425c327b386072a75472112cf02e5c71ef76d57d8e3');
+  expect(createHash('sha256').update(JSON.stringify(checkpoints)).digest('hex')).toBe('3104f3937fe1921fdeb117fbe5bf1a8ec57ad9133c6bbbe127a406da3fc90e9d');
 });
 
 test('each newly added audible coin contacts once, never on initial population or removal', async () => {
@@ -326,6 +326,24 @@ describe('sounds belong to parts on screen', () => {
     return decodePack(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer);
   };
   const [model, gifts] = [load('machine'), load('gifts')];
+  test('the bell stays still until the striker reaches it, then swings and catches the light', () => {
+    const machine = new Machine(model, gifts);
+    const bell = () => machine.shoot({ width: 820, height: 620 }).draws.find(draw => draw.mesh === model.meshes.get('bell'))!.instances[0]!;
+    machine.target = 3;
+    machine.jump();
+    const rest = bell();
+    let rings = 0;
+    machine.onRing = () => rings++;
+    machine.update(.05, false);
+    expect(rings).toBe(0);
+    expect(bell()).toEqual(rest);
+    machine.update(.03, false);
+    expect(rings).toBe(1);
+    expect(bell().at).not.toEqual(rest.at);
+    expect(bell().glow).toBeGreaterThan(0);
+    machine.update(.05, true);
+    expect(bell().glow).toBe(0);
+  });
   const record = (from: number, to: number, size: { width: number; height: number }, window = { top: 0, bottom: 1 }) => {
     const machine = new Machine(model, gifts);
     const cues: string[] = [];

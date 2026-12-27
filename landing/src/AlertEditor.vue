@@ -9,7 +9,7 @@ import television from './pictures/television.webp';
 import * as sound from './stage/sounds.ts';
 import StreamAlert from './StreamAlert.vue';
 
-const props = defineProps<{ draft: AlertDraft; content: LandingContent }>();
+const props = defineProps<{ draft: AlertDraft; content: LandingContent; soundLabel: string }>();
 
 const pit = useTemplateRef('pit');
 const replays = ref(0);
@@ -31,8 +31,17 @@ function setRoses(event: Event): void {
   input.value = String(props.draft.roses);
 }
 
-function replay(): void {
-  sound.effect(sound.replay);
+async function toggleAudio(): Promise<void> {
+  await sound.toggleSound();
+  if (sound.soundEnabled.value) sound.alert(props.draft.kind);
+}
+
+function replay(reset = false): void {
+  if (reset) {
+    props.draft.reset();
+    sound.stop('preview');
+    sound.effect(sound.replay);
+  } else sound.alert(props.draft.kind);
   replays.value++;
   pit.value?.shake();
 }
@@ -62,9 +71,15 @@ function replay(): void {
       <label v-else>{{ draft.kind === 'follow' ? content.welcome : content.alertTypes.comment }}
         <input v-model="draft.messages[draft.kind]" type="text" maxlength="36" :placeholder="draft.defaults[draft.kind]" />
       </label>
-      <button class="reset-example" type="button" @click="draft.reset(); replay()"><IconRefresh aria-hidden="true" />{{ content.reset }}</button>
+      <div class="editor-actions">
+        <button v-if="sound.supported()" type="button" class="editor-audio" :aria-pressed="sound.soundEnabled.value"
+          :disabled="sound.soundEnabling.value" @click="toggleAudio">
+          <span aria-hidden="true"></span>{{ soundLabel }}
+        </button>
+        <button class="reset-example" type="button" @click="replay(true)"><IconRefresh aria-hidden="true" />{{ content.reset }}</button>
+      </div>
     </div>
-    <button class="sample-scene" type="button" :data-kind="draft.kind" @click="replay">
+    <button class="sample-scene" type="button" :data-kind="draft.kind" @click="replay()">
       <img class="tele" :src="television" alt="" width="1316" height="1470" loading="lazy" />
       <span class="tele-screen">
         <GiftPit ref="pit" :contents="contents" :limit="20" :size="1.05" :floor="6" :bounce="bounces[draft.kind]" closed />
@@ -84,7 +99,7 @@ function replay(): void {
 .editor-copy p { margin-top: 16px; color: var(--muted); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.52; text-wrap: pretty; }
 .editor-controls { grid-area: controls; container-type: inline-size; display: grid; align-content: start; gap: 18px; margin-top: 26px; }
 .editor-controls label, .rose-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px; font-size: 16px; font-weight: 620; }
-.editor-controls #rose-count { grid-column: 2; width: 8ch; text-align: right; color: inherit; background: transparent; font-size: 24px; font-weight: 740; font-variant-numeric: tabular-nums; line-height: 1; }
+.editor-controls #rose-count { grid-column: 2; width: 8ch; box-sizing: border-box; min-height: 40px; padding-inline: 8px; border: 2px solid var(--field-line); border-radius: 12px; text-align: right; color: inherit; background: transparent; font-size: 24px; font-weight: 740; font-variant-numeric: tabular-nums; line-height: 1; }
 .editor-controls input { grid-column: 1 / -1; }
 .alert-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .alert-types button {
@@ -93,8 +108,14 @@ function replay(): void {
 }
 .alert-types img { width: 54px; height: 54px; }
 .alert-types button[aria-pressed="true"] { translate: 0 4px; background: #12b7b3; color: #04211f; box-shadow: inset 0 3px 5px #0a7f7c, 0 1px 0 #0a7f7c; }
-.reset-example { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: 15px; font-weight: 600; }
-.reset-example:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.editor-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.editor-audio, .reset-example { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: 15px; font-weight: 600; }
+.editor-audio span { display: grid; align-items: center; width: 34px; height: 20px; padding: 3px; border-radius: 12px; background: var(--muted); }
+.editor-audio span::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--vp-c-bg); }
+.editor-audio[aria-pressed="true"] { color: var(--ink); }
+.editor-audio[aria-pressed="true"] span { background: #12b7b3; }
+.editor-audio[aria-pressed="true"] span::before { justify-self: end; background: #04211f; }
+.editor-audio:hover, .reset-example:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
 .sample-scene { grid-area: scene; position: relative; align-self: start; display: block; width: 100%; aspect-ratio: 188 / 210; }
 .sample-scene .tele { position: absolute; inset: 0; width: 100%; height: 100%; }

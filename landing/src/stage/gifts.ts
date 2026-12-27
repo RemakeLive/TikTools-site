@@ -4,6 +4,12 @@ import { shapeOf, type Ball, type Shape } from './engine/physics.ts';
 export const giftKinds = ['rose', 'coin', 'heart', 'bubble'] as const;
 export type GiftKind = typeof giftKinds[number];
 
+/** A short reflected highlight, driven by the visible contact, even when muted. */
+export function impactGlow(seconds: number, strength = 1): number {
+  if (seconds < 0 || seconds >= .16) return 0;
+  return .65 * strength * (1 - seconds / .16) ** 2;
+}
+
 interface Gift {
   scale: number;
   center: Vec3;

@@ -1,15 +1,17 @@
 import { ref, readonly } from 'vue';
+import type { GiftKind } from './gifts.ts';
 import type { Cue } from './synthesis.ts';
 
 let speaker: AudioContext | undefined;
 const audioConstructor = (): typeof AudioContext | undefined =>
   window.AudioContext ?? (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
 
-export const supported = (): boolean => typeof window !== 'undefined' && Boolean(audioConstructor());
+export const supported = (): boolean =>
+  typeof window !== 'undefined' && Boolean(audioConstructor()) && typeof window.OfflineAudioContext === 'function';
 let buffers: Map<Cue, AudioBuffer> | undefined;
 export type Part = 'bell' | 'horn' | 'gears' | 'screen' | 'timer' | 'tray';
 type CoinScene = 'tray' | 'points' | 'pit';
-type Scene = 'overlay' | 'landing' | 'cabinet' | CoinScene | Part;
+type Scene = 'preview' | 'overlay' | 'landing' | 'cabinet' | CoinScene | Part;
 interface Voice { scene: Scene; gain: GainNode }
 const active = new Map<AudioBufferSourceNode, Voice>();
 const exclusive = new Map<string, AudioBufferSourceNode>();
@@ -62,7 +64,15 @@ function mixer(audio: AudioContext): GainNode {
   wet.gain.value = .16;
   input.connect(limiter);
   input.connect(room).connect(wet).connect(limiter);
-  limiter.connect(output).connect(audio.destination);
+  // The compressor can let simultaneous attacks through. Leave normal
+  // playback linear and round only peaks above 0.7, even on dense pours.
+  const ceiling = audio.createWaveShaper();
+  ceiling.curve = Float32Array.from({ length: 1025 }, (_, i) => {
+    const x = i / 512 - 1;
+    if (Math.abs(x) <= .7) return x;
+    return Math.sign(x) * (.7 + .24 * Math.tanh((Math.abs(x) - .7) / .24));
+  });
+  limiter.connect(output).connect(ceiling).connect(audio.destination);
   return input;
 }
 
@@ -107,7 +117,7 @@ export function silenceHidden(visible: (part: Part) => boolean): void {
   if (!active.size) return;
   const checked = new Set<Part>();
   for (const { scene } of active.values()) {
-    if (scene === 'overlay' || scene === 'landing' || scene === 'cabinet' || scene === 'points' || scene === 'pit' || checked.has(scene)) continue;
+    if (scene === 'preview' || scene === 'overlay' || scene === 'landing' || scene === 'cabinet' || scene === 'points' || scene === 'pit' || checked.has(scene)) continue;
     checked.add(scene);
     if (!visible(scene)) stop(scene);
   }
@@ -195,9 +205,6 @@ function play(cue: Cue, options: Options = {}): void {
 export const ring = (at?: Strike) => play(bells[bellIndex++ % bells.length]!, { ...at, scene: 'bell', overlap: true, vary: .006 });
 export const gulp = (at?: Strike) => play('gulp', { ...at, scene: 'horn' });
 
-export const rose = () => play('rose', { vary: .008 });
-export const follow = () => play('follow', { vary: .008 });
-export const chat = () => play('chat');
 export const cartridge = () => play('cartridge', { vary: .03 });
 export const television = (at?: Strike) => play('tv', { ...at, scene: 'screen', vary: .008 });
 export const gears = () => play('start', { scene: 'gears' });
@@ -263,7 +270,8 @@ export const wood = () => play('wood', { vary: .03 });
 export const lever = () => play('lever', { vary: .02 });
 export const cable = () => play('cable', { vary: .03 });
 export const bounce = () => play('bounce', { vary: .1 });
-export const impact = (at: Strike) => play('bounce', { ...at, scene: 'pit', volume: .32, overlap: true, vary: .15 });
+const impacts = { rose: 'petal', bubble: 'drop', heart: 'bounce', coin: 'penny' } as const;
+export const impact = (kind: GiftKind, at: Strike) => play(impacts[kind], { ...at, scene: 'pit', volume: .32, overlap: true, vary: .15 });
 export const replay = () => play('replay', { vary: .008 });
 export const switchClick = () => play('toggle');
 // Cabinet playback must not interrupt another scene even if it uses the same clip.
@@ -274,11 +282,18 @@ export const cabinet = {
   motor: () => play('motor', { scene: 'cabinet' }),
   switchClick: () => play('toggle', { scene: 'cabinet' }),
 };
-export const alert = (kind: 'gift' | 'follow' | 'comment') => effect(kind === 'gift' ? rose : kind === 'follow' ? follow : chat);
+const alerts = { gift: 'rose', follow: 'follow', chat: 'chat', winner: 'winner' } as const;
 
-export function overlay(kind: 'gift' | 'follow' | 'chat' | 'winner', volume: number): void {
-  const cues = { gift: 'rose', follow: 'follow', chat: 'chat', winner: 'silver' } as const;
-  effect(() => play(cues[kind], { scene: 'overlay', volume: volume / 100 }));
+export function alert(kind: 'gift' | 'follow' | 'comment'): void {
+  effect(() => {
+    // Switching the event replaces the preview, including its ringing tail.
+    stop('preview');
+    play(alerts[kind === 'comment' ? 'chat' : kind], { scene: 'preview', vary: kind === 'comment' ? .035 : .008 });
+  });
+}
+
+export function overlay(kind: keyof typeof alerts, volume: number): void {
+  effect(() => play(alerts[kind], { scene: 'overlay', volume: volume / 100, vary: .008 }));
 }
 
 // One opt-in preference shared by all landing components. No audio is loaded
