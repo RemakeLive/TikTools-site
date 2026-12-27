@@ -38,7 +38,8 @@ const docsHref = (path: string): string => `${base}${props.locale}/${path}`;
 const releasesUrl = 'https://github.com/RemakeLive/TikTools-app/releases';
 
 function changeLocale(value: string): void {
-  window.location.href = value === 'en' ? base : `${landingBase}${value}/`;
+  const home = value === 'en' ? base : `${landingBase}${value}/`;
+  window.location.assign(home + window.location.search + window.location.hash);
 }
 
 function applyTheme(): void {
@@ -106,14 +107,19 @@ function closeMenu() {
   menuOpen.value = false;
   menuButton.value?.focus();
 }
+
+function onMenuFocusOut(event: FocusEvent) {
+  const next = event.relatedTarget;
+  if (next instanceof Node && next !== menuButton.value && !menu.value?.contains(next)) menuOpen.value = false;
+}
 </script>
 
 <template>
   <div class="landing">
-    <header class="landing-header" @keydown.esc="closeMenu">
-      <a class="landing-header__brand" :href="base" rel="home">TikTools</a>
+    <header id="top" class="landing-header" @keydown.esc="closeMenu">
+      <a class="landing-header__brand" href="#top" rel="home">TikTools</a>
       <nav ref="menu" id="navigation" class="landing-header__nav landing-links" :class="{ expanded: menuOpen }"
-        :aria-label="docCopy[props.locale].navigation" @click="menuOpen = false">
+        :aria-label="docCopy[props.locale].navigation" @focusout="onMenuFocusOut" @click="menuOpen = false">
         <a :href="docsHref('')">{{ content.docs }}</a>
         <a href="#features">{{ content.featuresNav }}</a>
         <a href="#demo">{{ docCopy[props.locale].demo }}</a>
@@ -200,7 +206,7 @@ function closeMenu() {
     </main>
 
     <footer class="landing-footer">
-      <a class="landing-header__brand" :href="base">TikTools</a>
+      <a class="landing-header__brand" href="#top">TikTools</a>
       <nav :aria-label="content.docs">
         <a :href="docsHref('')">{{ content.readDocs }}</a>
         <a :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
