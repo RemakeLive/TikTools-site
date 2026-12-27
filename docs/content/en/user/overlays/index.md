@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
-translationRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
+sourceRevision: "7b7467c98c296a9b813fb597103294e6f6c1b94e567933085229f023319e8022"
+translationRevision: "7b7467c98c296a9b813fb597103294e6f6c1b94e567933085229f023319e8022"
 order: 10
 ---
 
@@ -18,25 +18,27 @@ order: 10
 
 When the demo is in view, the virtual cursor can connect, install the local package and play a sample alert. Interacting pauses the guide briefly. Select Pause to keep it stopped. With reduced motion, select ▶ to start.
 
-Enter a made-up name and click Connect. Choose Try alerts to set up your first alert. Review and install **Stage Alerts**. In the plugin tab, choose an event, edit the message and duration, then press Play. **Listen** connects the project to fictional events. Each project has its own ID and starts with listening off. Stage Alerts uses the same 3D template in the editor and the floating output.
+Enter a made-up name and select **Connect**. Under **Try alerts**, review and install **Stage Alerts**. Pick a gift, follow, chat message or ranking win. Edit the message and duration, then select **Play** to create a project and see the same 3D card in Stage Engine and the floating preview.
 
-Use **Copy component** for the selected Vue layer. Save the project with Ctrl/Cmd+S before reloading. **Copy local URL** works between tabs in the same browser profile while the standalone demo remains open. In **Automations**, paste one trusted Vue component into **Quick template** and run it once.
+Choose a scene and select **Test** to play it once. Turn on **Listen** to react to simulated events. Each project starts with listening off and has its own ID, such as `main` or `overlay-2`.
+
+In the standalone demo, select **Copy local URL** and open it in two tabs of the same browser profile. Keep the demo open. Both tabs receive the next test of the selected scene. Opening the second leaves the first player running. To isolate one project in the demo preview, enter its document ID.
+
+To try one Vue layer, choose **Copy component**. In **Automations → Quick template**, paste a component you trust and select **Run once**. This preview runs only on request.
 
 ## Move an alert to desktop {#stage-transfer}
 
-Stage Engine projects and desktop plugin settings use different JSON formats. Recreate the rule with the same document ID on desktop.
+Back up your profile and projects first. TikTools `4.8.0-alpha.6` uses manual installation with automatic updates off. Stage Engine projects and desktop plugin settings use different JSON formats. Recreate the alert on desktop using the same document ID.
 
-On desktop, search for `RemakeLive/plugins-example-tiktools` in **Plugins → Explore** and select `tiktools.stage-alerts`. You can also install the downloaded file.
+Download [tiktools.stage-alerts-0.7.1.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/tiktools.stage-alerts-0.7.1.plugin) from [Stage Alerts 0.7.1](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.1). The desktop plugin is unsigned. Check the publisher and compare the file’s SHA-256 with [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/SHA256SUMS.txt) before installing it under **Plugins**. The `.tgz` is for browser builds.
 
-Back up your profile before upgrading. This alpha uses manual downloads and has automatic updates disabled.
+Enable **Stage Alerts**, open its tab and choose **New project**. Set **Target document** to `main` or your own ID, try **Play preview** and select **Save document**. Saving under a different ID creates a copy.
 
-Download [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) for TikTools [4.8.0-alpha.5](https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.5). This optional plugin is unsigned. Verify the publisher and SHA-256 before reviewing the `.plugin` file in **Plugins**. Enable it and open **Stage Alerts**. Set the document ID and choose **Save document**.
-
-In **Automations**, create a gift, follow, chat or ranking winner rule from a plugin template. Use the same document ID and enable both the event and action. Keep the plugin view open for playback.
+In **Automations**, choose a gift, follow, chat or ranking winner template. Enter the same ID, set the message and duration in the action and enable both the event and the action. New templates use the viewer’s nickname when available. Keep the saved project open in the plugin tab to receive matching alerts.
 
 ## OBS {#goal-and-prerequisites}
 
-With Bun and Node.js 22 or newer, run these commands in a project directory. Keep the terminal open. A simulated gift appears every four seconds.
+For an OBS browser source, use the local Overlay SDK. In a project directory with Bun and Node.js 22 or newer, run these commands and leave the terminal open. A simulated gift appears every four seconds.
 
 ```sh
 bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
@@ -47,7 +49,7 @@ Use the private URL from the local Overlay SDK as an OBS browser source on the s
 
 ## LIVE {#design-and-preview}
 
-For LIVE events, stop the sample with Ctrl+C. Start TikTools with a connected account and run this command with the CLI on your PATH.
+To receive LIVE events, stop the sample with Ctrl+C and connect your channel in TikTools desktop. With the CLI on your PATH, run the following command.
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin

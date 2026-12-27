@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
-translationRevision: "a48e151c8ea55237edb3fbb4412cdb9300fc919d27ac291c049c8b7891c91431"
+sourceRevision: "7b7467c98c296a9b813fb597103294e6f6c1b94e567933085229f023319e8022"
+translationRevision: "f6826ef61f48e33864eadb4a66865e90501354992798bf06548578e5a862136a"
 order: 10
 ---
 
@@ -18,25 +18,27 @@ order: 10
 
 デモを表示すると、仮想カーソルが接続、ローカルパッケージのインストール、アラート再生まで進めます。操作すると一時的に止まり、数秒後に再開します。一時停止で停止できます。視差効果を減らしている場合は ▶ で開始します。
 
-架空の名前を入力して接続を押し、アラートのテストで最初のアラートを作りましょう。 **Stage Alerts** を確認してインストールします。プラグインのタブでイベントを選び、メッセージと長さを調整して再生を押します。 **受信**をオンにすると架空のイベントが届きます。各プロジェクトは独立した ID を持ち、初期状態では受信しません。 エディターと画面上のアラートには同じ 3D テンプレートが使われます。
+架空の名前を入力し、**接続**を押します。**アラートを試す**で **Stage Alerts** の内容を確認してインストールします。ギフト、フォロー、チャット、ランキング優勝からイベントを選び、メッセージと再生時間を設定します。**再生**を押すとプロジェクトが作成され、Stage Engine と画面に重ねて表示するプレビューに同じ 3D カードが表示されます。
 
-**コンポーネントをコピー**で選択した Vue レイヤーをコピーできます。再読み込み前に Ctrl/Cmd+S で保存します。単独のデモが開いている間、同じブラウザープロファイルの別タブでローカル URL を使えます。**オートメーション**の**クイックテンプレート**に信頼できる Vue コンポーネントを貼り付けて一度実行します。
+シーンを選んで**テスト**を押すと、そのシーンを 1 回再生できます。デモのイベントに反応させるには**受信**をオンにします。各プロジェクトには `main` や `overlay-2` などの固有の ID があり、初期状態では受信はオフです。
+
+単独で開いたデモで**ローカルURLをコピー**を押し、同じブラウザープロファイルの 2 つのタブでリンクを開きます。デモを開いたまま、選択したシーンをもう一度テストすると両方のタブで再生されます。2 つ目のタブを開いても、最初のタブの再生は中断されません。デモのプレビューを 1 つのプロジェクトに絞るには、ドキュメント ID を入力します。
+
+Vue レイヤーを試すには、**コンポーネントをコピー**を押します。**オートメーション → クイックテンプレート**に信頼できるコンポーネントを貼り付け、**一度実行**を押します。プレビューはボタンを押したときだけ実行されます。
 
 ## アラートをデスクトップに移す {#stage-transfer}
 
-Stage Engine プロジェクトとデスクトップ設定は JSON 形式が異なります。同じ文書 ID でデスクトップのルールを作り直します。
+更新前にプロファイルとプロジェクトをバックアップしてください。TikTools `4.8.0-alpha.6` は手動でインストールします。自動更新は無効です。Stage Engine のプロジェクトとデスクトップ版プラグインの設定では JSON 形式が異なるため、デスクトップ版で同じドキュメント ID を使ってアラートを作り直します。
 
-デスクトップのプラグイン一覧で `RemakeLive/plugins-example-tiktools` を検索し、`tiktools.stage-alerts` を選択します。ダウンロードしたファイルからもインストールできます。
+[Stage Alerts 0.7.1](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.1) から [tiktools.stage-alerts-0.7.1.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/tiktools.stage-alerts-0.7.1.plugin) をダウンロードします。デスクトップ版のプラグインは未署名です。配布元を確認し、ファイルの SHA-256 が [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/SHA256SUMS.txt) の値と一致することを確認してから、**プラグイン**でインストールします。`.tgz` はウェブ版のビルド用です。
 
-更新前にプロファイルをバックアップしてください。このアルファ版は手動でインストールします。自動更新は無効です。
+**Stage Alerts** を有効にし、プラグインのタブで **New project** を押します。**Target document** に `main` または独自の ID を入力し、**Play preview** で確認してから **Save document** で保存します。別の ID で保存するとコピーが作成されます。
 
-TikTools [4.8.0-alpha.5](https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.5) 用の [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) をダウンロードします。この追加プラグインは未署名です。配布元と SHA-256 を確認し、**プラグイン**で `.plugin` ファイルを確認してください。有効化して **Stage Alerts** を開きます。 文書 ID を設定し、**Save document** を押します。
-
-**オートメーション**でプラグインのテンプレートからギフト、フォロー、チャット、ランキング優勝のルールを作成します。同じ ID を指定してイベントとアクションを有効にし、表示中はプラグインの画面を開いたままにしてください。
+**オートメーション**でギフト、フォロー、チャット、ランキング優勝のいずれかのテンプレートを選びます。同じ ID を入力し、アクションでメッセージと再生時間を設定して、イベントとアクションの両方を有効にします。新しいテンプレートでは、視聴者のニックネームがあれば表示されます。アラートを受信するには、保存したプロジェクトをプラグインのタブで開いたままにしてください。
 
 ## OBS {#goal-and-prerequisites}
 
-Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとに模擬ギフトが表示されます。
+OBS にブラウザソースを追加するには、ローカルのオーバーレイ SDK を使います。Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとにテスト用ギフトが表示されます。
 
 ```sh
 bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
@@ -47,7 +49,7 @@ bun x --no-install tiktools-overlay --demo
 
 ## LIVE {#design-and-preview}
 
-LIVE イベントを受け取るには Ctrl+C でデモを停止します。TikTools でアカウントを接続し、CLI に PATH を通して次のコマンドを実行します。
+LIVE イベントを受け取るには、Ctrl+C でテストを停止し、デスクトップ版の TikTools でチャンネルに接続します。CLI に PATH を通して次のコマンドを実行します。
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
