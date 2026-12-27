@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from './vizepress-shim.ts';
 import * as sound from './stage/sounds.ts';
 import { paused } from './stage/motion.ts';
 import type { WebAlert } from '@tiktools/overlay-sdk';
@@ -24,6 +25,9 @@ import type { SectionsContent } from './sections-content.ts';
 
 const props = defineProps<{ locale: DocLocale; content: SectionsContent['stage']; label: string; docs: (path: string) => string }>();
 
+const accountLink = {
+  en: 'Sign in', es: 'Iniciar sesión', pt: 'Entrar', fr: 'Connexion', zh: '登录', ja: 'ログイン',
+} as const;
 const copy = computed(() => experienceCopy[props.locale]);
 const landing = computed(() => landingCopy[props.locale]);
 const player = computed(() => toolbarCopy[props.locale]);
@@ -159,11 +163,13 @@ function setPlaying(start: boolean): void {
       </div>
       <div ref="windowElement" class="landing-stage__window">
         <div class="landing-stage__bar">
+          <a class="landing-stage__account" :href="withBase('/app/?locale=' + locale)">
+            {{ accountLink[locale] }}
+          </a>
           <button v-if="active === 'alerts' && sound.supported()" type="button" class="stage-audio"
             :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
             <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
           </button>
-          <span v-else class="landing-stage__brand">TikTools</span>
           <div id="product-stage-tools" class="landing-stage__tools"></div>
         </div>
         <DemoFrame :key="locale" ref="frame" scenario="feed" route="/connections" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" />
@@ -222,7 +228,7 @@ function setPlaying(start: boolean): void {
   background: linear-gradient(#0a7f7c, #2fd3cd 26%, #58f0e8 72%, #18bcb7);
   box-shadow: inset 0 -2px 0 #c7fffb, 0 2px 0 #0a7f7c, 0 4px 14px #35e0d880;
 }
-.landing-stage__brand, .stage-audio { display: flex; align-items: center; min-width: 4rem; min-height: 36px; }
+.landing-stage__account, .stage-audio { display: flex; align-items: center; min-width: 4rem; min-height: 36px; }
 .stage-audio { gap: 6px; font-size: 13px; font-weight: 650; }
 .stage-audio[aria-pressed=true] span { color: #14b8a6; }
 .landing-stage__toggle.countdown { position: relative; }
@@ -234,7 +240,8 @@ function setPlaying(start: boolean): void {
 @keyframes tour-ready { to { transform: rotate(1turn); } }
 .landing-stage__window { position: relative; overflow: hidden; border-radius: clamp(14px, 1.8vw, 26px); background: var(--wash); box-shadow: 0 0 0 1px #000, 0 -2px 0 1px #0b0918, 0 1px 0 1px #524c82; }
 .landing-stage__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.landing-stage__brand { font-size: 15px; font-weight: 720; letter-spacing: -.03em; }
+.landing-stage__account { justify-content: center; padding: 0 12px; border-radius: 10px; background: var(--ink); color: var(--surface); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.landing-stage__account:hover { text-decoration: underline; text-underline-offset: 3px; }
 .landing-stage__tools { display: flex; align-items: center; min-width: 0; margin-left: auto; }
 .landing-stage__tools :deep(:is(.demo-frame__overlay--docked, .demo-frame__overlay-zoom)) { min-width: 0; }
 .landing-stage__tools :deep(.demo-frame__overlay-zoom), .landing-stage__tools :deep(.demo-frame__overlay a) { min-height: 36px; border-radius: 10px; font-size: 13px; }
@@ -263,6 +270,7 @@ function setPlaying(start: boolean): void {
   }
   .landing-stage__step::before, .landing-stage__step[aria-current]::before { box-shadow: 0 2px 0 #0005; }
   .landing-stage__step svg { width: 15px; height: 15px; }
+  .landing-stage__account { min-height: 44px; padding: 0 8px; font-size: 13px; }
   .landing-stage__bar { padding: 4px 8px; flex-wrap: wrap; gap: 4px 8px; }
   .landing-stage__tools :deep(.demo-frame__overlay-zoom) { max-width: min(62vw, 242px); min-height: 42px; }
   .landing-stage__tools :deep(.demo-frame__overlay a) { min-width: 42px; min-height: 42px; justify-content: center; }

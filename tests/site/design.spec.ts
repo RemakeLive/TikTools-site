@@ -45,8 +45,12 @@ test('demo toolbar shares real controls, contains menus and fits desktop and mob
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await expect.poll(async () => {
         const bar = defined(await page.locator(selector.demoControls).boundingBox());
-        const app = defined(await page.locator('#app').boundingBox());
-        return Math.abs(bar.y + bar.height - app.y);
+        const menu = defined(await page.locator('.app-menu-bar').boundingBox());
+        // The pinned demo may have a separate toolbar until the next API snapshot.
+        const integrated = await page.locator('.app-menu-bar').locator(selector.demoControls).count();
+        return integrated
+          ? Math.abs(bar.y + bar.height / 2 - menu.y - menu.height / 2)
+          : Math.abs(bar.y + bar.height - menu.y);
       }).toBeLessThan(LAYOUT_TOLERANCE_PX);
       const shell = await page.locator(selector.appLayout).boundingBox();
       expect(shell && shell.y + shell.height <= viewport.desktop.height + LAYOUT_TOLERANCE_PX).toBe(true);
@@ -100,6 +104,9 @@ test('the landing tour jumps between real views and docks the demo controls in t
   await tourToggle.click();
   await expect(tourToggle).toHaveAttribute('aria-pressed', 'false');
   const stageBar = page.locator(selector.stageBar);
+  const account = stageBar.getByRole('link', { name: 'Sign in', exact: true });
+  await expect(account).toHaveAttribute('href', /\/app\/\?locale=en$/);
+  await expect(account).not.toHaveAttribute('target', '_blank');
   await expect(stageBar.locator('.demo-frame__overlay a')).toBeVisible();
   await expect(stageBar.getByTestId(frameTestId.zoom)).toBeVisible();
   await expect(stageBar.getByTestId(frameTestId.zoom).locator('option:checked')).toContainText('%');
