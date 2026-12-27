@@ -260,7 +260,11 @@ test('mobile showcase fits at native size and keeps manual desktop zoom availabl
   await creator.fill('mi_canal');
   await stageFrame(page).getByRole('button', { name: 'Conectar', exact: true }).click();
   await expectFirstChatMessage(stageFrame(page));
-  await expect(stageFrame(page).locator(selector.showcaseLayer)).toBeHidden();
+  const layer = stageFrame(page).locator(selector.showcaseLayer);
+  await expect(layer.locator('.showcase__spot')).toBeHidden();
+  await expect(layer.locator('.showcase__tip')).toBeHidden();
+  await expect(layer.locator('.showcase__cursor')).toHaveCSS('opacity', '0');
+  await expect(layer).toHaveCSS('pointer-events', 'none');
   await expect(page.locator('.stage-display')).toHaveCount(0);
   const zoom = page.getByTestId(frameTestId.zoom);
   await zoom.selectOption('0.5');
