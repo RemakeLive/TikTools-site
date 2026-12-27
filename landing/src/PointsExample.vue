@@ -30,6 +30,7 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, signal, mount }) =>
   stacks.onContact = at => {
     if (!visible) return;
     if (opening) {
+      if (!inFocus) return;
       // One continuous pour starts at the first impact. Disarm the other
       // initial contacts before the renderer can queue another one.
       stacks?.silence();
@@ -44,10 +45,11 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, signal, mount }) =>
 
 const coins = useTemplateRef('coins');
 let visible = false;
+let inFocus = false;
 let opening = true;
 
 function playOpening(at?: sound.Strike): void {
-  if (!opening || !visible || !sound.soundEnabled.value || document.hidden) return;
+  if (!opening || !inFocus || !sound.soundEnabled.value || document.hidden) return;
   opening = false;
   sound.effect(() => sound.initialPile(at));
 }
@@ -59,13 +61,16 @@ watch([flat, calm], staticOpening);
 watch(coins, (element, _, cleanup) => {
   if (!element) return;
   const view = new IntersectionObserver(entries => {
-    visible = entries.at(-1)!.intersectionRatio > 0;
+    const ratio = entries.at(-1)!.intersectionRatio;
+    visible = ratio > 0;
+    // The bottom of the editor may expose a sliver of the next section.
+    inFocus = ratio >= .5;
     if (visible) staticOpening();
     else {
       stacks?.silence();
       sound.stop('points');
     }
-  });
+  }, { threshold: [0, .5] });
   view.observe(element);
   cleanup(() => {
     view.disconnect();
@@ -75,7 +80,7 @@ watch(coins, (element, _, cleanup) => {
 
 watch(sound.soundEnabled, enabled => {
   if (!enabled) stacks?.silence();
-  else playOpening();
+  else staticOpening();
 });
 
 watch([messages, rate], ([nextStacks, nextRate], [oldStacks, oldRate]) => {

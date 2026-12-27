@@ -266,8 +266,14 @@ export function coinContacts(count = 1, from = 0, scene: 'points' | 'tray' = 'tr
   const start = speaker.currentTime + Math.max(0, from - latency());
   const spacing = Math.min(.045, .9 / Math.max(1, count));
   const strength = Math.max(.35, 1 / Math.sqrt(1 + count / 12));
-  for (let i = 0; i < count; i++) {
-    coinContact({ grouped: count > 1, strength: strength * (.8 + Math.random() * .2), pan: (i % 5 - 2) * .16 }, scene, start + i * spacing);
+  // A large static change has no visible individual landing times. Use
+  // the first voice for the continuous spill and keep the remaining taps
+  // behind it. Animated tray contacts still follow their physics clock.
+  const spill = scene === 'points' && count >= 6;
+  if (spill) play('pour', { scene, when: start, volume: .62, speed: count < 15 ? 1.12 : 1 });
+  for (let i = spill ? 1 : 0; i < count; i++) {
+    const level = spill ? .12 + Math.random() * .24 : .8 + Math.random() * .2;
+    coinContact({ grouped: count > 1, strength: strength * level, pan: (i % 5 - 2) * .16 }, scene, start + i * spacing);
   }
 }
 // A complete cascade for the opening pile, a short muted lift on removal.

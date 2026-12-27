@@ -115,7 +115,8 @@ test('the initial pour, lift, single coin and stack have separate sounds', async
   expect(cues).toHaveLength(14);
   expect(cues[0]!.duration).toBeGreaterThan(.7);
   expect(cues[1]!.rate).toBeLessThan(.85);
-  expect(cues[3]!.duration).toBeGreaterThan(cues[4]!.duration);
+  expect(cues[3]!.duration).toBeGreaterThan(cues[5]!.duration);
+  expect(cues[4]!.buffer).toBe(cues[0]!.buffer);
   await sound.tap();
   await messages.fill('5');
   await rate.fill('3');
