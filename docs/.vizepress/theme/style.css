@@ -29,8 +29,9 @@ select:focus-visible {
 /* The local-search form owns the focus indicator around the combined field.
    Keep a single accessible ring when the text input itself has focus. */
 .VPLocalSearchBox .search-bar:has(#localsearch-input:focus-visible) {
+  border-color: transparent;
   outline: 2px solid var(--vp-c-brand-1);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 .VPLocalSearchBox #localsearch-input:focus-visible {
   outline: none;

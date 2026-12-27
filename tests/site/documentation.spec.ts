@@ -151,6 +151,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(input).toHaveCSS('outline-style', 'none');
     await expect(bar).toHaveCSS('outline-style', 'solid');
     await expect(bar).toHaveCSS('outline-width', '2px');
+    await expect(bar).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    await expect(bar).toHaveCSS('outline-offset', '-1px');
     await input.fill('backup');
     await expect(page.locator('.VPLocalSearchBox a.result').first()).toBeVisible();
     await page.keyboard.press('Escape');
