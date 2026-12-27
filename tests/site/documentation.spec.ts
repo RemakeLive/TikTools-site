@@ -140,14 +140,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`local search has one focus ring in ${colorScheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto('en/');
-    await page.locator('.VPNavBarSearch button').click();
+    await page.locator('.directory-search').click();
     const input = page.locator('#localsearch-input');
     const bar = page.locator('.VPLocalSearchBox .search-bar');
     await expect(input).toBeFocused();
-    // Explicit keyboard focus makes this check independent of pointer heuristics.
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Shift+Tab');
-    await expect(input).toBeFocused();
+    // A text input matches :focus-visible even after pointer activation.
+    await expect(input).toHaveJSProperty('type', 'search');
+    expect(await input.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
     await expect(input).toHaveCSS('outline-style', 'none');
     await expect(bar).toHaveCSS('outline-style', 'solid');
     await expect(bar).toHaveCSS('outline-width', '2px');
