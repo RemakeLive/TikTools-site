@@ -136,6 +136,28 @@ test('local search opens an included generated RPC section', async ({ page }) =>
   expect(families).toHaveLength(1);
 });
 
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`local search has one focus ring in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('en/');
+    await page.locator('.VPNavBarSearch button').click();
+    const input = page.locator('#localsearch-input');
+    const bar = page.locator('.VPLocalSearchBox .search-bar');
+    await expect(input).toBeFocused();
+    // Explicit keyboard focus makes this check independent of pointer heuristics.
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(input).toBeFocused();
+    await expect(input).toHaveCSS('outline-style', 'none');
+    await expect(bar).toHaveCSS('outline-style', 'solid');
+    await expect(bar).toHaveCSS('outline-width', '2px');
+    await input.fill('backup');
+    await expect(page.locator('.VPLocalSearchBox a.result').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(input).not.toBeVisible();
+  });
+}
+
 for (const locale of docLocales) {
   test(`${locale}: local search has translated controls and locale-specific results`, async ({ page }) => {
     await page.goto(`${locale}/user/preferences/backups.html`);
