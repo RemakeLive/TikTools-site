@@ -43,14 +43,13 @@ test('demo toolbar shares real controls, contains menus and fits desktop and mob
       await page.setViewportSize({ width, height: viewport.desktop.height });
       if (width === viewport.mobile.width) await page.getByTestId(demoTestId.openControls).click();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const header = page.locator('.app-menu-bar');
+      const controls = header.locator(selector.demoControls);
+      await expect(controls.getByRole('button', { name: 'Open app', exact: true })).toBeInViewport({ ratio: 1 });
       await expect.poll(async () => {
-        const bar = defined(await page.locator(selector.demoControls).boundingBox());
-        const menu = defined(await page.locator('.app-menu-bar').boundingBox());
-        // The pinned demo may have a separate toolbar until the next API snapshot.
-        const integrated = await page.locator('.app-menu-bar').locator(selector.demoControls).count();
-        return integrated
-          ? Math.abs(bar.y + bar.height / 2 - menu.y - menu.height / 2)
-          : Math.abs(bar.y + bar.height - menu.y);
+        const bar = defined(await controls.boundingBox());
+        const menu = defined(await header.boundingBox());
+        return Math.abs(bar.y + bar.height / 2 - menu.y - menu.height / 2);
       }).toBeLessThan(LAYOUT_TOLERANCE_PX);
       const shell = await page.locator(selector.appLayout).boundingBox();
       expect(shell && shell.y + shell.height <= viewport.desktop.height + LAYOUT_TOLERANCE_PX).toBe(true);

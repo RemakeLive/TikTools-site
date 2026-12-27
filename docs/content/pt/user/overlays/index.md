@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
-translationRevision: "51bbb9523a4c2f29a9503454107c319f6404084c94fc69f29a49e6b9bfe44689"
+sourceRevision: "7b7467c98c296a9b813fb597103294e6f6c1b94e567933085229f023319e8022"
+translationRevision: "7ad408e136c63bcb26306a28eb87fe1475c5bddcfec68b660d4431554356ba42"
 order: 10
 ---
 
@@ -18,25 +18,27 @@ order: 10
 
 Com a demo visível, o cursor virtual pode conectar, instalar o pacote local e reproduzir um alerta. O guia aguarda enquanto você interage e continua após alguns segundos. Pause para interromper. Com movimento reduzido, use ▶ para começar.
 
-Digite um nome fictício e clique em Conectar. Em Testar alertas, crie seu primeiro alerta. Revise e instale **Stage Alerts**. Na aba do plugin, escolha um evento, ajuste a mensagem e a duração e clique em Reproduzir. Ative **Escutar** para receber eventos fictícios. Cada projeto tem seu ID e começa com a escuta desativada. O editor e o alerta flutuante usam o mesmo modelo 3D.
+Digite um nome fictício e clique em **Conectar**. Em **Testar alertas**, revise e instale o **Stage Alerts**. Escolha um presente, um seguidor, uma mensagem de chat ou um vencedor do ranking. Ajuste a mensagem e a duração e clique em **Reproduzir** para criar um projeto. O Stage Engine e a prévia flutuante mostram o mesmo cartão 3D.
 
-**Copiar componente** copia a camada Vue selecionada. Salve com Ctrl/Cmd+S antes de recarregar. A URL local funciona entre abas do mesmo perfil enquanto a demo independente permanece aberta. Em **Automações**, cole um componente Vue confiável em **Modelo rápido** e teste uma vez.
+Selecione uma cena e clique em **Testar** para reproduzi-la uma vez. Ative **Escutar** para reagir aos eventos simulados. Cada projeto começa com a escuta desativada e tem seu próprio ID, como `main` ou `overlay-2`.
+
+Na demo independente, clique em **Copiar URL local** e abra o link em duas abas do mesmo perfil do navegador. Mantenha a demo aberta. As duas abas mostrarão o próximo teste da cena selecionada. Abrir a segunda aba mantém a reprodução da primeira. Para ver apenas um projeto na prévia da demo, digite o ID do documento.
+
+Para testar uma camada Vue, clique em **Copiar componente**. Em **Automações → Modelo rápido**, cole um componente de confiança e clique em **Testar uma vez**. A prévia só é executada quando você solicita.
 
 ## Transferir um alerta para o computador {#stage-transfer}
 
-Projetos do Stage Engine e configurações do plugin usam formatos JSON diferentes. Recrie a regra no computador com o mesmo ID.
+Faça uma cópia de segurança do perfil e dos projetos antes de atualizar. O TikTools `4.8.0-alpha.6` tem instalação manual e atualizações automáticas desativadas. Os projetos do Stage Engine e as configurações do plugin para computador usam formatos JSON diferentes. Recrie o alerta no computador com o mesmo ID de documento.
 
-No computador, procure `RemakeLive/plugins-example-tiktools` em **Plugins → Explorar** e selecione `tiktools.stage-alerts`. Você também pode instalar o arquivo baixado.
+Baixe [tiktools.stage-alerts-0.7.1.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/tiktools.stage-alerts-0.7.1.plugin) em [Stage Alerts 0.7.1](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.1). O plugin para computador é distribuído sem assinatura. Verifique o publicador e compare o SHA-256 do arquivo com o valor em [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/SHA256SUMS.txt) antes de instalá-lo em **Plugins**. O arquivo `.tgz` serve para compilar a versão web.
 
-Faça uma cópia do perfil antes de atualizar. Esta versão alfa tem instalação manual e as atualizações automáticas estão desativadas.
+Ative o **Stage Alerts**, abra a aba do plugin e clique em **New project**. Em **Target document**, digite `main` ou seu próprio ID. Clique em **Play preview** e depois em **Save document**. Salvar com outro ID cria uma cópia.
 
-Baixe [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) para TikTools [4.8.0-alpha.5](https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.5). Este plugin opcional não tem assinatura. Verifique o publicador e o SHA-256 antes de conferir o arquivo `.plugin` em **Plugins**. Ative o plugin e abra **Stage Alerts**. Defina o ID e clique em **Save document**.
-
-Em **Automações**, use um modelo do plugin para criar uma regra de presente, novo seguidor, chat ou vencedor do ranking. Use o mesmo ID e ative o evento e a ação. Mantenha a janela do plugin aberta para reproduzir os alertas.
+Em **Automações**, escolha um modelo de presente, seguidor, chat ou vencedor do ranking. Use o mesmo ID, defina a mensagem e a duração na ação e ative tanto o evento quanto a ação. Os novos modelos mostram o apelido do espectador quando disponível. Mantenha o projeto salvo aberto na aba do plugin para receber os alertas correspondentes.
 
 ## OBS {#goal-and-prerequisites}
 
-Com Bun e Node.js 22 ou superior, execute estes comandos em uma pasta de projeto. Deixe o terminal aberto. Um presente simulado aparece a cada quatro segundos.
+Para adicionar uma fonte de navegador ao OBS, use o SDK local de overlays. Com Bun e Node.js 22 ou mais recente, execute estes comandos na pasta de um projeto e mantenha o terminal aberto. Um presente simulado aparece a cada quatro segundos.
 
 ```sh
 bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
@@ -47,7 +49,7 @@ Use a URL privada do SDK de overlays local como fonte de navegador do OBS no mes
 
 ## LIVE {#design-and-preview}
 
-Para receber eventos LIVE, pare a simulação com Ctrl+C. Abra o TikTools com uma conta conectada e execute este comando com a CLI no PATH.
+Para receber eventos LIVE, interrompa a simulação com Ctrl+C e conecte seu canal no TikTools para computador. Com a CLI no PATH, execute este comando.
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
