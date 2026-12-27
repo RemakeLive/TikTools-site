@@ -135,6 +135,22 @@ test('mobile shows one full-name language selector in the landing header', async
   await expect(languageSelector.locator('option:checked')).toHaveText('Español');
 });
 
+test('the visible demo starts on its own and a manual pause cancels Connect', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('landing/es/#demo');
+  const frame = stageFrame(page);
+  const toggle = page.getByTestId(stageTestId.tourToggle);
+  const creator = frame.locator('#live-handle');
+  await expect(creator).toHaveValue('');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true', { timeout: 12000 });
+  await expect(frame.locator('.showcase__cursor')).toHaveAttribute('data-visible', 'true');
+  await expect(creator).toHaveValue('demo_creator');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(frame.locator('.showcase__cursor')).not.toHaveAttribute('data-visible', 'true');
+  await expect(creator).toBeEditable();
+});
+
 test('the guided example requires Connect and lets visitors change the name before submitting', async ({ page }) => {
   const loading = Promise.withResolvers<void>();
   await page.route('**/demo/?**', async route => {
@@ -210,10 +226,13 @@ test('the Spanish landing finds the plugin and tests a project in the dark demo'
   await expect(editor.locator('.project-title input')).toHaveValue('Regalo', { timeout: 20000 });
   await expect(editor.frameLocator('iframe').getByText('¡Gracias Luna por Rose!')).toBeVisible();
   await expect(root).toHaveAttribute('data-alert-cues', String(cues + 1));
-  const output = page.locator('.stage-display');
-  await expect(output).toHaveAttribute('data-object', 'rose');
-  await expect(output.locator('.gift-pit')).toBeVisible();
-  await expect(output).toHaveCSS('position', 'relative');
+  await expect(page.locator('.stage-display')).toHaveCount(0);
+  const output = frame.locator('.stage-projection');
+  await expect(output).toHaveCSS('position', 'fixed');
+  await expect(output).toHaveCSS('pointer-events', 'none');
+  const projection = frame.frameLocator('.stage-projection').frameLocator('iframe');
+  await expect(projection.getByText('¡Gracias Luna por Rose!')).toBeVisible();
+  await expect(projection.locator('[data-gift="rose"] canvas')).toBeVisible();
   expect(await notes.evaluate(el => el.offsetHeight)).toBe(height);
   expect(errors).toEqual([]);
 });
