@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
-translationRevision: "4ac11052baa94e75370e9748258d2e2bdd30562a2dff45295c97ecdf4b9a0891"
+sourceRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
+translationRevision: "854174d914800c9b0f0a151f5d4e7d32196443e0ee2967d7e8018e008c3c16c0"
 order: 10
 ---
 
@@ -16,7 +16,9 @@ order: 10
 
 ## Tester les alertes dans la démo {#demo-alerts}
 
-Connectez `demo_creator`, puis vérifiez et installez **Stage Alerts** dans la démo. Dans son onglet, choisissez un modèle et cliquez sur **Tester**. Activez **Écouter** pour recevoir des événements fictifs. Chaque projet a son identifiant et démarre sans écoute.
+Quand la démo est visible, le curseur peut se connecter, installer le module local et lire une alerte. Le guide attend quand vous intervenez et reprend après quelques secondes. Utilisez Pause pour l’arrêter. Si les animations sont réduites, sélectionnez ▶ pour commencer.
+
+Saisissez un nom fictif et cliquez sur Connecter. Ouvrez Tester les alertes pour créer votre première alerte. Vérifiez et installez **Stage Alerts**. Dans son onglet, choisissez un événement, réglez le message et la durée puis cliquez sur Lire. Activez **Écouter** pour recevoir des événements fictifs. Chaque projet a son identifiant et démarre sans écoute. L’éditeur et l’alerte flottante utilisent le même modèle 3D.
 
 **Copier le composant** copie le calque Vue sélectionné. Enregistrez avec Ctrl/Cmd+S avant de recharger. L’URL locale fonctionne entre onglets du même profil tant que la démo autonome reste ouverte. Dans **Automatisations**, collez un composant Vue fiable dans **Modèle rapide** et exécutez-le une fois.
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1898cfcec5fa9bf0235db7f003b594659b40625051b10441b0599979e330276d"
-translationRevision: "68d6f68ba78796eb12def144e4c8520672a8033fd3565813e98ed2625f2cf658"
+sourceRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
+translationRevision: "48596e1a0bc34498accb9264bcdee12f537a403be3bacce635615146a8825932"
 order: 10
 ---
 
@@ -16,7 +16,9 @@ order: 10
 
 ## 在演示中测试提醒 {#demo-alerts}
 
-连接 `demo_creator`，在演示中检查并安装 **Stage Alerts**。插件标签页会自动打开。选择项目模板并点击**测试**。开启**监听**即可接收模拟事件。每个项目有独立 ID，默认关闭监听。
+演示可见时，虚拟光标会自动连接、安装本地插件并播放提醒。手动操作时导览会暂停，闲置几秒后继续。点击暂停可停止导览。如果开启了减少动态效果，请点击 ▶ 开始。
+
+输入虚构的名称并点击连接，然后在测试提醒中创建第一条提醒。 检查并安装 **Stage Alerts**。在插件标签页中选择事件，调整消息和时长，然后点击播放。 开启**监听**即可接收模拟事件。每个项目有独立 ID，默认关闭监听。 编辑器和浮动提醒使用相同的 3D 模板。
 
 **复制组件**可复制所选 Vue 图层。刷新前按 Ctrl/Cmd+S 保存项目。独立演示打开时，可在同一浏览器配置文件的其他标签页中使用本地网址。在**自动化**的**快速模板**中粘贴可信的 Vue 组件并运行一次。
 

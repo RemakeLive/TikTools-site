@@ -43,7 +43,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   en: {
     stage: {
       title: 'That was a toy. This is TikTools.',
-      text: 'Connect demo_creator to see fictional live events. Then try an alert in your own project.',
+      text: 'Follow the cursor or type a sample name and select Connect. The demo can finish on its own.',
     },
     level: 'Level {level}',
     levelNote: 'In this example a viewer levels up every 25 points.',
@@ -128,7 +128,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   es: {
     stage: {
       title: 'Eso era un juguete. Esto es TikTools.',
-      text: 'Conecta demo_creator para ver eventos de ejemplo. Después prueba una alerta en tu propio proyecto.',
+      text: 'Sigue el cursor o escribe un nombre de ejemplo y pulsa Conectar. La demo puede completar todo el recorrido sola.',
     },
     level: 'Nivel {level}',
     levelNote: 'En este ejemplo se sube de nivel cada 25 puntos.',
@@ -213,7 +213,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   pt: {
     stage: {
       title: 'Aquilo era um brinquedo. Isto é o TikTools.',
-      text: 'Conecte demo_creator para ver eventos fictícios. Depois teste um alerta no seu projeto.',
+      text: 'Siga o cursor ou digite um nome fictício e clique em Conectar. A demo pode concluir o percurso sozinha.',
     },
     level: 'Nível {level}',
     levelNote: 'Neste exemplo, o nível sobe a cada 25 pontos.',
@@ -298,7 +298,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   fr: {
     stage: {
       title: 'C’était un jouet. Voici TikTools.',
-      text: 'Connectez demo_creator pour voir des événements fictifs. Puis testez une alerte dans votre projet.',
+      text: 'Suivez le curseur ou saisissez un nom fictif et cliquez sur Connecter. La démo peut se terminer toute seule.',
     },
     level: 'Niveau {level}',
     levelNote: 'Dans cet exemple, on monte de niveau tous les 25 points.',
@@ -383,7 +383,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   zh: {
     stage: {
       title: '刚才那是玩具，这才是 TikTools。',
-      text: '连接 demo_creator 查看模拟直播事件，然后在自己的项目中测试提醒。',
+      text: '跟随光标或输入示例名称并点击连接。演示可以自动完成。',
     },
     level: '等级 {level}',
     levelNote: '此示例中每 25 积分升一级。',
@@ -468,7 +468,7 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   ja: {
     stage: {
       title: 'さっきのはおもちゃ。これが TikTools です。',
-      text: 'demo_creator に接続して架空のイベントを確認し、自分のプロジェクトでアラートをテストできます。',
+      text: 'カーソルに従うか、名前の例を入力して接続を押してください。デモは自動で最後まで進みます。',
     },
     level: 'レベル {level}',
     levelNote: 'この例では 25 ポイントごとにレベルが上がります。',

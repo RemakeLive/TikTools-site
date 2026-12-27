@@ -251,6 +251,6 @@ watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDar
 .demo-frame__loading { margin:0; padding:24px 18px; font-size:13px; text-align:center; background:var(--vp-c-bg-soft); color:var(--vp-c-text-2); }
 .demo-frame__viewport .demo-frame__loading { position:absolute; z-index:1; inset:0; display:grid; place-items:center; padding:12px 18px; pointer-events:none; }
 @media(max-width:600px) {
-  .demo-frame--showcase.demo-frame--fit .demo-frame__canvas { min-height:clamp(480px,72svh,640px); }
+  .demo-frame--showcase.demo-frame--fit .demo-frame__canvas { min-height:clamp(440px,100svh - 190px,640px); }
   .demo-frame__case { max-width:155px; } .demo-frame__overlay-label { display:none; } }
 </style>
