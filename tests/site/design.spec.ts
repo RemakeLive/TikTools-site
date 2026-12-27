@@ -136,6 +136,7 @@ test('mobile shows one full-name language selector in the landing header', async
 });
 
 test('the visible demo starts on its own and a manual pause cancels Connect', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('landing/es/#demo');
   const frame = stageFrame(page);
@@ -143,6 +144,9 @@ test('the visible demo starts on its own and a manual pause cancels Connect', as
   const creator = frame.locator('#live-handle');
   await expect(creator).toHaveValue('');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true', { timeout: 12000 });
+  const bounds = await page.locator(selector.stageFrame).evaluate(node => node.getBoundingClientRect());
+  expect(bounds.top).toBeGreaterThanOrEqual(0);
+  expect(bounds.bottom).toBeLessThanOrEqual(844);
   await expect(frame.locator('.showcase__cursor')).toHaveAttribute('data-visible', 'true');
   await expect(creator).toHaveValue('demo_creator');
   await toggle.click();

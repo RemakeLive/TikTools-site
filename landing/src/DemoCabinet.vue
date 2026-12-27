@@ -69,8 +69,9 @@ function visibility() { foreground.value = !document.hidden; }
 onMounted(() => {
   document.addEventListener('visibilitychange', visibility);
   observer = new IntersectionObserver(([entry]) => {
-    visible.value = !!entry && entry.intersectionRatio >= .3;
-  }, { threshold: .3 });
+    const available = Math.min(innerHeight, entry?.boundingClientRect.height ?? 0);
+    visible.value = !!entry && available > 0 && entry.intersectionRect.height >= .85 * available;
+  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
   if (windowElement.value) observer.observe(windowElement.value);
 });
 const inView = computed(() => visible.value && foreground.value);
@@ -135,12 +136,12 @@ function setPlaying(start: boolean): void {
 </script>
 
 <template>
-  <section id="demo" ref="cabinet" class="demo" :aria-label="label">
+  <section ref="cabinet" class="demo" :aria-label="label">
     <div class="demo-heading">
       <h2>{{ content.title }}</h2>
       <p>{{ content.text }}</p>
     </div>
-    <div class="cabinet">
+    <div class="cabinet" id="demo">
       <div class="cabinet-keys">
         <button type="button" class="landing-stage__toggle" :class="{ countdown }" :style="{ '--delay': startDelay + 'ms' }"
           :data-testid="stageTestId.tourToggle" :aria-label="playLabel" :title="playLabel"
@@ -189,6 +190,7 @@ function setPlaying(start: boolean): void {
 .demo-heading p { max-width: 30rem; color: var(--muted); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.52; text-wrap: pretty; }
 .cabinet {
   --body: #1d1a33;
+  scroll-margin-top: 12px;
   margin-top: clamp(24px, 3vw, 44px); padding: clamp(6px, 1.1vw, 16px); padding-top: 0; border-radius: clamp(20px, 2.8vw, 40px);
   background: linear-gradient(#34305a, var(--body) 86px);
   box-shadow: inset 0 2px 1px #8f89c4, inset 0 -5px 9px #0b0918, 0 34px 60px -30px #1d1a33c0;
