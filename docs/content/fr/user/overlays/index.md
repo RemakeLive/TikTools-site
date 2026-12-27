@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
-translationRevision: "854174d914800c9b0f0a151f5d4e7d32196443e0ee2967d7e8018e008c3c16c0"
+sourceRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
+translationRevision: "e13f355763bb232a036fb1a5fba96213344f4b5b4fa9b71b9b91343524ac71ee"
 order: 10
 ---
 
@@ -28,7 +28,9 @@ Les projets Stage Engine et les réglages du plugin utilisent des formats JSON d
 
 Sur ordinateur, recherchez `RemakeLive/plugins-example-tiktools` dans **Plugins → Explorer** et sélectionnez `tiktools.stage-alerts`. Vous pouvez aussi installer le fichier téléchargé.
 
-Téléchargez [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) pour TikTools 4.8.0-alpha.4. Ce plugin facultatif est distribué sans signature. Vérifiez l’éditeur et la somme SHA-256 avant d’examiner le fichier `.plugin` dans **Plugins**. Activez le plugin et ouvrez **Stage Alerts**. Indiquez l’identifiant et cliquez sur **Save document**.
+Sauvegardez votre profil avant la mise à niveau. Cette version alpha s’installe manuellement et les mises à jour automatiques sont désactivées.
+
+Téléchargez [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) pour TikTools [4.8.0-alpha.5](https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.5). Ce plugin facultatif est distribué sans signature. Vérifiez l’éditeur et la somme SHA-256 avant d’examiner le fichier `.plugin` dans **Plugins**. Activez le plugin et ouvrez **Stage Alerts**. Indiquez l’identifiant et cliquez sur **Save document**.
 
 Dans **Automatisations**, utilisez un modèle du plugin pour créer une règle de cadeau, de nouvel abonné, de chat ou de victoire au classement. Gardez le même identifiant et activez l’événement et l’action. Laissez la fenêtre du plugin ouverte pour afficher les alertes.
 

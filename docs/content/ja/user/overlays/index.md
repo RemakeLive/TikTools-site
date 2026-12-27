@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
-translationRevision: "68012cc9f27b3a12dda7a141ad0fbec08b47cfa64106ca7f2657e83c63d82cb6"
+sourceRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
+translationRevision: "a48e151c8ea55237edb3fbb4412cdb9300fc919d27ac291c049c8b7891c91431"
 order: 10
 ---
 
@@ -28,7 +28,9 @@ Stage Engine プロジェクトとデスクトップ設定は JSON 形式が異�
 
 デスクトップのプラグイン一覧で `RemakeLive/plugins-example-tiktools` を検索し、`tiktools.stage-alerts` を選択します。ダウンロードしたファイルからもインストールできます。
 
-TikTools 4.8.0-alpha.4 用の [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) をダウンロードします。この追加プラグインは未署名です。配布元と SHA-256 を確認し、**プラグイン**で `.plugin` ファイルを確認してください。有効化して **Stage Alerts** を開きます。 文書 ID を設定し、**Save document** を押します。
+更新前にプロファイルをバックアップしてください。このアルファ版は手動でインストールします。自動更新は無効です。
+
+TikTools [4.8.0-alpha.5](https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.5) 用の [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) をダウンロードします。この追加プラグインは未署名です。配布元と SHA-256 を確認し、**プラグイン**で `.plugin` ファイルを確認してください。有効化して **Stage Alerts** を開きます。 文書 ID を設定し、**Save document** を押します。
 
 **オートメーション**でプラグインのテンプレートからギフト、フォロー、チャット、ランキング優勝のルールを作成します。同じ ID を指定してイベントとアクションを有効にし、表示中はプラグインの画面を開いたままにしてください。
 
