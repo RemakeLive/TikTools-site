@@ -17,6 +17,7 @@ interface Coin {
   leaving: number;
   sounded: boolean;
   audible: boolean;
+  grouped: boolean;
   strength: number;
   sinceHit: number;
   twist: Quat;
@@ -50,6 +51,7 @@ export class CoinStacks implements Scene {
       if (!coin.leaving) present.add(coin.stack * levels + coin.level);
       if (!coin.resting) falling.set(coin.stack, (falling.get(coin.stack) ?? 0) + 1);
     }
+    const grouped = stacks * levels - present.size > 1;
     const { next } = this;
     for (let stack = 0; stack < stacks; stack++) {
       for (let level = 0; level < levels; level++) {
@@ -57,7 +59,7 @@ export class CoinStacks implements Scene {
         const fresh = falling.get(stack) ?? 0;
         falling.set(stack, fresh + 1);
         this.coins.push({
-          stack, level, wait: stack * .035 + fresh * .075, height: level * THICKNESS + DROP, speed: 0, resting: false, leaving: 0, sounded: false, audible,
+          stack, level, wait: stack * .035 + fresh * .075, height: level * THICKNESS + DROP, speed: 0, resting: false, leaving: 0, sounded: false, audible, grouped,
           strength: 1, sinceHit: Infinity, twist: turn(vec(0, 1, 0), next() * TAU), x: (next() - .5) * 1.7, z: (next() - .5) * 1.7,
         });
       }
@@ -74,7 +76,7 @@ export class CoinStacks implements Scene {
     if (coin.sounded || !coin.audible) return;
     coin.sounded = true;
     const { stack, level, strength } = coin;
-    this.onContact?.({ in: seconds, strength, voice: stack + level * 2, pan: (stack % 5 - 2) * .2 });
+    this.onContact?.({ in: seconds, strength, grouped: coin.grouped || strength < 1, voice: stack + level * 2, pan: (stack % 5 - 2) * .2 });
   }
 
   private predict(coin: Coin, floor: number, dt: number, lead: number): void {

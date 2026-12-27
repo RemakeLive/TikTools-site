@@ -54,7 +54,7 @@ test('a full static points change schedules every coin with distinct, evenly spa
   const coins = await page.evaluate(readPlayed);
   expect(coins).toHaveLength(100);
   expect(coins.every(c => c.audible)).toBe(true);
-  expect(new Set(coins.map(c => c.duration)).size).toBeGreaterThan(1);
+  expect(new Set(coins.map(c => c.duration / c.rate)).size).toBeGreaterThan(1);
   const spacing = coins[1]!.time - coins[0]!.time;
   expect(spacing).toBeGreaterThan(0);
   expect(coins.every((c, i) => Math.abs(c.time - coins[0]!.time - i * spacing) < 1e-5)).toBe(true);
@@ -95,4 +95,29 @@ test('editor auditions and replays the selected stereo alert and shares mute wit
   await expect(sound).toHaveAttribute('aria-pressed', 'false');
   await replay.tap();
   expect(await page.evaluate(readPlayed)).toHaveLength(6);
+});
+
+test('the initial pour, lift, single coin and stack have separate sounds', async ({ page }) => {
+  const sound = page.locator('.landing-sound-toggle');
+  await sound.tap();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  const section = page.locator('.point-example');
+  await section.scrollIntoViewIfNeeded();
+  await expect.poll(async () => (await page.evaluate(readPlayed)).length).toBe(1);
+  const rate = section.locator('input').first();
+  const messages = section.locator('input').last();
+  await messages.fill('9');
+  await rate.fill('1');
+  await messages.fill('10');
+  await rate.fill('2');
+  const cues = await page.evaluate(readPlayed);
+  expect(cues.every(cue => cue.audible)).toBe(true);
+  expect(cues).toHaveLength(14);
+  expect(cues[0]!.duration).toBeGreaterThan(.7);
+  expect(cues[1]!.rate).toBeLessThan(.85);
+  expect(cues[3]!.duration).toBeGreaterThan(cues[4]!.duration);
+  await sound.tap();
+  await messages.fill('5');
+  await rate.fill('3');
+  expect(await page.evaluate(readPlayed)).toHaveLength(14);
 });

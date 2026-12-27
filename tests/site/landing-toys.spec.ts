@@ -487,7 +487,7 @@ test('synthesis is opt-in, cached, and plays a non-silent cartridge without audi
   expect(media).toEqual([]);
 });
 
-test('flat points plays one voice for each newly visible coin and none for removals', async ({ page }) => {
+test('flat points plays the initial pile once, individual additions and one lift per reduction', async ({ page }) => {
   await withoutWebGL(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => {
@@ -503,12 +503,21 @@ test('flat points plays one voice for each newly visible coin and none for remov
   await expect(page.locator('.flat-stacks')).toBeVisible();
   await page.locator('.landing-sound-toggle').click();
   await expect(page.locator('.landing-sound-toggle')).toHaveAttribute('aria-pressed', 'true');
-  const rate = page.locator('.point-example input').first();
-  await rate.fill('3');
-  await expect(page.locator('.point-example output')).toHaveText('30 puntos');
-  await expect(page.locator('html')).toHaveAttribute('data-starts', '10');
+  const section = page.locator('.point-example');
+  const rate = section.locator('input').first();
+  const root = page.locator('html');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.locator('output')).toHaveText('20 puntos');
+  await expect(root).toHaveAttribute('data-starts', '1');
+  await page.locator('.landing-header').scrollIntoViewIfNeeded();
+  await expect(section).not.toBeInViewport();
+  await section.scrollIntoViewIfNeeded();
+  await rate.fill('1');
+  await expect(section.locator('output')).toHaveText('10 puntos');
+  await expect(root).toHaveAttribute('data-starts', '2');
   await rate.fill('2');
-  await expect(page.locator('html')).toHaveAttribute('data-starts', '10');
+  await expect(section.locator('output')).toHaveText('20 puntos');
+  await expect(root).toHaveAttribute('data-starts', '12');
 });
 test('mobile live story plays mechanical cues on actual scroll motion', async ({ page }) => {
   test.slow();
