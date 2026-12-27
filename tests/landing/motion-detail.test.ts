@@ -86,3 +86,27 @@ test('single-sample stills resolve each row once and only after both neighbors e
     expect(next).toBe(height);
   }
 });
+
+test('all 15 rose petals keep their own open edges while moving', () => {
+  function boundary({ first, count }: { first: number; count: number }) {
+    const uses = new Map<number, number>();
+    for (let i = first; i < first + count; i += 3) {
+      for (let j = 0; j < 3; j++) {
+        const a = pack.indices[i + j]!, b = pack.indices[i + (j + 1) % 3]!;
+        const edge = Math.min(a, b) * 65536 + Math.max(a, b);
+        uses.set(edge, (uses.get(edge) ?? 0) + 1);
+      }
+    }
+    return [...uses].filter(([, n]) => n !== 2).sort(([a], [b]) => a - b);
+  }
+  let full = 0, moving = 0;
+  for (let i = 1; i <= 15; i++) {
+    const petal = pack.meshes.get(`petal_${i}`)!;
+    const motion = petal.motion!;
+    expect(boundary(motion)).toEqual(boundary(petal));
+    full += petal.count / 3;
+    moving += motion.count / 3;
+  }
+  expect(full).toBe(6720);
+  expect(moving).toBeLessThan(2700);
+});

@@ -73,10 +73,13 @@ function simplify(pack, mesh, base, n) {
   }
   const source = Uint32Array.from(pack.indices.subarray(mesh.first, mesh.first + mesh.count), i => i - base);
   const large = ['frame', 'horn', 'tv'].includes(mesh.name);
-  const ratio = large ? .30 : .50;
+  // Each petal has its own small bounds and uniform tint. Simplify it
+  // independently so the hinge and the original open edges stay intact.
+  const petal = mesh.name.startsWith('petal_');
+  const ratio = petal ? .36 : large ? .30 : .50;
   const [indices] = MeshoptSimplifier.simplifyWithAttributes(source, positions, 3, attributes, 8,
     [.05, .05, .05, .08, 1, 1, 1, 1], null, 3 * Math.floor(source.length * ratio / 3),
-    large ? .0025 : .005, ['LockBorder']);
+    petal ? .012 : large ? .0025 : .005, ['LockBorder']);
   return { indices };
 }
 
