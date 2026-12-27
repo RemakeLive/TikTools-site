@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import * as sound from './stage/sounds.ts';
+import { paused } from './stage/motion.ts';
 import type { WebAlert } from '@tiktools/overlay-sdk';
 import { playStage } from '@tiktools/stage-alerts';
 import GiftPit from './GiftPit.vue';
@@ -38,12 +39,17 @@ const guided = ref(false);
 const guideReady = ref(false);
 const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused: true, done: false });
 const active = computed<ShowcaseStepId>(() => steps[Math.min(showcase.value.step, steps.length - 1)]!);
-const title = (step: ShowcaseStepId): string =>
-  intro.value && step === 'feed' ? copy.value.topics.connection.title : step === 'alerts' ? landing.value.alerts : step === 'feed' ? landing.value.feed : step === 'inspector' ? landing.value.inspector : copy.value.topics[step].title;
+const selected = computed(() => intro.value ? 'connection' : active.value);
+const lessons = computed(() => ({
+  connection: { title: copy.value.topics.connection.title, task: landing.value.connectHint },
+  feed: { title: landing.value.feed, task: landing.value.stageHint },
+  inspector: { title: landing.value.inspector, task: landing.value.inspectorHint },
+  automation: copy.value.topics.automation,
+  points: copy.value.topics.points,
+  alerts: { title: landing.value.alerts, task: landing.value.alertsHint },
+}));
+const title = (step: ShowcaseStepId) => lessons.value[intro.value && step === 'feed' ? 'connection' : step].title;
 const keyLabel = (step: ShowcaseStepId) => intro.value && step === 'feed' ? landing.value.connect : step === 'alerts' ? landing.value.alerts : landing.value.keys[step];
-const lesson = computed(() =>
-  intro.value ? landing.value.connectHint : active.value === 'alerts' ? landing.value.alertsHint :
-  active.value === 'feed' ? landing.value.stageHint : active.value === 'inspector' ? landing.value.inspectorHint : copy.value.topics[active.value].task);
 const playing = computed(() => intro.value ? guided.value : !showcase.value.paused);
 const playLabel = computed(() => playing.value ? player.value.pause : player.value.play);
 
@@ -62,7 +68,7 @@ function display(alert: WebAlert) {
 }
 watchPostEffect(cleanup => {
   if (!card.value || !current.value) return;
-  cleanup(playStage(card.value, { ...current.value, image: '', position: 'left', imageSize: 48 }));
+  cleanup(playStage(card.value, { ...current.value, image: '', position: 'left', imageSize: 48 }, paused.value));
 });
 onBeforeUnmount(() => {
   clearTimeout(dismiss);
@@ -137,6 +143,17 @@ function toggle(): void {
           <div id="product-stage-tools" class="landing-stage__tools"></div>
         </div>
         <DemoFrame :key="locale" ref="frame" scenario="feed" route="/connections" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" />
+      </div>
+    </div>
+    <div class="demo-notes">
+      <!-- Reserve the tallest localized lesson at this width. A preview uses the
+           same slot without moving the guide or covering the demo controls. -->
+      <div class="demo-lessons">
+        <div v-for="(lesson, topic) in lessons" :key="topic" class="demo-lesson"
+          :class="{ 'landing-showcase__lesson': topic === selected }" :aria-hidden="topic !== selected || undefined">
+          <h3>{{ lesson.title }}</h3>
+          <p>{{ lesson.task }}</p>
+        </div>
         <div v-if="current" :key="displayId" ref="card" class="stage-display"
           role="status" :data-accent="current.accent" :data-object="objects[current.kind]">
           <strong>{{ current.text }}</strong>
@@ -145,13 +162,7 @@ function toggle(): void {
           </div>
         </div>
       </div>
-    </div>
-    <div class="demo-notes">
-      <div :key="active" class="landing-showcase__lesson">
-        <h3>{{ title(active) }}</h3>
-        <p>{{ lesson }}</p>
-      </div>
-      <a class="landing-stage__guide" :href="docs(`user/${userGuidePath[intro ? 'connection' : active]}`)">{{ copy.readGuide }}</a>
+      <a class="landing-stage__guide" :href="docs(`user/${userGuidePath[selected]}`)">{{ copy.readGuide }}</a>
     </div>
   </section>
 </template>
@@ -177,25 +188,29 @@ function toggle(): void {
 .landing-stage__toggle svg { width: 20px; height: 20px; }
 .landing-stage__steps { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(3px, .5vw, 7px); margin: 0; padding: 0; list-style: none; }
 .landing-stage__step {
-  display: grid; grid-auto-flow: column; align-content: end; align-items: center; justify-content: center; gap: 9px; box-sizing: border-box; width: 100%; height: 78px; padding: 0 10px 15px;
+  position: relative; isolation: isolate; display: grid; grid-auto-flow: column; align-content: end; align-items: center; justify-content: center; gap: 9px; box-sizing: border-box; width: 100%; height: 78px; padding: 0 10px 15px;
   border-radius: 0 0 13px 13px; color: #1d1a33; font-size: clamp(14px, 1.2vw, 17px); font-weight: 650; line-height: 1.15; text-align: start; text-wrap: balance;
+}
+.landing-stage__step::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; transform-origin: top;
   background: linear-gradient(#cdb48c, #fdf0da 22%, #fff9ec 68%, #f1dcb8);
   box-shadow: inset 0 -2px 0 #fff, inset 1px 0 0 #fff9, inset -1px 0 0 #b99c6d80, 0 7px 0 #b0905e, 0 11px 9px #0007;
 }
 .landing-stage__step span { min-width: 0; overflow-wrap: anywhere; }
 .landing-stage__step svg { width: 18px; height: 18px; flex: none; }
 .landing-stage__step:disabled { cursor: default; opacity: .62; }
-.landing-stage__step:enabled:hover { background: linear-gradient(#cdb48c, #fff6e6 22%, #fff 68%, #f7e6c8); }
-.landing-stage__step[aria-current] {
-  height: 72px; padding-bottom: 12px; color: #04211f;
+.landing-stage__step:where(:enabled):hover::before { background: linear-gradient(#cdb48c, #fff6e6 22%, #fff 68%, #f7e6c8); }
+.landing-stage__step[aria-current] { color: #04211f; }
+.landing-stage__step[aria-current]::before {
   background: linear-gradient(#0a7f7c, #2fd3cd 26%, #58f0e8 72%, #18bcb7);
   box-shadow: inset 0 -2px 0 #c7fffb, 0 2px 0 #0a7f7c, 0 4px 14px #35e0d880;
 }
-.stage-audio { display: flex; align-items: center; gap: 6px; min-height: 36px; font-size: 13px; font-weight: 650; }
+.landing-stage__brand, .stage-audio { display: flex; align-items: center; min-width: 4rem; min-height: 36px; }
+.stage-audio { gap: 6px; font-size: 13px; font-weight: 650; }
 .stage-audio[aria-pressed=true] span { color: #14b8a6; }
 .stage-display {
-  --trim: #ffd06b; position: relative; margin: 10px auto;
-  display: flex; align-items: center; width: max-content; max-width: 94%; min-height: 64px;
+  --trim: #ffd06b; position: relative; grid-area: 1 / 1; align-self: center;
+  display: flex; align-items: center; width: max-content; max-width: 100%; min-height: 64px;
   padding-inline: 18px; color: white; background: #231931; border: 2px solid var(--trim);
   border-radius: 22px; box-shadow: 0 8px 24px #0006; pointer-events: none;
 }
@@ -211,24 +226,31 @@ function toggle(): void {
 .landing-stage__tools { display: flex; align-items: center; min-width: 0; margin-left: auto; }
 .landing-stage__tools :deep(:is(.demo-frame__overlay--docked, .demo-frame__overlay-zoom)) { min-width: 0; }
 .landing-stage__tools :deep(.demo-frame__overlay-zoom), .landing-stage__tools :deep(.demo-frame__overlay a) { min-height: 36px; border-radius: 10px; font-size: 13px; }
-.demo-notes { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 6px 40px; margin-top: 26px; }
-.landing-showcase__lesson { max-width: 34rem; }
-.landing-showcase__lesson h3 { font-size: clamp(20px, 1.7vw, 26px); font-weight: 700; letter-spacing: -.025em; }
-.landing-showcase__lesson p { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.demo-notes { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; margin-top: 26px; }
+.demo-lessons { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 1 26rem; min-width: 0; max-width: 34rem; min-height: 80px; }
+.demo-lesson { grid-area: 1 / 1; }
+.demo-lesson[aria-hidden="true"] { visibility: hidden; }
+.demo-lessons:has(.stage-display) .landing-showcase__lesson { opacity: 0; pointer-events: none; user-select: none; }
+.demo-lesson h3 { font-size: clamp(20px, 1.7vw, 26px); font-weight: 700; letter-spacing: -.025em; }
+.demo-lesson p { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .landing-stage__guide { display: inline-flex; align-items: center; min-height: 44px; font-weight: 640; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .landing-stage__guide:hover { text-decoration-thickness: 4px; }
 @media (min-width: 760px) {
   .demo-heading { grid-template-columns: 7fr 4fr; align-items: end; gap: 7%; }
+  .landing-stage__step[aria-current]::before { scale: 1 calc(72 / 78); }
+  .landing-stage__step[aria-current] > * { translate: 0 -3px; }
+  html[data-landing-motion="on"] .landing-stage__step > * { transition: translate .1s; }
 }
 @media (max-width: 759px) {
   .cabinet { margin-inline: -8px; }
   .cabinet-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; gap: 7px; padding: 6px 2px 10px; }
   .landing-stage__toggle { width: 42px; height: 42px; margin: 0 auto; box-shadow: none; }
   .landing-stage__steps, .landing-stage__steps li { display: contents; }
-  .landing-stage__step, .landing-stage__step[aria-current] {
+  .landing-stage__step {
     align-content: center; justify-content: center; gap: 4px; height: 44px; margin: 0; padding: 3px 5px;
-    border-radius: 8px; font-size: 12px; line-height: 1.15; text-align: center; box-shadow: 0 2px 0 #0005;
+    border-radius: 8px; font-size: 12px; line-height: 1.15; text-align: center;
   }
+  .landing-stage__step::before, .landing-stage__step[aria-current]::before { box-shadow: 0 2px 0 #0005; }
   .landing-stage__step svg { width: 15px; height: 15px; }
   .landing-stage__bar { padding: 4px 8px; flex-wrap: wrap; gap: 4px 8px; }
   .landing-stage__tools :deep(.demo-frame__overlay-zoom) { max-width: min(62vw, 242px); min-height: 42px; }
@@ -241,7 +263,7 @@ function toggle(): void {
   .landing-stage__step { padding-inline: 5px; font-size: 12.5px; text-wrap: wrap; }
   .landing-stage__step svg { display: none; }
 }
-html[data-landing-motion="on"] .landing-stage__step { transition: height .1s, box-shadow .1s; }
+html[data-landing-motion="on"] .landing-stage__step::before { transition: scale .1s, box-shadow .1s; }
 html[data-landing-motion="on"] .landing-showcase__lesson { animation: lesson .3s ease-out; }
 @keyframes lesson { from { opacity: 0; } }
 </style>

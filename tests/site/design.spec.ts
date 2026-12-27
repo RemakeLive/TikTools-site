@@ -105,6 +105,26 @@ test('the landing tour jumps between real views and docks the demo controls in t
   await expect(stageBar.getByTestId(frameTestId.zoom).locator('option:checked')).toContainText('%');
 });
 
+test('the Spanish guide stays put when the tour changes the length of its lesson', async ({ page }) => {
+  await page.setViewportSize({ width: 752, height: 800 });
+  await page.goto('landing/es/#demo');
+  await expect(stageFrame(page).locator(selector.appLayout)).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const geometry = () => page.locator('.demo-notes').evaluate(notes => {
+    const link = notes.querySelector('a')!.getBoundingClientRect();
+    return [notes.getBoundingClientRect().height, link.x, link.y - notes.getBoundingClientRect().y];
+  });
+  const initial = await geometry();
+  await expectFirstChatMessage(await openStage(page));
+  for (const { id } of showcaseSteps) {
+    const step = page.getByTestId(stageTestId.step(id));
+    await step.click();
+    await expect(step).toHaveAttribute('aria-current', 'step');
+    await expect(page.locator('.demo-notes').getByRole('heading')).toHaveCount(1);
+    expect(await geometry()).toEqual(initial);
+  }
+});
+
 test('mobile shows one full-name language selector in the landing header', async ({ page }) => {
   await page.setViewportSize(viewport.mobile);
   await page.goto('landing/es/');
@@ -184,6 +204,8 @@ test('the Spanish landing finds the plugin and tests a project in the dark demo'
   await expect(sound).toHaveAttribute('aria-pressed', 'true');
   const root = page.locator('html');
   const cues = Number(await root.getAttribute('data-alert-cues'));
+  const notes = page.locator('.demo-notes');
+  const height = await notes.evaluate(el => el.offsetHeight);
   await frame.locator('.stage-play').click();
   await expect(editor.locator('.project-title input')).toHaveValue('Regalo', { timeout: 20000 });
   await expect(editor.frameLocator('iframe').getByText('¡Gracias Luna por Rose!')).toBeVisible();
@@ -192,6 +214,7 @@ test('the Spanish landing finds the plugin and tests a project in the dark demo'
   await expect(output).toHaveAttribute('data-object', 'rose');
   await expect(output.locator('.gift-pit')).toBeVisible();
   await expect(output).toHaveCSS('position', 'relative');
+  expect(await notes.evaluate(el => el.offsetHeight)).toBe(height);
   expect(errors).toEqual([]);
 });
 
