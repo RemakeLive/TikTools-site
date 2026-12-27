@@ -201,3 +201,55 @@ took **20m10s** in the Rust job: Clippy passed, then Nextest hit the ten-minute
 limit while compiling with a single Cargo build slot and did not start the
 tests. That is the baseline for the parallel jobs, not a passing result. Compare
 cache states and use each job's wall time before claiming an improvement.
+
+## Private store evaluation
+
+**Keep the existing Actions cache.** The [six hosted runs](https://github.com/RemakeLive/TikTools-app/issues/430)
+had a median CI span of 688 seconds. The [post-merge host run](https://github.com/RemakeLive/TikTools-app/actions/runs/52142667236)
+spent 743 seconds on the Linux job and 779 seconds on Windows. These jobs
+overlap. Both platforms still use the offline adapter.
+
+A separate loopback experiment measured one Linux crate on
+[TikTools aefb9d8](https://github.com/RemakeLive/TikTools-app/tree/aefb9d8de907037d5f9ad7af632cc27b4e929b4e).
+The test used one build job and strict Forge 0.2.3 with Rust 1.100.1. It
+ran the same 17 aggregation tests in five fresh target directories. Only
+the warm run reused the writer's local Forge store.
+
+| Mode | Seconds | Reused units out of 37 | Object traffic |
+| --- | ---: | ---: | --- |
+| Empty store, writer | 21.16 | 0 | 58 writes |
+| Empty local cache, reader | 8.96 | 20 | 58 reads, 20 misses |
+| Warm local store, offline | 1.72 | 37 | None |
+| Empty local store, offline | 18.88 | 0 | None |
+| Unreachable endpoint, empty local store | 19.53 | 0 | No transfers |
+
+The reader recovered 54% of compiler units. Its object GET hit rate was
+58 out of 78 (74%). Each direction transferred 13,830,096 payload bytes.
+A warm local store reused more units. Loopback omits WAN latency and
+object storage charges. This single-crate trial cannot establish a hosted
+CI speedup or forecast a full-workspace bill.
+
+### Reproduce the measurement
+
+Use a trusted Linux x86-64 app checkout, the verified compiler installation
+above and already downloaded Cargo dependencies. Run the following from the
+app root with the site checkout in the adjacent directory.
+
+```sh
+python3 ../TikTools-site/docs/internal/forge/store-trial-test.py
+python3 ../TikTools-site/docs/internal/forge/store-trial.py
+```
+
+The script checks both compiler digests against the app pins before launching
+Forge directly. It creates a temporary loopback endpoint with a 32 MiB payload
+budget, random test credentials and no persistence. It serves only the object
+requests used by this test. It discards all objects and build directories
+on exit. It does not read cloud credentials or change the CI adapter.
+
+The external budget for this evaluation is zero. Keep PRs on Actions cache
+only. A hosted pilot requires a separate review of the network policy, a
+private bucket, a spending limit covering requests, retention and transfer,
+and automatic expiry. Restrict writes to trusted default-branch jobs and
+isolate runner, target, toolchain and compiler identities. Compare full CI
+spans on matched revisions, including a cold start and an unavailable store,
+before enabling anything. Preserve the offline path for rollback.
