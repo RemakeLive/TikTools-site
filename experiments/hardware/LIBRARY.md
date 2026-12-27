@@ -6,7 +6,7 @@ El archivo `stage.mjs` es un módulo ES independiente de Vue. Para reutilizarlo,
 
 ## Repetir el recorrido
 
-Pulsa **Detectar GPU**. Elige **Recorrido**, 112 muestras y **Evaluar 60 Hz en hardware**. Usa 1366 × 768 en escritorio o 780 × 844 para el encuadre móvil. La casilla configura una comparación WebGL 2 completa contra la versión publicada. Guarda cada JSON. Repite con las piezas en orden creciente, empezando por 1.000. Las gráficas integradas y los teléfonos pueden alcanzar límites distintos. Una ventana estrecha en un PC sigue midiendo ese PC.
+Pulsa **Detectar GPU**. Elige **Recorrido**, 112 muestras y **Evaluar 60 ms y 60 Hz en hardware**. Usa 1366 × 768 en escritorio o 780 × 844 para el encuadre móvil. La casilla configura una comparación WebGL 2 completa contra la versión publicada. Guarda cada JSON. Repite con las piezas en orden creciente, empezando por 1.000. Las gráficas integradas y los teléfonos pueden alcanzar límites distintos. Una ventana estrecha en un PC sigue midiendo ese PC.
 
 El botón de evaluación exige un adaptador identificado y descarta SwiftShader, llvmpipe, adaptadores enmascarados y perfiles reducidos. También exige temporizadores de GPU válidos, MSAA, las sombras originales, muestras de imagen, cobertura opaca y una pasada continua de al menos diez segundos. El informe distingue entre una prueba superada, un incumplimiento y pruebas insuficientes. El navegador puede agrupar o descartar fotogramas antes de mostrarlos. Un resultado favorable solo describe el trabajo medido dentro del navegador.
 

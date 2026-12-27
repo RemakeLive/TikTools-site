@@ -289,24 +289,38 @@ test('paused hero keeps the full dot field and both ends of the wave gradient', 
     const clear = prototype.clearRect;
     const fill = prototype.fillRect;
     const rect = prototype.rect;
-    let dots = 0, fills = 0;
+    const begin = prototype.beginPath;
+    const paint = prototype.fill;
+    let dots = 0, fills = 0, pending = 0, rows = 0;
     prototype.clearRect = function (...args) {
-      if (this.canvas.matches('.signal canvas')) dots = fills = 0;
+      if (this.canvas.matches('.signal canvas')) dots = fills = pending = rows = 0;
       clear.apply(this, args);
     };
+    prototype.beginPath = function () {
+      if (this.canvas.matches('.signal canvas')) pending = 0;
+      begin.call(this);
+    };
     prototype.rect = function (...args) {
-      if (this.canvas.matches('.signal canvas')) dots++;
+      if (this.canvas.matches('.signal canvas')) pending++;
       rect.apply(this, args);
     };
+    prototype.fill = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof paint>) {
+      paint.apply(this, args);
+      if (pending && this.canvas.matches('.signal canvas')) {
+        dots += pending;
+        rows++;
+        pending = 0;
+      }
+    } as typeof paint;
     prototype.fillRect = function (...args) {
-      if (this.canvas.matches('.signal canvas')) this.canvas.dataset.waveBatch = [dots, ++fills].join('/');
+      if (this.canvas.matches('.signal canvas')) this.canvas.dataset.waveBatch = [dots, rows, ++fills].join('/');
       fill.apply(this, args);
     };
   });
   await page.goto('landing/es/');
   const canvas = page.locator('.signal canvas');
   await expect(canvas).toHaveAttribute('data-playing', 'false');
-  await expect(canvas).toHaveAttribute('data-wave-batch', /^\d+\/1$/);
+  await expect(canvas).toHaveAttribute('data-wave-batch', /^\d+\/45\/1$/);
   const result = await canvas.evaluate(node => {
     const c = node as HTMLCanvasElement;
     const ctx = c.getContext('2d')!;
@@ -321,7 +335,7 @@ test('paused hero keeps the full dot field and both ends of the wave gradient', 
     return { cyan, pink, clear, mode: ctx.globalCompositeOperation, alpha: ctx.globalAlpha,
       expected: 45 * (Math.ceil(c.clientWidth / 6) + 1), batch: c.dataset.waveBatch };
   });
-  expect(result.batch).toBe(result.expected + '/1');
+  expect(result.batch).toBe(result.expected + '/45/1');
   expect(result.mode).toBe('source-over');
   expect(result.alpha).toBe(1);
   for (const count of [result.cyan, result.pink, result.clear]) expect(count).toBeGreaterThan(1000);

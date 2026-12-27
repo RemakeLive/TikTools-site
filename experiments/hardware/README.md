@@ -12,7 +12,7 @@ bun experiments/hardware/build.mjs /tmp/tiktools-stage
 python3 /tmp/tiktools-stage/prueba.py
 ```
 
-Open the printed loopback URL in the target browser. The package works offline. The Python server serves only the lab, models and [standalone module](LIBRARY.md). The page stores results locally. Use **Detectar GPU** and start with **Recorrido**. Select **Evaluar 60 Hz en hardware** for the WebGL 2 acceptance run. Save each JSON with **Guardar JSON**. Use the actual phone for phone hardware claims. A narrow window or an emulated viewport on a PC runs on the PC.
+Open the printed loopback URL in the target browser. The package works offline. The Python server serves only the lab, models and [standalone module](LIBRARY.md). The page stores results locally. Use **Detectar GPU** and start with **Recorrido**. Select **Evaluar 60 ms y 60 Hz en hardware** for the WebGL 2 acceptance run. Save each JSON with **Guardar JSON**. Use the actual phone for phone hardware claims. A narrow window or an emulated viewport on a PC runs on the PC.
 
 ## 60 millisecond checkpoint
 

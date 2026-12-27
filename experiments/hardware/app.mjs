@@ -1,4 +1,4 @@
-import { gate60, stream60 } from './gate.mjs';
+import { gate60, gate60ms, stream60 } from './gate.mjs';
 import { visibility } from './visibility.mjs';
 import { requireAdapter, probeAdapters } from './software.mjs';
 import { models, record, artwork } from './fixtures.mjs';
@@ -302,8 +302,11 @@ async function measure(config, names, exportFrames = false) {
     if (exportFrames && tape) report.fixture = { frames: tape.frames, pictures: tape.pictures.map(canvas => canvas.toDataURL()) };
     if (config.gate) {
       report.gate = gate60(report, candidate);
+      report.gate60ms = gate60ms(report, candidate);
       const status = { 'pipeline-pass': 'Cumple la prueba de envío y GPU', miss: 'No alcanza el objetivo', inconclusive: 'Resultado no concluyente' };
-      byId('details').textContent += '\n' + status[report.gate.status] + ' · ' + report.gate.reasons.join(' · ');
+      for (const [label, result] of [['60 ms', report.gate60ms], ['60 Hz', report.gate]]) {
+        byId('details').textContent += '\n' + [label, status[result.status], ...result.reasons].join(' · ');
+      }
     }
     const title = report.failures.length ? 'Prueba parcial. Consulta los errores de WebGPU.' : 'Prueba terminada';
     progress([title, count ? count + ' piezas' : config.trajectory ? 'Recorrido de 56 poses' : config.pointer ? 'Puntero · parada fija' : '14 vistas', width + ' × ' + height,

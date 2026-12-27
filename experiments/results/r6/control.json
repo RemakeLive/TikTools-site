@@ -1,0 +1,210 @@
+[
+  {
+    "id": "desktop-0",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "source": "visible-gl",
+    "ms": 6000,
+    "warmFirstSubmission": 145.3,
+    "coldFirstSubmission": 234.2,
+    "poses": {
+      "offered": 97,
+      "accepted": 97,
+      "canceled": 0,
+      "submitted": 97,
+      "pending": 0,
+      "age": [
+        4.100000000005821,
+        12,
+        30.099999999976717
+      ],
+      "interval": [
+        60.60000000000582,
+        98.39999999999418,
+        167.89999999999418
+      ],
+      "leading": 53.29999999998836,
+      "trailing": 35.89999999999418,
+      "longestGap": 167.89999999999418,
+      "overrun": 16.29999999998836
+    },
+    "scale": [
+      0.39824304538799415,
+      0.5856515373352855,
+      0.5856515373352855
+    ],
+    "gpuProcessCPUms": 22260,
+    "rendererCPUms": 1360,
+    "heap": 8130996,
+    "markerCount": 91,
+    "markerAge": [
+      74.7,
+      130.3,
+      181.6
+    ],
+    "markerGap": [
+      66.7,
+      116.7,
+      166.7
+    ],
+    "matchedRest": true
+  },
+  {
+    "id": "desktop-1",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "source": "HTMLCanvasElement",
+    "ms": 6000,
+    "warmFirstSubmission": 482.3,
+    "coldFirstSubmission": 385.3,
+    "poses": {
+      "offered": 91,
+      "accepted": 91,
+      "canceled": 0,
+      "submitted": 90,
+      "pending": 1,
+      "age": [
+        54.40000000002328,
+        96.10000000000582,
+        185.89999999999418
+      ],
+      "interval": [
+        58,
+        105.39999999999418,
+        187.79999999998836
+      ],
+      "leading": 76.60000000000582,
+      "trailing": 63.59999999997672,
+      "longestGap": 187.79999999998836,
+      "overrun": 64.10000000000582
+    },
+    "scale": [
+      0.39824304538799415,
+      0.5856515373352855,
+      0.5856515373352855
+    ],
+    "gpuProcessCPUms": 22450,
+    "rendererCPUms": 1080,
+    "heap": 8427244,
+    "markerCount": 95,
+    "markerAge": [
+      70.5,
+      111.0,
+      121.2
+    ],
+    "markerGap": [
+      66.7,
+      100.0,
+      116.7
+    ],
+    "matchedRest": true
+  },
+  {
+    "id": "phone-0",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "source": "visible-gl",
+    "ms": 6000,
+    "warmFirstSubmission": 105.9,
+    "coldFirstSubmission": 191.8,
+    "poses": {
+      "offered": 137,
+      "accepted": 137,
+      "canceled": 0,
+      "submitted": 137,
+      "pending": 0,
+      "age": [
+        3.2999999999883585,
+        5.2999999999883585,
+        21.300000000017462
+      ],
+      "interval": [
+        40.20000000001164,
+        72.20000000001164,
+        88.89999999999418
+      ],
+      "leading": 48,
+      "trailing": 8.300000000017462,
+      "longestGap": 102.80000000001746,
+      "overrun": 38.5
+    },
+    "scale": [
+      0.764102564102564,
+      1.1256410256410256,
+      1.1256410256410256
+    ],
+    "gpuProcessCPUms": 22230,
+    "rendererCPUms": 1280,
+    "heap": 9243136,
+    "markerCount": 64,
+    "markerAge": [
+      53.3,
+      250.0,
+      367.7
+    ],
+    "markerGap": [
+      50.0,
+      250.0,
+      350.0
+    ],
+    "matchedRest": true
+  },
+  {
+    "id": "phone-1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "source": "HTMLCanvasElement",
+    "ms": 6000,
+    "warmFirstSubmission": 425,
+    "coldFirstSubmission": 474.1,
+    "poses": {
+      "offered": 122,
+      "accepted": 122,
+      "canceled": 0,
+      "submitted": 121,
+      "pending": 1,
+      "age": [
+        41.80000000001746,
+        66.59999999997672,
+        95.39999999999418
+      ],
+      "interval": [
+        44.89999999999418,
+        70,
+        100.20000000001164
+      ],
+      "leading": 60.10000000000582,
+      "trailing": 37.39999999999418,
+      "longestGap": 171.5,
+      "overrun": 59
+    },
+    "scale": [
+      0.764102564102564,
+      1.1256410256410256,
+      1.1256410256410256
+    ],
+    "gpuProcessCPUms": 22630,
+    "rendererCPUms": 1140,
+    "heap": 9189188,
+    "markerCount": 68,
+    "markerAge": [
+      95.7,
+      135.8,
+      206.4
+    ],
+    "markerGap": [
+      83.3,
+      133.3,
+      200.0
+    ],
+    "matchedRest": true
+  }
+]

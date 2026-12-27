@@ -41,6 +41,8 @@ Each local ES landing loaded the real demo and verified the sandbox. The first r
 
 Submission times come from the unmarked run. Distinct IDs, gaps and age come from a separate intrusive CDP screencast. These samples can miss frames and cannot confirm physical display time. Use the first in-window observation per eligible ID and exclude any observed before submission. Both sampled p95 gaps exceed 60 ms. The desktop tail regressed even as the median submission gap improved. Keep swift opt-in.
 
+A second [control](control.json) compared the opt-in lean variant (index 0) with the default engine on the branch (index 1). In the same six-second procedure, submission p95 was 98.4 vs 105.4 ms on desktop and 72.2 vs 70 ms at phone size. Sampled fresh-gap p95 was 116.7 vs 100 ms and 250 vs 133.3 ms respectively. The intrusive mobile replay captured only 64 and 68 distinct IDs. The large spread across trials precludes treating these values as a stable frame rate.
+
 [Landing results](landing.json) · [Wave timing samples](waves.json) · [Audio capture](impacts.webm) · [Audio verification](audio.json)
 
 A separate functional test forced the full scene selection on the same software renderer. Each of 20 contacts had one corresponding cue and one audio start on the matching paint, with 20 distinct playback rates and 10 voices. The browser reported 48 ms audio latency. The capture verifies non-silent output, and the event log verifies scheduling. Physical speaker timing remains unknown.
