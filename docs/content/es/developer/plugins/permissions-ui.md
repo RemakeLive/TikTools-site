@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d16f97df540edcc8784653c30767c27aef966a76ff30724d8f765c74f3827210"
-translationRevision: "f62dc6eace2105fc42fdcd182b64a56917a6ce03aeef20f7dfc0f600e941fa59"
+sourceRevision: "f95476bce45a314c99e448b7be7aa969808f8a0d36a0c56551cdc01809316fc4"
+translationRevision: "1a5042e239959159df4195538fd11c7940d9c3fb68c22508e1a11a04283cb8b8"
 order: 270
 ---
 
@@ -68,5 +68,5 @@ await broker.getSettings();
 ```
 
 ```json
-{"capabilities":["events.enrich"],"processorTypes":[{"id":"acme.analyze","title":{"default":"Analyze"},"eventTypes":["tiktok.chat"],"stage":"evidence","timeoutMs":250,"failureMode":"pass-through","inputs":[{"path":"event.data.comment","role":"message"}]}]}
+{"capabilities":["events.enrich"],"processorTypes":[{"id":"acme.analyze","title":{"default":"Analyze"},"eventTypes":["live.chat"],"stage":"evidence","timeoutMs":250,"failureMode":"pass-through","inputs":[{"path":"event.data.comment","role":"message"}]}]}
 ```

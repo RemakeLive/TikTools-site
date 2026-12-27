@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4becc647da7925604346fe012278e5c5f1600a6210d3ce26f355a1a9e6a59d2e"
-translationRevision: "269ebcdb1188cd7adfdf961c0c224678bb8fe3da339dd330e2596bb0c6b903e0"
+sourceRevision: "78d87c9c4eae59333b83d04dc0c9b4f630713412c560fe5955ed986b6181df8f"
+translationRevision: "0f66f0632a504fd1a1fceea9936ac3504e8d5803238ba96f3a70dafa8a0c114d"
 order: 30
 ---
 
@@ -28,7 +28,7 @@ order: 30
 
 ## 実験的ランキングを設定する {#configure-an-experimental-ranking}
 
-画面が利用できる環境では、配信者1人、ルーム1つ、ユーザー単位のグループ化、セッション期間で始めます。`tiktok.like` / `like.count` など提供されている指標を1つ、重み `1` で追加します。結果件数を控えめにして定義を作成します。フォームは移動期間と日次期間にも対応し、期間・イベント数の上限やタイムゾーン差を明示できます。
+画面が利用できる環境では、配信者1人、ルーム1つ、ユーザー単位のグループ化、セッション期間で始めます。`live.like` / `like.count` など提供されている指標を1つ、重み `1` で追加します。結果件数を控えめにして定義を作成します。フォームは移動期間と日次期間にも対応し、期間・イベント数の上限やタイムゾーン差を明示できます。
 
 ソースを増やす前にスナップショットを読みます。一時停止・再開はランキングの収集に作用し、リセットは意図的にランキング状態を消します。競技の設定と投票関連ソースには独自のグループ化規則があります。ポイントのリセットで競技もリセットされる、またはすべての独自グループが全指標で使えるとは考えないでください。
 

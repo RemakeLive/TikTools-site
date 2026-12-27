@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4becc647da7925604346fe012278e5c5f1600a6210d3ce26f355a1a9e6a59d2e"
-translationRevision: "d6777f3036476a7f2352cbadb98450a681cb0ecc327833595b92420282e136e0"
+sourceRevision: "78d87c9c4eae59333b83d04dc0c9b4f630713412c560fe5955ed986b6181df8f"
+translationRevision: "7c8df7317abe57c822fae56cf9188c8b70098d6b16cb3c5620d2b4ef4bb98542"
 order: 30
 ---
 
@@ -28,7 +28,7 @@ order: 30
 
 ## 配置实验性排行榜 {#configure-an-experimental-ranking}
 
-如果环境提供该工作区，请从一个主播、一个直播间、按用户分组及会话窗口开始。添加一个已声明的指标，例如 `tiktok.like` / `like.count`，权重设为 `1`。设置适中的结果上限，并创建定义。表单也支持滚动和每日窗口，可明确设置时长/事件界限或时区偏移。
+如果环境提供该工作区，请从一个主播、一个直播间、按用户分组及会话窗口开始。添加一个已声明的指标，例如 `live.like` / `like.count`，权重设为 `1`。设置适中的结果上限，并创建定义。表单也支持滚动和每日窗口，可明确设置时长/事件界限或时区偏移。
 
 引入更多来源前，先阅读生成的快照。暂停与恢复影响排名收集；重置会有意清空排名状态。竞赛选项和投票相关来源有各自的分组规则。不要假定重置积分也会重置竞赛，或所有自定义分组都适用于所有指标。
 

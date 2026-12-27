@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "603d47b301028342848c54ec4dabc7b37ba1e25d111addca711ff55d9258f045"
-translationRevision: "603d47b301028342848c54ec4dabc7b37ba1e25d111addca711ff55d9258f045"
+sourceRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
+translationRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
 order: 30
 ---
 
@@ -53,7 +53,7 @@ The empty-text trick from the command recipe depends on this table: `neq` agains
 
 ## Record a qualifying gift {#record-a-qualifying-gift}
 
-Create a `tiktok.gift` event with `event.data.diamondCount` greater than or equal (`gte`) `10`. Log:
+Create a `live.gift` event with `event.data.diamondCount` greater than or equal (`gte`) `10`. Log:
 
 ```text
 Gift {{ event.data.giftName }} from {{ event.user.uniqueId }}
@@ -63,7 +63,7 @@ Inspect actual gift details first. A gift's diamond value, repeat count and comp
 
 ## Bound a shared reaction {#bound-a-shared-reaction}
 
-Create a `tiktok.follow` event with a global cooldown of `10` seconds. Link a short log action. If two viewers follow during that interval, the global cooldown can suppress the later reaction. Use per-user scope instead when each viewer needs a separate allowance.
+Create a `live.follow` event with a global cooldown of `10` seconds. Link a short log action. If two viewers follow during that interval, the global cooldown can suppress the later reaction. Use per-user scope instead when each viewer needs a separate allowance.
 
 For multiple actions, order the list and keep all-actions mode when each step is required. Random mode chooses an action; it does not execute every step in random order. Add `core.delay` only when later steps should wait.
 

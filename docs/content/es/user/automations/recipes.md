@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "603d47b301028342848c54ec4dabc7b37ba1e25d111addca711ff55d9258f045"
-translationRevision: "5805fc1c21e7cc3c9c71bd97d9c9b08ab49bc154c941cf6f27192cd0d71708dd"
+sourceRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
+translationRevision: "b775462db6dbf17dfa7b4888cf366e3fa43ca28dd1df66982f5d4651088e5f3c"
 order: 30
 ---
 
@@ -53,7 +53,7 @@ El truco del texto vacío de la receta de comandos depende de esta tabla: `neq` 
 
 ## Registrar un regalo que cumpla el umbral {#record-a-qualifying-gift}
 
-Crea un evento `tiktok.gift` con `event.data.diamondCount` mayor o igual (`gte`) a `10`. Registra:
+Crea un evento `live.gift` con `event.data.diamondCount` mayor o igual (`gte`) a `10`. Registra:
 
 ```text
 Regalo {{ event.data.giftName }} de {{ event.user.uniqueId }}
@@ -63,7 +63,7 @@ Inspecciona primero los detalles reales. El valor en diamantes, las repeticiones
 
 ## Limitar una reacción compartida {#bound-a-shared-reaction}
 
-Crea un evento `tiktok.follow` con espera global de `10` segundos. Vincula una acción de registro breve. Si dos espectadores siguen durante ese intervalo, la espera global puede omitir la segunda reacción. Usa el ámbito por usuario si cada espectador necesita un límite independiente.
+Crea un evento `live.follow` con espera global de `10` segundos. Vincula una acción de registro breve. Si dos espectadores siguen durante ese intervalo, la espera global puede omitir la segunda reacción. Usa el ámbito por usuario si cada espectador necesita un límite independiente.
 
 Para varias acciones, ordena la lista y conserva el modo de todas las acciones cuando necesites cada paso. El modo aleatorio elige una acción; no ejecuta todos los pasos en orden aleatorio. Añade `core.delay` únicamente cuando los pasos posteriores deban esperar.
 

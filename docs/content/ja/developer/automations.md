@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5bbce43490f7cdd13b15c8828bdf6cae9b26bc2e4cac737d20a835f8970a0b26"
-translationRevision: "25391ebfdc673e60b16603a6b0974bc7acfad3004d6fded1e29285ab63cf05e8"
+sourceRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
+translationRevision: "f45689ab09216d0f3bb2ebdda9fc88bb17678d0d215daaef8e0b18074fe73507"
 order: 150
 ---
 
@@ -17,6 +17,8 @@ order: 150
 ## 目的と前提条件 {#goal-and-prerequisites}
 
 ホストの記述子と生成イベント契約を使って自動化を実装します。非公開プロファイルで作業し、意図してテストするまで外部処理を無効にします。[イベント正規化](events.md) と[制御メタデータ](control-api.md) を理解してください。Vue エディターは Rust が所有する実行を設定します。
+
+新しいルールやプロセッサでは `live.chat` などの公開済み LIVE トリガーを使います。以前の TikTok トリガーは無効です。古いルールを開いて変換内容とアクションを確認し、テストしてから有効にしてください。TikTok に限定する場合は、すべての分岐で `event.platform` が `org.remakelive.tiktok` と一致することを必須にします。
 
 ## 最小のルールを作る {#build-a-minimal-rule}
 
@@ -40,7 +42,7 @@ bun scripts/task.ts test bun automation
 ```sh
 target/debug/tiktools automation list --kind event
 target/debug/tiktools automation get <id>
-target/debug/tiktools automation context --event-type tiktok.chat
+target/debug/tiktools automation context --event-type live.chat
 ```
 
 ドライランはフィルターを評価し、各アクションの動作を報告しますが、実行はしません。レスポンスには `eventSource`（`live`、`sample`、`custom`）、`eventData`（実際に使われたペイロード）、`pinned`（フィルターからサンプルへコピーされた値）が含まれます。
@@ -49,14 +51,14 @@ target/debug/tiktools automation context --event-type tiktok.chat
 
 ```sh
 target/debug/tiktools --json automation test --id <id>
-target/debug/tiktools --json automation test --id <id> --event '{"type":"tiktok.chat","data":{"comment":"!play Daft Punk"}}'
+target/debug/tiktools --json automation test --id <id> --event '{"type":"live.chat","data":{"comment":"!play Daft Punk"}}'
 ```
 
 実際の発火はイベントをライブパイプラインへ配信し、**アクションを実行します**。操作者が求めた場合のみ使用し、先にドライランで確認してください。
 
 ```sh
-target/debug/tiktools --json automation fire --trigger tiktok.chat --event '{"type":"tiktok.chat","data":{"comment":"!play Daft Punk"}}'
-target/debug/tiktools --json automation fire --trigger tiktok.chat --event '{"type":"tiktok.chat","data":{"comment":"!play Daft Punk"}}' --record '<editor draft json>'
+target/debug/tiktools --json automation fire --trigger live.chat --event '{"type":"live.chat","data":{"comment":"!play Daft Punk"}}'
+target/debug/tiktools --json automation fire --trigger live.chat --event '{"type":"live.chat","data":{"comment":"!play Daft Punk"}}' --record '<editor draft json>'
 ```
 
 `api call automation.fire '<params>' --dry-run` は発火せずにパラメーターを検証します。`api discover` と `api schema <method>` で現在の契約を確認できます。
@@ -82,7 +84,7 @@ target/debug/tiktools --json automation fire --trigger tiktok.chat --event '{"ty
 所有者処理が不明なら `automation.library.get`・`automation.definition.get`・`automation.adoption.get`・`automation.approval.get` を使い分けます。pending.commandId・host・候補を保持し、`*.resolve` で元操作を解決します。unknown の場合は現状態を調べてから元 ID と明示了承で `*.review_unknown` を使います。引き継ぎは権限・依存の再レビューが必要で、inspect・preview だけでは不足します。`automation.effects.get {effectId}` は保持済み外部効果を調べるだけで送出を許可せず、盲目的な再試行も提供しません。不明結果を残して運用者が照合します。
 
 ```json
-{"schemaVersion":1,"id":"docs-example","name":"Docs","enabled":false,"nodes":[{"id":"start","type":"trigger.event","version":1,"position":{"x":0,"y":0},"config":{"eventType":"tiktok.chat"}},{"id":"text","type":"transform.template","version":1,"position":{"x":200,"y":0},"config":{"template":"docs-example"}},{"id":"log","type":"action.log","version":1,"position":{"x":400,"y":0},"config":{"message":"docs-example"}}],"edges":[{"id":"a","kind":"flow","source":"start","sourcePort":"flow","target":"text","targetPort":"flow"},{"id":"b","kind":"flow","source":"text","sourcePort":"flow","target":"log","targetPort":"flow"}]}
+{"schemaVersion":1,"id":"docs-example","name":"Docs","enabled":false,"nodes":[{"id":"start","type":"trigger.event","version":1,"position":{"x":0,"y":0},"config":{"eventType":"live.chat"}},{"id":"text","type":"transform.template","version":1,"position":{"x":200,"y":0},"config":{"template":"docs-example"}},{"id":"log","type":"action.log","version":1,"position":{"x":400,"y":0},"config":{"message":"docs-example"}}],"edges":[{"id":"a","kind":"flow","source":"start","sourcePort":"flow","target":"text","targetPort":"flow"},{"id":"b","kind":"flow","source":"text","sourcePort":"flow","target":"log","targetPort":"flow"}]}
 ```
 
 ```sh

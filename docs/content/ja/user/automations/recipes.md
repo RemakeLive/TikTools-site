@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "603d47b301028342848c54ec4dabc7b37ba1e25d111addca711ff55d9258f045"
-translationRevision: "fcd4a32c9a0aa2bb2d2f59a7f82721a8acee99acb879f073d5210e9aa2fcae47"
+sourceRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
+translationRevision: "004afe95d6e254d701341171d5630e1df3bce3b2d5ab5e3603637a266497726b"
 order: 30
 ---
 
@@ -53,7 +53,7 @@ order: 30
 
 ## 条件を満たすギフトを記録する {#record-a-qualifying-gift}
 
-`tiktok.gift` イベントを作り、`event.data.diamondCount` が `10` 以上 (`gte`) の条件を設定します。ログは次のとおりです。
+`live.gift` イベントを作り、`event.data.diamondCount` が `10` 以上 (`gte`) の条件を設定します。ログは次のとおりです。
 
 ```text
 {{ event.user.uniqueId }} からのギフト: {{ event.data.giftName }}
@@ -63,7 +63,7 @@ order: 30
 
 ## 共有する反応の頻度を制限する {#bound-a-shared-reaction}
 
-`tiktok.follow` イベントに全体のクールダウン `10` 秒を設定し、短いログアクションを関連付けます。その間に2人がフォローすると、後の反応が抑制されることがあります。視聴者ごとに機会が必要ならユーザー別の範囲を使います。
+`live.follow` イベントに全体のクールダウン `10` 秒を設定し、短いログアクションを関連付けます。その間に2人がフォローすると、後の反応が抑制されることがあります。視聴者ごとに機会が必要ならユーザー別の範囲を使います。
 
 複数のアクションでは一覧を順に並べ、全手順が必要なら全アクション実行モードを維持します。ランダムモードは1つを選ぶ方式で、全手順をランダム順に実行する方式ではありません。後続手順を待たせる場合だけ `core.delay` を追加します。
 
