@@ -197,11 +197,9 @@ export class Renderer {
     if (!gl) throw new Error('WebGL 2 unavailable');
     const adapter = adapterName(gl);
     this.lightweight = !preferred || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(adapter);
-    // On narrow llvmpipe views the extra projection and index uploads cost
-    // more than the raster work saved. Keep native culling on untested GPUs.
-    if (/swiftshader/i.test(adapter) || (options.detailed && /llvmpipe/i.test(adapter))) {
-      this.faces = new FaceFilter(gl);
-    }
+    // Only SwiftShader consistently paid back the CPU cost of projection
+    // and index uploads on the live page. Leave native culling elsewhere.
+    if (/swiftshader/i.test(adapter)) this.faces = new FaceFilter(gl);
     this.gl = gl;
     this.multisampled = !!gl.getContextAttributes()?.antialias;
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
@@ -340,7 +338,10 @@ export class Renderer {
     // switch. Shrink the stale axis before allocating the new long axis.
     const maxWidth = Math.max(width, this.canvas.width);
     const maxHeight = Math.max(height, this.canvas.height);
-    if (maxWidth * maxHeight > MAX_PIXELS) {
+    // Only the Machine uses the lightweight renderer. Avoid resolving the
+    // unused part of a larger backing store on every moving frame. Keep
+    // the full-detail renderer shared across differently sized scenes.
+    if ((this.lightweight && !resting) || maxWidth * maxHeight > MAX_PIXELS) {
       if (this.canvas.width > width) this.canvas.width = width;
       if (this.canvas.height > height) this.canvas.height = height;
     }
