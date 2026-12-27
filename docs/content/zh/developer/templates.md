@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "64be7eef3e3a1f50957ea159e2fdce9a4ec857bf5f720964eb7a83a869d0b195"
-translationRevision: "5166f6d3ae19d0c2c55cad5942f4f2e55a43c6a8e9c37bed0be08779d599462e"
+sourceRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
+translationRevision: "d308f74d8f0cd0e234569bf41ade351f4c8da03e98e58487876490f4eeca2fcd"
 order: 160
 ---
 
@@ -52,11 +52,11 @@ tiktools template profile-export --out backup.tikprofile.json
 当前限制：每模板 8 个动作、12 个筛选，每配置 32 个模板；UI 源文本每模板 64 KiB、每配置 256 KiB；展开深度 64、65,536 节点、每记录 256 KiB、总计 8 MiB。预算错误应通过减少内容解决，不能绕过验证。目录、源文本和展开预算彼此独立。结果不确定时，再次导入前遵循[日志恢复](automations.md#operational-details)。
 
 ```json
-{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"tiktok.chat","enabled":false,"filters":[],"cooldownMs":1000,"cooldownScope":"global","runMode":"all"}}
+{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"live.chat","enabled":false,"filters":[],"cooldownMs":1000,"cooldownScope":"global","runMode":"all"}}
 ```
 
 ```json
-{"profileVersion":1,"id":"docs-pack","name":"Docs pack","description":"","params":{"message":"profile"},"templates":[{"params":{"message":"entry"},"template":{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"tiktok.chat","enabled":false}}}]}
+{"profileVersion":1,"id":"docs-pack","name":"Docs pack","description":"","params":{"message":"profile"},"templates":[{"params":{"message":"entry"},"template":{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"live.chat","enabled":false}}}]}
 ```
 
 ```sh

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "603d47b301028342848c54ec4dabc7b37ba1e25d111addca711ff55d9258f045"
-translationRevision: "58c4169e9314207441889dbd4ef2b12ee0fef90001dc70f04de53b910c6a1ead"
+sourceRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
+translationRevision: "4569ddd75043b2fa85fad56e843cc8f7f1c4e668bcced5a8a9e049c695401457"
 order: 30
 ---
 
@@ -53,7 +53,7 @@ O truque do texto vazio da receita de comando depende desta tabela: `neq` contra
 
 ## Registre um presente que atenda aos critérios {#record-a-qualifying-gift}
 
-Crie um evento `tiktok.gift` com `event.data.diamondCount` maior ou igual (`gte`) a `10`. Registre:
+Crie um evento `live.gift` com `event.data.diamondCount` maior ou igual (`gte`) a `10`. Registre:
 
 ```text
 Presente {{ event.data.giftName }} de {{ event.user.uniqueId }}
@@ -63,7 +63,7 @@ Inspecione primeiro os detalhes reais do presente. O valor em diamantes, a conta
 
 ## Limite uma reação compartilhada {#bound-a-shared-reaction}
 
-Crie um evento `tiktok.follow` com intervalo de espera global de `10` segundos. Vincule uma ação curta de registro. Se dois espectadores seguirem durante esse intervalo, a espera global pode suprimir a reação posterior. Use o escopo por usuário quando cada espectador precisar de uma permissão separada.
+Crie um evento `live.follow` com intervalo de espera global de `10` segundos. Vincule uma ação curta de registro. Se dois espectadores seguirem durante esse intervalo, a espera global pode suprimir a reação posterior. Use o escopo por usuário quando cada espectador precisar de uma permissão separada.
 
 Para várias ações, ordene a lista e mantenha o modo de todas as ações quando cada etapa for necessária. O modo aleatório escolhe uma ação; não executa todas as etapas em ordem aleatória. Adicione `core.delay` apenas quando as etapas seguintes precisarem aguardar.
 

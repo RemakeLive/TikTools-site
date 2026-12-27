@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "603d47b301028342848c54ec4dabc7b37ba1e25d111addca711ff55d9258f045"
-translationRevision: "f039ad97adb2855dd50f17d1c471fe04e5ee969f2217d8fb800fa6605d23072a"
+sourceRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
+translationRevision: "f56f28beedf70fc6a82c2553f782de4f98c5144d43da3f0de44bc31b88625f9b"
 order: 30
 ---
 
@@ -53,7 +53,7 @@ order: 30
 
 ## 记录符合条件的礼物 {#record-a-qualifying-gift}
 
-创建 `tiktok.gift` 事件，条件为 `event.data.diamondCount` 大于或等于（`gte`）`10`。记录：
+创建 `live.gift` 事件，条件为 `event.data.diamondCount` 大于或等于（`gte`）`10`。记录：
 
 ```text
 收到 {{ event.user.uniqueId }} 送出的 {{ event.data.giftName }}
@@ -63,7 +63,7 @@ order: 30
 
 ## 限制共享响应频率 {#bound-a-shared-reaction}
 
-创建 `tiktok.follow` 事件，设置 `10` 秒全局冷却，并关联一个简短的日志操作。如果两位观众在该时间间隔内关注，全局冷却可能抑制后一次响应。需要每位观众分别享有触发额度时，改用按用户范围。
+创建 `live.follow` 事件，设置 `10` 秒全局冷却，并关联一个简短的日志操作。如果两位观众在该时间间隔内关注，全局冷却可能抑制后一次响应。需要每位观众分别享有触发额度时，改用按用户范围。
 
 使用多个操作时，请排列好列表；每一步都必须执行时，保持全部操作模式。随机模式选择一个操作，不会随机排序并执行所有步骤。仅在后续步骤需要等待时添加 `core.delay`。
 

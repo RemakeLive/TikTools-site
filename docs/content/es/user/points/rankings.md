@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4becc647da7925604346fe012278e5c5f1600a6210d3ce26f355a1a9e6a59d2e"
-translationRevision: "5a64b0cf3c912a27b6711bb3413ac11d950c52cc3d250c4d06f907c5f3846b60"
+sourceRevision: "78d87c9c4eae59333b83d04dc0c9b4f630713412c560fe5955ed986b6181df8f"
+translationRevision: "50bc86ccc94a2306b04946da6251b65e6d2aa811da1fdac23b681727a7ff6688"
 order: 30
 ---
 
@@ -28,7 +28,7 @@ El espacio dedicado **Rankings & competitions** es experimental. Su ruta de fron
 
 ## Configurar un ranking experimental {#configure-an-experimental-ranking}
 
-Si tu entorno permite acceder a ese espacio, comienza con un creador, una sala, agrupación por usuario y una ventana de sesión. Añade una métrica anunciada, como `tiktok.like` / `like.count`, con peso `1`. Establece un límite de resultados moderado y crea la definición. El formulario también admite ventanas móviles y diarias, con límites de duración y eventos o un desplazamiento horario explícito.
+Si tu entorno permite acceder a ese espacio, comienza con un creador, una sala, agrupación por usuario y una ventana de sesión. Añade una métrica anunciada, como `live.like` / `like.count`, con peso `1`. Establece un límite de resultados moderado y crea la definición. El formulario también admite ventanas móviles y diarias, con límites de duración y eventos o un desplazamiento horario explícito.
 
 Lee la instantánea resultante antes de añadir fuentes. Pausar y reanudar afectan a la recopilación; reiniciar borra intencionalmente el estado del ranking. Las opciones de competición y las fuentes de votos tienen restricciones de agrupación propias. No supongas que reiniciar puntos reinicia una competición ni que toda agrupación personalizada admite cualquier métrica.
 

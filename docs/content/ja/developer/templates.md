@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "64be7eef3e3a1f50957ea159e2fdce9a4ec857bf5f720964eb7a83a869d0b195"
-translationRevision: "5000df4d1de722318abbd952a712d24d5b98d3829a90e689d67a980af490774f"
+sourceRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
+translationRevision: "28442237f59bac7abcbdd5e22ad4e2ec781d7f9be989f94a68d4b8f35e8a5a56"
 order: 160
 ---
 
@@ -52,11 +52,11 @@ tiktools template profile-export --out backup.tikprofile.json
 現在はテンプレートあたり 8 アクション・12 フィルター、プロファイルあたり 32 テンプレート。UI 原文は 64 KiB/テンプレート・256 KiB/プロファイル、展開は深さ 64・65,536 ノード・256 KiB/レコード・総計 8 MiB です。超過は内容を減らして解決し検証を回避しません。ライブラリ・原文・展開の予算は別です。結果不明時は次の import 前に[ジャーナル回復](automations.md#operational-details)を行います。
 
 ```json
-{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"tiktok.chat","enabled":false,"filters":[],"cooldownMs":1000,"cooldownScope":"global","runMode":"all"}}
+{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"live.chat","enabled":false,"filters":[],"cooldownMs":1000,"cooldownScope":"global","runMode":"all"}}
 ```
 
 ```json
-{"profileVersion":1,"id":"docs-pack","name":"Docs pack","description":"","params":{"message":"profile"},"templates":[{"params":{"message":"entry"},"template":{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"tiktok.chat","enabled":false}}}]}
+{"profileVersion":1,"id":"docs-pack","name":"Docs pack","description":"","params":{"message":"profile"},"templates":[{"params":{"message":"entry"},"template":{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"live.chat","enabled":false}}}]}
 ```
 
 ```sh

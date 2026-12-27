@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4becc647da7925604346fe012278e5c5f1600a6210d3ce26f355a1a9e6a59d2e"
-translationRevision: "cf3a05d2b930a1b91db7a984f21a75f1359e2f35eecba8c6ad93efd7172bcdbb"
+sourceRevision: "78d87c9c4eae59333b83d04dc0c9b4f630713412c560fe5955ed986b6181df8f"
+translationRevision: "3bfad32009ccdfd833f989455a85ce81f054e6e91f7f7795e5c1f79766d31209"
 order: 30
 ---
 
@@ -28,7 +28,7 @@ L’espace dédié **Rankings & competitions** est expérimental. Sa route d’i
 
 ## Configurer un classement expérimental {#configure-an-experimental-ranking}
 
-Si votre environnement expose cet espace, commencez avec un créateur, une salle, un regroupement par utilisateur et une fenêtre de session. Ajoutez une métrique annoncée, telle que `tiktok.like` / `like.count`, avec un poids de `1`. Fixez une limite de résultats modeste et créez la définition. Le formulaire prend aussi en charge des fenêtres glissantes et quotidiennes, avec des bornes explicites de durée ou d’événements, ou un décalage de fuseau horaire.
+Si votre environnement expose cet espace, commencez avec un créateur, une salle, un regroupement par utilisateur et une fenêtre de session. Ajoutez une métrique annoncée, telle que `live.like` / `like.count`, avec un poids de `1`. Fixez une limite de résultats modeste et créez la définition. Le formulaire prend aussi en charge des fenêtres glissantes et quotidiennes, avec des bornes explicites de durée ou d’événements, ou un décalage de fuseau horaire.
 
 Lisez l’instantané obtenu avant d’introduire d’autres sources. La pause et la reprise affectent la collecte du classement ; la réinitialisation efface intentionnellement son état. Les options de compétition et les sources liées aux votes ont leurs propres règles de regroupement. Ne supposez pas qu’une réinitialisation des points réinitialise aussi une compétition, ni que tous les regroupements personnalisés fonctionnent avec toutes les métriques.
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5bbce43490f7cdd13b15c8828bdf6cae9b26bc2e4cac737d20a835f8970a0b26"
-translationRevision: "b1a70d193fa7994b3f45a79f82d8e1dc7de99a3dd834277052a442820568fd85"
+sourceRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
+translationRevision: "4066f7375685859ff001d4dc4c830a99650365151e227f2eded139cfa6eb1573"
 order: 150
 ---
 
@@ -17,6 +17,8 @@ order: 150
 ## Objectif et prérequis {#goal-and-prerequisites}
 
 Implémenter une automatisation à partir des descripteurs de l’hôte et des contrats d’événements générés. Travaillez dans un profil privé avec les effets externes désactivés jusqu’à un test intentionnel. Comprenez la [normalisation des événements](events.md) et les [métadonnées de contrôle](control-api.md) ; l’éditeur Vue configure l’exécution possédée par Rust.
+
+Utilisez `live.chat` et les autres déclencheurs LIVE publiés pour les nouvelles règles et les processeurs. Les anciens déclencheurs TikTok sont inactifs. Ouvrez la règle, vérifiez sa conversion et ses actions, puis testez-la avant de l’activer. Pour la limiter à TikTok, exigez que `event.platform` soit égal à `org.remakelive.tiktok` dans chaque branche.
 
 ## Construire une règle minimale {#build-a-minimal-rule}
 
@@ -40,7 +42,7 @@ Avec un hôte local en cours d’exécution, la CLI communique via IPC. Un agent
 ```sh
 target/debug/tiktools automation list --kind event
 target/debug/tiktools automation get <id>
-target/debug/tiktools automation context --event-type tiktok.chat
+target/debug/tiktools automation context --event-type live.chat
 ```
 
 Un essai à blanc évalue les filtres et indique ce que chaque action ferait, sans rien exécuter. La réponse contient `eventSource` (`live`, `sample`, `custom`), `eventData` (la charge réellement utilisée) et `pinned` (valeurs copiées des filtres vers l’échantillon).
@@ -49,14 +51,14 @@ Les filtres sont le contrat dans `crates/tiktools-core/src/services/automation/f
 
 ```sh
 target/debug/tiktools --json automation test --id <id>
-target/debug/tiktools --json automation test --id <id> --event '{"type":"tiktok.chat","data":{"comment":"!play Daft Punk"}}'
+target/debug/tiktools --json automation test --id <id> --event '{"type":"live.chat","data":{"comment":"!play Daft Punk"}}'
 ```
 
 Un déclenchement réel publie l’événement dans le pipeline temps réel et **exécute les actions**. Ne l’utilisez qu’à la demande de l’opérateur ; vérifiez d’abord l’essai à blanc.
 
 ```sh
-target/debug/tiktools --json automation fire --trigger tiktok.chat --event '{"type":"tiktok.chat","data":{"comment":"!play Daft Punk"}}'
-target/debug/tiktools --json automation fire --trigger tiktok.chat --event '{"type":"tiktok.chat","data":{"comment":"!play Daft Punk"}}' --record '<editor draft json>'
+target/debug/tiktools --json automation fire --trigger live.chat --event '{"type":"live.chat","data":{"comment":"!play Daft Punk"}}'
+target/debug/tiktools --json automation fire --trigger live.chat --event '{"type":"live.chat","data":{"comment":"!play Daft Punk"}}' --record '<editor draft json>'
 ```
 
 `api call automation.fire '<params>' --dry-run` valide les paramètres sans déclencher ; `api discover` et `api schema <method>` affichent le contrat actuel.
@@ -82,7 +84,7 @@ Pour l’enrichissement, installez/activez TextIntel avec `events.enrich`, véri
 Pour un travail incertain, consultez `automation.library.get`, `automation.definition.get`, `automation.adoption.get` ou `automation.approval.get`. Conservez pending.commandId, identité hôte et candidat. Résolvez l’opération originale (`*.resolve`) ; si unknown, examinez l’état réel avant `*.review_unknown` avec ID original et reconnaissance explicite. L’adoption exige une nouvelle revue autorité/dépendances, pas seulement inspect/preview. `automation.effects.get {effectId}` inspecte un effet externe retenu : aucune autorisation d’envoi ni reprise aveugle. Conservez les inconnus pour réconciliation opérateur.
 
 ```json
-{"schemaVersion":1,"id":"docs-example","name":"Docs","enabled":false,"nodes":[{"id":"start","type":"trigger.event","version":1,"position":{"x":0,"y":0},"config":{"eventType":"tiktok.chat"}},{"id":"text","type":"transform.template","version":1,"position":{"x":200,"y":0},"config":{"template":"docs-example"}},{"id":"log","type":"action.log","version":1,"position":{"x":400,"y":0},"config":{"message":"docs-example"}}],"edges":[{"id":"a","kind":"flow","source":"start","sourcePort":"flow","target":"text","targetPort":"flow"},{"id":"b","kind":"flow","source":"text","sourcePort":"flow","target":"log","targetPort":"flow"}]}
+{"schemaVersion":1,"id":"docs-example","name":"Docs","enabled":false,"nodes":[{"id":"start","type":"trigger.event","version":1,"position":{"x":0,"y":0},"config":{"eventType":"live.chat"}},{"id":"text","type":"transform.template","version":1,"position":{"x":200,"y":0},"config":{"template":"docs-example"}},{"id":"log","type":"action.log","version":1,"position":{"x":400,"y":0},"config":{"message":"docs-example"}}],"edges":[{"id":"a","kind":"flow","source":"start","sourcePort":"flow","target":"text","targetPort":"flow"},{"id":"b","kind":"flow","source":"text","sourcePort":"flow","target":"log","targetPort":"flow"}]}
 ```
 
 ```sh

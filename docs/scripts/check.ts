@@ -29,11 +29,28 @@ if (args.some((arg) => arg !== '--content-only')) throw new Error('usage: bun do
 await verifySiteSnapshot();
 const articles = await readArticles();
 const errors = metadataErrors(articles);
+// Compare runnable examples with the app snapshot, including translated
+// CLI commands, processor subscriptions and inline rule triggers.
+const eventSchema = JSON.parse(await readFile(resolve(import.meta.dirname,
+  '../contracts/automation-events.schema.json'), 'utf8'));
+const published = new Set(eventSchema['x-event-catalog'].events.map((entry: { id: string }) => entry.id));
+const exampleTrigger = /(?:--(?:event-type|trigger)\s+|["']?(?:trigger|eventType|eventTypes)["']?\s*:\s*\[?\s*|\x60)["']?((?:live|tiktok)\.[a-z_]+)\b/g;
+function checkEventExamples(source: string, file: string) {
+  for (const [, topic] of source.matchAll(exampleTrigger)) {
+    if (!topic) continue;
+    const canonical = topic.replace(/^tiktok\./, 'live.');
+    if (!published.has(topic) && published.has(canonical)) {
+      errors.push(file + ' uses a retired LIVE trigger. Use ' + canonical + ' instead.');
+    }
+  }
+}
+checkEventExamples(await readFile(resolve(import.meta.dirname, '../examples/change-review.vue'), 'utf8'), 'change-review.vue');
 const byPath = new Map(articles.map((article) => [article.path, article]));
 const embeddedTours = new Map<string, Set<string>>();
 let internalLinks = 0;
 let externalLinks = 0;
 for (const article of articles) {
+  checkEventExamples(article.source, article.relativePath);
   for (const frame of article.source.matchAll(/<DemoFrame\s+([^>]+)\/?\s*>/g)) {
     const attributes = new Map([...frame[1]!.matchAll(/([a-z]+)="([^"]*)"/g)].map((match) => [match[1]!, match[2]!]));
     if (!attributes.get('title')) errors.push(`${article.relativePath}: demo iframe needs an accessible title`);

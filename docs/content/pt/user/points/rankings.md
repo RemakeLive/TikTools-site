@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4becc647da7925604346fe012278e5c5f1600a6210d3ce26f355a1a9e6a59d2e"
-translationRevision: "e510d404a0bfe1abb07ea2517e10bc1dab873f54ffd313aa7ad719ff6fa32301"
+sourceRevision: "78d87c9c4eae59333b83d04dc0c9b4f630713412c560fe5955ed986b6181df8f"
+translationRevision: "260000bc149e541385973b9f40f11664f253c9368d392ec57723f3debd4fdc10"
 order: 30
 ---
 
@@ -28,7 +28,7 @@ A área dedicada **Rankings & competitions** é experimental. Sua rota de fronte
 
 ## Configure um ranking experimental {#configure-an-experimental-ranking}
 
-Se seu ambiente expuser essa área, comece com um criador, uma sala, agrupamento por usuário e uma janela de sessão. Adicione uma métrica anunciada, como `tiktok.like` / `like.count`, com peso `1`. Defina um limite modesto de resultados e crie a definição. O formulário também aceita janelas móveis e diárias, com limites explícitos de duração/eventos ou deslocamento de fuso horário.
+Se seu ambiente expuser essa área, comece com um criador, uma sala, agrupamento por usuário e uma janela de sessão. Adicione uma métrica anunciada, como `live.like` / `like.count`, com peso `1`. Defina um limite modesto de resultados e crie a definição. O formulário também aceita janelas móveis e diárias, com limites explícitos de duração/eventos ou deslocamento de fuso horário.
 
 Leia o instantâneo resultante antes de introduzir fontes adicionais. Pausar e retomar afetam a coleta do ranking; redefinir limpa intencionalmente o estado do ranking. Opções de competição e fontes relacionadas a votos têm suas próprias regras de agrupamento. Não presuma que redefinir pontos também redefina uma competição nem que todo agrupamento personalizado funcione com toda métrica.
 

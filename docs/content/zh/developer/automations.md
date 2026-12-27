@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5bbce43490f7cdd13b15c8828bdf6cae9b26bc2e4cac737d20a835f8970a0b26"
-translationRevision: "0b47e41fa6035b426766299be4c5b67b620bd4b302ec9e1f542fc070a868b19b"
+sourceRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
+translationRevision: "5382bd8b5501a4b32ec5da1466e7ecd7a3a1211ff4fd4fe825c2708e6ade7d00"
 order: 150
 ---
 
@@ -17,6 +17,8 @@ order: 150
 ## 目标与前置条件 {#goal-and-prerequisites}
 
 使用宿主描述符及生成的事件契约实现自动化。在私有配置中工作，有意测试前关闭外部效果。先理解[事件标准化](events.md)和[控制元数据](control-api.md)；Vue 编辑器配置的是由 Rust 负责的执行过程。
+
+新规则和处理器请使用 `live.chat` 等已发布的 LIVE 触发器。旧版 TikTok 触发器已停用。打开旧规则，检查转换结果和操作，测试通过后再启用。若只允许 TikTok 触发，请在每个匹配分支中要求 `event.platform` 等于 `org.remakelive.tiktok`。
 
 ## 构建最小规则 {#build-a-minimal-rule}
 
@@ -40,7 +42,7 @@ bun scripts/task.ts test bun automation
 ```sh
 target/debug/tiktools automation list --kind event
 target/debug/tiktools automation get <id>
-target/debug/tiktools automation context --event-type tiktok.chat
+target/debug/tiktools automation context --event-type live.chat
 ```
 
 试运行会评估过滤器并报告每个操作将执行什么，但不实际执行。响应包含 `eventSource`（`live`、`sample`、`custom`）、`eventData`（实际使用的负载）和 `pinned`（从过滤器复制到样本的值）。
@@ -49,14 +51,14 @@ target/debug/tiktools automation context --event-type tiktok.chat
 
 ```sh
 target/debug/tiktools --json automation test --id <id>
-target/debug/tiktools --json automation test --id <id> --event '{"type":"tiktok.chat","data":{"comment":"!play Daft Punk"}}'
+target/debug/tiktools --json automation test --id <id> --event '{"type":"live.chat","data":{"comment":"!play Daft Punk"}}'
 ```
 
 真实触发会将事件发布到实时管道并**执行操作**。仅在操作者要求时使用；请先查看试运行结果。
 
 ```sh
-target/debug/tiktools --json automation fire --trigger tiktok.chat --event '{"type":"tiktok.chat","data":{"comment":"!play Daft Punk"}}'
-target/debug/tiktools --json automation fire --trigger tiktok.chat --event '{"type":"tiktok.chat","data":{"comment":"!play Daft Punk"}}' --record '<editor draft json>'
+target/debug/tiktools --json automation fire --trigger live.chat --event '{"type":"live.chat","data":{"comment":"!play Daft Punk"}}'
+target/debug/tiktools --json automation fire --trigger live.chat --event '{"type":"live.chat","data":{"comment":"!play Daft Punk"}}' --record '<editor draft json>'
 ```
 
 `api call automation.fire '<params>' --dry-run` 仅验证参数而不触发；`api discover` 和 `api schema <method>` 可查看当前契约。
@@ -82,7 +84,7 @@ target/debug/tiktools --json automation fire --trigger tiktok.chat --event '{"ty
 所有者操作结果不明时，按类型查看 `automation.library.get`、`automation.definition.get`、`automation.adoption.get` 或 `automation.approval.get`。保留 pending.commandId、宿主身份及候选。先用相应 `*.resolve` 解决原操作；若仍 unknown，审查实际状态后才使用原 ID 和明确确认调用 `*.review_unknown`。接管还需重新审核权限及依赖，不能仅凭 inspect/preview。`automation.effects.get {effectId}` 只检查保留的外部副作用结果，不授权发送，也不提供盲重试。保留未知结果供操作员对账。
 
 ```json
-{"schemaVersion":1,"id":"docs-example","name":"Docs","enabled":false,"nodes":[{"id":"start","type":"trigger.event","version":1,"position":{"x":0,"y":0},"config":{"eventType":"tiktok.chat"}},{"id":"text","type":"transform.template","version":1,"position":{"x":200,"y":0},"config":{"template":"docs-example"}},{"id":"log","type":"action.log","version":1,"position":{"x":400,"y":0},"config":{"message":"docs-example"}}],"edges":[{"id":"a","kind":"flow","source":"start","sourcePort":"flow","target":"text","targetPort":"flow"},{"id":"b","kind":"flow","source":"text","sourcePort":"flow","target":"log","targetPort":"flow"}]}
+{"schemaVersion":1,"id":"docs-example","name":"Docs","enabled":false,"nodes":[{"id":"start","type":"trigger.event","version":1,"position":{"x":0,"y":0},"config":{"eventType":"live.chat"}},{"id":"text","type":"transform.template","version":1,"position":{"x":200,"y":0},"config":{"template":"docs-example"}},{"id":"log","type":"action.log","version":1,"position":{"x":400,"y":0},"config":{"message":"docs-example"}}],"edges":[{"id":"a","kind":"flow","source":"start","sourcePort":"flow","target":"text","targetPort":"flow"},{"id":"b","kind":"flow","source":"text","sourcePort":"flow","target":"log","targetPort":"flow"}]}
 ```
 
 ```sh

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "64be7eef3e3a1f50957ea159e2fdce9a4ec857bf5f720964eb7a83a869d0b195"
-translationRevision: "bf638a4d6cb98ae76380bbce3f8e0b508b294e18840225bf70b7be5a24cb0648"
+sourceRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
+translationRevision: "e4fbd8bb4a25e0e1efc69303e11ed189c1d66b0d0e1f4af1bdc9e8a8d709bc47"
 order: 160
 ---
 
@@ -52,11 +52,11 @@ Salve o primeiro JSON como `docs-log.tiktemplate.json`; o segundo é um `docs-pa
 Limites atuais: 8 ações e 12 filtros/template, 32 templates/perfil; texto UI 64 KiB/template e 256 KiB/perfil; expansão profundidade 64, 65.536 nós, 256 KiB/registro e 8 MiB total. Reduza conteúdo em excesso, sem ignorar validação. Limites de biblioteca, fonte e expansão são separados. Siga [recuperação do diário](automations.md#operational-details) antes de novo import com resultado incerto.
 
 ```json
-{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"tiktok.chat","enabled":false,"filters":[],"cooldownMs":1000,"cooldownScope":"global","runMode":"all"}}
+{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"live.chat","enabled":false,"filters":[],"cooldownMs":1000,"cooldownScope":"global","runMode":"all"}}
 ```
 
 ```json
-{"profileVersion":1,"id":"docs-pack","name":"Docs pack","description":"","params":{"message":"profile"},"templates":[{"params":{"message":"entry"},"template":{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"tiktok.chat","enabled":false}}}]}
+{"profileVersion":1,"id":"docs-pack","name":"Docs pack","description":"","params":{"message":"profile"},"templates":[{"params":{"message":"entry"},"template":{"templateVersion":1,"id":"docs-log","title":"Docs log","params":{"type":"object","properties":{"message":{"type":"string","default":"hello"}}},"actions":[{"name":"Log","typeId":"core.log","enabled":false,"config":{"message":"{{ params.message }}"}}],"event":{"name":"Chat","trigger":"live.chat","enabled":false}}}]}
 ```
 
 ```sh

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "603d47b301028342848c54ec4dabc7b37ba1e25d111addca711ff55d9258f045"
-translationRevision: "38fc22e33ca2fe74d35d14379eea7a236581da94801181146753b55506f7c94c"
+sourceRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
+translationRevision: "d03a6d222f5001a5e7a507af74303f33644a842aff8acc6be2ae6716d7c503c5"
 order: 30
 ---
 
@@ -53,7 +53,7 @@ L'astuce du texte vide de la recette de commande dépend de ce tableau : `neq` c
 
 ## Enregistrer un cadeau répondant au critère {#record-a-qualifying-gift}
 
-Créez un événement `tiktok.gift` avec `event.data.diamondCount` supérieur ou égal (`gte`) à `10`. Journalisez :
+Créez un événement `live.gift` avec `event.data.diamondCount` supérieur ou égal (`gte`) à `10`. Journalisez :
 
 ```text
 Cadeau {{ event.data.giftName }} de {{ event.user.uniqueId }}
@@ -63,7 +63,7 @@ Examinez d’abord les détails des cadeaux réels. La valeur en diamants, le no
 
 ## Limiter une réaction partagée {#bound-a-shared-reaction}
 
-Créez un événement `tiktok.follow` avec un délai global de `10` secondes. Reliez une courte action de journalisation. Si deux spectateurs s’abonnent dans cet intervalle, le délai global peut supprimer la réaction suivante. Utilisez plutôt une portée par utilisateur lorsque chacun doit disposer de sa propre autorisation.
+Créez un événement `live.follow` avec un délai global de `10` secondes. Reliez une courte action de journalisation. Si deux spectateurs s’abonnent dans cet intervalle, le délai global peut supprimer la réaction suivante. Utilisez plutôt une portée par utilisateur lorsque chacun doit disposer de sa propre autorisation.
 
 Pour plusieurs actions, ordonnez la liste et conservez le mode exécutant toutes les actions lorsque chaque étape est nécessaire. Le mode aléatoire choisit une action ; il n’exécute pas toutes les étapes dans un ordre aléatoire. Ajoutez `core.delay` uniquement lorsque les étapes suivantes doivent attendre.
 

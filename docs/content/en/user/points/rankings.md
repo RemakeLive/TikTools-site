@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4becc647da7925604346fe012278e5c5f1600a6210d3ce26f355a1a9e6a59d2e"
-translationRevision: "4becc647da7925604346fe012278e5c5f1600a6210d3ce26f355a1a9e6a59d2e"
+sourceRevision: "78d87c9c4eae59333b83d04dc0c9b4f630713412c560fe5955ed986b6181df8f"
+translationRevision: "78d87c9c4eae59333b83d04dc0c9b4f630713412c560fe5955ed986b6181df8f"
 order: 30
 ---
 
@@ -28,7 +28,7 @@ The dedicated **Rankings & competitions** workspace is experimental. Its fronten
 
 ## Configure an experimental ranking {#configure-an-experimental-ranking}
 
-If your environment exposes that workspace, start with one creator, one room, grouping by user and a session window. Add one advertised metric, such as `tiktok.like` / `like.count`, with weight `1`. Set a modest result limit and create the definition. The form also supports rolling and daily windows, with explicit duration/event bounds or timezone offset.
+If your environment exposes that workspace, start with one creator, one room, grouping by user and a session window. Add one advertised metric, such as `live.like` / `like.count`, with weight `1`. Set a modest result limit and create the definition. The form also supports rolling and daily windows, with explicit duration/event bounds or timezone offset.
 
 Read the resulting snapshot before introducing additional sources. Pause and resume affect ranking collection; reset intentionally clears ranking state. Competition options and vote-related sources have their own grouping rules. Do not assume a points reset also resets a competition, or that every custom grouping works with every metric.
 
