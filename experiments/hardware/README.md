@@ -14,6 +14,14 @@ python3 /tmp/tiktools-stage/prueba.py
 
 Open the printed loopback URL in the target browser. The package works offline. The Python server serves only the lab, models and [standalone module](LIBRARY.md). The page stores results locally. Use **Detectar GPU** and start with **Recorrido**. Select **Evaluar 60 Hz en hardware** for the WebGL 2 acceptance run. Save each JSON with **Guardar JSON**. Use the actual phone for phone hardware claims. A narrow window or an emulated viewport on a PC runs on the PC.
 
+## 60 millisecond checkpoint
+
+Use the same hardware and quality checks with the separate 60 millisecond target. The CLI writes both the original 60 Hz verdict in `report.gate` and the 60 ms verdict in `report.gate60ms`. The latter controls the exit status for this command. It requires p95 completion, GPU time, CPU submission, submission gaps and observed fence age within 60 ms, a drained mean within budget and at most two pending frames. A pipeline pass still needs separate compositor and live landing checks.
+
+```sh
+node experiments/hardware/run.mjs --bundle /tmp/tiktools-stage --out /tmp/story-60ms --gate60ms --trajectory
+```
+
 ## WebGL 2 acceptance run
 
 ```sh

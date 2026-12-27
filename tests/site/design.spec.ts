@@ -281,6 +281,52 @@ test('mobile showcase fits at native size and keeps manual desktop zoom availabl
   await expect(page.locator('iframe')).toHaveCount(1);
 });
 
+test('paused hero keeps the full dot field and both ends of the wave gradient', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => {
+    const prototype = CanvasRenderingContext2D.prototype;
+    const clear = prototype.clearRect;
+    const fill = prototype.fillRect;
+    const rect = prototype.rect;
+    let dots = 0, fills = 0;
+    prototype.clearRect = function (...args) {
+      if (this.canvas.matches('.signal canvas')) dots = fills = 0;
+      clear.apply(this, args);
+    };
+    prototype.rect = function (...args) {
+      if (this.canvas.matches('.signal canvas')) dots++;
+      rect.apply(this, args);
+    };
+    prototype.fillRect = function (...args) {
+      if (this.canvas.matches('.signal canvas')) this.canvas.dataset.waveBatch = [dots, ++fills].join('/');
+      fill.apply(this, args);
+    };
+  });
+  await page.goto('landing/es/');
+  const canvas = page.locator('.signal canvas');
+  await expect(canvas).toHaveAttribute('data-playing', 'false');
+  await expect(canvas).toHaveAttribute('data-wave-batch', /^\d+\/1$/);
+  const result = await canvas.evaluate(node => {
+    const c = node as HTMLCanvasElement;
+    const ctx = c.getContext('2d')!;
+    const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
+    let cyan = 0, pink = 0, clear = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] === 0) clear++;
+      if (pixels[i + 3]! < 64) continue;
+      if (pixels[i + 2]! > pixels[i]! + 40) cyan++;
+      if (pixels[i]! > pixels[i + 2]! + 40) pink++;
+    }
+    return { cyan, pink, clear, mode: ctx.globalCompositeOperation, alpha: ctx.globalAlpha,
+      expected: 45 * (Math.ceil(c.clientWidth / 6) + 1), batch: c.dataset.waveBatch };
+  });
+  expect(result.batch).toBe(result.expected + '/1');
+  expect(result.mode).toBe('source-over');
+  expect(result.alpha).toBe(1);
+  for (const count of [result.cyan, result.pink, result.clear]) expect(count).toBeGreaterThan(1000);
+});
+
 test('waves respond to pause, alert changes, visibility and reduced motion on mobile', async ({ page }) => {
   await page.setViewportSize(viewport.mobile);
   await page.emulateMedia({ reducedMotion: 'no-preference' });

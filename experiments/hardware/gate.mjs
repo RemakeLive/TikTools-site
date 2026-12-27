@@ -225,3 +225,25 @@ export function gate60(report, candidate) {
   verdict.status = reasons.length ? 'miss' : 'pipeline-pass';
   return verdict;
 }
+
+// A 60 ms milestone is independent of the original 60 Hz test. Reuse its
+// matched-run evidence checks, but never reuse the 16.67 ms pass counters.
+export function gate60ms(report, candidate) {
+  const verified = gate60(report, candidate);
+  const verdict = { budgetMs: 60, status: 'inconclusive', candidate, reasons: [],
+    p95Ms: {}, compositor: null, scanout: null };
+  if (verified.status === 'inconclusive') return { ...verdict, reasons: verified.reasons };
+  const { serialized, gpu, stream } = verified.metrics.candidate;
+  const values = {
+    completion: serialized.p95, gpu: gpu.p95, cpu: stream.cpuToSubmit.p95,
+    submitInterval: stream.submitInterval.p95, observedAge: stream.fenceObservationAge.p95,
+  };
+  verdict.p95Ms = values;
+  for (const [key, value] of Object.entries(values)) {
+    if (value > verdict.budgetMs) verdict.reasons.push(key);
+  }
+  if (stream.drainIncludedPerFrame > verdict.budgetMs) verdict.reasons.push('drain-inclusive throughput');
+  if (stream.maxPending > limits.maxPending) verdict.reasons.push('queue depth');
+  verdict.status = verdict.reasons.length ? 'miss' : 'pipeline-pass';
+  return verdict;
+}

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { gate60, stream60 } from '../../experiments/hardware/gate.mjs';
+import { gate60, gate60ms, stream60 } from '../../experiments/hardware/gate.mjs';
 import { requireAdapter } from '../../experiments/hardware/software.mjs';
 
 const adapter = 'ANGLE (Intel, Intel(R) Iris Xe Graphics, Vulkan)';
@@ -178,4 +178,22 @@ test('polls in a later rAF with timeout zero, caps a blocked queue, and releases
     if (previous) globalThis.requestAnimationFrame = previous;
     else delete globalThis.requestAnimationFrame;
   }
+});
+
+test('60 ms and 60 Hz are independent and use the same evidence checks', () => {
+  const report = trial();
+  for (const f of report.results.swift.frames) {
+    f.elapsed = 60;
+    f.gpu.total = 35;
+  }
+  expect(gate60(report, 'swift').status).toBe('miss');
+  expect(gate60ms(report, 'swift')).toMatchObject({ status: 'pipeline-pass', budgetMs: 60,
+    p95Ms: { completion: 60 }, compositor: null, scanout: null });
+  for (const f of report.results.swift.frames.slice(0, 6)) f.elapsed = 60.01;
+  expect(gate60ms(report, 'swift')).toMatchObject({ status: 'miss', reasons: ['completion'] });
+  report.results.swift.images.pop();
+  expect(gate60ms(report, 'swift').status).toBe('inconclusive');
+  const software = trial();
+  software.probe.adapter = 'Google SwiftShader';
+  expect(gate60ms(software, 'swift').status).toBe('inconclusive');
 });

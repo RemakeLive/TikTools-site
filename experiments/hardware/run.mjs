@@ -1,4 +1,4 @@
-import { gate60 } from './gate.mjs';
+import { gate60, gate60ms } from './gate.mjs';
 // Launch the exact portable bundle. No hardware flags unless explicitly selecting the software control.
 import { probeAdapters, requireAdapter, softwareOptions } from './software.mjs';
 import { chromium } from '@playwright/test';
@@ -10,11 +10,13 @@ import { parseArgs } from 'node:util';
 const { values: opt } = parseArgs({ options: {
   pointer: { type: 'boolean' }, trajectory: { type: 'boolean' }, shadow: { type: 'string' }, pace: { type: 'boolean' }, bundle: { type: 'string', default: 'dist-lab' }, out: { type: 'string' },
   swiftshader: { type: 'string' }, chrome: { type: 'string' }, software: { type: 'boolean' }, count: { type: 'string', default: '0' },
-  audit: { type: 'boolean' }, markers: { type: 'boolean' }, gate: { type: 'boolean' }, requireGPU: { type: 'boolean' },
+  audit: { type: 'boolean' }, markers: { type: 'boolean' }, gate: { type: 'boolean' }, gate60ms: { type: 'boolean' }, requireGPU: { type: 'boolean' },
   samples: { type: 'string', default: '14' }, rounds: { type: 'string' },
   engines: { type: 'string' }, mixed: { type: 'boolean' },
   size: { type: 'string' }, still: { type: 'boolean' },
 } });
+if (opt.gate60ms && opt.gate) throw Error('Choose either --gate (60 Hz) or --gate60ms');
+if (opt.gate60ms) opt.gate = true;
 opt.rounds ??= opt.trajectory || opt.gate ? '8' : '2';
 opt.engines ??= +opt.count ? 'published,stream' : 'published,swift';
 if (opt.gate) {
@@ -73,6 +75,7 @@ try {
     }
   }
   if (opt.gate) report.gate = gate60(report, config.count ? 'stream' : 'swift');
+  if (opt.gate60ms) report.gate60ms = gate60ms(report, config.count ? 'stream' : 'swift');
   function write(name, data) { writeFileSync(join(opt.out, name), data); }
   function png(name, data) { write(name, Buffer.from(data.split(',')[1], 'base64')); }
   if (report.fixture) {
@@ -96,8 +99,9 @@ try {
   await page.screenshot({ path: join(opt.out, 'report.png'), fullPage: true });
   if (config.markers && opt.engines.split(',').some(name => !observed.has(name))) throw Error('Missing compositor observations');
   if (opt.gate) {
-    console.log('60 Hz', report.gate);
-    if (report.gate?.status !== 'pipeline-pass') throw Error('Hardware 60 Hz gate did not pass');
+    const [name, verdict] = opt.gate60ms ? ['60 ms', report.gate60ms] : ['60 Hz', report.gate];
+    console.log(name, verdict);
+    if (verdict?.status !== 'pipeline-pass') throw Error('Hardware ' + name + ' gate did not pass');
   }
   if (report.failures.length || ((opt.swiftshader || opt.requireGPU) && report.warnings.length)) {
     throw Error('Incomplete GPU trial ' + report.warnings.join(', '));
