@@ -166,6 +166,10 @@ body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 
   .landing-header__tools button { width: 40px; height: 44px; }
   .action a { font-size: 14px; padding-inline: 14px; gap: 6px; }
 }
+@media (max-width: 340px) {
+  .landing-header { width: calc(100% - 20px); gap: 4px; }
+  .landing-header__brand { font-size: 18px; }
+}
 @media (min-width: 760px) {
   :root { --page-width: min(90%, 1190px); --header: 84px; }
   .landing-header__brand { font-size: 25px; }

@@ -140,9 +140,9 @@ function setPlaying(start: boolean): void {
 </script>
 
 <template>
-  <section ref="cabinet" class="demo" :aria-label="label">
+  <section ref="cabinet" class="demo" aria-labelledby="demo-heading">
     <div class="demo-heading">
-      <h2>{{ content.title }}</h2>
+      <h2 id="demo-heading">{{ content.title }}</h2>
       <p>{{ content.text }}</p>
     </div>
     <div class="cabinet" id="demo">
