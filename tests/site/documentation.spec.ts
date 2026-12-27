@@ -136,6 +136,29 @@ test('local search opens an included generated RPC section', async ({ page }) =>
   expect(families).toHaveLength(1);
 });
 
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`local search has one focus ring in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('en/');
+    await page.locator('.directory-search').click();
+    const input = page.locator('#localsearch-input');
+    const bar = page.locator('.VPLocalSearchBox .search-bar');
+    await expect(input).toBeFocused();
+    // A text input matches :focus-visible even after pointer activation.
+    await expect(input).toHaveJSProperty('type', 'search');
+    expect(await input.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
+    await expect(input).toHaveCSS('outline-style', 'none');
+    await expect(bar).toHaveCSS('outline-style', 'solid');
+    await expect(bar).toHaveCSS('outline-width', '2px');
+    await expect(bar).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+    await expect(bar).toHaveCSS('outline-offset', '-1px');
+    await input.fill('backup');
+    await expect(page.locator('.VPLocalSearchBox a.result').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(input).not.toBeVisible();
+  });
+}
+
 for (const locale of docLocales) {
   test(`${locale}: local search has translated controls and locale-specific results`, async ({ page }) => {
     await page.goto(`${locale}/user/preferences/backups.html`);

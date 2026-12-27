@@ -26,6 +26,23 @@ select:focus-visible {
   outline-offset: 4px;
 }
 
+/* The local-search form owns the focus indicator around the combined field.
+   Keep a single accessible ring when the text input itself has focus. */
+.VPLocalSearchBox .search-bar:has(#localsearch-input:focus-visible) {
+  border-color: transparent;
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: -1px;
+}
+.VPLocalSearchBox #localsearch-input:focus-visible {
+  outline: none;
+}
+
+@media (forced-colors: active) {
+  .VPLocalSearchBox .search-bar:has(#localsearch-input:focus-visible) {
+    outline-color: Highlight;
+  }
+}
+
 @media (max-width: 640px) { .vp-doc table { font-size: .875rem; } }
 /* Presentational inline examples map only the tokens they consume. Desktop CSS stays in its iframe. */
 .docs-control-scope { --space-3:6px; --space-5:12px; --control-height-md:32px; --border-width:1px; --radius-md:3px; --color-border:var(--vp-c-divider); --color-border-strong:var(--vp-c-text-2); --color-bg-control:var(--vp-c-bg); --color-bg-control-hover:var(--vp-c-bg-soft); --color-bg-control-active:var(--vp-c-bg-alt); --color-text:var(--vp-c-text-1); --font-family:var(--vp-font-family-base); --font-size-md:14px; --font-weight-regular:400; --line-height-tight:1.3; --duration-fast:0ms; --focus-ring:0 0 0 2px var(--vp-c-brand-1); }
