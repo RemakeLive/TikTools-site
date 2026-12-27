@@ -2,10 +2,8 @@
 import * as sound from './stage/sounds.ts';
 import { paused } from './stage/motion.ts';
 import type { WebAlert } from '@tiktools/overlay-sdk';
-import { playStage } from '@tiktools/stage-alerts';
-import GiftPit from './GiftPit.vue';
 import { storyContent } from './story-content.ts';
-import { computed, onBeforeUnmount, ref, watchPostEffect, useTemplateRef, type Component } from 'vue';
+import { computed, onBeforeUnmount, ref, onMounted, watch, useTemplateRef, type Component } from 'vue';
 import type { DocLocale } from '../../docs/locales.ts';
 import { experienceCopy } from '../../docs/experience/copy.ts';
 import { landingCopy } from '../../docs/experience/landing/index.ts';
@@ -53,25 +51,48 @@ const keyLabel = (step: ShowcaseStepId) => intro.value && step === 'feed' ? land
 const playing = computed(() => intro.value ? guided.value : !showcase.value.paused);
 const playLabel = computed(() => playing.value ? player.value.pause : player.value.play);
 
-const card = useTemplateRef('card');
-const current = ref<WebAlert>();
-const objects = { gift: 'rose', chat: 'bubble', follow: 'heart', winner: 'coin' } as const;
-const displayId = ref(0);
-let dismiss: ReturnType<typeof setTimeout> | undefined;
+// Stage renders the editable document and its projection inside the sandbox.
+// The landing owns only the opt-in audio and the visible tour controls.
 function display(alert: WebAlert) {
-  clearTimeout(dismiss);
-  current.value = alert;
-  displayId.value++;
   sound.stop('overlay');
   if (alert.sound) sound.overlay(alert.kind, alert.volume);
-  dismiss = setTimeout(() => { current.value = undefined; }, alert.durationMs);
 }
-watchPostEffect(cleanup => {
-  if (!card.value || !current.value) return;
-  cleanup(playStage(card.value, { ...current.value, image: '', position: 'left', imageSize: 48 }, paused.value));
+
+const windowElement = useTemplateRef('windowElement');
+const visible = ref(false);
+const foreground = ref(!document.hidden);
+const automatic = ref(true);
+const countdown = ref(false);
+const startDelay = 6500;
+let observer: IntersectionObserver | undefined;
+function visibility() { foreground.value = !document.hidden; }
+onMounted(() => {
+  document.addEventListener('visibilitychange', visibility);
+  observer = new IntersectionObserver(([entry]) => {
+    const available = Math.min(innerHeight, entry?.boundingClientRect.height ?? 0);
+    visible.value = !!entry && available > 0 && entry.intersectionRect.height >= .85 * available;
+  }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
+  if (windowElement.value) observer.observe(windowElement.value);
+});
+const inView = computed(() => visible.value && foreground.value);
+watch([inView, guideReady, paused, automatic], ([seen, ready, motionOff, auto], _, cleanup) => {
+  countdown.value = false;
+  if (!auto || !ready) return;
+  if (motionOff || !seen) {
+    if (playing.value) setPlaying(false);
+    return;
+  }
+  if (playing.value || showcase.value.done) return;
+  countdown.value = true;
+  const timer = setTimeout(() => {
+    countdown.value = false;
+    setPlaying(true);
+  }, startDelay);
+  cleanup(() => clearTimeout(timer));
 });
 onBeforeUnmount(() => {
-  clearTimeout(dismiss);
+  observer?.disconnect();
+  document.removeEventListener('visibilitychange', visibility);
   sound.stop('overlay');
 });
 
@@ -81,10 +102,8 @@ function follow(state: DemoFrameState): void {
   if (!guideReady.value) guided.value = false;
   if (!state.showcase) return;
   if (state.events || state.showcase.step !== 0 || !state.showcase.paused) intro.value = false;
-  if (steps[state.showcase.step] !== 'alerts' && current.value) {
-    current.value = undefined;
-    sound.stop('overlay');
-  }
+  if (state.showcase.done) automatic.value = false;
+  if (steps[state.showcase.step] !== 'alerts') sound.stop('overlay');
   // Use acknowledged frame state, not an optimistic click or scroll.
   const previous = showcase.value;
   showcase.value = state.showcase;
@@ -101,26 +120,31 @@ function follow(state: DemoFrameState): void {
   } else if (previous.step !== state.showcase.step && !state.showcase.paused) sound.effect(sound.cabinet.detent);
 }
 function goTo(index: number): void {
+  if (!intro.value) automatic.value = false;
   guided.value = false;
   sound.effect(sound.cabinet.wood);
   frame.value?.command({ action: 'showcase-goto', value: index });
 }
 function toggle(): void {
-  const start = !playing.value;
+  automatic.value = false;
+  setPlaying(!playing.value);
+}
+function setPlaying(start: boolean): void {
   if (intro.value) guided.value = start;
   frame.value?.command({ action: start ? 'showcase-play' : 'showcase-pause' });
 }
 </script>
 
 <template>
-  <section id="demo" ref="cabinet" class="demo" :aria-label="label">
+  <section ref="cabinet" class="demo" :aria-label="label">
     <div class="demo-heading">
       <h2>{{ content.title }}</h2>
       <p>{{ content.text }}</p>
     </div>
-    <div class="cabinet">
+    <div class="cabinet" id="demo">
       <div class="cabinet-keys">
-        <button type="button" class="landing-stage__toggle" :data-testid="stageTestId.tourToggle" :aria-label="playLabel" :title="playLabel"
+        <button type="button" class="landing-stage__toggle" :class="{ countdown }" :style="{ '--delay': startDelay + 'ms' }"
+          :data-testid="stageTestId.tourToggle" :aria-label="playLabel" :title="playLabel"
           :disabled="!guideReady" :aria-pressed="playing" @click="toggle">
           <IconPlay v-if="!playing" aria-hidden="true" /><IconPause v-else aria-hidden="true" />
         </button>
@@ -133,7 +157,7 @@ function toggle(): void {
           </li>
         </ol>
       </div>
-      <div class="landing-stage__window">
+      <div ref="windowElement" class="landing-stage__window">
         <div class="landing-stage__bar">
           <button v-if="active === 'alerts' && sound.supported()" type="button" class="stage-audio"
             :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
@@ -146,20 +170,12 @@ function toggle(): void {
       </div>
     </div>
     <div class="demo-notes">
-      <!-- Reserve the tallest localized lesson at this width. A preview uses the
-           same slot without moving the guide or covering the demo controls. -->
+      <!-- Reserve the tallest localized lesson at this width. -->
       <div class="demo-lessons">
         <div v-for="(lesson, topic) in lessons" :key="topic" class="demo-lesson"
           :class="{ 'landing-showcase__lesson': topic === selected }" :aria-hidden="topic !== selected || undefined">
           <h3>{{ lesson.title }}</h3>
           <p>{{ lesson.task }}</p>
-        </div>
-        <div v-if="current" :key="displayId" ref="card" class="stage-display"
-          role="status" :data-accent="current.accent" :data-object="objects[current.kind]">
-          <strong>{{ current.text }}</strong>
-          <div v-if="current.badge" class="stage-gifts">
-            <GiftPit :contents="{ kind: objects[current.kind], count: 5 }" :limit="5" :size=".9" silent />
-          </div>
         </div>
       </div>
       <a class="landing-stage__guide" :href="docs(`user/${userGuidePath[selected]}`)">{{ copy.readGuide }}</a>
@@ -174,6 +190,7 @@ function toggle(): void {
 .demo-heading p { max-width: 30rem; color: var(--muted); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.52; text-wrap: pretty; }
 .cabinet {
   --body: #1d1a33;
+  scroll-margin-top: 12px;
   margin-top: clamp(24px, 3vw, 44px); padding: clamp(6px, 1.1vw, 16px); padding-top: 0; border-radius: clamp(20px, 2.8vw, 40px);
   background: linear-gradient(#34305a, var(--body) 86px);
   box-shadow: inset 0 2px 1px #8f89c4, inset 0 -5px 9px #0b0918, 0 34px 60px -30px #1d1a33c0;
@@ -208,18 +225,13 @@ function toggle(): void {
 .landing-stage__brand, .stage-audio { display: flex; align-items: center; min-width: 4rem; min-height: 36px; }
 .stage-audio { gap: 6px; font-size: 13px; font-weight: 650; }
 .stage-audio[aria-pressed=true] span { color: #14b8a6; }
-.stage-display {
-  --trim: #ffd06b; position: relative; grid-area: 1 / 1; align-self: center;
-  display: flex; align-items: center; width: max-content; max-width: 100%; min-height: 64px;
-  padding-inline: 18px; color: white; background: #231931; border: 2px solid var(--trim);
-  border-radius: 22px; box-shadow: 0 8px 24px #0006; pointer-events: none;
+.landing-stage__toggle.countdown { position: relative; }
+.countdown::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 2px solid transparent; border-top-color: #43e4dc; pointer-events: none;
+  animation: tour-ready var(--delay) linear;
 }
-.stage-display[data-accent=mint] { --trim: #69edc2; }
-.stage-display[data-accent=pink] { --trim: #ff95c2; }
-.stage-display strong { overflow-wrap: anywhere; max-width: 26ch; line-height: 1.25; padding-block: 10px; }
-.stage-gifts { position: relative; width: clamp(80px, 14vw, 160px); height: 76px; flex: none; overflow: hidden; }
-.stage-gifts :deep(.loose) { align-content: center; }
-.stage-gifts :deep(.loose img) { width: 22%; }
+@keyframes tour-ready { to { transform: rotate(1turn); } }
 .landing-stage__window { position: relative; overflow: hidden; border-radius: clamp(14px, 1.8vw, 26px); background: var(--wash); box-shadow: 0 0 0 1px #000, 0 -2px 0 1px #0b0918, 0 1px 0 1px #524c82; }
 .landing-stage__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
 .landing-stage__brand { font-size: 15px; font-weight: 720; letter-spacing: -.03em; }
@@ -230,7 +242,6 @@ function toggle(): void {
 .demo-lessons { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 1 26rem; min-width: 0; max-width: 34rem; min-height: 80px; }
 .demo-lesson { grid-area: 1 / 1; }
 .demo-lesson[aria-hidden="true"] { visibility: hidden; }
-.demo-lessons:has(.stage-display) .landing-showcase__lesson { opacity: 0; pointer-events: none; user-select: none; }
 .demo-lesson h3 { font-size: clamp(20px, 1.7vw, 26px); font-weight: 700; letter-spacing: -.025em; }
 .demo-lesson p { margin-top: 4px; color: var(--muted); font-size: 17px; line-height: 1.5; text-wrap: pretty; }
 .landing-stage__guide { display: inline-flex; align-items: center; min-height: 44px; font-weight: 640; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }

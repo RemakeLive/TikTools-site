@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "979cfd234a6b3c64ad1d93a6b22d841cbddd10e7e390c5dafc20c310d3a2849e"
-translationRevision: "979cfd234a6b3c64ad1d93a6b22d841cbddd10e7e390c5dafc20c310d3a2849e"
+sourceRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
+translationRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
 order: 10
 ---
 
@@ -16,7 +16,9 @@ order: 10
 
 ## Try alerts in the demo {#demo-alerts}
 
-Enter a made-up name and click Connect. Choose Try alerts to set up your first alert. Review and install **Stage Alerts**. In the plugin tab, choose an event, edit the message and duration, then press Play. **Listen** connects the project to fictional events. Each project has its own ID and starts with listening off.
+When the demo is in view, the virtual cursor can connect, install the local package and play a sample alert. Interacting pauses the guide briefly. Select Pause to keep it stopped. With reduced motion, select ▶ to start.
+
+Enter a made-up name and click Connect. Choose Try alerts to set up your first alert. Review and install **Stage Alerts**. In the plugin tab, choose an event, edit the message and duration, then press Play. **Listen** connects the project to fictional events. Each project has its own ID and starts with listening off. Stage Alerts uses the same 3D template in the editor and the floating output.
 
 Use **Copy component** for the selected Vue layer. Save the project with Ctrl/Cmd+S before reloading. **Copy local URL** works between tabs in the same browser profile while the standalone demo remains open. In **Automations**, paste one trusted Vue component into **Quick template** and run it once.
 
