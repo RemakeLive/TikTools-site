@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
-translationRevision: "697aa689e8e56705ed04ce3eaf203d761d78bd82b8fef655e7f2ffd518a31cee"
+sourceRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
+translationRevision: "51bbb9523a4c2f29a9503454107c319f6404084c94fc69f29a49e6b9bfe44689"
 order: 10
 ---
 
@@ -28,7 +28,9 @@ Projetos do Stage Engine e configurações do plugin usam formatos JSON diferent
 
 No computador, procure `RemakeLive/plugins-example-tiktools` em **Plugins → Explorar** e selecione `tiktools.stage-alerts`. Você também pode instalar o arquivo baixado.
 
-Baixe [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) para TikTools 4.8.0-alpha.4. Este plugin opcional não tem assinatura. Verifique o publicador e o SHA-256 antes de conferir o arquivo `.plugin` em **Plugins**. Ative o plugin e abra **Stage Alerts**. Defina o ID e clique em **Save document**.
+Faça uma cópia do perfil antes de atualizar. Esta versão alfa tem instalação manual e as atualizações automáticas estão desativadas.
+
+Baixe [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) para TikTools [4.8.0-alpha.5](https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.5). Este plugin opcional não tem assinatura. Verifique o publicador e o SHA-256 antes de conferir o arquivo `.plugin` em **Plugins**. Ative o plugin e abra **Stage Alerts**. Defina o ID e clique em **Save document**.
 
 Em **Automações**, use um modelo do plugin para criar uma regra de presente, novo seguidor, chat ou vencedor do ranking. Use o mesmo ID e ative o evento e a ação. Mantenha a janela do plugin aberta para reproduzir os alertas.
 

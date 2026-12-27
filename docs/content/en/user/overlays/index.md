@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
-translationRevision: "c5e8b5c154b562c317ddaf1c2572e7d885ce5d38cdfe584209d8f4eaa3ef2477"
+sourceRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
+translationRevision: "fb1a0227a545dd745121633446629b076aebc3900f2919fe982e45ae4898affb"
 order: 10
 ---
 
@@ -28,7 +28,9 @@ Stage Engine projects and desktop plugin settings use different JSON formats. Re
 
 On desktop, search for `RemakeLive/plugins-example-tiktools` in **Plugins → Explore** and select `tiktools.stage-alerts`. You can also install the downloaded file.
 
-Download [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) for TikTools 4.8.0-alpha.4. This optional plugin is unsigned. Verify the publisher and SHA-256 before reviewing the `.plugin` file in **Plugins**. Enable it and open **Stage Alerts**. Set the document ID and choose **Save document**.
+Back up your profile before upgrading. This alpha uses manual downloads and has automatic updates disabled.
+
+Download [Stage Alerts 0.4.0](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.4.0) for TikTools [4.8.0-alpha.5](https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.5). This optional plugin is unsigned. Verify the publisher and SHA-256 before reviewing the `.plugin` file in **Plugins**. Enable it and open **Stage Alerts**. Set the document ID and choose **Save document**.
 
 In **Automations**, create a gift, follow, chat or ranking winner rule from a plugin template. Use the same document ID and enable both the event and action. Keep the plugin view open for playback.
 
