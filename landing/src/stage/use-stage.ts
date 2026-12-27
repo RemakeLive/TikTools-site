@@ -17,13 +17,15 @@ const lightweight = ref(false);
 
 export function useStage(
   canvas: Readonly<Ref<HTMLCanvasElement | null>>, names: PackName[], open: (opening: Opening) => void | Promise<void>, margin = '100% 0%',
+  preload?: () => Promise<unknown>,
 ) {
   const missing = ref(false);
   const isStory = names.includes('machine');
   const flat = computed(() => unavailable.value || missing.value || (lightweight.value && !isStory));
 
   async function start(element: HTMLCanvasElement, signal: AbortSignal): Promise<void> {
-    const [{ openStudio }] = await Promise.all([import('./studio.ts'), document.fonts.ready]);
+    const { openStudio } = await import('./studio.ts');
+    if (signal.aborted) return;
     const studio = await openStudio(() => { unavailable.value = true; });
     if (!studio) {
       unavailable.value = true;
@@ -32,12 +34,14 @@ export function useStage(
     // Reserve the software rendering budget for the scroll-driven story.
     lightweight.value = studio.renderer.lightweight;
     if (flat.value || signal.aborted) return;
-    const packs = await Promise.all(names.map((name) => studio.pack(name))).catch(() => null);
-    if (signal.aborted) return;
-    if (!packs) {
-      missing.value = true;
-      return;
-    }
+    // WebGL setup and model decoding do not need fonts. Wait for them
+    // before building labels, and fetch scene code during the model load.
+    const [packs] = await Promise.all([
+      Promise.all(names.map((name) => studio.pack(name))),
+      document.fonts.ready,
+      preload?.(),
+    ]);
+    if (signal.aborted || flat.value) return;
     await open({
       studio, packs, signal, canvas: element,
       mount: (scene) => {

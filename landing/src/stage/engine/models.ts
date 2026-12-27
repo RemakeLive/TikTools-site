@@ -3,6 +3,7 @@ import { vec, type Vec3 } from './math.ts';
 export interface Mesh {
   name: string;
   first: number;
+  motion?: Mesh;
   count: number;
   min: Vec3;
   size: Vec3;
@@ -11,13 +12,15 @@ export interface Mesh {
 export interface ModelPack {
   meshes: Map<string, Mesh>;
   vertices: ArrayBuffer;
-  indices: Uint32Array<ArrayBuffer>;
+  indices: Uint16Array<ArrayBuffer> | Uint32Array<ArrayBuffer>;
 }
 
 interface Entry {
   name: string;
   vertices: number;
   indices: number;
+  motion?: number;
+  motionVertices?: number;
   bytes: number;
   min: [number, number, number];
   size: [number, number, number];
@@ -55,8 +58,22 @@ export function decodePack(buffer: ArrayBuffer): ModelPack {
   const headerLength = new DataView(buffer).getUint32(0, true);
   const entries: Entry[] = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + headerLength)));
   const vertexTotal = entries.reduce((sum, entry) => sum + entry.vertices, 0);
-  const indices = new Uint32Array(entries.reduce((sum, entry) => sum + entry.indices, 0));
-  const vertices = new ArrayBuffer(vertexTotal * VERTEX_BYTES);
+  // WebGL 2 reserves 0xffff for primitive restart. Count the entire pack,
+  // since every mesh shares one buffer and uses absolute vertex indices.
+  let extra = 0, motionCount = 0;
+  for (const e of entries) {
+    const count = e.motion ?? 0;
+    const added = e.motionVertices ?? 0;
+    if (!Number.isSafeInteger(count) || count < 0 || count % 3 || (count !== 0 && count >= e.indices) ||
+      !Number.isSafeInteger(added) || added < 0 || added > count) throw Error('Invalid motion mesh');
+    extra += added;
+    motionCount += count;
+  }
+  if (extra * VERTEX_BYTES + motionCount > bytes.length - 4 - headerLength) throw Error('Invalid motion size');
+  const Index = vertexTotal + extra <= 0xffff ? Uint16Array : Uint32Array;
+  const originalCount = entries.reduce((sum, entry) => sum + entry.indices, 0);
+  const indices = new Index(originalCount + motionCount);
+  const vertices = new ArrayBuffer((vertexTotal + extra) * VERTEX_BYTES);
   const out = new DataView(vertices);
   const meshes = new Map<string, Mesh>();
   let cursor = 4 + headerLength;
@@ -111,6 +128,41 @@ export function decodePack(buffer: ArrayBuffer): ModelPack {
     first += entry.indices;
     base += n;
   }
+  // A second index range shares the original vertices, except for procedural
+  // parts which supply their own small block in the same quantization space.
+  // Append both streams so switching detail never rewrites the full mesh.
+  let start = 0;
+  for (const entry of entries) {
+    if (entry.motion) {
+      const added = entry.motionVertices ?? 0;
+      const offset = added ? base : start;
+      if (added) {
+        const end = cursor + added * VERTEX_BYTES;
+        if (end > bytes.length) throw Error('Truncated motion vertices');
+        new Uint8Array(vertices, base * VERTEX_BYTES, end - cursor).set(bytes.subarray(cursor, end));
+        cursor = end;
+        base += added;
+      }
+      const mesh = meshes.get(entry.name)!;
+      mesh.motion = { ...mesh, first, count: entry.motion };
+      let index = 0;
+      for (let i = 0; i < entry.motion; i++) {
+        let code = 0, shift = 0;
+        for (;;) {
+          if (cursor >= bytes.length || shift > 21) throw Error('Invalid motion payload');
+          const byte = bytes[cursor++]!;
+          code |= (byte & 127) << shift;
+          if (byte < 128) break;
+          shift += 7;
+        }
+        index += unzigzag(code);
+        if (index < 0 || index >= (added || entry.vertices)) throw Error('Invalid motion index');
+        indices[first++] = offset + index;
+      }
+    }
+    start += entry.vertices;
+  }
+  if (cursor !== bytes.length) throw Error('Unexpected model payload size');
   return { meshes, vertices, indices };
 }
 

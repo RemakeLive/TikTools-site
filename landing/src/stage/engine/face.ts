@@ -1,0 +1,217 @@
+import type { Matrix } from './math.ts';
+import { POSITION_STEPS, VERTEX_BYTES, type Mesh, type ModelPack } from './models.ts';
+import type { Draw } from './renderer.ts';
+
+// Software rasterizers only. Leave the GPU's normal culling alone on small meshes,
+// transparent draws and repeated instances. WebGL 2 reserves index 0xffff.
+// Limit JS projection and uploads to dense single meshes like the Machine
+// body, horn and TV. Small animated parts stay on the native path.
+const MIN_INDICES = 3 * 4096;
+const STRIDE = VERTEX_BYTES / Uint16Array.BYTES_PER_ELEMENT;
+const CLIPPED = 64;
+
+class Submission {
+  readonly key = new Float32Array(28);
+  width = 0;
+  height = 0;
+  count = -1;
+  buffer?: WebGLBuffer;
+
+  // Tint and glow do not affect either vertex position. Cache each projection
+  // separately so a moving camera can reuse a stationary light's index list.
+  changed(matrix: Matrix, data: Float32Array, offset: number, width: number, height: number): boolean {
+    const { key } = this;
+    let changed = width !== this.width || height !== this.height;
+    for (let i = 0; i < 16; i++) {
+      changed ||= key[i] !== matrix[i];
+      key[i] = matrix[i]!;
+    }
+    for (let i = 0; i < 12; i++) {
+      changed ||= key[i + 16] !== data[offset + i];
+      key[i + 16] = data[offset + i]!;
+    }
+    this.width = width;
+    this.height = height;
+    return changed;
+  }
+}
+
+interface Range { first: number; end: number; camera: Submission; light: Submission }
+
+class Geometry {
+  readonly vertices: Uint16Array;
+  readonly ranges = new WeakMap<Mesh, Range>();
+  readonly xy: Float64Array;
+  readonly flags: Uint8Array;
+  indices = new Uint16Array(0);
+
+  constructor(readonly pack: ModelPack) {
+    this.vertices = new Uint16Array(pack.vertices);
+    const count = pack.vertices.byteLength / VERTEX_BYTES;
+    this.xy = new Float64Array(count * 2);
+    this.flags = new Uint8Array(count);
+  }
+
+  range(mesh: Mesh): Range {
+    let range = this.ranges.get(mesh);
+    if (!range) {
+      let first = Infinity, last = -1;
+      for (let i = mesh.first; i < mesh.first + mesh.count; i++) {
+        const index = this.pack.indices[i]!;
+        first = Math.min(first, index);
+        last = Math.max(last, index);
+      }
+      range = { first, end: last + 1, camera: new Submission(), light: new Submission() };
+      this.ranges.set(mesh, range);
+      if (mesh.count > this.indices.length) this.indices = new Uint16Array(mesh.count);
+    }
+    return range;
+  }
+}
+
+// Combine the same float32 uniforms and instance rows as the vertex shader,
+// in double precision. Return an absolute clip-coordinate error budget for
+// computing the decode, model and projection products separately in float32.
+function combine(out: Float64Array, { min, size }: Mesh, m: Matrix, r: Float32Array, o: number): number {
+  const x = Math.fround(min.x), y = Math.fround(min.y), z = Math.fround(min.z);
+  const sx = Math.fround(size.x / POSITION_STEPS);
+  const sy = Math.fround(size.y / POSITION_STEPS);
+  const sz = Math.fround(size.z / POSITION_STEPS);
+  const mx = Math.abs(x) + Math.abs(sx) * POSITION_STEPS;
+  const my = Math.abs(y) + Math.abs(sy) * POSITION_STEPS;
+  const mz = Math.abs(z) + Math.abs(sz) * POSITION_STEPS;
+  const bound = (k: number) => Math.abs(r[k]!) * mx + Math.abs(r[k + 1]!) * my
+    + Math.abs(r[k + 2]!) * mz + Math.abs(r[k + 3]!);
+  const bx = bound(o), by = bound(o + 4), bz = bound(o + 8);
+  let scale = 1;
+  for (let i = 0; i < 4; i++) {
+    const a = m[i]!, b = m[i + 4]!, c = m[i + 8]!, d = m[i + 12]!;
+    const px = a * r[o]! + b * r[o + 4]! + c * r[o + 8]!;
+    const py = a * r[o + 1]! + b * r[o + 5]! + c * r[o + 9]!;
+    const pz = a * r[o + 2]! + b * r[o + 6]! + c * r[o + 10]!;
+    out[i] = px * sx;
+    out[i + 4] = py * sy;
+    out[i + 8] = pz * sz;
+    out[i + 12] = px * x + py * y + pz * z + a * r[o + 3]! + b * r[o + 7]! + c * r[o + 11]! + d;
+    scale = Math.max(scale, Math.abs(a) * bx + Math.abs(b) * by + Math.abs(c) * bz + Math.abs(d));
+  }
+  // 2 * 16 operations * 2^-24 unit roundoff, rounded up.
+  return scale * 2e-6;
+}
+
+function project({ vertices, xy, flags }: Geometry, { first, end }: Range, m: Float64Array,
+  width: number, height: number, epsilon: number): number {
+  let minW = Infinity;
+  const guard = 2 * epsilon;
+  for (let i = first, j = first * STRIDE; i < end; i++, j += STRIDE) {
+    const a = vertices[j]!, b = vertices[j + 1]!, c = vertices[j + 2]!;
+    const w = a * m[3]! + b * m[7]! + c * m[11]! + m[15]!;
+    const x = a * m[0]! + b * m[4]! + c * m[8]! + m[12]!;
+    const y = a * m[1]! + b * m[5]! + c * m[9]! + m[13]!;
+    const z = a * m[2]! + b * m[6]! + c * m[10]! + m[14]!;
+    if (Math.max(Math.abs(x), Math.abs(y), Math.abs(z)) >= w - guard) {
+      const limit = w + guard;
+      flags[i] = CLIPPED | Number(x < -limit) | (Number(x > limit) << 1)
+        | (Number(y < -limit) << 2) | (Number(y > limit) << 3)
+        | (Number(z < -limit) << 4) | (Number(z > limit) << 5);
+      continue;
+    }
+    flags[i] = 0;
+    minW = Math.min(minW, w);
+    const inv = 0.5 / w;
+    xy[i * 2] = x * inv * width;
+    xy[i * 2 + 1] = y * inv * height;
+  }
+  // For |x| <= w, perturbing both x and w by epsilon moves the projected
+  // coordinate by at most viewport * epsilon / (w - epsilon) pixels.
+  return Math.max(width, height) * epsilon / (minW - epsilon);
+}
+
+function compact({ xy, flags, pack, indices }: Geometry, mesh: Mesh, error: number): number {
+  const input = pack.indices;
+  const edgeError = 2 * error;
+  const areaError = 2 * edgeError * edgeError;
+  let count = 0;
+  for (let i = mesh.first; i < mesh.first + mesh.count; i += 3) {
+    const a = input[i]!, b = input[i + 1]!, c = input[i + 2]!;
+    const fa = flags[a]!, fb = flags[b]!, fc = flags[c]!;
+    if (fa | fb | fc) {
+      // Only reject when all three vertices are safely beyond the same
+      // plane. Leave every near-boundary and straddling face to WebGL.
+      if (fa & fb & fc & (CLIPPED - 1)) continue;
+    } else {
+      const x = xy[2 * a]!, y = xy[2 * a + 1]!;
+      const u = xy[2 * b]! - x, v = xy[2 * b + 1]! - y;
+      const s = xy[2 * c]! - x, t = xy[2 * c + 1]! - y;
+      const margin = edgeError * (Math.abs(u) + Math.abs(v) + Math.abs(s) + Math.abs(t)) + areaError;
+      if (u * t - v * s < -margin) continue;
+    }
+    indices[count++] = a;
+    indices[count++] = b;
+    indices[count++] = c;
+  }
+  return count;
+}
+
+export class FaceFilter {
+  private readonly packs = new WeakMap<ModelPack, Geometry>();
+  private readonly transform = new Float64Array(16);
+  private readonly subpixel: number;
+  private camera?: Matrix;
+  private light?: Matrix;
+  private width = 0;
+  private height = 0;
+  private shadowSize = 0;
+
+  constructor(private readonly gl: WebGL2RenderingContext) {
+    this.subpixel = 2 ** -(gl.getParameter(gl.SUBPIXEL_BITS) || 4);
+  }
+
+  suspend(): void {
+    this.camera = this.light = undefined;
+  }
+
+  update(camera: Matrix, light: Matrix, width: number, height: number, shadowSize: number): void {
+    this.camera = camera;
+    this.light = light;
+    this.width = width;
+    this.height = height;
+    this.shadowSize = shadowSize;
+  }
+
+  /** Called only for a singleton after binding its VAO and instance rows.
+   * Offset is in floats. False means the caller must issue the original draw. */
+  draw({ pack, mesh: full, glass }: Draw, rows: Float32Array, offset: number, shadow: boolean, original: WebGLBuffer, mesh = full): boolean {
+    const matrix = shadow ? this.light : this.camera;
+    if (!matrix || glass || mesh.count < MIN_INDICES || pack.vertices.byteLength > 65535 * VERTEX_BYTES) return false;
+    const { gl } = this;
+    let geometry = this.packs.get(pack);
+    if (!geometry) {
+      geometry = new Geometry(pack);
+      this.packs.set(pack, geometry);
+    }
+    const range = geometry.range(mesh);
+    const job = shadow ? range.light : range.camera;
+    const width = shadow ? this.shadowSize : this.width;
+    const height = shadow ? this.shadowSize : this.height;
+    const changed = job.changed(matrix, rows, offset, width, height);
+    if (changed) {
+      const epsilon = combine(this.transform, mesh, matrix, rows, offset);
+      const error = project(geometry, range, this.transform, width, height, epsilon);
+      job.count = compact(geometry, mesh, error + this.subpixel);
+    }
+    if (job.count < 0 || job.count === mesh.count) return false;
+    if (!job.count) return true;
+    job.buffer ??= gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, job.buffer);
+    try {
+      // Replace the store in one call so queued draws can keep their old
+      // data. A short list should not reserve the entire original mesh.
+      if (changed) gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, geometry.indices, gl.STREAM_DRAW, 0, job.count);
+      gl.drawElementsInstanced(gl.TRIANGLES, job.count, gl.UNSIGNED_SHORT, 0, 1);
+    } finally {
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, original);
+    }
+    return true;
+  }
+}
