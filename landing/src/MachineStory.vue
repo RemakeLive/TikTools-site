@@ -60,8 +60,12 @@ let countdown: ReturnType<typeof setInterval> | undefined;
 let cooldownUntil = 0;
 let repaint: (() => Promise<void>) | undefined;
 
+const loadMachine = () => Promise.all([import('./stage/machine.ts'), import('./stage/pictures.ts')]);
+let modules: ReturnType<typeof loadMachine> | undefined;
+const prepareMachine = () => modules ??= loadMachine();
+
 const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ studio, packs, signal, mount }) => {
-  const [{ Machine }, pictures] = await Promise.all([import('./stage/machine.ts'), import('./stage/pictures.ts')]);
+  const [{ Machine }, pictures] = await prepareMachine();
   if (signal.aborted) return;
   const toy = new Machine(packs[0]!, packs[1]!);
   toy.label = { texture: studio.renderer.picture(pictures.cartridgeLabel('brand', '#ffbf3a', 'TikTools')), ...Machine.labelMap };
@@ -138,7 +142,7 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   wind();
   measureStory();
   follow();
-}, '120% 0%');
+}, '120% 0%', prepareMachine);
 const flat = computed(() => unavailable.value || reduced.value);
 
 let followFrame = 0;

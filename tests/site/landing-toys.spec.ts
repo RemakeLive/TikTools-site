@@ -67,6 +67,30 @@ test('without WebGL 2 every toy is a picture and no model is downloaded', async 
   expect(errors).toEqual([]);
 });
 
+test('the Machine starts loading its scene code before model decoding finishes', async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // Keep the model request on the page so routing can hold it in every browser.
+  await page.addInitScript(() => { Object.defineProperty(window, 'Worker', { value: undefined }); });
+  let release!: () => void;
+  const hold = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/machine-[^/]+\.bin$/, async route => {
+    await hold;
+    await route.continue();
+  });
+  const model = page.waitForRequest(/\/machine-[^/]+\.bin$/);
+  const assets = ['machine', 'pictures'].map(name => page.waitForRequest(request =>
+    request.url().includes('/' + name + '-') && request.url().endsWith('.js')));
+  try {
+    await page.goto('landing/es/', { waitUntil: 'domcontentloaded' });
+    await page.locator('.story-step').first().scrollIntoViewIfNeeded();
+    await Promise.all([model, ...assets]);
+  } finally {
+    release();
+  }
+  await expect.poll(() => paintedShare(page, '.story-stage canvas'), { timeout: SOFTWARE_RENDER_TIMEOUT }).toBeGreaterThan(MIN_PAINTED_SHARE);
+});
+
 test('with a graphics card the gifts, coins and cartridges are drawn in 3D', async ({ page }) => {
   test.slow();
   const errors = trackPageErrors(page);

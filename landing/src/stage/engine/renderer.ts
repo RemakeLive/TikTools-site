@@ -150,7 +150,7 @@ export class InstanceStream {
   }
 }
 
-function drawsInSoftware(gl: WebGL2RenderingContext): boolean {
+function adapterName(gl: WebGL2RenderingContext): string {
   // Firefox already provides a sanitized renderer and deprecates the debug
   // extension. Only query it when the renderer is WebKit's generic placeholder.
   let name = gl.getParameter(gl.RENDERER);
@@ -158,7 +158,7 @@ function drawsInSoftware(gl: WebGL2RenderingContext): boolean {
     const debug = gl.getExtension('WEBGL_debug_renderer_info');
     if (debug) name = gl.getParameter(debug.UNMASKED_RENDERER_WEBGL);
   }
-  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  return name;
 }
 
 export class Renderer {
@@ -195,9 +195,13 @@ export class Renderer {
     // can supply a usable default WebGL 2 context.
     const gl = preferred ?? this.canvas.getContext('webgl2', { alpha: true, antialias: false });
     if (!gl) throw new Error('WebGL 2 unavailable');
-    const software = drawsInSoftware(gl);
-    this.lightweight = !preferred || software;
-    if (software) this.faces = new FaceFilter(gl);
+    const adapter = adapterName(gl);
+    this.lightweight = !preferred || /swiftshader|llvmpipe|softpipe|software|basic render/i.test(adapter);
+    // On narrow llvmpipe views the extra projection and index uploads cost
+    // more than the raster work saved. Keep native culling on untested GPUs.
+    if (/swiftshader/i.test(adapter) || (options.detailed && /llvmpipe/i.test(adapter))) {
+      this.faces = new FaceFilter(gl);
+    }
     this.gl = gl;
     this.multisampled = !!gl.getContextAttributes()?.antialias;
     this.canvas.addEventListener('webglcontextlost', options.onLost, { once: true });
