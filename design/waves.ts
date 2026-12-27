@@ -58,8 +58,9 @@ export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean)
       section(bands[i]!, x, t, pulse);
     }
     ctx.clearRect(0, 0, width, height);
-    ctx.strokeStyle = ink;
-    ctx.fillStyle = ink;
+    // All marks sample the same horizontal gradient. Composite coverage
+    // first so the browser samples the gradient only once per pixel.
+    ctx.strokeStyle = ctx.fillStyle = '#fff';
     // A fine screen of spaced dots follows the folds, like a waveform display.
     for (const { weight, opacity, lineWidth } of lines) {
       ctx.globalAlpha = opacity * (dark ? 1 : .86);
@@ -72,10 +73,12 @@ export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean)
     }
     ctx.globalAlpha = dark ? .72 : .56;
     for (const { weight, size } of dots) {
+      ctx.beginPath();
       for (let i = 0; i <= columns; i++) {
         const y = height * at(bands[i]!, weight);
-        ctx.fillRect(i * dx, y, size, size);
+        ctx.rect(i * dx, y, size, size);
       }
+      ctx.fill();
     }
     // Event trails move from both edges toward the alert. A replay sends
     // a faster wave back out through the same paths.
@@ -97,6 +100,10 @@ export function mountWaves(canvas: HTMLCanvasElement, initiallyPaused?: boolean)
       ctx.lineWidth = 1.7;
       ctx.stroke();
     }
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = ink;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   function resize() {
