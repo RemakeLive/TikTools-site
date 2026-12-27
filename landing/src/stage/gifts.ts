@@ -85,3 +85,6 @@ export function giftPose(kind: GiftKind, position: Vec3, rotation: Quat, size: n
 }
 
 export const giftFacing = (kind: GiftKind): Quat => catalog[kind].facing;
+
+/** Collision geometry in model space, before giftPose applies the scale and pivot. */
+export const giftGeometry = (kind: GiftKind) => catalog[kind];

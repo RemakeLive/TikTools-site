@@ -33,7 +33,18 @@ export function shapeOf(balls: Ball[]): Shape {
 
 interface Spot extends Ball { from: Ball }
 
+// The default profile preserves the recorded trajectories of other scenes.
+// Stiffness is the fraction of penetration corrected on each solver pass.
+const materials = {
+  default: { friction: .55, bounce: .32, stiffness: 1, damping: 0 },
+  coin:    { friction: .34, bounce: .36, stiffness: 1, damping: .04 },
+  heart:   { friction: .76, bounce: .28, stiffness: .90, damping: .38 },
+  rose:    { friction: .82, bounce: .12, stiffness: .86, damping: .68 },
+  bubble:  { friction: .47, bounce: .49, stiffness: .82, damping: .22 },
+};
+
 export class Body {
+  material: keyof typeof materials = 'default';
   readonly velocity = vec();
   readonly spin = vec();
   readonly rotation: Quat = { ...identity };
@@ -45,6 +56,12 @@ export class Body {
   readonly hit = { x: 0, y: 0, z: 0, speed: 0 };
   /** Strongest approach during this tick, across all spots and substeps. */
   impact = 0;
+  impactOther: Body | null = null;
+  readonly impactNormal = vec();
+  /** Slip and rolling speeds (px/s) at the most active contact this tick. */
+  slideSpeed = 0;
+  rollingSpeed = 0;
+  slideOther: Body | null = null;
   measurePairImpacts = false;
   private neighbors: Body[] = [];
   private previousNeighbors: Body[] = [];
@@ -66,6 +83,10 @@ export class Body {
 
   beginStep(): void {
     this.impact = 0;
+    this.impactOther = null;
+    this.impactNormal.x = this.impactNormal.y = this.impactNormal.z = 0;
+    this.slideSpeed = this.rollingSpeed = 0;
+    this.slideOther = null;
     this.previousContacts = this.contacts;
     this.contacts = 0;
     if (!this.measurePairImpacts) return;
@@ -75,9 +96,24 @@ export class Body {
     this.neighbors = spare;
   }
 
-  approach(other: Body, speed: number): void {
+  strike(other: Body | null, speed: number, nx: number, ny: number, nz: number): void {
+    this.impact = speed;
+    this.impactOther = other;
+    this.impactNormal.x = nx;
+    this.impactNormal.y = ny;
+    this.impactNormal.z = nz;
+  }
+
+  rub(other: Body | null, slip: number, roll: number): void {
+    if (Math.max(slip, roll) <= Math.max(this.slideSpeed, this.rollingSpeed)) return;
+    this.slideSpeed = slip;
+    this.rollingSpeed = roll;
+    this.slideOther = other;
+  }
+
+  approach(other: Body, speed: number, nx: number, ny: number, nz: number): void {
     if (!this.neighbors.includes(other)) this.neighbors.push(other);
-    if (speed > BOUNCE_FROM && speed > this.impact && !this.previousNeighbors.includes(other)) this.impact = speed;
+    if (speed > BOUNCE_FROM && speed > this.impact && !this.previousNeighbors.includes(other)) this.strike(other, speed, nx, ny, nz);
   }
 
   get speed(): number {
@@ -139,8 +175,6 @@ export class Body {
 }
 
 const SUBSTEPS = 5;
-const FRICTION = .55;
-const BOUNCE = .32;
 const BOUNCE_FROM = 130;
 // Ignore repeated solver contacts on the same surface while still hearing
 // the floor, for instance, if a coin slides down a wall and lands.
@@ -188,6 +222,7 @@ export class World {
   right = Infinity;
   depth = 48;
   walls: Array<(x: number, y: number, z: number) => { away: Vec3; gap: number }> = [];
+  private substepSeconds = 0;
   private age = 0;
   private calm = 0;
   private hot: Body[] = [];
@@ -259,6 +294,7 @@ export class World {
   }
 
   private substep(h: number): void {
+    this.substepSeconds = h;
     const stiff = clamp((this.age - STIFFEN_AFTER) / (REST_AFTER - STIFFEN_AFTER)) ** 2 * 60;
     const drag = Math.exp(-h * (.25 + stiff));
     const spinDrag = Math.exp(-h * (1.1 + stiff));
@@ -275,15 +311,17 @@ export class World {
     }
     for (let i = 0; i < this.hot.length; i += 2) this.collide(this.hot[i]!, this.hot[i + 1]!);
     for (const body of this.bodies) this.contain(body);
-    for (const { position: p, velocity: v, spin: s, before, turned, hit } of this.bodies) {
-      v.x = (p.x - before.x) / h * drag;
-      v.y = (p.y - before.y) / h * drag;
-      v.z = (p.z - before.z) / h * drag;
-      s.x = turned.x / h * spinDrag;
-      s.y = turned.y / h * spinDrag;
-      s.z = turned.z / h * spinDrag;
+    for (const { position: p, velocity: v, spin: s, before, turned, hit, material } of this.bodies) {
+      const profile = materials[material];
+      const loss = 1 / (1 + profile.damping * h);
+      v.x = (p.x - before.x) / h * drag * loss;
+      v.y = (p.y - before.y) / h * drag * loss;
+      v.z = (p.z - before.z) / h * drag * loss;
+      s.x = turned.x / h * spinDrag * loss;
+      s.y = turned.y / h * spinDrag * loss;
+      s.z = turned.z / h * spinDrag * loss;
       if (hit.speed > BOUNCE_FROM) {
-        const lift = hit.speed * BOUNCE - (v.x * hit.x + v.y * hit.y + v.z * hit.z);
+        const lift = hit.speed * profile.bounce - (v.x * hit.x + v.y * hit.y + v.z * hit.z);
         v.x += hit.x * lift; v.y += hit.y * lift; v.z += hit.z * lift;
       }
     }
@@ -317,17 +355,25 @@ export class World {
         const gap = x * x + y * y + z * z;
         if (gap >= room * room || gap === 0) continue;
         const distance = Math.sqrt(gap);
-        if (a.measurePairImpacts || b.measurePairImpacts) {
-          // Only approaching coins strike. A stationary pile under one
-          // falling coin must not sound every coin in the pile.
+        const nx = x / distance, ny = y / distance, nz = z / distance;
+        let rebound = 0;
+        const responsive = a.material !== 'default' || b.material !== 'default';
+        if (a.measurePairImpacts || b.measurePairImpacts || responsive) {
+          // A stationary pile under one falling gift must not sound every gift.
           const va = -(a.velocity.x * x + a.velocity.y * y + a.velocity.z * z) / distance;
           const vb = (b.velocity.x * x + b.velocity.y * y + b.velocity.z * z) / distance;
           const closing = va + vb;
-          if (a.measurePairImpacts) a.approach(b, Math.min(va, closing));
-          if (b.measurePairImpacts) b.approach(a, Math.min(vb, closing));
+          if (a.measurePairImpacts) a.approach(b, Math.min(va, closing), nx, ny, nz);
+          if (b.measurePairImpacts) b.approach(a, Math.min(vb, closing), -nx, -ny, -nz);
+          // Only return energy from the current approach, never from a deep
+          // overlap introduced by spawning a gift inside an existing pile.
+          if (responsive && closing > BOUNCE_FROM) {
+            rebound = Math.min(room - distance, closing * this.substepSeconds) *
+              Math.min(materials[a.material].bounce, materials[b.material].bounce);
+          }
         }
         this.onContact?.(a, b);
-        this.push(a, b, i, j, x / distance, y / distance, z / distance, room - distance);
+        this.push(a, b, i, j, nx, ny, nz, room - distance, rebound);
       }
     }
   }
@@ -400,21 +446,24 @@ export class World {
     body.contacts |= surface;
     const { velocity: v, hit } = body;
     const speed = -(v.x * nx + v.y * ny + v.z * nz);
-    if (speed > BOUNCE_FROM && speed > body.impact && !(body.previousContacts & surface)) body.impact = speed;
+    if (speed > BOUNCE_FROM && speed > body.impact && !(body.previousContacts & surface)) body.strike(null, speed, nx, ny, nz);
     if (speed > hit.speed) {
       hit.x = nx; hit.y = ny; hit.z = nz; hit.speed = speed;
     }
     this.push(body, null, spot, spot, nx, ny, nz, depth);
   }
 
-  private push(a: Body, b: Body | null, i: Ball, j: Ball, nx: number, ny: number, nz: number, depth: number): void {
+  private push(a: Body, b: Body | null, i: Ball, j: Ball, nx: number, ny: number, nz: number, depth: number, rebound = 0): void {
     const ax = i.x - nx * i.r;
     const ay = i.y - ny * i.r;
     const az = i.z - nz * i.r;
     const bx = j.x + nx * j.r;
     const by = j.y + ny * j.r;
     const bz = j.z + nz * j.r;
-    this.shift(a, b, ax, ay, az, bx, by, bz, nx, ny, nz, depth);
+    const first = materials[a.material];
+    const second = b ? materials[b.material] : first;
+    const correction = depth * Math.min(first.stiffness, second.stiffness);
+    this.shift(a, b, ax, ay, az, bx, by, bz, nx, ny, nz, correction + rebound);
 
     let sx = a.position.x - a.before.x + a.turned.y * az - a.turned.z * ay;
     let sy = a.position.y - a.before.y + a.turned.z * ax - a.turned.x * az;
@@ -429,8 +478,22 @@ export class World {
     sy -= along * ny;
     sz -= along * nz;
     const slide = Math.sqrt(sx * sx + sy * sy + sz * sz);
+    if ((a.material !== 'default' || (b && b.material !== 'default')) && this.substepSeconds > 0) {
+      // Centre travel with little slip at the contact patch means rolling.
+      // Subtract relative slip so a flat skid cannot also produce a roll.
+      const vx = a.velocity.x - (b?.velocity.x ?? 0);
+      const vy = a.velocity.y - (b?.velocity.y ?? 0);
+      const vz = a.velocity.z - (b?.velocity.z ?? 0);
+      const normal = vx * nx + vy * ny + vz * nz;
+      const tangent = Math.sqrt(Math.max(0, vx * vx + vy * vy + vz * vz - normal * normal));
+      const slip = slide / this.substepSeconds;
+      const roll = Math.max(0, tangent - slip);
+      a.rub(b, slip, roll);
+      b?.rub(a, slip, roll);
+    }
     if (slide < 1e-4) return;
-    this.shift(a, b, ax, ay, az, bx, by, bz, -sx / slide, -sy / slide, -sz / slide, Math.min(slide, depth * FRICTION));
+    const friction = (first.friction + second.friction) * .5;
+    this.shift(a, b, ax, ay, az, bx, by, bz, -sx / slide, -sy / slide, -sz / slide, Math.min(slide, correction * friction));
   }
 
   private shift(

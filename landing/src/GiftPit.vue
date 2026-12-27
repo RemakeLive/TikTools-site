@@ -77,7 +77,7 @@ function invite(host: HTMLElement, frame: HTMLElement, pile: Pit, wake: () => vo
   host.addEventListener('click', (event) => {
     if (calm.value || onControl(event) || travelled > 6) return;
     const at = locate(event);
-    if (pile.pop(at.x, at.y)) { sound.effect(sound.bounce); wake(); }
+    if (pile.pop(at.x, at.y)) wake();
   }, { signal });
 }
 
@@ -86,18 +86,20 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, canvas: frame, sign
   if (signal.aborted) return;
   const host = frame.parentElement!;
   const pile = pit = new Pit(packs[0]!, { limit: props.limit, floorColor: () => hex(props.bounce) });
-  const impact = (x: number, y: number, strength: number, contact: GiftKind | number) => sound.effect(() => {
+  const audible = (x: number, y: number, play: (pan: number) => void) => sound.effect(() => {
     const area = frame.getBoundingClientRect();
     const top = area.bottom - y;
     const left = area.left + x;
     if (top < 0 || top >= innerHeight || left < 0 || left >= innerWidth || area.width <= 0) return;
-    const pan = x / area.width * 2 - 1;
-    if (typeof contact === 'string') sound.impact(contact, { strength, pan });
-    else stage?.contact(() => sound.coinContact({ strength, pan, voice: contact }, 'pit'));
+    play(x / area.width * 2 - 1);
   });
   if (!props.silent) {
-    pile.onImpact = impact;
-    pile.onCoinImpact = impact;
+    pile.onImpact = (x, y, strength, kind, other, voice) => {
+      stage?.contact(() => audible(x, y, pan => sound.materialImpact(kind, other, { strength, pan, voice })));
+    };
+    pile.onFriction = (x, y, kind, other, slide, roll) => {
+      audible(x, y, pan => sound.friction(kind, other, slide, roll, pan));
+    };
   }
   stage = mount(pile);
   signal.addEventListener('abort', () => {

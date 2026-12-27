@@ -90,8 +90,10 @@ test('simultaneous pile contacts have separate voices and no duplicate gift thud
   });
   const voices: number[] = [];
   let other = 0;
-  pit.onImpact = () => other++;
-  pit.onCoinImpact = (_x, _y, _strength, voice) => voices.push(voice);
+  pit.onImpact = (_x, _y, _strength, kind, target, voice) => {
+    if (kind === 'coin' && target === 'floor') voices.push(voice);
+    else other++;
+  };
   pit.update(1 / 60, false);
   expect(voices).toEqual([0, 1, 2]);
   expect(other).toBe(0);
@@ -164,4 +166,47 @@ test('enabling sound during the muted opening arms one pending impact, without r
   scene.armPendingContacts();
   for (let i = 0; i < 120; i++) scene.update(1 / 60, false);
   expect(contacts).toBe(1);
+});
+
+test('a mixed collision gives one cue and both gifts react even when the heart starts still', () => {
+  for (const incoming of [0, -500]) {
+    const pit = new Pit(pack, { floorColor: () => vec() });
+    pit.arrange(size, { boxes: [], floor: 0, size: 1 });
+    pit.rain(['coin', 'heart'], 0);
+    const world = pit['world'];
+    world.gravity = 0;
+    world.bodies.forEach((body, i) => {
+      Object.assign(body.position, vec(150 + 55 * i, 100));
+      Object.assign(body.velocity, vec(i ? incoming : 700));
+      Object.assign(body.spin, vec());
+      Object.assign(body.rotation, { x: 0, y: 0, z: 0, w: 1 });
+    });
+    const sounds: string[][] = [];
+    pit.onImpact = (_x, _y, _strength, a, b) => sounds.push([a, b].sort());
+    for (let i = 0; i < 5 && !sounds.length; i++) pit.update(1 / 60, false);
+    expect(sounds).toEqual([['coin', 'heart']]);
+    const gifts = pit.shoot(size).draws.flatMap(draw => draw.instances);
+    expect(gifts).toHaveLength(2);
+    expect(gifts.every(g => g.glow! > 0)).toBe(true);
+  }
+});
+
+test('the pit follows moving surface contact and goes quiet on reduced motion and rest', () => {
+  const pit = new Pit(pack, { floorColor: () => vec() });
+  pit.arrange(size, { boxes: [], floor: 0, size: 1 });
+  pit.rain(['coin'], 0);
+  const body = pit['world'].bodies[0]!;
+  Object.assign(body.position, vec(60, 6));
+  Object.assign(body.rotation, { x: 0, y: 0, z: 0, w: 1 });
+  Object.assign(body.velocity, vec(550, -80));
+  const speeds: number[] = [];
+  pit.onFriction = (_x, _y, a, b, slide, roll) => {
+    expect([a, b]).toEqual(['coin', 'floor']);
+    speeds.push(Math.max(slide, roll));
+  };
+  pit.update(1 / 60, false);
+  expect(speeds[0]).toBeGreaterThan(45);
+  for (let i = 0; i < 90; i++) if (pit.update(1 / 60, true) === 'rest') break;
+  expect(pit.update(1 / 60, false)).toBe('rest');
+  expect(speeds).toHaveLength(1);
 });

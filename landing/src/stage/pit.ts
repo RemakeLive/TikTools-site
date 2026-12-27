@@ -1,3 +1,4 @@
+import { deform } from './deform.ts';
 import { FixedClock } from './engine/clock.ts';
 import { Queue } from './engine/queue.ts';
 import { clamp, damp, random, rotate, times, vec, type Vec3 } from './engine/math.ts';
@@ -17,6 +18,7 @@ interface Gift {
   leaving: number;
   scale: number;
   hitAt: number;
+  normal: Vec3;
   strength: number;
 }
 
@@ -57,8 +59,11 @@ export class Pit implements Scene {
   private size: Size = { width: 0, height: 0 };
   private layout: PitLayout = { boxes: [], floor: 0, size: 1 };
   private held: { gift: Gift; x: number; y: number } | undefined;
-  onImpact?: (x: number, y: number, strength: number, kind: GiftKind) => void;
-  onCoinImpact?: (x: number, y: number, strength: number, voice: number) => void;
+  onImpact?: (x: number, y: number, strength: number, kind: GiftKind, other: GiftKind | 'floor', voice: number) => void;
+  onFriction?: (x: number, y: number, kind: GiftKind, other: GiftKind | 'floor', slide: number, roll: number) => void;
+  private readonly owners = new WeakMap<Body, Gift>();
+  private readonly paired = new Set<Body>();
+  private rubDelay = 0;
   private voice = 0;
   private quietFor = 0;
   private readonly clock = new FixedClock(STEP, 3);
@@ -228,6 +233,7 @@ export class Pit implements Scene {
     if (!gift) return false;
     const { velocity, spin } = gift.body;
     velocity.x += (this.next() - .5) * 420;
+    this.onImpact?.(x, y, .45, gift.kind, 'floor', this.voice++);
     velocity.y += 900 + this.next() * 300;
     spin.x += (this.next() - .5) * 16;
     spin.z += (this.next() - .5) * 16;
@@ -258,7 +264,7 @@ export class Pit implements Scene {
   }
 
   private get settled(): boolean {
-    return !this.bursts.length && !this.refill && this.world.asleep && this.gifts.every((gift) => gift.age >= 0 && !gift.leaving && gift.scale > .995);
+    return !this.bursts.length && !this.refill && this.world.asleep && this.gifts.every((gift) => gift.age >= 0 && !gift.leaving && gift.scale > .995 && gift.age - gift.hitAt >= .2);
   }
 
   private at(x: number, y: number): Gift | undefined {
@@ -282,11 +288,14 @@ export class Pit implements Scene {
   private add(kind: GiftKind, position: Vec3, velocity: Vec3, wait: number): void {
     const size = this.layout.size * (.92 + this.next() * .16);
     const body = new Body(giftShape(kind, size), position);
-    body.measurePairImpacts = kind === 'coin';
+    body.material = kind;
+    body.measurePairImpacts = true;
     Object.assign(body.rotation, tumble(this.next));
     Object.assign(body.velocity, velocity);
     Object.assign(body.spin, vec((this.next() - .5) * 9, (this.next() - .5) * 9, (this.next() - .5) * 9));
-    this.gifts.push({ kind, size, body, age: -wait, leaving: 0, scale: 0, hitAt: -Infinity, strength: 0 });
+    const gift = { kind, size, body, age: -wait, leaving: 0, scale: 0, hitAt: -Infinity, normal: vec(), strength: 0 };
+    this.owners.set(body, gift);
+    this.gifts.push(gift);
     if (wait === 0) this.world.bodies.push(body);
     let extra = this.count - this.capacity;
     for (const gift of this.gifts) {
@@ -338,25 +347,60 @@ export class Pit implements Scene {
     world.step(dt);
     if (calm) return;
     this.quietFor -= dt;
+    this.rubDelay -= dt;
+    this.paired.clear();
     let strongest: Gift | undefined;
+    let loudest = .25;
+    let rubbing: Gift | undefined;
+    let motion = 45;
     for (const gift of this.gifts) {
       const { body, kind } = gift;
-      if (!body.impact) continue;
       const { x, y } = body.position;
-      if (x < 0 || x > this.size.width || y < 0 || y > this.size.height) continue;
-      gift.hitAt = gift.age;
-      gift.strength = clamp(body.impact / 1600);
-      if (kind === 'coin') {
-        this.onCoinImpact?.(x, y, gift.strength, this.voice++);
-      } else if (this.quietFor <= 0 && body.impact > (strongest?.body.impact ?? 400)) {
+      if (gift.age < 0 || x < 0 || x > this.size.width || y < 0 || y > this.size.height) continue;
+      const speed = Math.max(body.slideSpeed, body.rollingSpeed);
+      if (this.rubDelay <= 0 && speed > motion) {
+        rubbing = gift;
+        motion = speed;
+      }
+      if (!body.impact) continue;
+      const other = body.impactOther && this.owners.get(body.impactOther);
+      // Both moving bodies can report the same collision. The first one
+      // updates both poses, including a stationary target, with a single cue.
+      const mutual = other?.body.impactOther === body;
+      if (mutual) {
+        if (this.paired.has(body)) continue;
+        this.paired.add(other.body);
+      }
+      const approach = body.impact + (mutual ? other.body.impact : 0);
+      const strength = clamp(approach / 1600);
+      this.strike(gift, body.impactNormal, strength);
+      if (other) this.strike(other, times(body.impactNormal, -1), strength);
+      if (kind === 'coin' && (!other || other.kind === 'coin')) {
+        this.onImpact?.(x, y, strength, kind, other?.kind ?? 'floor', this.voice++);
+      } else if (this.quietFor <= 0 && strength > loudest) {
         strongest = gift;
+        loudest = strength;
       }
     }
     if (strongest) {
-      const { body: { position }, strength, kind } = strongest;
-      this.onImpact?.(position.x, position.y, strength, kind);
+      const { body: { position, impactOther }, kind } = strongest;
+      const other = impactOther && this.owners.get(impactOther);
+      this.onImpact?.(position.x, position.y, loudest, kind, other?.kind ?? 'floor', this.voice++);
       this.quietFor = .09;
     }
+    if (rubbing) {
+      const { position, slideOther, slideSpeed, rollingSpeed } = rubbing.body;
+      const other = slideOther && this.owners.get(slideOther);
+      this.onFriction?.(position.x, position.y, rubbing.kind, other?.kind ?? 'floor', slideSpeed, rollingSpeed);
+      this.rubDelay = 1 / 30;
+    }
+  }
+
+  private strike(gift: Gift, normal: Vec3, strength: number): void {
+    if (gift.hitAt === gift.age && gift.strength >= strength) return;
+    gift.hitAt = gift.age;
+    gift.strength = strength;
+    Object.assign(gift.normal, normal);
   }
 
   shoot({ width, height }: Size): { shot: Shot; draws: Draw[] } {
@@ -369,11 +413,12 @@ export class Pit implements Scene {
       mesh: pack.meshes.get(kind)!,
       instances: [],
     }));
-    for (const { age, body, kind, size: own, leaving, scale, hitAt, strength } of this.gifts) {
+    for (const { age, body, kind, size: own, leaving, scale, hitAt, normal, strength } of this.gifts) {
       if (age < 0) continue;
       const radius = body.shape.reach;
       if (body.position.y - radius > height + 20) continue;
-      const at = giftPose(kind, body.position, body.rotation, own * scale * (1 - clamp(leaving / EXIT)));
+      const pose = giftPose(kind, body.position, body.rotation, own * scale * (1 - clamp(leaving / EXIT)));
+      const at = deform(pose, kind, normal, age - hitAt, strength);
       draws[giftKinds.indexOf(kind)]!.instances.push({ at, glow: body.held ? .32 : impactGlow(age - hitAt, strength) });
     }
     return {
