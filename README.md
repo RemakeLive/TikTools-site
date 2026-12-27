@@ -55,7 +55,7 @@ contracts), pinned under `docs/contracts/`.
   parameters against the snapshot, and snapshot hashes.
 - `scripts/publish-site.ts` — multi-owner CAS publisher for the shared
   `gh-pages` branch (owner `site`, manifest `site-manifest.site.json`).
-  The app owns `demo/` + `api/` under `site-manifest.app.json`; neither
+  The app owns `app/`, `demo/` and `api/` under `site-manifest.app.json`; neither
   writer touches the other's paths.
 
 `docs/examples/*.vue` are source snippets for app readers. They are not

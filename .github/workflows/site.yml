@@ -156,14 +156,17 @@ jobs:
           path: app-src
           persist-credentials: false
 
-      - name: Build the demo from the pinned app source
+      - name: Build the demo and web app from the pinned app source
         working-directory: app-src
         run: |
           bun install --frozen-lockfile
           bun scripts/task.ts demo build
+          bun scripts/task.ts web-app build
 
-      - name: Stage the freshly built demo for the browser tests
-        run: cp -r app-src/dist/demo dist/site/demo
+      - name: Stage both app entry points for browser and link tests
+        run: |
+          cp -r app-src/dist/demo dist/site/demo
+          cp -r app-src/dist/web-app dist/site/app
 
       - name: Install focused browser-test runtime
         run: bun x --no-install playwright install --with-deps --only-shell chromium
@@ -251,7 +254,7 @@ jobs:
             exit 0
           fi
           jq '{version, owner: "site", sourceCommit, dirty, base,
-            files: (.files | with_entries(select((.key | test("^(demo/|api/|updates/)") | not) and (.key | test("^site-manifest") | not))))}' \
+            files: (.files | with_entries(select((.key | test("^(app/|demo/|api/|updates/)") | not) and (.key | test("^site-manifest") | not))))}' \
             "$RUNNER_TEMP/legacy-manifest.json" > "$RUNNER_TEMP/ownership-seed.json"
           echo "seed=$RUNNER_TEMP/ownership-seed.json" >> "$GITHUB_OUTPUT"
 
