@@ -15,7 +15,6 @@ type Scene = 'preview' | 'overlay' | 'landing' | 'cabinet' | CoinScene | Part;
 interface Voice { scene: Scene; gain: GainNode }
 const active = new Map<AudioBufferSourceNode, Voice>();
 const exclusive = new Map<string, AudioBufferSourceNode>();
-const coins = ['penny', 'nickel', 'edge', 'silver', 'heavy'] as const;
 const bells = ['bell', 'bellRim', 'bellSoft'] as const;
 let bellIndex = 0;
 const teeth = ['tooth', 'toothSoft', 'toothBright'] as const;
@@ -23,7 +22,7 @@ let coinIndex = 0;
 let toothIndex = 0;
 
 /** When and how a cue belongs to the picture. "in" counts seconds from now to the visible event. */
-export interface Strike { in?: number; strength?: number; pan?: number; voice?: number }
+export interface Strike { in?: number; strength?: number; pan?: number; voice?: number; grouped?: boolean }
 
 const RELEASE = .012;
 // Prefer fading an older coin resonance over losing a new contact. This is
@@ -131,6 +130,7 @@ export function stop(scene?: Scene): void {
 interface Options extends Strike {
   overlap?: boolean;
   coin?: boolean;
+  speed?: number;
   /** Absolute audio time for contacts with a common origin. */
   when?: number;
   volume?: number;
@@ -186,7 +186,7 @@ function play(cue: Cue, options: Options = {}): void {
   }
   const direction = (lastPitch.get(cue) ?? 1) > 0 ? -1 : 1;
   lastPitch.set(cue, direction);
-  source.playbackRate.value = 1 + direction * (.2 + .8 * Math.random()) * vary;
+  source.playbackRate.value = (options.speed ?? 1) * (1 + direction * (.2 + .8 * Math.random()) * vary);
   const now = source.context.currentTime;
   const when = options.when ?? now + Math.max(0, (options.in ?? 0) - latency());
   if (options.coin) {
@@ -252,7 +252,11 @@ export function machinery(speed: number): void {
 
 /** One voice per coin, on the side where it lands. */
 export function coinContact({ voice = coinIndex++, ...at }: Strike = {}, scene: CoinScene = 'tray', when?: number): void {
-  play(coins[voice % coins.length]!, { ...at, scene, when, coin: true, volume: .55, overlap: true, vary: .025 });
+  const grouped = at.grouped ?? (scene === 'tray' || (at.strength ?? 1) < .5);
+  play(grouped ? 'stack' : 'single', {
+    ...at, scene, when, coin: true, overlap: true, volume: grouped ? .38 : .58,
+    speed: grouped ? .87 + (voice % 5) * .05 : .9, vary: .035,
+  });
 }
 /** Coins of a still picture: the same count, spaced like the animated ones. */
 export function coinContacts(count = 1, from = 0, scene: 'points' | 'tray' = 'tray'): void {
@@ -262,15 +266,25 @@ export function coinContacts(count = 1, from = 0, scene: 'points' | 'tray' = 'tr
   const start = speaker.currentTime + Math.max(0, from - latency());
   const spacing = Math.min(.045, .9 / Math.max(1, count));
   const strength = Math.max(.35, 1 / Math.sqrt(1 + count / 12));
-  for (let i = 0; i < count; i++) {
-    coinContact({ strength: strength * (.8 + Math.random() * .2), pan: (i % 5 - 2) * .16 }, scene, start + i * spacing);
+  // A large static change has no visible individual landing times. Use
+  // the first voice for the continuous spill and keep the remaining taps
+  // behind it. Animated tray contacts still follow their physics clock.
+  const spill = scene === 'points' && count >= 6;
+  if (spill) play('pour', { scene, when: start, volume: .62, speed: count < 15 ? 1.12 : 1 });
+  for (let i = spill ? 1 : 0; i < count; i++) {
+    const level = spill ? .12 + Math.random() * .24 : .8 + Math.random() * .2;
+    coinContact({ grouped: count > 1, strength: strength * level, pan: (i % 5 - 2) * .16 }, scene, start + i * spacing);
   }
 }
+// A complete cascade for the opening pile, a short muted lift on removal.
+export const initialPile = (at?: Strike) => play('pour', { ...at, scene: 'points', volume: .68 });
+export const liftCoins = () => play('stack', { scene: 'points', speed: .8, volume: .38 });
+
 export const wood = () => play('wood', { vary: .03 });
 export const lever = () => play('lever', { vary: .02 });
 export const cable = () => play('cable', { vary: .03 });
 export const bounce = () => play('bounce', { vary: .1 });
-const impacts = { rose: 'petal', bubble: 'drop', heart: 'bounce', coin: 'penny' } as const;
+const impacts = { rose: 'petal', bubble: 'drop', heart: 'bounce', coin: 'single' } as const;
 export const impact = (kind: GiftKind, at: Strike) => play(impacts[kind], { ...at, scene: 'pit', volume: .32, overlap: true, vary: .15 });
 export const replay = () => play('replay', { vary: .008 });
 export const switchClick = () => play('toggle');

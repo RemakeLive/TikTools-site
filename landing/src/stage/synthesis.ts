@@ -1,3 +1,5 @@
+import { renderCoin } from './coin-audio.ts';
+
 type Wave = 'sine' | 'triangle' | 'noise';
 
 interface Part {
@@ -39,21 +41,6 @@ const bar: Mode[] = [[1, 1, 1], [2.76, .42, .5], [5.4, .18, .26]];
 const dome: Mode[] = [[1, 1, 1], [2.28, .46, .53], [3.88, .34, .39], [5.62, .16, .17], [8.4, .08, .1]];
 const marimba: Mode[] = [[1, 1, 1], [3.98, .26, .34], [9.9, .07, .13]];
 
-// The edge skids briefly before the disc rings. Vary the contact surface as
-// well as the pitch, without baking extra bounces into physics-driven hits.
-const coin = (hz: number, seconds: number, hardness: number): Effect => ({
-  peak: .44,
-  parts: [
-    noise(7600, .041, 3.5 * hardness, { endHz: 3600, q: .78 }),
-    noise(2900, .061, 1.95, { endHz: 7100, attack: .004, q: 2 }),
-    ...louder(.6 - .27 * hardness, wooden(410, .085)),
-    ...louder(.33, thud(240, .075)), ...louder(.54, modal(hz, seconds, disc, .006)),
-    part(5700 + hardness * 1650, .135, hardness * .69, { delay: .002 }),
-    part(5200 + hardness * 1840, .16, .32, { delay: .005 }),
-    part(3870 + hardness * 3250, .078, .39, { delay: .008 }),
-    noise(5100, .031, 1.6 * hardness, { delay: .006 }),
-  ],
-});
 // The clapper and its spring recoil are separate from the beating brass.
 const bell = (contact: number, decay: number, brightness: number): Effect => ({
   peak: .48,
@@ -153,7 +140,6 @@ const effects = {
     part(60, .45, .42, { attack: .045, delay: .032 }),
     part(180, .22, .3, { endHz: 1150, attack: .05, delay: .02 }), ...louder(.5, note(783.99, .13, .8)), ...louder(.35, note(1174.66, .2, .8)),
   ] },
-  penny: coin(2480, .3, .67), nickel: coin(2210, .36, .56), edge: coin(2930, .24, 1), silver: coin(2690, .42, .86), heavy: coin(1870, .46, .35),
   tooth: tooth(1720), toothSoft: tooth(1610), toothBright: tooth(1850),
   detent: { peak: .36, parts: [...metal(2350, .04), ...later(.011, louder(.6, metal(1650, .05))), ...louder(.4, thud(260, .05))] },
   slide: { peak: .3, parts: [
@@ -201,7 +187,8 @@ const effects = {
   ] },
 } satisfies Record<string, Effect>;
 
-export type Cue = keyof typeof effects;
+const coinCues = ['single', 'stack', 'pour'] as const;
+export type Cue = keyof typeof effects | typeof coinCues[number];
 
 const FADE = .004;
 const SEAM = .3;
@@ -302,6 +289,17 @@ export async function synthesize(audio: AudioContext): Promise<Map<Cue, AudioBuf
       bank.set(cue, await render(audio, effect, hiss, seeded(index + 1)));
     }
   }
-  await Promise.all([worker(), worker(), worker()]);
+  // Render at the analysis rate. Web Audio resamples at playback, including
+  // on 44.1 kHz devices. Yield between profiles during the first opt-in.
+  async function coins(): Promise<void> {
+    for (const cue of coinCues) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      const samples = renderCoin(cue, 491);
+      const buffer = audio.createBuffer(1, samples.length, 48000);
+      buffer.copyToChannel(samples, 0);
+      bank.set(cue, buffer);
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), coins()]);
   return bank;
 }

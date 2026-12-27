@@ -148,3 +148,20 @@ test('a coin grazing one neighbor can hit a different one on the next tick', () 
   world.step(1 / 60);
   expect(moving.impact).toBeGreaterThan(500);
 });
+
+test('enabling sound during the muted opening arms one pending impact, without replaying settled coins', () => {
+  const scene = new CoinStacks(pack);
+  let contacts = 0;
+  scene.onContact = () => { contacts++; scene.silence(); };
+  scene.set(10, 2, false);
+  for (let i = 0; i < 8; i++) scene.update(1 / 60, false);
+  expect(contacts).toBe(0);
+  expect(scene.solid()).toBe(false);
+  scene.armPendingContacts();
+  for (let i = 0; i < 120; i++) scene.update(1 / 60, false);
+  expect(contacts).toBe(1);
+  expect(scene.solid()).toBe(true);
+  scene.armPendingContacts();
+  for (let i = 0; i < 120; i++) scene.update(1 / 60, false);
+  expect(contacts).toBe(1);
+});

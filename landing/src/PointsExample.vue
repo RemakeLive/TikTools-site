@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch, nextTick } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import coinPicture from './pictures/coin.webp';
 import type { LandingContent } from './content.ts';
 import type { SectionsContent } from './sections-content.ts';
@@ -27,24 +27,56 @@ const { flat } = useStage(canvas, ['gifts'], async ({ packs, signal, mount }) =>
   const compact = matchMedia('(max-width: 759px)');
   stacks = new CoinStacks(packs[0]!, () => compact.matches);
   stacks.lead = () => stage?.predicting ? sound.lead() : 0;
-  stacks.onContact = at => { if (visible) stage?.contact(() => sound.effect(() => sound.coinContact(at, 'points'))); };
+  stacks.onContact = at => {
+    if (!visible) return;
+    if (opening) {
+      if (!inFocus) return;
+      // One continuous pour starts at the first impact. Disarm the other
+      // initial contacts before the renderer can queue another one.
+      stacks?.silence();
+      stage?.contact(() => playOpening(at));
+    } else stage?.contact(() => sound.effect(() => sound.coinContact(at, 'points')));
+  };
   stage = mount(stacks);
-  stacks.set(messages.value, rate.value);
+  stacks.set(messages.value, rate.value, opening && sound.soundEnabled.value);
   stage.wake();
   signal.addEventListener('abort', () => { stacks = undefined; stage = undefined; }, { once: true });
 }, '-12% 0%');
 
 const coins = useTemplateRef('coins');
 let visible = false;
+let inFocus = false;
+let opening = true;
+
+function playOpening(at?: sound.Strike): void {
+  if (!opening || !inFocus || !sound.soundEnabled.value || document.hidden) return;
+  // Scrolling into focus can also catch a partially settled pile.
+  if (!at) stacks?.silence();
+  opening = false;
+  sound.effect(() => sound.initialPile(at));
+}
+
+function staticOpening(): void {
+  if (!opening || !inFocus || !sound.soundEnabled.value || document.hidden) return;
+  if (flat.value || calm.value || stacks?.solid()) playOpening();
+  // A muted initial drop still has physical contacts ahead of it. Re-arm
+  // them only while the opening is pending and the section is in focus.
+  else stacks?.armPendingContacts();
+}
+watch([flat, calm], staticOpening);
 watch(coins, (element, _, cleanup) => {
   if (!element) return;
   const view = new IntersectionObserver(entries => {
-    visible = entries.at(-1)!.intersectionRatio > 0;
-    if (!visible) {
+    const ratio = entries.at(-1)!.intersectionRatio;
+    visible = ratio > 0;
+    // The bottom of the editor may expose a sliver of the next section.
+    inFocus = ratio >= .5;
+    if (visible) staticOpening();
+    else {
       stacks?.silence();
       sound.stop('points');
     }
-  });
+  }, { threshold: [0, .5] });
   view.observe(element);
   cleanup(() => {
     view.disconnect();
@@ -52,24 +84,29 @@ watch(coins, (element, _, cleanup) => {
   });
 }, { flush: 'post' });
 
-watch(sound.soundEnabled, enabled => { if (!enabled) stacks?.silence(); });
+watch(sound.soundEnabled, enabled => {
+  if (!enabled) stacks?.silence();
+  else staticOpening();
+});
 
-watch([messages, rate], async ([nextStacks, nextRate], [oldStacks, oldRate]) => {
-  if (stacks && !flat.value && !calm.value) {
-    stacks.set(nextStacks, nextRate, sound.soundEnabled.value && !document.hidden);
-    stage?.wake();
-    return;
-  }
-  stacks?.set(nextStacks, nextRate);
+watch([messages, rate], ([nextStacks, nextRate], [oldStacks, oldRate]) => {
+  if (opening) stacks?.silence();
+  opening = false;
+  // A quick reversal must not leave the old payout playing behind the new one.
+  sound.stop('points');
+  const area = coins.value?.getBoundingClientRect();
+  const audible = sound.soundEnabled.value && !document.hidden && !!area && area.bottom > 0 && area.top < innerHeight;
+  const animate = !!stacks && !flat.value && !calm.value;
+  stacks?.set(nextStacks, nextRate, animate && audible);
   stage?.wake();
-  // The static/reduced-motion view updates in one paint. Count new physical
-  // positions rather than net points (a reshape may add and remove coins).
-  const count = nextStacks * nextRate - Math.min(nextStacks, oldStacks) * Math.min(nextRate, oldRate);
-  if (count > 0 && (flat.value || stacks)) {
-    await nextTick();
-    const area = coins.value?.getBoundingClientRect();
-    if (area && area.bottom > 0 && area.top < innerHeight) sound.coinContacts(count, 0, 'points');
-  }
+  if (!audible) return;
+
+  // During lazy loading, give the same immediate feedback as the static
+  // view. Mounting later populates the edited stack silently.
+  const kept = Math.min(nextStacks, oldStacks) * Math.min(nextRate, oldRate);
+  const added = nextStacks * nextRate - kept;
+  if (added && !animate) sound.coinContacts(added, 0, 'points');
+  else if (!added && oldStacks * oldRate > kept) sound.effect(sound.liftCoins);
 });
 </script>
 
