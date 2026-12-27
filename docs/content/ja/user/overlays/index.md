@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7b7467c98c296a9b813fb597103294e6f6c1b94e567933085229f023319e8022"
-translationRevision: "f6826ef61f48e33864eadb4a66865e90501354992798bf06548578e5a862136a"
+sourceRevision: "2276f8e998732087c5d86455f7c9930f5e14c02cb2ea78cc8fe11d9b5e0c4eef"
+translationRevision: "5659e12308a5dafb4a5aaf9fb7fc69ae1011949d61cdcd812a0da02d94ff490b"
 order: 10
 ---
 
@@ -30,7 +30,7 @@ Vue レイヤーを試すには、**コンポーネントをコピー**を押し
 
 更新前にプロファイルとプロジェクトをバックアップしてください。TikTools `4.8.0-alpha.6` は手動でインストールします。自動更新は無効です。Stage Engine のプロジェクトとデスクトップ版プラグインの設定では JSON 形式が異なるため、デスクトップ版で同じドキュメント ID を使ってアラートを作り直します。
 
-[Stage Alerts 0.7.1](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.1) から [tiktools.stage-alerts-0.7.1.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/tiktools.stage-alerts-0.7.1.plugin) をダウンロードします。デスクトップ版のプラグインは未署名です。配布元を確認し、ファイルの SHA-256 が [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/SHA256SUMS.txt) の値と一致することを確認してから、**プラグイン**でインストールします。`.tgz` はウェブ版のビルド用です。
+[Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2) から [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) をダウンロードします。デスクトップ版のプラグインは未署名です。配布元を確認し、ファイルの SHA-256 が [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) の値と一致することを確認してから、**プラグイン**でインストールします。`.tgz` はウェブ版のビルド用です。
 
 **Stage Alerts** を有効にし、プラグインのタブで **New project** を押します。**Target document** に `main` または独自の ID を入力し、**Play preview** で確認してから **Save document** で保存します。別の ID で保存するとコピーが作成されます。
 

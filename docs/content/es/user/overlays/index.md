@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7b7467c98c296a9b813fb597103294e6f6c1b94e567933085229f023319e8022"
-translationRevision: "a81e3b2bf8b96a5b6d6cca519dda4662e1f68197269105a692ded361ca0278e5"
+sourceRevision: "2276f8e998732087c5d86455f7c9930f5e14c02cb2ea78cc8fe11d9b5e0c4eef"
+translationRevision: "42f71027addd23b78f91844612207e934b82b62f46623edd3fcb8c4d469e2e55"
 order: 10
 ---
 
@@ -30,7 +30,7 @@ Para probar una capa de Vue, pulsa **Copiar componente**. En **Automatizaciones 
 
 Haz una copia de tu perfil y tus proyectos antes de actualizar. TikTools `4.8.0-alpha.6` se instala manualmente y tiene las actualizaciones automáticas desactivadas. Los proyectos de Stage Engine y los ajustes del plugin de escritorio usan formatos JSON distintos. Vuelve a crear la alerta en el escritorio con el mismo ID de documento.
 
-Descarga [tiktools.stage-alerts-0.7.1.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/tiktools.stage-alerts-0.7.1.plugin) desde [Stage Alerts 0.7.1](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.1). El plugin de escritorio se distribuye sin firma. Verifica el editor y compara el SHA-256 del archivo con el de [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/SHA256SUMS.txt) antes de instalarlo en **Plugins**. El archivo `.tgz` se usa para compilar la versión web.
+Descarga [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) desde [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2). El plugin de escritorio se distribuye sin firma. Verifica el editor y compara el SHA-256 del archivo con el de [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) antes de instalarlo en **Plugins**. El archivo `.tgz` se usa para compilar la versión web.
 
 Activa **Stage Alerts**, abre su pestaña y pulsa **Nuevo proyecto**. Escribe `main` o tu propio identificador en **ID del proyecto**, pulsa **Probar** y luego **Guardar proyecto**. Si guardas con otro ID, se crea una copia.
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7b7467c98c296a9b813fb597103294e6f6c1b94e567933085229f023319e8022"
-translationRevision: "7ad408e136c63bcb26306a28eb87fe1475c5bddcfec68b660d4431554356ba42"
+sourceRevision: "2276f8e998732087c5d86455f7c9930f5e14c02cb2ea78cc8fe11d9b5e0c4eef"
+translationRevision: "bdc73e1fd177327afb15e0160af7e486a82bbc0f22ecbcfc4604782347bf2b02"
 order: 10
 ---
 
@@ -30,7 +30,7 @@ Para testar uma camada Vue, clique em **Copiar componente**. Em **Automações �
 
 Faça uma cópia de segurança do perfil e dos projetos antes de atualizar. O TikTools `4.8.0-alpha.6` tem instalação manual e atualizações automáticas desativadas. Os projetos do Stage Engine e as configurações do plugin para computador usam formatos JSON diferentes. Recrie o alerta no computador com o mesmo ID de documento.
 
-Baixe [tiktools.stage-alerts-0.7.1.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/tiktools.stage-alerts-0.7.1.plugin) em [Stage Alerts 0.7.1](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.1). O plugin para computador é distribuído sem assinatura. Verifique o publicador e compare o SHA-256 do arquivo com o valor em [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.1/SHA256SUMS.txt) antes de instalá-lo em **Plugins**. O arquivo `.tgz` serve para compilar a versão web.
+Baixe [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) em [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2). O plugin para computador é distribuído sem assinatura. Verifique o publicador e compare o SHA-256 do arquivo com o valor em [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) antes de instalá-lo em **Plugins**. O arquivo `.tgz` serve para compilar a versão web.
 
 Ative o **Stage Alerts**, abra a aba do plugin e clique em **New project**. Em **Target document**, digite `main` ou seu próprio ID. Clique em **Play preview** e depois em **Save document**. Salvar com outro ID cria uma cópia.
 
