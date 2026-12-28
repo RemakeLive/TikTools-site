@@ -7,14 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3a1252e21d32cb499eca1aa12fff87a77da2517b951699f29f4e540caeaa9df2"
-translationRevision: "d903009aad9e9dbf6ed353e5b0f2f86edc383101806fd7da0c818cf45275ec4d"
+sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
+translationRevision: "634d27d18bf604aa6aab669cc7cdfed4c1deaefed9138d36976c772c0f9a91c7"
 order: 0
 ---
 
 # TikTools を開発する {#develop-tiktools}
 
-TikTools は型付き制御操作の背後に1つのネイティブ AppCore を置きます。Vue がデスクトップ、ローカルブラウザー、コントローラーの画面を描画し、Winit/Wry がウィンドウを所有します。CLI と SDK も同じ操作を使います。[開発環境](setup.md) を整え、変更を検証できる最小の開発サイクルを選びます。
+変更を検証できる最小限の環境を使います。
+
+[開発環境](setup.md)
 
 ## 入口を選ぶ {#choose-an-entry-point}
 
@@ -24,7 +26,7 @@ TikTools は型付き制御操作の背後に1つのネイティブ AppCore を�
 | デスクトップ連携 | `bun run start` | 開発用 WebView と IPC の連携。 |
 | ネイティブサービス | 対象を絞った Cargo テスト | コア契約、永続化、サービス動作。 |
 | ヘッドレスのブラウザー接続 | `bun run dev` | ネイティブホスト、ローカルアダプター、ペアリング付き Vite。 |
-| ドキュメント | `bun scripts/task.ts docs dev` | Markdown、VizePress、埋め込みデモ用のデモ開発サーバー。 |
+| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | 公開デモ | 独立したデモ入口と模擬通信 | 配信元サービスではなく、決定的な架空シナリオ。 |
 
 ## ソースの担当範囲 {#source-ownership}
@@ -34,7 +36,7 @@ TikTools は型付き制御操作の背後に1つのネイティブ AppCore を�
 - `crates/tiktools-desktop`: Winit/Wry、UI スレッド橋渡し、ライフサイクル、同梱アセット。
 - `src/web/app`: 起動、ルーター、シェル。`pages` は `widgets` と `features` を構成し、`entities` はドメインストア・契約、`shared` は再利用 UI と基盤を所有します。
 - `src/automation/contracts/generated`: Rust から生成したバージョン付きイベント契約。デモやガイドで同じスキーマを再定義しません。
-- `packages`: 既存の TypeScript プラグイン SDK/UI パッケージ。プラグイン実装は外部リポジトリにあります。
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
 ## 貢献時の境界 {#contribution-boundary}
 

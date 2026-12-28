@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4d3eb032ec5c3b560ddf275b095b409c797ac92b3bddb1e3264cdf7aaaa3813b"
-translationRevision: "62092a82fba4534d04c9d848de3b7b145a8d89884a635ed218110bf983273d6f"
+sourceRevision: "9337e7f8f46ede1d8f7189d8c123efda91091e228d93f471299a88754c959cbf"
+translationRevision: "76e3d447c3395d47a85b9d8e6faeca266df1fa60a278ae8c04405ea64f4d6572"
 order: 70
 ---
 
 # Control API の契約と機能検出 {#control-api-contracts-and-discovery}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-メソッド名や応答スキーマを作り上げず、ホストの公開契約を呼びます。非公開の起動済みホストと対応 CLI を使います。正規の [Rust レジストリ](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs) がメソッドを記述し、登録モジュールがスキーマ、機能、デスクトップ要件、並行性フラグを提供します。操作を選ぶ前に実際のビルドを検出します。
+専用ホストと対応する CLI でメソッド、スキーマ、権限を確認します。
+
+[Rust レジストリ](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs)
 
 ## 調査してから呼ぶ {#inspect-then-call}
 
@@ -53,7 +55,10 @@ target/debug/tiktools api verify --sandbox
 
 <!--@include: @/../.generated/control-api.ja.md-->
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 使い捨て `TIKTOOLS_HOME` を使い、[ストレージ](storage.md)の継承パス設定を解除し、`tiktools host --ipc` を起動します。制御端末も同じ home を使います。例は使い捨て workflow `docs-example` がある前提なので、先に[自動化](automations.md#operational-details)の無効な例を作ります。読み取りの `meta.resourceVersions` の版と `meta.hostInstanceId` を保存し、`REVISION`・`HOST_INSTANCE` を置換します。同じコマンド ID と正確な payload を保持し、timeout 後は元 ID を照会してリソースを再取得します。`accepted`・`running`・`unknown` は新しい副作用を許可しません。版競合では読み直して再レビューし、自動上書きしません。`points.adjust` は加算型でコマンド ID は受け付けますが expected revision は受け付けません。
 
@@ -82,6 +87,8 @@ tiktools api event get rose --type gift --author mango --limit 10 --json
 ```json
 {"jsonrpc":"2.0","id":1,"error":{"code":"revision_conflict","message":"Resource revision changed","data":{"resourceVersions":[{"kind":"workflow","id":"docs-example","scope":"host","revision":"2"}]}}}
 ```
+
+</details>
 
 ## コマンドライン操作 {#command-line-operations}
 

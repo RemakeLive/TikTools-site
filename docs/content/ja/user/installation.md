@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19d14a5e483ba63a791e63993623bd370d97160d0cd704e6547f6c765b204df9"
-translationRevision: "aaddea8d4cfa5b8cf01acd0bb901906d7cd55666e6d965bc2f80d717b3603f86"
+sourceRevision: "b3f095939dedde19fae8e8563aab8e4b4df0ddf1b4eceb0b2705f54aa1bad46d"
+translationRevision: "b91fb77f6dee10900595ddf5bdc5859f40295f4d72bdef04980b9c54ea1e99c0"
 order: 20
 ---
 
 # Windows または Linux にインストールする {#install-windows-or-linux}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+## 準備 {#goal-and-prerequisites}
 
-コンパイラーを設定せずに、公開済みのデスクトップパッケージをインストールします。プロジェクトの [GitHub リリース](https://github.com/RemakeLive/TikTools-app/releases) から取得し、使用する OS の手順に従ってください。
+[GitHub リリース](https://github.com/RemakeLive/TikTools-app/releases)
 
 <DocRequirements title="始める前に">
 
@@ -33,9 +33,10 @@ order: 20
 
 <template #windows>
 
-ユーザーごとに NSIS でインストールする場合は、x86_64 の **`installer.exe`** を選びます。デスクトップアプリには **WebView2** が必要です。インストーラーに求められたら導入してください。
-
-可搬型ディレクトリとして使う場合は **ZIP** パッケージを選びます。アーカイブ全体を展開し、実行ファイル、`web/`、その他の同梱リソースを一緒に保ってください。
+| パッケージ | 用途 |
+| --- | --- |
+| `installer.exe` | Windows x86_64 · WebView2 |
+| `ZIP` | ポータブルフォルダー |
 
 [Windows の手順に進む](#windows)
 
@@ -43,17 +44,17 @@ order: 20
 
 <template #linux>
 
-互換 Linux デスクトップで実行する可搬型イメージには **`installer.AppImage`**、Debian/Ubuntu のパッケージマネージャーで導入する場合は **`installer.deb`**、実行ファイルとリソースを含む可搬型ディレクトリには **TAR.GZ** を選びます。
-
-AppImage には実行権限が必要です。DEB はパッケージマネージャーで実行時依存関係を解決します。TAR.GZ はディレクトリ全体を展開し、同梱リソースを一緒に保ってください。
+| パッケージ | 用途 |
+| --- | --- |
+| `installer.AppImage` | Linux x86_64 · `chmod +x` |
+| `installer.deb` | Debian / Ubuntu |
+| `TAR.GZ` | ポータブルフォルダー |
 
 [Linux の手順に進む](#linux)
 
 </template>
 
 </DocTabs>
-
-安定版かプレリリースかを確認します。プレリリースは検証用候補で、本番互換性を自動的に保証するものではありません。既存環境を置き換える前に、リリースの `SHA256SUMS.txt` でダウンロードしたバイト列を確認します。
 
 ## Windows {#windows}
 
@@ -77,14 +78,14 @@ AppImage には実行権限が必要です。DEB はパッケージマネージ�
 
 </DocSteps>
 
-## 期待される結果 {#expected-result}
+## 結果を確認 {#expected-result}
 
 TikTools がオフライン状態で開きます。データはインストール先とは別で、通常 Windows では `%LOCALAPPDATA%/TikTools`、Linux では `~/.local/share/TikTools` に保存されます。
 
-## 問題が起きたとき {#recovery}
+## うまくいかない場合 {#recovery}
 
 ウィンドウが出る前に失敗したら、アカウントや移行設定を変える前に診断と不足ライブラリのエラーを確認します。別バージョンを試す前に、アプリを停止してデータディレクトリをバックアップします。古い実行ファイルの再インストールでは DB 移行は戻りません。[最初の LIVE](first-live.md) または[更新](updates.md) に進みます。
 
-## 運用の詳細 {#operational-details}
+## 詳細と制限 {#operational-details}
 
 ウィンドウが開かない場合はネイティブの `tiktools.log`を確認します。Windows は `%LOCALAPPDATA%/TikTools/logs`、Linux は `${XDG_DATA_HOME:-~/.local/share}/TikTools/logs` ですが、`TIKTOOLS_HOME` または `TIKTOOLS_LOG_DIR` で変わります。ファイル作成前にログ初期化が失敗する場合もあります。端末のエラーを残し、共有前に[診断の保持とプライバシー](preferences/troubleshooting.md#operational-details)を確認してください。

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c87dc29765b5d7a8dfcd65fc881c503972859b7f4e19734e7420be10cba1eaef"
-translationRevision: "d8d60a8c93b73a2189d1476773c1133564547a6834ab6c659f79d195934d2e22"
+sourceRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
+translationRevision: "52e2f3065216f21ac06437b67924f769b0c694539eb8638b608b9fdfac9ca1fc"
 order: 50
 ---
 
 # Ciclo de vida, propiedad y liberación {#lifecycle-ownership-and-cleanup}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Haz que montaje, reconexión y cierre liberen sus recursos. Conoce la [arquitectura](architecture.md) y utiliza un `TIKTOOLS_HOME` aislado para experimentar con el host nativo. Cancelar una suscripción frontend y cerrar el host resuelven responsabilidades distintas.
+Usa un `TIKTOOLS_HOME` temporal. Comprueba qué recursos se liberan al montar, reconectar y cerrar.
+
+[arquitectura](architecture.md)
 
 ## Seguir la vida del escritorio {#follow-the-desktop-lifetime}
 
@@ -49,6 +51,11 @@ Salir de una pantalla y volver no multiplica las llamadas. Ocultar la presentaci
 
 Un inicio de QuickJS agotado puede quedar incierto; el gestor conserva la identidad del hilo y bloquea su sustitución en vez de declarar un cierre exitoso. Algunas rutas síncronas de control de plugins todavía pueden bloquear al llamante. Considera estos límites al entregar una actualización. Detén limpiamente al propietario; no borres su bloqueo activo. El [código de cierre](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/shutdown.rs) y sus pruebas ofrecen evidencia más precisa que los diagramas históricos.
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 El cierre detiene admisión LIVE y drena ingreso, después cancela observadores/desconecta y detiene polling de plugins. Vacía Analytics, resuelve escrituras de puntos (30 s), hace checkpoint SQLite (5 s) y termina cierre nativo. Timeout de polling, fallo analítico, puntos pendientes o checkpoint fallido marcan insegura la actualización. `AppCore::update_shutdown_safe()` exige cierre terminado y bandera segura; terminar no basta. El updater consume ese resultado nativo: ningún interruptor del usuario certifica trabajo incierto. Conserva logs/recuperación pendiente y resuelve incertidumbre antes de sustituir binarios.
+
+</details>

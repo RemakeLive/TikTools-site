@@ -7,57 +7,69 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
-translationRevision: "aa05606f4d7c74a71faa7216d89dec0069f93614674bd5059e173288467efab6"
+sourceRevision: "e495a824f08528bfdc4b59f62d911562afa82a7cc365f69b184d7ac4e44c3437"
+translationRevision: "929c18017f05e97b60b2cd1a9055f92cefcffd4ed8a1b270a792d7bd87b5ff82"
 order: 10
 ---
 
 # Administrar conexiones LIVE {#manage-live-connections}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+## Pruébalo aquí {#goal-and-prerequisites}
 
-Conecta con un creador concreto, comprende la reconexión y configura los servidores de plugins por separado. Necesitas una [instalación de escritorio](../installation.md), acceso a Internet y el identificador del creador. Consulta los [requisitos](../requirements.md) antes de investigar problemas del sistema operativo.
-
-## Proveedores de LIVE {#providers}
-
-Un proveedor conecta TikTools con una plataforma de streaming. En la demo puedes probar TikTok LIVE con datos ficticios. En la aplicación de escritorio, abre **Conexiones → Añadir plataforma** para revisar los proveedores disponibles y activar los que necesites. Con una sola plataforma puedes conectar directamente. Si activas varias, elige una en la lista.
-
-## Conectar con intención {#connect-deliberately}
-
-1. Abre **Connections**. Introduce el identificador, con o sin `@`; el nombre visible no es el mismo dato.
-2. Comienza con **Usar una cookie de sesión** desactivado. Si TikTok exige una sesión autorizada, actívalo e introduce la cookie únicamente en el campo oculto. Las cookies permanecen en memoria; no las pegues en diagnósticos ni en ajustes de Cloud.
-3. Deja **Monitor and auto-connect** desactivado para un intento directo y pulsa **Connect**. Lee el estado y cualquier error antes de repetirlo.
-4. Comprueba en el [feed LIVE](feed.md) que aparecen el creador correcto y un evento nuevo. Una sala conectada pero tranquila puede no mostrar actividad.
-5. Usa **Reconnect** para el mismo creador o **Disconnect** antes de cambiarlo. Durante un intento en curso, **Cancel** permite detenerlo.
-
-Tras una conexión directa satisfactoria, activa la supervisión para esperar a que el creador inicie un LIVE. Esperar y comprobar son estados distintos de estar conectado. Detén la supervisión antes de editar un identificador bloqueado. Seleccionar un creador reciente inicia la conexión; no se limita a rellenar el campo.
-
-El explorador ofrece salas descubiertas, pero sus resultados pueden caducar. Actualízalos antes de asumir que siguen disponibles. Los servidores de plugins del panel inferior configuran servicios propios; conectar un plugin no autentica TikTok ni Cloud.
-
-## Resultado esperado y estado {#expected-result-and-status}
-
-Están disponibles las conexiones directas, la supervisión y los controles de plugins. Reconectar al mismo creador conserva el contexto del feed; cambiarlo inicia otro. El acceso real a TikTok depende de la sala y la sesión externas; una prueba local satisfactoria no lo garantiza.
-
-## Recuperación {#recovery}
-
-Si la sala está desconectada, confirma que el creador está en directo. Ante errores de sesión o límites de solicitudes, respeta la condición de reintento indicada. Reconectar repetidamente no renueva la autenticación. Consulta [solución de problemas](../preferences/troubleshooting.md) para registrar el componente y la hora sin revelar credenciales.
-
-Pruébalo interactivamente antes de tocar tu configuración real:
+**Conexiones** → `demo_creator` → **Conectar**
 
 <DemoFrame scenario="connection" locale="es" panel="connection" title="Prueba el panel de conexión LIVE" />
 
-## Operaciones de línea de comandos {#command-line-operations}
+[instalación de escritorio](../installation.md) · [requisitos](../requirements.md)
 
-Cada operación de esta guía también está disponible desde la CLI: sin conexión, scriptable y apta para agentes. Las líneas de uso son sintaxis del parser y permanecen en inglés en todos los idiomas.
+## Proveedores de LIVE {#providers}
 
-<!--@include: @/../.generated/cli-domain-live.es.md-->
+**Conexiones** → **Añadir plataforma** → Elige proveedor si tienes varios activos.
 
-Consulta la [referencia completa de comandos](../../developer/cli.md) para las convenciones, la salida JSON y los marcadores de operaciones destructivas.
+## Conectar por usuario {#connect-deliberately}
+
+<TourFrame id="connection" locale="es" title="Guía interactiva: Conectar un creador" />
+
+<DocSteps>
+
+1. **Conexiones** → Usuario del creador
+2. Empieza sin cookie. Desactiva la vigilancia para un intento directo.
+3. **Conectar** → **En vivo** → [feed LIVE](feed.md)
+
+</DocSteps>
+
+Si la sala requiere una cookie de sesión, introdúcela solo en el campo oculto del escritorio. Nunca la compartas.
+
+## Comprueba el resultado {#expected-result-and-status}
 
 <TourFrame id="feed" locale="es" title="Guía interactiva: Feed en vivo" />
 
 <TourFrame id="feedInspector" locale="es" title="Guía interactiva: Inspector del feed" />
 
-<TourFrame id="connection" locale="es" title="Guía interactiva: Conectar un creador" />
+<details>
+<summary>Más opciones</summary>
+
+Tras una conexión directa satisfactoria, activa la supervisión para esperar a que el creador inicie un LIVE. Esperar y comprobar son estados distintos de estar conectado. Detén la supervisión antes de editar un identificador bloqueado. Seleccionar un creador reciente inicia la conexión; no se limita a rellenar el campo.
+
+El explorador ofrece salas descubiertas, pero sus resultados pueden caducar. Actualízalos antes de asumir que siguen disponibles. Los servidores de plugins del panel inferior configuran servicios propios; conectar un plugin no autentica TikTok ni Cloud.
+
+Están disponibles las conexiones directas, la supervisión y los controles de plugins. Reconectar al mismo creador conserva el contexto del feed; cambiarlo inicia otro. El acceso real a TikTok depende de la sala y la sesión externas; una prueba local satisfactoria no lo garantiza.
+
+</details>
+
+## Si algo falla {#recovery}
 
 <TourFrame id="connectionRecovery" locale="es" title="Guía interactiva: Recuperación de conexión" />
+
+Si la sala está desconectada, confirma que el creador está en directo. Ante errores de sesión o límites de solicitudes, respeta la condición de reintento indicada. Reconectar repetidamente no renueva la autenticación. Consulta [solución de problemas](../preferences/troubleshooting.md) para registrar el componente y la hora sin revelar credenciales.
+
+## Operaciones de línea de comandos {#command-line-operations}
+
+<details>
+<summary>Ver comandos y opciones</summary>
+
+[referencia completa de comandos](../../developer/cli.md)
+
+<!--@include: @/../.generated/cli-domain-live.es.md-->
+
+</details>

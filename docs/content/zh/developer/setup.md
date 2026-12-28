@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fce9c48b2536cf4f4eb965f99fe52c9889e4360b9d41befbd32104131262cac2"
-translationRevision: "75162c4f78b56f35fc5e0b8989fa3dfcdf8ac883b7e68d9d2720d03b53fe9f78"
+sourceRevision: "402df3c1613615938cbc003f7c54d1ec0e7dea5406186d3b6a441ba9af5e4673"
+translationRevision: "e7549d2115b34c65f2a9f2fded46858ceef16730288cbc9c528a7e8d9ab7e437"
 order: 10
 ---
 
 # 开发环境设置与开发循环 {#development-setup-and-loops}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-从当前 `remake` 源码构建，同时不改变用户已安装的配置。使用 `package.json` 指定的 Bun 1.5.0、Rust 1.95 或更新版本，以及兼容锁定 Vite 的 Node：`^20.19.0 || >=22.12.0`。CI 当前使用 Rust 1.99.1。源码编译与[二进制安装](../user/installation.md)是不同流程。
+目标分支 **remake** · Bun 1.5.0 · Rust ≥ 1.100 · Node.js `^20.19.0 || >=22.12.0`
+
+[二进制安装](../user/installation.md)
 
 ## 平台设置 {#platform-setup}
 
@@ -39,7 +41,7 @@ git switch remake
 bun ci
 ```
 
-使用已提交的 Bun 和 Cargo 锁文件。`bun install` 用于有意更改依赖的情况。文档工作区在 `docs/package.json` 中固定 VizePress 版本。运行其命令行工具需要 Node.js 22.18 或更高版本。
+保留 Bun 和 Cargo 的锁文件。文档在独立的 TikTools-site 仓库中使用 Node.js 22.18 或更高版本。 [VizePress](https://github.com/RemakeLive/TikTools-site/blob/main/docs/package.json)
 
 ## 选择开发循环 {#choose-a-loop}
 

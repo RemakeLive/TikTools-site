@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6a5fcd19211bdd279a0696cde31c26cc7444a128e50c3ca752489b25acb7cd9a"
-translationRevision: "11d31f98506b45ee544671e60ed105323f573e90405e126ab6c242d95a2ce964"
+sourceRevision: "adbd928beffa7b2ebbec9c084834b5f905b6cf2b20a777122f89da71591c8daa"
+translationRevision: "34d1d5a6716d5c915fb336e8392b6b15fdbc23969e9b8bdc43e2c3129aedb321"
 order: 200
 ---
 
 # 現在の通信経路と環境の制限 {#current-transports-and-platform-restrictions}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-対象ビルドと環境に実在する通信経路を選びます。[Control API](control-api.md) と[共同操作](collaboration.md) を読みます。通信は直列化した操作を運び、別コアや独自の権限を作ってはいけません。
+ホストへの接続前にプラットフォーム、通信方式、権限を確認します。
+
+[Control API](control-api.md) · [共同操作](collaboration.md)
 
 ## 境界を選ぶ {#choose-the-boundary}
 
@@ -50,6 +52,11 @@ bun scripts/task.ts test web browser-transport
 
 切断は受け付けた操作の不確実性として扱います。再接続時は非公開の投影を無効化し、ID を再交渉し、有界ストリームを再開またはスナップショット化します。証明書チェックを緩めたり、リモート失敗後に黙ってローカル所有者にフォールバックしたりしてはいけません。期限切れチケットと失効した許可は fail-close にします。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 許可は最小権限かつ期限付きにし、再接続のたびに再確認します。ID、チケットの有効期限、許可の範囲、リレーへの到達性、フレーム サイズを個別に診断します。過大フレームは部分 RPC にならず、フレーム検証で拒否されます。実機 2 台の受け入れ前に、変更・失効したセッションを fixture で検証します。
+
+</details>

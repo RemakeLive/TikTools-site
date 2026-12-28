@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "15687d225406b5fe2ce9918a010ddd3bfaf984f518805d63f5dd516ddf32ac1a"
-translationRevision: "cb8d52134d49ad3321f7dcf3e41894cc3666ee3ab857d80b971a398217afb0fe"
+sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
+translationRevision: "981b4349fa8b6ce1bd4223ca46695f95078505804b184f013463460c39596529"
 order: 250
 ---
 
 # 构建第一个插件 {#build-a-first-plugin}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-生成经过验证、只返回无害操作摘要的包。使用与仓库匹配的 `tiktools-plugin` devkit，TypeScript 开发使用 Bun 1.5.0。在独立开发目录中创建示例；这是作者开发示例，不是应用依赖变更。
+使用 Bun 1.5.0 和配套的 `tiktools-plugin`，在单独的目录中创建测试操作。
 
 ## 创建脚手架并验证 {#scaffold-and-validate}
 
@@ -66,7 +66,10 @@ export default definePlugin({
 
 入口缺失时，先构建再打包，并检查相对于清单的路径。不要将 process 运行时指向未编译的 JavaScript。本地暂存使用 `tiktools-plugin dev stage --into /absolute/path/dev-plugins`，并使用配置了该根目录的私有测试宿主。开发暂存与安装不同，不能证明签名注册表信任成立。分发示例前，请继续阅读[运行时限制](runtimes.md)与[签名](packaging-registry.md)。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 读取 `validate` 输出中的 `hostCompatibility`、`publishReady` 和 `warnings`。未构建入口只是警告；`--publish` 因发布问题失败，并非因所有兼容性警告失败。构建后重新验证，检查归档入口/目标并测试目标宿主。编译前成功退出不证明包可运行。
 
@@ -80,3 +83,5 @@ tiktools-plugin validate acme-process --publish
 tiktools-plugin build acme-native --release
 tiktools-plugin validate acme-native --publish
 ```
+
+</details>

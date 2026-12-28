@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b71faae6daa95b93330d4d4fb85d09cd62635dbc8d19031701ef7ceca5076997"
-translationRevision: "118399881ece859f654adb635fec3835e995087e9cbf1daa9b6253bc7854363f"
+sourceRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
+translationRevision: "d9a93f4cb9132ff83b1da049c95afe82e689cf759ec822b261305f0942f78b3f"
 order: 110
 ---
 
 # Rendimiento y trabajo acotado {#performance-and-bounded-work}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Mide un cuello de botella concreto conservando contabilidad y cierre correcto. Parte de una compilación fija, entrada determinista y perfil aislado. Lee [eventos](events.md) para no confundir un feed más rápido con persistencia más fiable. Los números históricos pertenecen a su compilación y equipo; no son garantías actuales.
+Repite los mismos eventos con una sola compilación y un perfil limpio. Compara la latencia y los eventos perdidos.
+
+[eventos](events.md)
 
 ## Medir el límite adecuado {#measure-the-right-boundary}
 
@@ -26,10 +28,14 @@ El runtime frontend expone diagnósticos agregados en desarrollo o al compilar c
 
 ## Ejecutar una comparación dirigida {#run-a-focused-comparison}
 
+<DocSteps>
+
 1. Registra revisión, plataforma, mezcla de eventos, imágenes activas, pestaña y duración.
 2. Establece una referencia con la misma muestra y periodo de medición.
 3. Cambia un límite y compara caudal, latencia p95/p99, descartes, huecos, memoria retenida y drenaje al cerrar.
 4. Incluye un plugin o consumidor lento y una cola saturada; una medición en reposo no prueba contrapresión.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web live-feed-state

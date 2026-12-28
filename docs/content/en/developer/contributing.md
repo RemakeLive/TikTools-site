@@ -7,24 +7,30 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3d83628b5cea3dc942342b8cbaea8f47df753f66ceec839fb33e61aca2dbd98a"
-translationRevision: "3d83628b5cea3dc942342b8cbaea8f47df753f66ceec839fb33e61aca2dbd98a"
+sourceRevision: "13975907c7723cf9e14ec7aae4ffda68b306d60ce4c33c9852fd455471917730"
+translationRevision: "13975907c7723cf9e14ec7aae4ffda68b306d60ce4c33c9852fd455471917730"
 order: 230
 ---
 
 # Contributing focused changes {#contributing-focused-changes}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Prepare a change that another contributor can review and verify. Read the repository's [CONTRIBUTING.md](https://github.com/RemakeLive/TikTools-app/blob/remake/CONTRIBUTING.md), applicable `AGENTS.md` files and [setup](setup.md) before editing. Use Bun 1.5.0, Rust 1.95 or newer where needed, committed lockfiles and a branch based on the intended target.
+Branch from the target, check `AGENTS.md` and keep the committed lockfiles.
+
+[CONTRIBUTING.md](https://github.com/RemakeLive/TikTools-app/blob/remake/CONTRIBUTING.md) · [setup](setup.md)
 
 ## Define and implement the change {#define-and-implement-the-change}
+
+<DocSteps>
 
 1. Inspect `git status` and preserve work owned by others. Keep generated assets, credentials and local databases out of the patch.
 2. Follow the current source owner: Rust core for service behavior, Control API modules for contracts, typed client for SDK coverage, and the [frontend layer map](frontend.md) for presentation.
 3. For a contract change, update its canonical definition and regenerate derived output together. Do not hand-maintain another complete RPC or event schema table.
 4. Keep plugin-specific implementations in their external plugin packages; generic host code should discover manifests rather than import a named plugin.
 5. Explain the concrete trigger and resulting behavior, including incomplete or experimental paths.
+
+</DocSteps>
 
 ## Validate proportionately {#validate-proportionately}
 
@@ -45,8 +51,13 @@ The review contains focused source changes, meaningful validation evidence and h
 
 If validation fails because a dependency or platform library is missing, report and repair that environment rather than weakening a check. If generated files drift, regenerate from their owner and inspect the diff. Never publish session cookies, keys, credentials or unsanitized event captures. If source and a legacy design disagree, describe the discrepancy and use current implementation for public guidance. Do not overwrite another owner's pending files to make a broad cleanup look consistent.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Review stamps have separate meanings: `sourceRevision` hashes the current English body, while `translationRevision` hashes this article’s localized body (frontmatter removed, outer whitespace trimmed). After reviewing source and all translations, run `bun docs/scripts/record-review.ts developer/example.md`. A later edit to either body invalidates the appropriate stamp. This detects drift, not human identity or semantic equivalence: compare commands, RPC/environment identifiers, payload keys, limits, activation/recovery steps and negations explicitly. Translate prose fully while preserving technical instructions.
 
 For a split migration, record each original topic/heading and its concrete replacement destination in the migration map; include a heading fragment when the destination is a specific section. The checker validates existing files/fragments and exact archived bytes; editorial review must still establish thematic coverage. Never edit historical originals or their provenance to make a migration pass.
+
+</details>

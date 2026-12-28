@@ -7,53 +7,68 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c047bc729798fbcedb8e5aa36a2234139b3cdbe6f82dfccb1be05c0547f8e357"
-translationRevision: "c047bc729798fbcedb8e5aa36a2234139b3cdbe6f82dfccb1be05c0547f8e357"
+sourceRevision: "219f29f73093c6fc891e78e2d0ba6397b9e870f54249cca12a6172492239c359"
+translationRevision: "219f29f73093c6fc891e78e2d0ba6397b9e870f54249cca12a6172492239c359"
 order: 30
 ---
 
 # Diagnose a failed operation {#diagnose-a-failed-operation}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+## Try it here {#goal-and-prerequisites}
 
-Identify the failing component and collect a useful report without repeatedly triggering effects. You need the app version, the approximate failure time and the operation you attempted. Keep a [backup](backups.md) before resets or data replacement.
+**Diagnostics**
+
+<TourFrame id="diagnostics" locale="en" title="Demo: diagnostics" />
+
+[backup](backups.md)
 
 ## Inspect the nearest evidence {#inspect-the-nearest-evidence}
 
-1. Read the inline error where the failure occurred. Select **View logs** on its status (shown for LIVE connection, plugin server, account and update errors) to open **Diagnostics** on the related entries. The desktop app has no Diagnostics item in the sidebar: the panel opens only from these actions, and in a narrow window (under 768 px) it opens as a full page that returns you to where you were. The interactive demo does list Diagnostics in its sidebar.
-2. Filter by source, level or text. Useful sources include LIVE, monitoring, plugins, account, synchronization, updates, transport, catalog, installation and collaboration.
+<DocSteps>
+
+1. **View logs**
+2. Filter by source, level or text.
 3. Select the relevant entry and retain its time, code, request/entity identifiers and short description. Expand details when available.
 4. Copy the filtered diagnostics or export the text report. If clipboard/export fails, use the displayed fallback text. Review it before sharing; remove private tokens, cookies, invitation links and personal content.
 5. Include a short reproduction: page, selected creator/profile/plugin, action taken, expected result and actual result. Explain whether it happened before or after an update.
 
+</DocSteps>
+
 ## Isolate common failures {#isolate-common-failures}
 
-For an empty feed, clear search and filters, resume scrolling and confirm the [connection](../live/connections.md). Paused scrolling is not disconnection. A display loss indicator does not prove points or analytics lost the same event.
+| Where | What to do |
+| --- | --- |
+| **Live feed** | **All** → **Resume auto-scroll** → [connection](../live/connections.md) |
+| **Automations** | Active profile → **Events** → **Actions** → **Recent runs** |
+| **Plugins** | [Install and manage plugins](../plugins/index.md) |
+| **Application updates** | [manual update guidance](../updates.md) |
 
-For an automation with no run, check active profile, event/action enablement, trigger, filter field paths and cooldown. Inspect run history before changing effects. **Test** can execute audio, HTTP, points and plugin actions.
+## Check the result {#expected-result-and-status}
 
-For a plugin failure, read the installation job or connection error. For Cloud, check account state and the affected area rather than replacing a TikTok cookie. Check the local proxy and the current private URL. For updates, use [manual update guidance](../updates.md) when installation is unavailable.
+Windows · WebView2 / Linux · WebKitGTK → [requirements](../requirements.md)
 
-## Expected result and status {#expected-result-and-status}
-
-Diagnostics filtering, copying and text export are available. A packaged app also needs its web assets and platform runtime. On Linux, check the supported GTK/WebKitGTK environment and X11/XWayland session; on Windows, check WebView2. See [requirements](../requirements.md) for installation scope.
-
-## Recovery {#recovery}
+## If it fails {#recovery}
 
 Retry after correcting the specific cause. For revision conflicts, reload and review the current saved state. For an unconfirmed remote command, inspect its journal/status before sending another: a timeout can follow a successful effect. If startup fails, report the package/version and startup log rather than deleting the data directory.
 
-<TourFrame id="diagnostics" locale="en" title="Demo: diagnostics" />
-
-## Operational details {#operational-details}
-
-Diagnostics is an in-memory UI log, limited to 2,000 entries or 2 MiB. Repeated entries within five seconds are grouped. The view initially shows 100; export includes all matching filtered entries, whereas **Clear** deletes the whole log. Copy/export evidence before closing, restarting, clearing, or switching/signing out of a known Cloud account: those account changes clear this UI history.
+## Log files {#operational-details}
 
 If no window opens, inspect native `tiktools.log` in `%LOCALAPPDATA%/TikTools/logs` on Windows or `${XDG_DATA_HOME:-~/.local/share}/TikTools/logs` on Linux. `TIKTOOLS_HOME` changes the root and `TIKTOOLS_LOG_DIR` overrides the log directory. If logging itself failed, the file may not exist; retain a terminal/startup error when available. Native logs are not guaranteed to have UI redaction: review all exports before sharing.
 
+<details>
+<summary>Retention and export</summary>
+
+Diagnostics is an in-memory UI log, limited to 2,000 entries or 2 MiB. Repeated entries within five seconds are grouped. The view initially shows 100; export includes all matching filtered entries, whereas **Clear** deletes the whole log. Copy/export evidence before closing, restarting, clearing, or switching/signing out of a known Cloud account: those account changes clear this UI history.
+
+</details>
+
 ## Command line operations {#command-line-operations}
 
-Every operation in this guide is also available from the CLI — offline, scriptable and agent-friendly. Usage lines are parser syntax and stay in English in every locale.
+<details>
+<summary>Show commands and options</summary>
+
+[full command reference](../../developer/cli.md)
 
 <!--@include: @/../.generated/cli-domain-system.en.md-->
 
-See the [full command reference](../../developer/cli.md) for conventions, JSON output and destructive-operation markers.
+</details>

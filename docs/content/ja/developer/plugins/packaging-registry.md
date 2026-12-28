@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ea16b84d37e8c2b72e9ac4bad76dc803ca7e8235e556abbfc1dd3a601c5c9226"
-translationRevision: "3988004c52c206a77446555f4d232fed92e2057d573e504a5ce42f84c05c2b08"
+sourceRevision: "fd5b9dc30b22e7e596d4295796e8e0c72cd6b8ea84a510d7dfcacfe945d4ce57"
+translationRevision: "23a23c2da47118d938c6e1033c843c75a9b502a3a7560b44f98558b10ad6a9da"
 order: 280
 ---
 
 # プラグインの梱包・署名・レジストリ {#plugin-packaging-signing-and-registries}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-バイト列、発行者権限、ホスト互換性を別々に確認できるパッケージを配布します。検証済みプラグインと対応対象から始めます。署名の秘密鍵はリポジトリ外に保管し、レジストリルートの委任は運用者が別途担当します。
+マニフェスト、対象環境、発行者を確認します。秘密鍵はリポジトリの外に保管してください。
 
 ## 確認可能なアーカイブを準備する {#prepare-a-reviewable-archive}
 
@@ -49,7 +49,10 @@ tiktools-plugin verify dist-plugin/acme.hello-0.1.0.plugin --trust /private/path
 
 オフラインの検証には `cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plugin-package --locked` とレジストリテストを使います。技術形式の正本は[パッケージ検証器](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-package/src) と[レジストリモデル](https://github.com/RemakeLive/tiktools-plugin-runtime/blob/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-registry/src/model.rs) です。公開基盤は運用者による別の受け入れ確認が必要です。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 終了コードだけでなく検証 JSON を判定します。`verify` は `signature.status` が `unsigned`・`untrusted` でも成功終了します。`verified` でパッケージ ID・発行者・key ID が期待どおりの場合だけ受け入れ、配布方針も確認します。ローカル `--trust` はその鍵との署名関係を示すだけで、レジストリ委任・名前空間承認ではありません。checksum だけでは発行権限・updater 信頼を証明できません。以下の自動判定は想定外を拒否します。
 
@@ -57,6 +60,8 @@ tiktools-plugin verify dist-plugin/acme.hello-0.1.0.plugin --trust /private/path
 tiktools-plugin verify dist-plugin/acme.hello-0.1.0.plugin --trust /private/path/keys/acme-1.pub.json > verification.json
 bun -e 'const r = await Bun.file("verification.json").json(); if (r.signature?.status !== "verified" || r.id !== "acme.hello" || r.signature.publisher !== "acme" || r.signature.keyId !== "acme-1") throw new Error("Package trust did not match policy");'
 ```
+
+</details>
 
 ## コマンドライン操作 {#command-line-operations}
 

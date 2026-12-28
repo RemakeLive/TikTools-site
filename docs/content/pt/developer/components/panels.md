@@ -7,43 +7,34 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d5b47fc31e5d23919f854b212395e6c85cfc5e8d2260e0b0f5b845d63ee44d8e"
-translationRevision: "2b545739eeaec5c0a79ece234fbd8536a0218f773053ba329aa4c56eb7f2c18c"
+sourceRevision: "6d16ca19d817adfed70e68c5a354940a1d4c9ece7f63ac7c658d2acc0f9a29d8"
+translationRevision: "327be994b9e66c3c7c4552050d920c85a6a49a651c612387f876fc1168a43d5e"
 ---
 
 # Painéis e diálogos {#panels-and-dialogs}
 
-## Objetivo e pré-requisitos {#purpose}
+<span id="purpose"></span>
 
-Use um painel para conteúdo relacionado e um diálogo para uma tarefa explícita. Os diálogos são responsáveis pela contenção do foco e pelo comportamento nativo de Escape. Use o workspace Vue existente e seu provedor i18n. A prévia monta os componentes compartilhados reais em um quadro isolado do aplicativo; o tema da documentação não carrega o CSS global do desktop.
+Use um painel para conteúdo relacionado e um diálogo para uma tarefa explícita. Os diálogos são responsáveis pela contenção do foco e pelo comportamento nativo de Escape.
 
 ## Experimente o exemplo {#example}
 
-1. Carregue a prévia ou abra a demonstração completa.
-2. Altere o seletor de estado para inspecionar carregamento, vazio, erro, desativado, texto longo e apresentação móvel quando aplicável. Um estado sem renderização distinta não acrescenta comportamento artificial ao componente.
-3. Use Tab, Enter, Escape e as setas conforme o controle. Verifique seu nome acessível, o foco visível e o retorno do foco ao fechar uma janela flutuante.
-4. Altere um valor ou execute a ação e inspecione a seleção ou saída resultante. Recarregar ou usar Reset restaura o estado da demonstração.
+Abra a janela no painel. Pressione <kbd>Tab</kbd> e confira se o foco permanece dentro até fechá-la.
 
 <DemoFrame scenario="settings" locale="pt" route="/components/panels" title="Exemplo: Painéis e diálogos" />
 
-## API {#api}
-
-As propriedades, os valores padrão, eventos, slots e declarações de modelo a seguir são gerados a partir do código-fonte do componente. Os tipos importados continuam vinculados a esse código, em vez de serem duplicados manualmente. Os atributos não declarados seguem o contrato de encaminhamento do componente; revise seu código antes de associar um evento nativo a um elemento envolvente.
-
-<!--@include: @/../.generated/components/panels.pt.md-->
-
-## Código-fonte executável {#source}
-
-Este mesmo arquivo é compilado para a prévia e incluído como trecho de código. Seu pequeno estado pertence ao exemplo. A lógica de contas, plugins e host permanece em features/entities, fora da interface compartilhada.
-
-<<< @/../examples/panels.vue
-
 ## Acessibilidade e recuperação {#accessibility}
 
-Use um rótulo visível ou aria-label, preserve a operação pelo teclado e evite depender apenas da cor. Teste em uma largura estreita e com rótulos traduzidos longos. Nos formulários, vincule controlAttrs da linha ao campo real para manter a associação dos erros e do estado obrigatório. Um controle desativado não explica uma falha sozinho; mostre um status adjacente e uma ação de recuperação.
-
-Se uma prévia falhar, feche-a e abra-a novamente, depois use Reset na própria instância da demonstração. Revise a API estática e o código mesmo quando a demonstração estiver indisponível. Diálogos nativos, serviços externos e integração com o sistema operacional exigem testes de desktop separados. [Voltar ao guia de componentes](index.md).
+Teste com o teclado e em uma janela estreita. Se a prévia travar, reinicie a demo. [Todos os componentes](index.md)
 
 ## Detalhes de operação {#keyboard-contract}
 
 Revise [teclado, exceções do diálogo e nomes/tooltip](../i18n-accessibility.md#operational-details). Confira foco inicial/retorno no fluxo completo, incluindo diálogos não fecháveis e editores desmontados.
+
+## Código-fonte executável {#source}
+
+<<< @/../examples/panels.vue
+
+## API {#api}
+
+<!--@include: @/../.generated/components/panels.pt.md-->

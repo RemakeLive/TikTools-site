@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c87dc29765b5d7a8dfcd65fc881c503972859b7f4e19734e7420be10cba1eaef"
-translationRevision: "c87dc29765b5d7a8dfcd65fc881c503972859b7f4e19734e7420be10cba1eaef"
+sourceRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
+translationRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
 order: 50
 ---
 
 # Lifecycle, ownership and cleanup {#lifecycle-ownership-and-cleanup}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Make mounting, reconnecting and shutdown release the resources they own. Know the [architecture](architecture.md) and use an isolated `TIKTOOLS_HOME` for native lifecycle experiments. A frontend unsubscribe and a host shutdown solve different ownership problems.
+Use a disposable `TIKTOOLS_HOME`. Track what each mount, reconnect and shutdown releases.
+
+[architecture](architecture.md)
 
 ## Follow the desktop lifetime {#follow-the-desktop-lifetime}
 
@@ -49,6 +51,11 @@ Navigating away and back does not multiply callbacks. Hidden presentation stops 
 
 A timed-out QuickJS startup can remain uncertain; the manager retains its worker identity and blocks replacement instead of pretending stop succeeded. Some synchronous plugin lifecycle control paths can still block their caller. Treat these as implementation limits, especially during updater handoff. Stop the owning host cleanly rather than deleting its live lock. The [shutdown source](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/shutdown.rs) and runtime tests are stronger evidence than a historical lifecycle diagram.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Shutdown first stops LIVE admission and drains ingress, then cancels observers/disconnects and stops plugin polling. It flushes analytics, resolves points writes (30 s deadline), checkpoints SQLite (5 s), and finishes native shutdown. A plugin poll timeout, analytics failure, unresolved points write or checkpoint failure marks update shutdown unsafe. `AppCore::update_shutdown_safe()` requires both completed shutdown and the safety flag; completion alone is insufficient. The updater consumes this native result—there is no user switch that can certify uncertain work. Preserve logs/pending recovery data and resolve uncertainty before replacing binaries.
+
+</details>

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4524b25dd780aca74ad0b37ed5066bdd468e4ae2f1e55ced070f13e4a17662a4"
-translationRevision: "4524b25dd780aca74ad0b37ed5066bdd468e4ae2f1e55ced070f13e4a17662a4"
+sourceRevision: "85bee1d711c1a0d50d669a70a1a1da3a02199099e1730845e6f50c6fb1e3fdde"
+translationRevision: "85bee1d711c1a0d50d669a70a1a1da3a02199099e1730845e6f50c6fb1e3fdde"
 order: 100
 ---
 
 # Event normalization, batches and gaps {#event-normalization-batches-and-gaps}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Consume LIVE events without double counting or mistaking presentation recovery for execution. Understand [persistence](storage.md) and use sanitized fixtures rather than real account captures. `tiktools-tiktok` wraps the pinned signer/decoder dependencies and exports stable TikTools values; core does not expose protobuf objects as an application API.
+Use synthetic LIVE events to verify ordering, duplicates and recovery after a gap.
+
+[persistence](storage.md)
 
 ## Follow the implemented pipeline {#follow-the-implemented-pipeline}
 
@@ -28,10 +30,14 @@ Chat, emote-chat and gift normalization preserves message-scoped user identity w
 
 ## Implement a consumer {#implement-a-consumer}
 
+<DocSteps>
+
 1. Use types from `src/automation/contracts/generated/` or the widget domain envelope parser for that boundary.
 2. Preserve delivery cursors through serialization and deduplicate overlap when joining realtime and backfill.
 3. Process ordered batches without issuing one reactive render per event.
 4. Surface explicit gap/overload signals. Recover presentation with bounded pages or a fresh snapshot, never by invoking points or actions again.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts --check
@@ -49,7 +55,10 @@ Reconnect overlap is deduplicated only while the identified event remains in the
 
 Use sanitized gift/emote fixtures and test final-combo packets, missing IDs, cross-room identity and reconnect gaps. Inspect the current `Cargo.toml` signer revision rather than copying a hash from an old reliability report. Unknown upstream methods stay unknown until normalization and generated contracts deliberately add them.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Current defaults (2026-11-13) are limits of this implementation, not an SLA. LIVE ingress holds 2,048 items and the effects lane 128; these are item counts, not byte budgets. Lifecycle events wait for capacity. Gifts/follows/shares wait at most one second before a gap-reported drop. Chat/likes/joins/other data drop immediately when saturated. Inspect ingress counters including `droppedCritical`, dropped like batches/units and effects losses; a dropped input can mean its effects never ran. Backfill repairs presentation only, never points or actions.
 
@@ -62,3 +71,5 @@ TikTok initialization performs session, room, gift catalog, signing-bundle and s
 ```sh
 tiktools api call system.health '{}' --json
 ```
+
+</details>

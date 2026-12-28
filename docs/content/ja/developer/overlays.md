@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4ada30da1240e2d7ed1095316defa95411595dbc9d7a781016a8e777bc99dab1"
-translationRevision: "379410cfa727efe50c2e36d9108845b4092eee6d64b1f38ab3269761fedb7bdb"
+sourceRevision: "369375bd35cc7469c651d35d0d101371f5df359b5d9edc6a86f0a11c56d1eba8"
+translationRevision: "01b7189b757174b9214aeae1fb848d1a4ea6c04c5501f8e82a7073e1377ab4fe"
 order: 170
 ---
 
@@ -25,9 +25,13 @@ bun x --no-install tiktools-overlay --demo
 
 同じパソコンの OBS でブラウザソースを追加し、ローカルのオーバーレイ SDK が発行する非公開 URL を入力します。URL は共有しないでください。
 
+[OBS でブラウザソースを設定する](../user/overlays/index.md)
+
+<GuideWalkthrough ids="webStageAlerts" />
+
 ## LIVE {#design-and-preview}
 
-LIVE イベントを受け取るには Ctrl+C でデモを停止します。TikTools でアカウントを接続し、CLI に PATH を通して次のコマンドを実行します。
+LIVE イベントを受け取るには <kbd>Ctrl</kbd> + <kbd>C</kbd> でデモを停止します。TikTools でアカウントを接続し、CLI に PATH を通して次のコマンドを実行します。
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin

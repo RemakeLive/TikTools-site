@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "76c5c4c5ca352e41821046209bc53c2c4dc5b89c8a7f572470d1fe5e24f0714b"
-translationRevision: "d4a9a46abccaf4ddb17ec1cfd5aa64135a1bcd2f904d362e910ecc11298c09a7"
+sourceRevision: "e9278c9d04528ae8a285994a44aeaccc62c2c1d3630c59baca475e098ca23720"
+translationRevision: "554bd7961efbacb31f31150b41024fba6ad315adeb2ef4559a31f38c8935fbbc"
 order: 260
 ---
 
 # Ambientes de execução de plugins e limites de confiança {#plugin-runtimes-and-trust-limits}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Selecione um formato executável cujas dependências e confiança correspondam ao host. Leia a [visão geral dos plugins](index.md), valide o manifesto em relação à compilação real e inspecione restrições específicas do destino antes de carregar código. Compatibilidade de protocolo, compatibilidade de ABI nativa e concessões de permissão são verificações independentes.
+Valide o manifesto na versão de destino. Confira protocolo, ABI e permissões separadamente.
+
+[visão geral dos plugins](index.md)
 
 ## Escolha um ambiente implementado {#choose-an-implemented-runtime}
 
@@ -49,6 +51,11 @@ A análise do manifesto rejeita combinações incompatíveis de protocolo/ABI an
 
 Reinicie um host privado após substituir uma biblioteca nativa. Se a inicialização exceder o tempo limite e ficar incerta, o gerenciador pode manter a identidade do worker e bloquear a substituição; não contorne esse estado declarando sucesso no encerramento. Buffers de eventos são limitados e a entrega pode informar atraso; emissão na inicialização não é uma fila durável. A [implementação do carregador](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src) define o mecanismo atual e o comportamento de ciclo de vida.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Os limites atuais são memória QuickJS 512 MiB, pilha 2 MiB, orçamento de interrupção por chamada, quadros 16 MiB e até 128 chamadas enfileiradas por instância. Não garantem cancelamento de efeitos. Um processo com timeout é terminado/removido; uma chamada nativa não pode ser morta com segurança e a instância é mantida. Efeitos no SO podem já ter ocorrido. Confira resultado original e ciclo de vida antes de substituir/repetir. Addons `.node` confiáveis usam privilégios do host fora do limite JS.
+
+</details>

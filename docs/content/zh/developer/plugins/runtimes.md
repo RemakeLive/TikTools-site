@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "76c5c4c5ca352e41821046209bc53c2c4dc5b89c8a7f572470d1fe5e24f0714b"
-translationRevision: "08c64a794e82ad47caa3384a7a290ae5f7c691d7b80dfcb4f5be82adb0dfd545"
+sourceRevision: "e9278c9d04528ae8a285994a44aeaccc62c2c1d3630c59baca475e098ca23720"
+translationRevision: "a56ae318ad9c0914a726977733b19f1de1b5f7e0b264008f5b303e0424d44178"
 order: 260
 ---
 
 # 插件运行时与信任限制 {#plugin-runtimes-and-trust-limits}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-选择依赖和信任与宿主匹配的可执行格式。先阅读[插件概览](index.md)，针对实际构建验证清单，加载代码前检查目标特定限制。协议兼容、原生 ABI 兼容及权限授予是独立检查。
+在目标构建中验证清单。分别检查协议、ABI 和权限。
+
+[插件概览](index.md)
 
 ## 选择已实现的运行时 {#choose-an-implemented-runtime}
 
@@ -49,6 +51,11 @@ bun scripts/task.ts test bun packages
 
 替换原生库后，重启私有宿主。如果启动超时并变为不确定状态，管理器可保留工作线程身份并阻止替换；不要宣称已成功关闭来绕过该状态。事件缓冲有界，投递可能报告滞后；启动时发出的事件不是持久队列。[加载器实现](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src)负责当前引擎及生命周期行为。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 当前加载器限制为 QuickJS 内存 512 MiB、栈 2 MiB、每次调用的中断预算、协议帧 16 MiB，以及每实例最多 128 个排队调用。这些限制不保证取消副作用。进程调用超时后会终止并移除进程；原生调用不能安全强杀，因此保留实例，OS 副作用也可能已经发生。替换或重试前检查原始结果和生命周期。可信 `.node` 插件使用宿主进程权限，在 JS 能力边界之外运行。
+
+</details>

@@ -7,25 +7,31 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "993add2377a4d0998858bafc0fe34c126cd867191f638c8a69503cc5b6ac02ad"
-translationRevision: "85d2c4c22035d4adc5906ab8afd75b6d76a878d7c65ffe7adc1c349de2b4b686"
+sourceRevision: "93457297c5cccf39721464e6d62cfaa5ec6ae89ac6cbae2d9d7c386da7bc5b89"
+translationRevision: "dbbbfdb5877e6c913ffdf6bfcaf8754339a08f49c04c0589890ea0dc6076adae"
 order: 120
 ---
 
 # 国際化とアクセシビリティ {#internationalization-and-accessibility}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-対応言語で理解でき、キーボード、タッチ、支援技術で使える画面を追加します。[フロントエンドの層](frontend.md) を読み、既存の共有 UI を使います。実行時のアプリ言語と公開文書の言語版は別の仕組みです。
+キーボード、タッチ、スクリーンリーダーを使い、6 言語で画面をテストします。
+
+[フロントエンドの層](frontend.md)
 
 ## 翻訳内容を追加する {#add-localized-content}
 
 アプリのカタログは `src/web/shared/i18n/` にあります。英語が型付きの代替言語で、他の対応カタログはすべて遅延読み込みします。`activateLocale` が選んだメッセージを読み、`document.documentElement.lang` を更新します。別の local-storage キーを作らず、既存言語ストアで設定を保存します。
 
+<DocSteps>
+
 1. 意味に基づくメッセージキーを英語カタログと対応する各カタログ・モジュールに追加します。
 2. API ID、イベントパス、保存リソース識別子は保ち、見えるラベルを翻訳します。
 3. 可変テキストは補間を使い、表示値は共有の国際化ヘルパーを使います。
 4. プラグイン記述子は既存の `{default,i18key}` 契約とホストが統合したカタログを使います。翻訳文字列やプラグイン提供文字列を HTML として描画しません。
+
+</DocSteps>
 
 ## 操作の意味を保つ {#preserve-control-semantics}
 
@@ -48,10 +54,15 @@ bun scripts/task.ts frontend-lint
 
 未翻訳が出たら、部品に英語の代替を追加する前に遅延読み込みとキーの綴りを確認します。フォーカスが消えたら転送属性の受信部品とダイアログの復帰先を確認します。現行動作は [i18n 実装](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/shared/i18n/i18n.ts) と部品テストが定義し、[コンポーネント](components/index.md) が共有入口を説明します。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 言語優先順は保存 `tiktok-live-locale` → `navigator.languages` → 英語です。`normalizeLocale` は地域タグと `jp` → `ja` を扱います。コード/書式地域は `en/en-US`・`es/es-ES`・`pt/pt-BR`・`fr/fr-FR`・`zh/zh-CN`・`ja/ja-JP` で、`intl.ts` の formatCount/formatDate を使います。`activateLocale` はメッセージ/lang を変え、`useLocaleStore().setLocale` は保存と最善努力の設定 staging も行います。設定 UI は store を使います。英語 fallback、zh/ja は host メッセージも読みます。追加時は supported-locales・loader・catalog/host・地域対応・設定テスト・キー/placeholder/複数形/コンパイル試験・docs/site routing を更新し、API ID・引数名は保持します。
 
 余白・字形・control・focus・層の token を使います。粗い pointer または幅 700px 未満で control は 44px、navigation は 900px 未満、form 行は 600px 未満で別々に変化します。reduced motion は時間を 0 にします。広い画面でも粗 pointer を試します。全体は dark で light override は JSON 限定です。
 
 キーボード：tab は矢印/Home/End で自動選択、select は矢印/Home/End/Enter と Escape 取消、menu は trigger へ focus を返します。dialog は native showModal ですが `closable=false` は Escape を拒否し、閉じると内容を unmount します。草稿は所有者に置き初期・復帰 focus を確認します。icon button は `label` が必須で `hint`/tooltip は説明のみ。tooltip は hover/focus 500ms 後に現れ Escape で閉じ、dialog の top layer に入ります。実際の支援操作は手動確認し、unit test を画面全体の認証にしません。
+
+</details>

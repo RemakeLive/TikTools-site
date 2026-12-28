@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f9f27eab2fd39a0323f5a205971574458db897f84f11095fc82dc9f4c5720a08"
-translationRevision: "d47f2740174fa0bc7c265c7498484c4f7ed5cd899d195fb8372c9d81d9e72b2f"
+sourceRevision: "549f3ebc6e12503490272464e17065f8437f69fa3b7e6486909e299c47d27e26"
+translationRevision: "eb0109e3370582dd220614232bc02b239e766e2e7d4b38707abb769495f521f7"
 order: 210
 ---
 
 # 测试与证据边界 {#tests-and-evidence-boundaries}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-选择能够证明所改行为的检查。使用 Bun 1.5.0 和遵循锁文件的干净安装，仅在受影响的原生边界使用 Rust。测试与生产宿主、凭据和账户隔离。浏览器夹具通过可为其边界提供有用证据，但不能证明其下每项集成都正常。
+使用 Bun 1.5.0 运行 `bun ci`，并使用临时主机和测试账号。
 
 ## 选择针对性套件 {#choose-a-focused-suite}
 
@@ -45,27 +45,43 @@ CI 比较完整推送或拉取请求范围。经过审查的文档路径会省�
 
 Rust 缓存按角色、操作系统、工具链、锁文件及源码修订分隔。CI 保留行表调试信息并禁用增量会话，以减少缓存体积。SQLite/配置测试在共享资源被独立隔离前，继续串行运行。不要为了获得更快计时而移除该保护。
 
-网站工作流程每晚运行，在相关文档或网站测试变更时运行，也可手动触发。网站发布需要手动触发。发布恢复也为手动：默认只检查 Linux，不发布。发布需要同时满足平台门控和明确的发布选择。不要仅为确认 Markdown 编辑而调度或重复付费运行器工作。
+[Site](https://github.com/RemakeLive/TikTools-site/blob/main/.github/workflows/site.yml) · CI 会检查相关 PR 和 main 推送，每周另有一次检查。发布时需在手动或仓库触发的工作流中启用 `publish`，并通过构建和浏览器测试。
 
 ## 预期结果与状态 {#expected-result-and-status}
 
-改动报告应列出通过的套件及其范围。实现变更需运行前端 lint/类型/构建检查及必需 CI 门控；文档内容使用 `bun scripts/task.ts docs check` 和 `docs test`。不要仅为让测试命令下载更新工具而改变依赖。
+**TikTools-app** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
+
+[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `bun run docs:check` · `bun test docs/scripts`
 
 ## 恢复方法 {#recovery}
 
 筛选无匹配时，修正筛选，不要报告成功。夹具缺少新增必需 RPC 时，扩展其明确契约，不要让未知调用直接成功。清晰记录不确定或跳过的手动验收。[测试运行器](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/lib/test-runner.ts)定义当前命令语法；[性能](performance.md)说明可复现的负载证据。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
 
-安装 Bun 依赖不会安装 Playwright 浏览器。使用下方锁定的本地命令；Linux 的 `--with-deps` 还安装系统包，需要相应 OS 权限。主 `playwright.config.ts` 管理 Vite 和假宿主 SPA 测试，不驱动 Wry。如需测试真实插件 UI，请准备可选的插件仓库并手动运行 `bun scripts/dev/test-plugin-frame.ts`。Widget 浏览器测试需要自己的资源/配置。站点测试使用 `playwright.site.config.ts` 和已组装 docs/demo，应先构建再运行正式 `docs test`；后者运行文档脚本、demo/帮助、生产前端构建及 Chromium。跳过用例不算验收。
+<details>
+<summary>运行细节</summary>
 
-`bun run ci` 与 workflow 都用 `-- --test-threads=1` 串行运行 Rust workspace。本地 CI 不代替 MSRV/OS 矩阵。PR 根据路径选择 frontend/native/desktop/MSRV；CodeQL 仅 tag/手动触发，本仓库未配置 dependency-review workflow，外部策略可能不同。推送前应在本地运行文档和网站检查；相关文档和网站测试路径也会触发专用工作流程。正式 gate 使用稳定 Bun 1.5.0；VizePress 单元测试限定 fixture，`docs check` 验证整个语料。
+**TikTools-app**
 
 ```sh
 bun x --no-install playwright install chromium
-# Linux, when browser system libraries are missing:
-bun x --no-install playwright install --with-deps chromium
 bun scripts/task.ts test e2e
-TIKTOOLS_SITE_ALLOW_DIRTY=1 bun scripts/task.ts site build
-bun scripts/task.ts docs test
 ```
+
+[TikTools-site](https://github.com/RemakeLive/TikTools-site)
+
+测试网站前先构建两个仓库。Site 工作流会将指定版本的演示和网页应用放在文档旁。
+
+```sh
+bun run site:build
+git clone https://github.com/RemakeLive/TikTools-app.git app-src
+git -C app-src checkout --detach "$(jq -r .sourceCommit docs/contracts/api-provenance.json)"
+(cd app-src && bun ci && bun scripts/task.ts demo build && bun scripts/task.ts web-app build)
+cp -r app-src/dist/demo dist/site/demo
+cp -r app-src/dist/web-app dist/site/app
+bun x --no-install playwright install --only-shell chromium
+bun run test:site
+```
+
+</details>

@@ -7,32 +7,29 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
-translationRevision: "52e4f9b66fd836b3f3b623949c8c7e37543e70c8992a463d241ae4c9abe10daf"
+sourceRevision: "203cadf46b86f16b12a4208cefe8093d11b1dc688bb8792f303a3646cf154b69"
+translationRevision: "af08974584a35716d09adcd7fcc0aea0b6780c4fb01d510fcf9c07cd6c1ad659"
 order: 20
 ---
 
 # Crie sua primeira regra de registro {#create-your-first-logging-rule}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+## Teste aqui {#goal-and-prerequisites}
 
-Usa o TikTools no navegador? Siga [a regra de saudação na web](../web-app.md#profile) para testar um filtro de chat, a voz ou os pontos extras.
+Neste teste, associe apenas `core.log` e use dados fictícios. Áudio, HTTP e plugins podem produzir efeitos reais.
 
-Transforme um evento de chat em uma linha de registro local legível. Você precisa de um host de desktop em execução e acesso a **Automações**. Não é necessária conta do Cloud, serviço de áudio nem destino externo.
+[a regra de saudação na web](../web-app.md#profile)
 
-<DocCallout title="Comece com um resultado visível e local" tone="tip">
-
-Mantenha a primeira regra apenas com registro para poder inspecionar seu resultado. Use texto de chat fictício ou não sensível: o registro armazena a mensagem renderizada. O exemplo interativo usa um workspace de amostra preparado que você pode reiniciar.
-
-</DocCallout>
+<DemoFrame scenario="automation" locale="pt" panel="automation" title="Explore ações e eventos de exemplo" />
 
 ## Crie a ação {#create-the-action}
 
+<TourFrame id="automationActions" locale="pt" title="Guia interativo: Automações: ações" />
+
 <DocSteps>
 
-1. **Abra o editor de ações.** Vá para **Automações → Ações** no perfil que deseja usar.
-2. **Dê um nome à ação.** Crie uma ação do tipo **Write to the log** (`core.log`) chamada `Verificação do chat`.
-3. **Defina a mensagem.** Informe o modelo abaixo em **Mensagem**, depois salve e ative a ação.
+1. **Automações** → **Ações** → **Nova ação…** → **Escrever no registro** → `Verificação do chat`
+2. Cole este modelo na mensagem, salve e ative a ação.
 
 </DocSteps>
 
@@ -40,37 +37,31 @@ Mantenha a primeira regra apenas com registro para poder inspecionar seu resulta
 Verificação do chat: {{ event.user.uniqueId }} disse {{ event.data.comment }}
 ```
 
-`event.data.comment` é a mensagem de chat normalizada; `event.user.uniqueId` é o identificador do espectador. O nome de exibição usa um campo diferente.
-
-<DemoFrame scenario="automation" locale="pt" panel="automation" title="Explore ações e eventos de exemplo" />
-
 ## Crie o evento {#create-the-event}
-
-<DocSteps>
-
-1. **Escolha o acionador.** Abra **Eventos**, crie `Evento de verificação do chat` e selecione `live.chat`.
-2. **Vincule a ação.** Adicione apenas `Verificação do chat` e mantenha o modo normal de todas as ações.
-3. **Estabeleça uma referência.** Deixe os filtros vazios para o primeiro teste com amostra. Defina um intervalo de espera global de `10` segundos para limitar o tráfego real depois.
-4. **Teste o resultado.** Salve e revise qualquer prévia de alteração. Com apenas a ação de registro vinculada, use **Executar teste** e inspecione a execução retornada e o texto do registro. Uma amostra fornecida pelo host não comprova conectividade real com o TikTok.
-5. **Restrinja a regra.** Adicione uma condição sobre `event.data.command`, operador igual (`eq`), valor `hello`. Salve novamente e ative explicitamente o evento.
-6. **Verifique um chat real.** Conecte-se a uma [LIVE](../live/connections.md) em que tenha autorização para testar. Observe uma nova mensagem `!hello` no [feed](../live/feed.md) e depois confira o histórico da automação quando o intervalo de espera permitir.
-
-</DocSteps>
-
-## Resultado esperado e status {#expected-result-and-status}
-
-A ação de registro local e o acionador de chat estão disponíveis. Uma amostra deve produzir um resultado de registro legível. Um chat real correspondente deve produzir uma execução com o identificador e a mensagem reais do espectador; outros textos de chat devem falhar na condição de correspondência exata.
-
-<DocCallout title="Verifique o caminho completo" tone="info">
-
-Confirme o perfil ativo, a ação ativada, o evento ativado, a mensagem correspondente e o intervalo de espera já decorrido. Ver um chat no feed, por si só, não comprova que uma automação foi executada.
-
-</DocCallout>
-
-## Recuperação {#recovery}
-
-Se uma amostra deixar de corresponder após adicionar o filtro, o comentário fornecido pode ser diferente de `!hello`. Verifique os campos do evento real, o perfil ativo e os estados de ativação em vez de disparar repetidamente. Testes podem executar efeitos; manter esta regra apenas com registro torna seu efeito previsível. Desative o evento ao terminar ou continue com as [receitas](recipes.md).
 
 <TourFrame id="automationEvents" locale="pt" title="Guia interativo: Automações: eventos" />
 
-<TourFrame id="automationActions" locale="pt" title="Guia interativo: Automações: ações" />
+<DocSteps>
+
+1. **Eventos** → **Novo evento** → `Evento de verificação do chat` → **Alguém comenta** → `Verificação do chat`
+2. Intervalo → 10 s · Global
+3. **Salvar** → **Testar evento** → **Simulação (sem executar)**
+4. `event.data.command` → `eq` → `hello` → **Salvar** → Ativar
+5. **Verifique um chat real.** Conecte-se a uma [LIVE](../live/connections.md) em que tenha autorização para testar. Observe uma nova mensagem `!hello` no [feed](../live/feed.md) e depois confira o histórico da automação quando o intervalo de espera permitir.
+
+</DocSteps>
+
+## Confira a execução {#expected-result-and-status}
+
+**Execuções recentes**
+
+| Entrada de teste | Registro |
+| --- | --- |
+| `!hello` | `Verificação do chat: ana disse !hello` |
+| `hello` | Sem correspondência |
+
+## Se algo falhar {#recovery}
+
+Confirme o perfil ativo, a ação ativada, o evento ativado, a mensagem correspondente e o intervalo de espera já decorrido. Ver um chat no feed, por si só, não comprova que uma automação foi executada.
+
+Ao terminar, desative o evento. Em seguida, [experimente outras regras](recipes.md).

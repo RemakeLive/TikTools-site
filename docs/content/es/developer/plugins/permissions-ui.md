@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f95476bce45a314c99e448b7be7aa969808f8a0d36a0c56551cdc01809316fc4"
-translationRevision: "1a5042e239959159df4195538fd11c7940d9c3fb68c22508e1a11a04283cb8b8"
+sourceRevision: "75a12b8a6975948738d5c2292b8c57fc3f626ca787a859b49c74c7c8927432ce"
+translationRevision: "a020004953cd221450d9a9f627658f2e91de9e7c27c4faaee1cc164c8344203f"
 order: 270
 ---
 
 # Permisos e interfaz aislada de plugins {#plugin-permissions-and-isolated-ui}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Expón configuración y efectos intencionales sin importar scripts de plugins a la aplicación principal. Usa manifiesto validado, paquetes SDK/UI compatibles y host privado. Lee [confianza del runtime](runtimes.md): una capacidad declarada no aísla del sistema a bibliotecas nativas ni procesos.
+Prueba el manifiesto y la interfaz aislada en un host privado. Los procesos nativos conservan sus permisos del sistema.
+
+[confianza del runtime](runtimes.md)
 
 ## Declarar una contribución mínima {#declare-a-narrow-contribution}
 
@@ -51,7 +53,10 @@ Renderizado declarativo, marcos y ventanas nativas tienen contratos y pruebas im
 
 Ante un marco vacío, revisa rutas, CSP y CORS de origen opaco antes de relajar políticas. Ante intermediario ausente, revisa el contexto anfitrión. Ejecuta `bun scripts/task.ts test bun plugin-ui` y las pruebas frontend correspondientes. El [paquete del intermediario](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts) define versiones, sobres y liberación.
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 Los procesadores de evidencia necesitan `processorTypes` y capacidad `events.enrich`; los procesadores de decisión usan `stage: "decision"` y la capacidad `events.decide`. Se omiten paquetes declarativos porque no ejecutan código de procesador. Instala/habilita el paquete y comprueba su estado antes de probar una muestra. Parte del manifiesto TextIntel y `Plugin::enrich` del SDK, no de un manifiesto solo declarativo. Véase [la receta operativa](../automations.md#operational-details).
 
@@ -70,3 +75,5 @@ await broker.getSettings();
 ```json
 {"capabilities":["events.enrich"],"processorTypes":[{"id":"acme.analyze","title":{"default":"Analyze"},"eventTypes":["live.chat"],"stage":"evidence","timeoutMs":250,"failureMode":"pass-through","inputs":[{"path":"event.data.comment","role":"message"}]}]}
 ```
+
+</details>

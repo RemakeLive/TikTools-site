@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4ada30da1240e2d7ed1095316defa95411595dbc9d7a781016a8e777bc99dab1"
-translationRevision: "3e5229333d5dc1d93ad0cbcc3065851fab477243c35de8972a7023667eabd851"
+sourceRevision: "369375bd35cc7469c651d35d0d101371f5df359b5d9edc6a86f0a11c56d1eba8"
+translationRevision: "03cf729dc80a8d4b640e3f614a623594b15f7d816dd4296588ae82d99464d803"
 order: 170
 ---
 
@@ -25,9 +25,13 @@ bun x --no-install tiktools-overlay --demo
 
 Usa la URL privada del SDK de overlays local como fuente de navegador de OBS en el mismo equipo. No la compartas.
 
+[Configurar una fuente de navegador en OBS](../user/overlays/index.md)
+
+<GuideWalkthrough ids="webStageAlerts" />
+
 ## LIVE {#design-and-preview}
 
-Para recibir eventos LIVE, detén la prueba con Ctrl+C. Abre TikTools con una cuenta conectada y ejecuta este comando con la CLI disponible en el PATH.
+Para recibir eventos LIVE, detén la prueba con <kbd>Ctrl</kbd> + <kbd>C</kbd>. Abre TikTools con una cuenta conectada y ejecuta este comando con la CLI disponible en el PATH.
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin

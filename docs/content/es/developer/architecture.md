@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b90ffac20a894f3a9e83348fd146ecde7fb8a150bf9646d0fdd9d085cc89a0c4"
-translationRevision: "c2e84f197dbc1e9ece497de84dc84d742bf7de16d8fd45caabe54f811881e3c0"
+sourceRevision: "73e35835a65412974128fa2760e11e01c67a1fa4b9ba5e8749ec7b1f3045915d"
+translationRevision: "955300bcb32435f76d5bba29d17293d6daeb352c1fe0a1ec43aaac52a233e163"
 order: 30
 ---
 
 # Arquitectura de la aplicación y sus servicios {#application-and-service-architecture}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Coloca cada cambio en el servicio propietario de su estado. Lee [preparación](setup.md) y distingue un host existente de uno independiente iniciado explícitamente. El escritorio construye un solo `AppCore`, lo envuelve en un `ControlApi` y expone esa instancia a WebView, CLI local y agentes.
+Sigue una petición de la WebView o la CLI desde `ControlApi` hasta el mismo `AppCore`.
+
+[preparación](setup.md)
 
 ## Seguir una operación {#trace-an-operation}
+
+<DocSteps>
 
 1. Busca el registro del método en `crates/tiktools-control-api/src/modules/`. Allí se definen esquemas, políticas y metadatos de descubrimiento.
 2. Sigue el controlador hacia `crates/tiktools-core/src/control/` y el servicio propietario. La validación del dominio y las mutaciones persistentes pertenecen aquí, no al adaptador de transporte.
 3. Añade el método tipado en `crates/tiktools-client`; la prueba de paridad compara la cobertura del SDK con la superficie registrada.
 4. Consume el método mediante `src/web/shared/api/control-client.ts`. Las entidades Vue conservan estado de presentación; el escritorio no entrega a WebView una base de datos ni objetos de integraciones nativas.
+
+</DocSteps>
 
 Winit controla el bucle de eventos, Wry la WebView y la integración de bandeja su icono. `HostEmitter` y los eventos de dominio transportan valores serializados desde el núcleo. El escritorio los entrega mediante su proxy del bucle; la evaluación de scripts permanece en ese hilo. Tokio ejecuta las operaciones asíncronas del host.
 
@@ -46,8 +52,13 @@ Si dos clientes discrepan, compara identidad del host, directorio de datos, cara
 
 ![TikTools AppCore, transport, ControlClient e interfaz Vue real](/architecture.svg)
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 Las features Cargo del binario elegido determinan los recorridos compilados. Los defaults del núcleo activan `native-plugins` y `napi-vm-node-api`; `persistence` aporta SQLite, `provider-runtime` adaptador/ingreso LIVE, y `plugin-install`, `cloud-auth`, `app-update` sus servicios. Inspecciona `cargo tree -p tiktools-desktop -e features` (o el CLI elegido), después `system.info`/discovery. Código compilado no demuestra servicio configurado. Ejercita ingreso LIVE con la regresión `provider-runtime` de [rendimiento](performance.md).
 
 TikTok LIVE se ejecuta en un programa independiente que se incluye por defecto. El host puede iniciarse sin él. Usa `tiktools provider list` para consultar los paquetes y `tiktools provider link <directory>` para probar una compilación local de confianza. El host comprueba la identidad y el protocolo del proveedor antes de enviar la solicitud por la entrada estándar. Los proveedores nativos se ejecutan con los permisos de tu cuenta del sistema operativo.
+
+</details>

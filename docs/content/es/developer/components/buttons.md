@@ -7,44 +7,34 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "cc44ed19f63eb6c2c3ade71dee2651a3ce0625d44354da08ac5e03dc1216c54a"
-translationRevision: "dff92bbf9b05e2c4032bdcbfc5051a6e7f45b367899ae6a61a2d67353ab2cb49"
+sourceRevision: "034c07a752d632c374b7c1d5a096ce0d3a0070dd25f5a60f985acf9a3e640afd"
+translationRevision: "171b1c383284ba9e8e087a18f7d068483ea3e664e943e4d01d9f0b316115631f"
 ---
 
 # Botones y acciones {#buttons-and-actions}
 
-## Objetivo y requisitos {#purpose}
+<span id="purpose"></span>
 
-Expón una acción con nombre accesible claro. Usa primary para la tarea actual y danger para una operación destructiva revisada. Usa el workspace Vue existente con su proveedor i18n. La vista monta los componentes reales en un iframe aislado de la aplicación; el tema documental no carga el CSS global del escritorio.
+Expón una acción con nombre accesible claro. Usa primary para la tarea actual y danger para una operación destructiva revisada.
 
 ## Probar el ejemplo {#example}
 
-1. Carga la vista o abre la demo completa.
-2. Cambia el selector para inspeccionar carga, vacío, error, desactivado, texto largo y móvil cuando correspondan. Un estado sin presentación distinta no añade comportamiento artificial al componente.
-3. Usa Tab, Enter, Escape y flechas según el control. Comprueba nombre accesible, foco visible y retorno del foco al cerrar menús o diálogos.
-4. Cambia un valor o ejecuta su acción y revisa la selección o resultado. Recargar o Reiniciar restaura el estado de la demo.
+Haz clic una vez y pulsa <kbd>Enter</kbd>. El contador debe marcar 2. Desactiva el botón e inténtalo de nuevo.
 
 <DemoFrame scenario="settings" locale="es" route="/components/buttons" title="Ejemplo de Botones y acciones" />
 
-
-## API {#api}
-
-Las propiedades, valores por defecto, eventos, slots y modelos siguientes se generan desde el componente. Los tipos importados conservan su referencia al código sin duplicarse manualmente. Los atributos no declarados siguen el contrato de reenvío del componente; revisa el código antes de asociar un evento nativo a un contenedor.
-
-<!--@include: @/../.generated/components/buttons.es.md-->
-
-## Código ejecutable {#source}
-
-Este archivo se compila para la vista y se incluye como snippet. El estado pequeño pertenece al ejemplo. La lógica de cuentas, plugins y host permanece en features/entities, fuera de shared/ui.
-
-<<< @/../examples/buttons.vue
-
 ## Accesibilidad y recuperación {#accessibility}
 
-Proporciona etiqueta visible o aria-label, conserva el manejo por teclado y evita depender solo del color. Prueba un ancho reducido y etiquetas traducidas largas. En formularios asocia controlAttrs de la fila al input real para conservar errores y estado obligatorio. Un control desactivado no explica por sí mismo un fallo: muestra estado cercano y recuperación.
-
-Si falla la vista, ciérrala y ábrela y luego reinicia su instancia. La API estática y el código siguen siendo útiles sin demo. Los diálogos nativos, servicios externos y funciones del sistema requieren pruebas separadas de escritorio. [Volver a la guía de componentes](index.md).
+Prueba con teclado y en una ventana estrecha. Si la vista se bloquea, reinicia la demo. [Todos los componentes](index.md)
 
 ## Detalles de operación {#keyboard-contract}
 
 Revisa [teclado, excepciones del diálogo y nombres/tooltip](../i18n-accessibility.md#operational-details). Comprueba foco inicial/retorno en el flujo completo, incluidos diálogos no cerrables y borradores desmontados.
+
+## Código ejecutable {#source}
+
+<<< @/../examples/buttons.vue
+
+## API {#api}
+
+<!--@include: @/../.generated/components/buttons.es.md-->

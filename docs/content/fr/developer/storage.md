@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e6b39b02c2ed7bfed6278ebdd2aac1647584f956ea236b3b7f7df0ba4ce10134"
-translationRevision: "98eaeb5a91b142e77e88c1e4205dbf8cd3a118341b4c70878b102c437e6f809a"
+sourceRevision: "5eb7d287eda1696bca6c82ba0b8c322fd75a7fc75394035b4e1e789264fa88ba"
+translationRevision: "5ddcdea88917db57278f80bdce3bdeb2f01e1161352fefa0c4020dc8ae89f6a7"
 order: 60
 ---
 
 # Persistance et récupération durable {#persistence-and-durable-recovery}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Modifier l’état persistant via son service propriétaire et préserver les résultats récupérables. Utilisez un profil jetable, fermez son hôte avant de copier des bases et lisez les [métadonnées de contrôle](control-api.md) avant de modifier des ressources versionnées. `TIKTOOLS_HOME` sélectionne la racine de l’application ; `AppPaths` détermine ses données et stockages privés.
+Utilisez un `TIKTOOLS_HOME` privé. Arrêtez l’hôte avant de copier les bases. Vérifiez la révision avant d’écrire.
+
+[métadonnées de contrôle](control-api.md)
 
 ## Identifier le stockage {#identify-the-store}
 
@@ -26,11 +28,15 @@ Au démarrage, les anciennes bases locales au dépôt peuvent être copiées ver
 
 ## Effectuer un changement récupérable {#make-a-recoverable-change}
 
+<DocSteps>
+
 1. Repérez la transaction du service et ses tests de schéma/migration.
 2. Stockez le changement métier, la révision et la réservation de journal/outbox requise dans la même transaction lorsque le domaine le permet.
 3. Préservez les marqueurs de suppression des révisions. Un identifiant d’enregistrement réutilisé ne doit pas accepter une révision d’édition antérieure à sa suppression.
 4. Publiez les métadonnées d’invalidation validées via l’outbox existante ; une nouvelle tentative de livraison ne doit pas répéter l’action sous-jacente.
 5. Rouvrez le même répertoire de test privé après interruption et résolvez la commande originale avant une autre mutation.
+
+</DocSteps>
 
 Vérifications utiles en lecture seule sur un hôte de test déjà actif :
 
@@ -48,10 +54,15 @@ Les journaux durables pris en charge des workflows, points et propriétaires con
 
 Conservez ensemble les fichiers SQLite et tout WAL/SHM actif lors d’une sauvegarde hors ligne. Un délai d’interface dépassé ne prouve pas une annulation. Pour `revision_conflict`, préservez le brouillon et comparez une nouvelle lecture. Pour des effets externes incertains, examinez l’enregistrement d’effet conservé plutôt que de rejouer un flux. Consultez la [référence des chemins](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/paths.rs) et la [récupération Cloud](cloud.md) pour leurs frontières distinctes.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Vérifiez les chemins avec `tiktools api call system.info --json` avant essais ou sauvegardes. `TIKTOOLS_HOME` choisit la racine ; `TIKTOOLS_DATA_DIR`, `TIKTOOLS_PLUGINS_DIR`, `TIKTOOLS_PLUGIN_DATA_DIR`, `TIKTOOLS_PLUGIN_STORE_DIR`, `TIKTOOLS_LOG_DIR`, `TIKTOOLS_TEMP_DIR` remplacent les dossiers dérivés. Les chemins relatifs dépendent du dossier de lancement. Une racine isolée ne neutralise pas les variables héritées : vérifiez/retirez-les d’abord.
 
 Analytics contient des agrégats avec un écrivain dédié : file actuelle 1 024, lots 128, délai de vidage 10 s. Le fichier voisin `*.pending.json` dérive du chemin de sa base. Le démarrage rejoue les lots identifiés puis retire le fichier avant que `ready` autorise du travail. Récupération illisible/supérieure à 16 MiB, base indisponible ou retrait impossible maintiennent l’admission désactivée. Conservez base et fichier, examinez `ready`, éléments en attente et erreurs, puis sauvegardez avant réparation. N’effacez pas ces preuves pour masquer le problème ; les journaux de points ont un autre contrat durable.
 
 `system.info` indique home/dataDir effectifs ; résolvez les autres dossiers depuis l’environnement réel de lancement de l’hôte, pas un autre terminal. Utilisez `system.health` pour ready/attentes analytiques et compteurs LIVE.
+
+</details>

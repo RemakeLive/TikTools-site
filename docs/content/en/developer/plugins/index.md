@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "0311ce93124f5d71a5da67da3b24a8a75806df855f03df19ded0787888544f90"
-translationRevision: "0311ce93124f5d71a5da67da3b24a8a75806df855f03df19ded0787888544f90"
+sourceRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
+translationRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
 order: 240
 ---
 
 # Plugin development overview {#plugin-development-overview}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Choose the smallest plugin boundary that provides your integration. TikTools discovers runtime packages from built-in, user and development roots; adding a package does not require recompiling a named plugin into the host. Use the matching devkit/SDK and a private development profile before testing effects.
+Start with the SDK for your host version and a private test profile. Load the plugin as a separate package.
+
+<GuideWalkthrough ids="webPlugins" />
 
 ## Follow the authoring path {#follow-the-authoring-path}
+
+<DocSteps>
 
 1. Start with [quickstart](quickstart.md) to scaffold, validate and build an isolated package.
 2. Choose a [runtime](runtimes.md) based on native dependencies and trust, not file extension alone.
 3. Declare [permissions and UI](permissions-ui.md) so the host can review effects and render configuration.
 4. Use [packaging and registry](packaging-registry.md) for integrity, publisher trust and update policy.
+
+</DocSteps>
 
 The low-level Rust authority is [`tiktools-plugin-api`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api): manifest validation, protocol and UI contracts. [`tiktools-plugin-sdk`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) offers the Rust author surface; `@tiktools/plugin-sdk` contains TypeScript helpers and the [editor schema](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json). Runtime loading belongs to [`tiktools-plugin-loader`](https://github.com/RemakeLive/tiktools-plugin-runtime), not the frontend.
 

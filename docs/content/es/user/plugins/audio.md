@@ -7,45 +7,79 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e327ee28def9d35a42be726a1936cdb3d37ae38e32e4ce15a3f8fb4d389fa05a"
-translationRevision: "7307fe98160e6ba6098feab69d2c091fb1b64e5a5d20d0547bd8fb2859f3df7e"
+sourceRevision: "ac417ee1067a0bfd45923a4344c908649e6644c752a5710a4298c2057408a748"
+translationRevision: "bcd9607152d8d33cc36f7c3ae841b6128656ed777f8e813162bdaccca43c9245"
 order: 20
 ---
 
 # Configurar sonidos y voz {#set-up-sounds-and-speech}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+## Pruébalo aquí {#goal-and-prerequisites}
 
-Reproduce un sonido previsible antes de conectarlo a un LIVE concurrido. Necesitas un dispositivo de salida funcional y un archivo de audio compatible. **Play a sound** (`audio.play`) es una acción integrada; los proveedores de voz, como una integración SonicBoom instalada, requieren configurar su propio plugin y servicio.
-
-## Probar un sonido local {#test-a-local-sound}
-
-1. En **Automations → Actions**, crea **Play a sound** (`audio.play`). Selecciona un archivo existente mediante el selector de medios.
-2. Establece el volumen en `0.2` para la primera comprobación. El intervalo admitido va de `0` a `1`; cero significa silencio.
-3. Elige la política de solapamiento: `allow` permite reproducción simultánea, `restart` reinicia el sonido y `drop` ignora una nueva instancia mientras ya se reproduce.
-4. Guarda y lee la configuración antes de pulsar **Test**. La prueba puede producir sonido audible.
-5. Escucha en el dispositivo previsto. Tras comprobar la reproducción local, vincula la acción a un evento con [filtro y espera](../automations/recipes.md) conservadores.
-
-La acción conserva una referencia a la ruta del archivo. TikTools no copia el audio a su base de datos. Mantén el archivo en esa ubicación e inclúyelo por separado cuando traslades o respaldes la configuración.
-
-## Configurar voz opcional {#configure-optional-speech}
-
-Instala el plugin de voz confiable desde [Plugins](index.md). En sus controles de conexión y ajustes, verifica dirección del servicio, autenticación, proveedor, idioma y voz o perfil. Carga el catálogo antes de probar una frase breve sin datos sensibles. Investiga una voz ausente como posible problema de catálogo, propiedad o proveedor; no inventes su identificador.
-
-En SonicBoom, la síntesis, la admisión a reproducción y la finalización audible son resultados distintos. Una respuesta en cola o iniciada no demuestra que alguien escuchara la frase. La voz clonada puede tardar más que la llegada de mensajes: revisa diagnósticos de cola y saturación y limita los eventos admitidos.
-
-## Resultado esperado, estado y recuperación {#expected-result-status-and-recovery}
-
-El audio local está disponible cuando el host anuncia su capacidad. La voz depende del plugin instalado y del servicio accesible; esta guía no garantiza aceptación de cada proveedor, dispositivo o plataforma. Si no suena, comprueba archivo, volumen, salida, pausa y error de ejecución. Para voz, verifica servicio y catálogo antes de repetir. Evita pruebas repetidas durante una emisión y consulta [diagnósticos](../preferences/troubleshooting.md) sin compartir tokens ni texto privado hablado.
-
-## Operaciones de línea de comandos {#command-line-operations}
-
-Cada operación de esta guía también está disponible desde la CLI: sin conexión, scriptable y apta para agentes. Las líneas de uso son sintaxis del parser y permanecen en inglés en todos los idiomas.
-
-<!--@include: @/../.generated/cli-domain-media.es.md-->
-
-Consulta la [referencia completa de comandos](../../developer/cli.md) para las convenciones, la salida JSON y los marcadores de operaciones destructivas.
+| Para probar | Abre |
+| --- | --- |
+| Navegador · TTS | [TikTools en el navegador](../web-app.md#actions) |
+| Escritorio | **Automatizaciones** → **Acciones** → **Nueva acción…** |
 
 <TourFrame id="automationActionMedia" locale="es" title="Guía interactiva: Acciones de overlay y sonido" />
 
+## Probar un sonido local {#test-a-local-sound}
+
+| Ajuste | Ejemplo |
+| --- | --- |
+| **Acción** | Reproducir un sonido · `audio.play` |
+| Volumen | `0.2` (0–1) |
+| Solapamiento | `drop` |
+
+<DocSteps>
+
+1. Elige un archivo de audio local. Empieza con el volumen bajo.
+2. Guarda y lee la configuración antes de pulsar **Probar**. La prueba puede producir sonido audible.
+3. Escucha en el dispositivo previsto. Tras comprobar la reproducción local, vincula la acción a un evento con [filtro y espera](../automations/recipes.md) conservadores.
+
+</DocSteps>
+
+<details>
+<summary>Más opciones</summary>
+
+Elige la política de solapamiento: `allow` permite reproducción simultánea, `restart` reinicia el sonido y `drop` ignora una nueva instancia mientras ya se reproduce.
+
+La acción conserva una referencia a la ruta del archivo. TikTools no copia el audio a su base de datos. Mantén el archivo en esa ubicación e inclúyelo por separado cuando traslades o respaldes la configuración.
+
+</details>
+
+## Configurar voz opcional {#configure-optional-speech}
+
 <TourFrame id="automationActionTts" locale="es" title="Guía interactiva: Acciones de voz (TTS)" />
+
+<DocSteps>
+
+1. [Plugins](index.md) → TTS
+2. Revisa la dirección del servicio e inicia sesión si es necesario. Elige proveedor, idioma y voz del catálogo.
+3. `Hola, Luna` → **Probar**
+
+</DocSteps>
+
+<details>
+<summary>SonicBoom</summary>
+
+En SonicBoom, la síntesis, la admisión a reproducción y la finalización audible son resultados distintos. Una respuesta en cola o iniciada no demuestra que alguien escuchara la frase. La voz clonada puede tardar más que la llegada de mensajes: revisa diagnósticos de cola y saturación y limita los eventos admitidos.
+
+</details>
+
+## Si algo falla {#expected-result-status-and-recovery}
+
+- Sin sonido · revisa ruta del archivo, volumen y salida.
+- TTS · comprueba el servicio y el catálogo de voces. Excluye texto privado y tokens de los informes.
+- **Ejecuciones recientes** → [diagnósticos](../preferences/troubleshooting.md)
+
+## Operaciones de línea de comandos {#command-line-operations}
+
+<details>
+<summary>Ver comandos y opciones</summary>
+
+[referencia completa de comandos](../../developer/cli.md)
+
+<!--@include: @/../.generated/cli-domain-media.es.md-->
+
+</details>

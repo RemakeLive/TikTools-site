@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
-translationRevision: "763179be9b14bf4f73a49466e54d451ad46950e48340cb66afb351d6bf22eb33"
+sourceRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
+translationRevision: "1f1ceea2f385f2889f87bd6b6ee00348082e95c4638381fc67d4f9701484146b"
 order: 160
 ---
 
 # Plantillas, perfiles y revisión del propietario {#rule-templates-profiles-and-owner-review}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Importa reglas reutilizables conservando propiedad local y recuperación. Necesitas un host privado, los proveedores de acciones instalados y un `.tiktemplate.json` o `.tikprofile.json` válido. Lee [automatizaciones](automations.md) antes de habilitar una regla importada. Importar configuración no demuestra que su integración externa sea accesible.
+Previsualiza un `.tiktemplate.json` o `.tikprofile.json` en un host privado. Comprueba los proveedores antes de activar las reglas.
+
+[automatizaciones](automations.md)
 
 ## Preparar el documento {#prepare-a-document}
 
@@ -45,7 +47,10 @@ Las importaciones revisadas crean registros vinculados coherentes y conservan un
 
 Ante conflictos de revisión, conserva el candidato, carga una instantánea y revisa la diferencia real. Resuelve cualquier diario pendiente antes de crear otra intención. No conviertas una actualización fallida en una creación implícita. Ejecuta `bun scripts/task.ts test web rule-templates` y `bun scripts/task.ts test web library-journal`. El [servicio nativo](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/templates.rs) y los esquemas RPC sustituyen referencias antiguas a `src/web/views/behavior`.
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 Guarda el primer JSON como `docs-log.tiktemplate.json`; el segundo es un `docs-pack.tikprofile.json` completo de una entrada. Ambos desactivan acciones/eventos expresamente. Precedencia: default del schema → perfil → entrada → valores CLI/diálogo. Un span completo de parámetro conserva tipo; uno incrustado se vuelve texto. `cooldownMs` acepta un número en milisegundos o un único span completo de parámetro: la plantilla trae una cadencia por defecto que cada importación puede ajustar. Si falta enabled se usa true: emplea `--disabled` y revisa la comparación UI.
 
@@ -64,3 +69,5 @@ tiktools template import docs-log.tiktemplate.json --dry-run
 tiktools template import docs-log.tiktemplate.json --disabled
 tiktools template profile-import docs-pack.tikprofile.json --disabled
 ```
+
+</details>

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b71faae6daa95b93330d4d4fb85d09cd62635dbc8d19031701ef7ceca5076997"
-translationRevision: "2f2be78ff845d9012156db66e16d98796f483ef364603ad1bdf3d819b2e6ac7e"
+sourceRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
+translationRevision: "252a84b039d7f3e47f63279f0614b5967a3698fa6c2dc9a4ee6baffba61a7f94"
 order: 110
 ---
 
 # Desempenho e trabalho limitado {#performance-and-bounded-work}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Meça um gargalo concreto preservando contabilização de eventos e encerramento. Comece com compilação fixa, entrada determinística e perfil isolado. Leia [eventos](events.md) para não confundir um feed mais rápido com persistência mais confiável. Números históricos de benchmark são observações da compilação e máquina identificadas, não garantias atuais do produto.
+Repita os mesmos eventos na mesma versão com um perfil limpo. Compare a latência e os eventos perdidos.
+
+[eventos](events.md)
 
 ## Meça o limite correto {#measure-the-right-boundary}
 
@@ -26,10 +28,14 @@ O runtime do frontend expõe diagnósticos agregados em desenvolvimento ou quand
 
 ## Execute uma comparação focada {#run-a-focused-comparison}
 
+<DocSteps>
+
 1. Registre revisão da compilação, plataforma, composição de eventos, imagens ativadas, aba visível e duração.
 2. Estabeleça uma referência com os mesmos dados de teste e período de amostragem.
 3. Altere um limite e compare vazão, latência p95/p99, descartes de fila, lacunas, memória retida e drenagem no encerramento.
 4. Inclua um plugin ou consumidor lento e uma fila saturada; um benchmark ocioso não testa contrapressão.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web live-feed-state

@@ -7,56 +7,80 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "79bf6734e521ca5c8fb4caf0e89fcf851c56f9f606c484caba0c1a50f1b418dc"
-translationRevision: "79bf6734e521ca5c8fb4caf0e89fcf851c56f9f606c484caba0c1a50f1b418dc"
+sourceRevision: "9fc508c3caa3cb2210a56d5b83c080cfc4b841347abbdbd54937c7bb405d52ea"
+translationRevision: "9fc508c3caa3cb2210a56d5b83c080cfc4b841347abbdbd54937c7bb405d52ea"
 order: 10
 ---
 
 # Install and manage plugins {#install-and-manage-plugins}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+## Try it here {#goal-and-prerequisites}
 
-For the browser, use [built-in actions](../web-app.md#actions) or [install Stage Alerts for OBS](../web-app.md#stage). The package instructions below apply to desktop.
+| To try | Open |
+| --- | --- |
+| Browser | [built-in actions](../web-app.md#actions) · [install Stage Alerts for OBS](../web-app.md#stage) |
+| Desktop | **Plugins** → **Explore** |
+| **Automations** | [Automations](../automations/templates.md) |
 
-Add an integration, review its requested access and confirm that its actions are usable. You need a desktop package compatible with the plugin's operating system, architecture and host version. Remote catalog and download operations require network access; some account-based services also require [Cloud sign-in](../cloud/account.md).
+<TourFrame id="plugin" locale="en" title="Demo: plugins" />
 
 ## Review before enabling {#review-before-enabling}
 
-1. Open **Plugins** and inspect Installed, Explore or Updates. Explore requests plugin entries only. Find automation templates and profiles in [Automations](../automations/templates.md).
-2. Select a plugin to inspect its description, version, compatibility and runtime. Check the publisher and requested capabilities or permissions rather than trusting a familiar display name alone.
-3. Use the install flow to inspect the package preview. Review the exact version, signature information, requested access and changes from an installed version before confirming installation.
-4. Wait for the package job result. Downloading, installing and enabling are distinct stages; a catalog card alone does not mean the runtime is ready.
-5. Open the plugin's Settings or Connection pane. Supply its service address and credentials only in the intended fields. Use a declared connection check when offered.
-6. Enable the plugin, then check whether its action types or pages appear. Create a narrowly scoped [logging rule](../automations/first-rule.md) before attaching a powerful external action.
+A native plugin can run code on your computer. Check the publisher, runtime, compatibility, signature and requested access before installing.
 
-Plugins can run native code or separate processes. A process boundary can isolate a crash, but it is not an operating system sandbox. Install software from publishers you trust. A valid signature identifies reviewed package provenance; it does not make every effect appropriate for your workflow.
+<DocSteps>
+
+1. **Plugins** → **Explore** → `hotkeys`
+2. **Install** → Wait for the package job result.
+3. Open the plugin's Settings or Connection pane. Supply its service address and credentials only in the intended fields. Use a declared connection check when offered.
+4. Enable the plugin, then check whether its action types or pages appear. Create a narrowly scoped [logging rule](../automations/first-rule.md) before attaching a powerful external action.
+
+</DocSteps>
+
+<TourFrame id="pluginSetup" locale="en" title="Guided tour: Configure a plugin" />
 
 ## Choose how plugins update {#choose-how-plugins-update}
 
-Update behavior has two levels. For every plugin, open **Plugins**, then the catalog's tools menu, then **Preferences**:
+**Plugins** → **Preferences**
 
-- **Channel** selects **Stable** or **Beta** releases.
-- **Automatic updates** is one of **Never check**, **Notify me**, **Install fixes automatically** or **Install fixes and features automatically**.
-- **Check every** sets the interval, from 1 to 168 hours.
-- **Allow local package installation** permits installing a `.plugin` file from disk.
+| Setting | Example |
+| --- | --- |
+| **Channel** | **Stable** / **Beta** |
+| **Automatic updates** | **Notify me** |
+| **Check every** | `24 h` (1–168 h) |
+| **Allow local package installation** | `.plugin` |
+| **Versions** | **Keep this version (pin)** |
+
+<details>
+<summary>More options</summary>
+
+**Automatic updates** is one of **Never check**, **Notify me**, **Install fixes automatically** or **Install fixes and features automatically**.
 
 To override the defaults for one plugin installed from a registry, open its details, go to **Versions** and change its own channel and automatic-update setting, or select **Keep this version (pin)** to stop it moving. The same controls exist as `tiktools plugin policy`, `plugin pin` and `plugin unpin`. An update that needs new permissions or a new major version always waits for your review, whatever the setting.
 
+</details>
+
 ## Server connections and Cloud webhooks {#server-connections-and-cloud-webhooks}
 
-Plugins that talk to an outside service keep that service's address and credentials in the **Server connections** panel of **Connections**. Select a server to edit its settings and run its connection test.
+**Connections** → **Server connections** → **Servers**
 
-When the host announces Cloud integrations, a **Webhooks** area appears beside **Servers**. It lets an outside service send events to your account:
+Select a server, edit its settings and run its test if available.
+
+<details>
+<summary>Webhooks</summary>
+
+[Cloud sign-in](../cloud/account.md) → **Connections** → **Webhooks**
 
 1. Type a connection name of 1 to 120 characters and select **Create webhook**.
 2. Copy the delivery address and the signing secret now. The secret is shown once, so use **Copy secret** and store it where the outside service keeps its signing secrets, then select **Done**.
 3. Each connection shows whether it is **Active** or **Revoked**. **Events** lists the recent deliveries it received, and **Disconnect** (followed by **Confirm disconnect**) revokes it.
 
-Webhooks need a [Cloud sign-in](../cloud/account.md) and are separate from plugin server settings and from your TikTok connection.
+</details>
 
 ## Plugins you may find {#plugins-you-may-find}
 
-These optional plugins are published in the separate plugins repository. What Explore actually offers depends on the registry you use, so check the version and requested access first.
+<details>
+<summary>Hotkeys · Minecraft · PEAK · R.E.P.O. · Sonora · Text Intelligence</summary>
 
 | Plugin | What it does | Setup notes |
 | --- | --- | --- |
@@ -67,19 +91,22 @@ These optional plugins are published in the separate plugins repository. What Ex
 | Sonora (`sonora`) | Controls a running Sonora music player: search and play, search and queue, play, pause, next and previous track. | Leave the socket path empty to use the default control socket of the player. |
 | Text Intelligence (`textintel`) | An evidence processor that analyzes chat comments and viewer names with a local engine before automation filters run. Annotations appear under `event.intel` and raw fields are never changed. | Choose what to analyze in its settings. If analysis fails, the original event passes through unchanged. |
 
-## Expected result and status {#expected-result-and-status}
+</details>
 
-Package review, installation jobs, plugin preferences and version management are available. Actual actions depend on the installed manifest, host capabilities and external service. Event processors have their own panel and can add optional analysis fields to events; raw fields remain distinct.
+## Check the result {#expected-result-and-status}
 
-## Recovery {#recovery}
+**Automations** → **Actions** → **New action…** → [logging rule](../automations/first-rule.md)
+
+## If it fails {#recovery}
 
 For installation failure, read the job error for compatibility, signature, runtime or download problems. Do not weaken verification just to clear an error. If an update causes trouble, inspect retained versions and use rollback where available. Review dependent automations before disabling or uninstalling a plugin. Keep [backups](../preferences/backups.md) of plugin data and configuration before removing them.
 
-<TourFrame id="plugin" locale="en" title="Demo: plugins" />
-
 ## Command line operations {#command-line-operations}
 
-Every operation in this guide is also available from the CLI — offline, scriptable and agent-friendly. Usage lines are parser syntax and stay in English in every locale.
+<details>
+<summary>Show commands and options</summary>
+
+[full command reference](../../developer/cli.md)
 
 <!--@include: @/../.generated/cli-domain-plugin.en.md-->
 
@@ -87,6 +114,4 @@ Every operation in this guide is also available from the CLI — offline, script
 
 <!--@include: @/../.generated/cli-domain-processor.en.md-->
 
-See the [full command reference](../../developer/cli.md) for conventions, JSON output and destructive-operation markers.
-
-<TourFrame id="pluginSetup" locale="en" title="Guided tour: Configure a plugin" />
+</details>

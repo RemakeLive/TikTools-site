@@ -7,57 +7,69 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
-translationRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
+sourceRevision: "e495a824f08528bfdc4b59f62d911562afa82a7cc365f69b184d7ac4e44c3437"
+translationRevision: "e495a824f08528bfdc4b59f62d911562afa82a7cc365f69b184d7ac4e44c3437"
 order: 10
 ---
 
 # Manage LIVE connections {#manage-live-connections}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+## Try it here {#goal-and-prerequisites}
 
-Connect to a specific creator, understand reconnection, and configure plugin servers independently. You need a working [desktop installation](../installation.md), network access, and the creator's handle. Check [requirements](../requirements.md) before diagnosing operating system problems.
-
-## LIVE providers {#providers}
-
-A provider connects TikTools to a streaming platform. The demo includes TikTok LIVE with fictional data. In the desktop app, open **Connections → Add platform** to review available providers and enable the ones you need. With one platform you can connect directly. With several, choose one from the list.
-
-## Connect deliberately {#connect-deliberately}
-
-1. Open **Connections**. Enter the handle, with or without `@`; a display name is not the same identifier.
-2. Start with **Use a session cookie** off. If TikTok requires an authorized session, enable it and enter the cookie only in the masked field. Cookies remain in memory; do not paste them into diagnostics or Cloud settings.
-3. Leave **Monitor and auto-connect** off for a direct attempt, then select **Connect**. Read the status and any error before retrying.
-4. Check [Live feed](feed.md) for the correct creator and a new event. A connected but quiet room may show no activity.
-5. Use **Reconnect** for the same creator or **Disconnect** before changing creators. During a busy attempt, **Cancel** stops that attempt.
-
-After a successful direct connection, enable monitoring to wait for a creator to go live. Waiting and checking are distinct from being connected. Stop monitoring before editing a locked handle. Selecting a recent creator starts a connection; it is more than filling the input.
-
-The explorer offers discovered rooms, but results can become stale. Refresh before assuming a room is still available. Plugin server connections in the lower panel configure their own services; a connected plugin does not establish TikTok or Cloud authentication.
-
-## Expected result and status {#expected-result-and-status}
-
-Direct connections, monitoring and plugin connection controls are available. Reconnecting to the same creator preserves the current feed context; changing creator starts another context. Actual TikTok access depends on the upstream room and session, and is not guaranteed by a successful local test.
-
-## Recovery {#recovery}
-
-For offline rooms, verify that the creator is live. For session or rate-limit errors, follow the reported retry condition. Repeated reconnect clicks do not refresh authentication. Use [troubleshooting](../preferences/troubleshooting.md) to collect the failing component and time without exposing credentials.
-
-Try it interactively before touching your real setup:
+**Connections** → `demo_creator` → **Connect**
 
 <DemoFrame scenario="connection" locale="en" panel="connection" title="Try the LIVE connection panel" />
 
-## Command line operations {#command-line-operations}
+[desktop installation](../installation.md) · [requirements](../requirements.md)
 
-Every operation in this guide is also available from the CLI — offline, scriptable and agent-friendly. Usage lines are parser syntax and stay in English in every locale.
+## LIVE providers {#providers}
 
-<!--@include: @/../.generated/cli-domain-live.en.md-->
+**Connections** → **Add platform** → Choose a provider if several are enabled.
 
-See the [full command reference](../../developer/cli.md) for conventions, JSON output and destructive-operation markers.
+## Connect by handle {#connect-deliberately}
+
+<TourFrame id="connection" locale="en" title="Guided tour: Connect a creator" />
+
+<DocSteps>
+
+1. **Connections** → Creator handle
+2. Start without a cookie. Leave monitoring off for one attempt.
+3. **Connect** → **Live** → [Live feed](feed.md)
+
+</DocSteps>
+
+Only enter a session cookie in the masked desktop field if the room requires it. Never share it.
+
+## Check the result {#expected-result-and-status}
 
 <TourFrame id="feed" locale="en" title="Guided tour: Live feed" />
 
 <TourFrame id="feedInspector" locale="en" title="Guided tour: Feed inspector" />
 
-<TourFrame id="connection" locale="en" title="Guided tour: Connect a creator" />
+<details>
+<summary>More options</summary>
+
+After a successful direct connection, enable monitoring to wait for a creator to go live. Waiting and checking are distinct from being connected. Stop monitoring before editing a locked handle. Selecting a recent creator starts a connection; it is more than filling the input.
+
+The explorer offers discovered rooms, but results can become stale. Refresh before assuming a room is still available. Plugin server connections in the lower panel configure their own services; a connected plugin does not establish TikTok or Cloud authentication.
+
+Direct connections, monitoring and plugin connection controls are available. Reconnecting to the same creator preserves the current feed context; changing creator starts another context. Actual TikTok access depends on the upstream room and session, and is not guaranteed by a successful local test.
+
+</details>
+
+## If it fails {#recovery}
 
 <TourFrame id="connectionRecovery" locale="en" title="Guided tour: Connection recovery" />
+
+For offline rooms, verify that the creator is live. For session or rate-limit errors, follow the reported retry condition. Repeated reconnect clicks do not refresh authentication. Use [troubleshooting](../preferences/troubleshooting.md) to collect the failing component and time without exposing credentials.
+
+## Command line operations {#command-line-operations}
+
+<details>
+<summary>Show commands and options</summary>
+
+[full command reference](../../developer/cli.md)
+
+<!--@include: @/../.generated/cli-domain-live.en.md-->
+
+</details>

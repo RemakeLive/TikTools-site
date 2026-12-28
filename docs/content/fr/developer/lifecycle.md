@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c87dc29765b5d7a8dfcd65fc881c503972859b7f4e19734e7420be10cba1eaef"
-translationRevision: "2ddfbd8ca240643499bd6f6e66f0c849bad84233f50b432dd4b747c98212ce2d"
+sourceRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
+translationRevision: "b945e808d10600b42a821cd7b4ccfe864d49df6a03c136f4b9eacd5018f3532f"
 order: 50
 ---
 
 # Cycle de vie, propriété et nettoyage {#lifecycle-ownership-and-cleanup}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Faire libérer au montage, à la reconnexion et à l’arrêt les ressources qu’ils possèdent. Comprenez l’[architecture](architecture.md) et utilisez un `TIKTOOLS_HOME` isolé pour les expériences natives de cycle de vie. Un désabonnement de l’interface et l’arrêt d’un hôte résolvent des problèmes de propriété différents.
+Avec un `TIKTOOLS_HOME` temporaire, vérifiez les ressources libérées au montage, à la reconnexion et à l’arrêt.
+
+[architecture](architecture.md)
 
 ## Suivre la durée de vie du bureau {#follow-the-desktop-lifetime}
 
@@ -49,6 +51,11 @@ Quitter une page et y revenir ne multiplie pas les rappels. Une présentation ma
 
 Un démarrage QuickJS dépassant le délai peut rester incertain ; le gestionnaire conserve l’identité de son worker et bloque son remplacement au lieu de prétendre que l’arrêt a réussi. Certains parcours de contrôle synchrones du cycle de vie des plugins peuvent encore bloquer leur appelant. Traitez-les comme des limites d’implémentation, surtout lors du transfert à l’outil de mise à jour. Arrêtez proprement l’hôte propriétaire plutôt que de supprimer son verrou actif. La [source de l’arrêt](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/shutdown.rs) et les tests d’exécution sont des preuves plus solides qu’un schéma historique de cycle de vie.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 L’arrêt ferme l’admission LIVE et draine l’entrée, puis annule les observateurs/déconnecte et arrête le polling des plugins. Il vide Analytics, résout les écritures de points (30 s), effectue le checkpoint SQLite (5 s) et termine l’arrêt natif. Timeout de polling, échec analytique, points non résolus ou échec de checkpoint rendent la mise à jour non sûre. `AppCore::update_shutdown_safe()` exige fin de l’arrêt et indicateur sûr ; la fin seule ne suffit pas. L’updater consomme ce résultat natif, sans bouton capable de certifier du travail incertain. Conservez journaux/récupération et résolvez l’incertitude avant remplacement.
+
+</details>

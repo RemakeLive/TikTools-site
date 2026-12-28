@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ea16b84d37e8c2b72e9ac4bad76dc803ca7e8235e556abbfc1dd3a601c5c9226"
-translationRevision: "ea16b84d37e8c2b72e9ac4bad76dc803ca7e8235e556abbfc1dd3a601c5c9226"
+sourceRevision: "fd5b9dc30b22e7e596d4295796e8e0c72cd6b8ea84a510d7dfcacfe945d4ce57"
+translationRevision: "fd5b9dc30b22e7e596d4295796e8e0c72cd6b8ea84a510d7dfcacfe945d4ce57"
 order: 280
 ---
 
 # Plugin packaging, signing and registries {#plugin-packaging-signing-and-registries}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Distribute a package whose bytes, publisher authority and host compatibility can be checked independently. Start with a validated plugin and a supported target. Signing needs private author keys kept outside the repository; registry root delegation is a separate operator responsibility.
+Check the manifest, target and publisher. Keep private keys outside the repository.
 
 ## Prepare a reviewable archive {#prepare-a-reviewable-archive}
 
@@ -49,7 +49,10 @@ The installer can verify bytes before applying a reviewed package and retain rol
 
 Use `cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plugin-package --locked` and the registry tests for offline fixtures. The [package verifier](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-package/src) and [registry model](https://github.com/RemakeLive/tiktools-plugin-runtime/blob/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-registry/src/model.rs) own the technical formats; publishing infrastructure needs separate operator acceptance.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Treat verification JSON as the result, not just the process exit code. `verify` can exit successfully with `signature.status` equal to `unsigned` or `untrusted`. Accept only `verified` with the expected package ID, publisher and key ID, then check your distribution policy. A locally supplied `--trust` key proves that local signature relationship, not registry delegation or namespace approval. Checksums alone prove neither publisher authority nor updater trust. Example automation below must fail on any unexpected result.
 
@@ -57,6 +60,8 @@ Treat verification JSON as the result, not just the process exit code. `verify` 
 tiktools-plugin verify dist-plugin/acme.hello-0.1.0.plugin --trust /private/path/keys/acme-1.pub.json > verification.json
 bun -e 'const r = await Bun.file("verification.json").json(); if (r.signature?.status !== "verified" || r.id !== "acme.hello" || r.signature.publisher !== "acme" || r.signature.keyId !== "acme-1") throw new Error("Package trust did not match policy");'
 ```
+
+</details>
 
 ## Command line operations {#command-line-operations}
 

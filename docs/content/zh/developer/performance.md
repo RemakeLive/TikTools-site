@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b71faae6daa95b93330d4d4fb85d09cd62635dbc8d19031701ef7ceca5076997"
-translationRevision: "35e8b64c81331a594b97cfafe040ad9883d2ee30781a3f4fe1962af9c2c50258"
+sourceRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
+translationRevision: "6db160a076c001532d1120c46de7e255297ba14f464337fcf48c414c111d9e7d"
 order: 110
 ---
 
 # 性能与有界工作 {#performance-and-bounded-work}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-在保留事件记账和正常关闭能力的前提下测量具体瓶颈。从固定构建、确定性输入和隔离配置开始。先阅读[事件](events.md)，避免把更快的事件流误认为更可靠的持久化。历史基准数字仅描述当时指定构建和机器的观察结果，不是当前产品保证。
+使用相同构建和干净配置重放相同事件，比较延迟和丢失量。
+
+[事件](events.md)
 
 ## 测量正确边界 {#measure-the-right-boundary}
 
@@ -26,10 +28,14 @@ order: 110
 
 ## 进行针对性比较 {#run-a-focused-comparison}
 
+<DocSteps>
+
 1. 记录构建修订、平台、事件组合、是否启用图片、可见标签页及持续时间。
 2. 使用相同夹具和采样周期建立基准。
 3. 改变一个边界，再比较吞吐量、p95/p99 延迟、队列丢弃、缺口、保留内存及关闭排空行为。
 4. 包含慢插件或慢消费者及饱和队列；空闲基准无法测试背压。
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web live-feed-state

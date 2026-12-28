@@ -7,22 +7,24 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "cbcf45b2b944946dcf62755fb41941764046db049d7bcc9c9ad6aebe95c54dee"
-translationRevision: "cbcf45b2b944946dcf62755fb41941764046db049d7bcc9c9ad6aebe95c54dee"
+sourceRevision: "d6dc6343bec557c65b946cc53c364638de05734163e5a58ffba9ae87b5461928"
+translationRevision: "d6dc6343bec557c65b946cc53c364638de05734163e5a58ffba9ae87b5461928"
 order: 90
 ---
 
 # Remote clients and recovery {#remote-clients-and-recovery}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Drive a host from another device without creating a local LIVE core. Remote control is not compiled into the host or the CLI: it is the installable `tiktools.remote-control` plugin, which owns its WSS relay and reaches the host only through the capability-gated `host.call` channel. You need Cloud sign-in on the host, the plugin installed and enabled, and an owner-approved team invitation (see [collaboration](collaboration.md) for grants and [transports](transports.md) for the other routes).
+Sign in to Cloud on the host, enable `tiktools.remote-control` and accept the owner’s invitation. The plugin uses WSS and `host.call`.
+
+[collaboration](collaboration.md) · [transports](transports.md)
 
 The earlier `tiktools remote inspect|pair` commands, the `--remote-profile` and `--fingerprint` flags, profile files, the `remote-profiles` SDK feature and the `RecoveryStream` helper no longer exist. `tiktools-desktop --controller` and `--remote-profile` are rejected at startup with a message that points to the plugin.
 
 ## Start the plugin gateway {#start-the-plugin-gateway}
 
-The reference implementation is [`examples/plugin-remote`](https://github.com/RemakeLive/TikTools-app/tree/remake/examples/plugin-remote). It is an example, not a packaged plugin: the production package is built from the external plugins repository. Its manifest contributes four actions, and the CLI can run them once the plugin is installed and started:
+[tiktools.remote-control](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/remote-control) · `plugin.json`
 
 ```sh
 tiktools plugin start tiktools.remote-control
@@ -38,8 +40,12 @@ tiktools plugin tiktools.remote-control stop
 
 The plugin never receives a bearer token, a `ControlApi` handle, cookies or raw settings. It asks the host for two things through `host.call`:
 
+<DocSteps>
+
 1. `cloud.status` returns the nonsecret Cloud origin.
 2. `remote.controller.ticket` returns a short-lived, single-use relay ticket that the host mints with its own Cloud session.
+
+</DocSteps>
 
 With those it opens `/api/v3/remote/socket`, sends the ticket, waits for a `ready` frame with the `controller` role and then forwards each admitted `command` frame to `remote.command.dispatch`. The host owns expiry, policy revision and identity, so a plugin cannot forge a controller's authorization. Only a closed list of read operations is dispatched (live status, workflow, automation and competition reads, and points info and leaderboard); any other operation is refused. Pairing and grants are managed with `remote.pair.list`, `remote.grant.list` and `remote.grant.revoke`. A relay connection proves transport only, never RPC authority.
 
@@ -55,7 +61,10 @@ Remote control is experimental. Starting the relay, completing pairing or holdin
 
 On a sequence gap, use the negotiated subscription snapshot/resume path and clear private projections when identity changes. Do not replay business mutations automatically after reconnect. If the relay socket closes, the plugin logs the reason and keeps its runtime until you run `stop`; run `stop` and then `start` again, which requests a new ticket. Real multi-PC acceptance must be reported separately from loopback tests.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Apply a reliable event to the matching snapshot/projection before calling `acknowledge`; acknowledging first loses recovery evidence. On reconnect, resume only with the same host instance, subscription, session and grant context. A gap, changed host/session/grant, rejected cursor or browser gap closure requires fresh authorized snapshots, then a new subscription. Do not replay mutations from event history. Use the [metadata and original-command recipe](control-api.md#operational-details) for uncertain writes.
 
@@ -66,6 +75,8 @@ Local `event` envelopes contain `{topic,data?}`; unit variants can omit data. Re
 {"jsonrpc":"2.0","method":"event","params":{"topic":"workflow.changed","data":{},"hostInstanceId":"h1","subscriptionId":"s1","sequence":"7","eventId":"e7","resource":{"kind":"workflow","id":"docs-example","scope":"host","revision":"2"},"actor":{"principalId":"owner"}}}
 {"jsonrpc":"2.0","method":"event.gap","params":{"lost":3,"resync":true}}
 ```
+
+</details>
 
 ## Command line operations {#command-line-operations}
 

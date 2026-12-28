@@ -7,14 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3a1252e21d32cb499eca1aa12fff87a77da2517b951699f29f4e540caeaa9df2"
-translationRevision: "45ee7b9352d75dca8aec7dc31e689383ba99ca02dba9ba1644d63efc88ecd00d"
+sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
+translationRevision: "c7517de69a16b0c739b5a75045c4f3cbff2d620b0d47ce338a3dbe701059a766"
 order: 0
 ---
 
 # Desarrollar TikTools {#develop-tiktools}
 
-TikTools mantiene un único AppCore nativo detrás de operaciones de control tipadas. Vue representa las interfaces de escritorio, navegador local y controller; Winit/Wry administra las ventanas nativas. CLI y SDK utilizan las mismas operaciones. Empieza por la [preparación de desarrollo](setup.md) y elige el ciclo mínimo que cubra tu cambio.
+Abre el entorno más sencillo que permita comprobar tu cambio.
+
+[preparación de desarrollo](setup.md)
 
 ## Elige una entrada {#choose-an-entry-point}
 
@@ -24,7 +26,7 @@ TikTools mantiene un único AppCore nativo detrás de operaciones de control tip
 | Integración de escritorio | `bun run start` | WebView de desarrollo e integración IPC. |
 | Servicios nativos | Tests Cargo enfocados | Contratos del núcleo, persistencia y servicios. |
 | Acceso en navegador local | `bun run dev` | Host nativo, adaptador local y Vite con emparejamiento. |
-| Documentación | `bun scripts/task.ts docs dev` | Markdown, VizePress y el servidor demo para los ejemplos embebidos. |
+| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | Demo pública | Entrada propia y transporte simulado | Escenarios ficticios deterministas, no servicios externos. |
 
 ## Responsabilidad del código {#source-ownership}
@@ -34,7 +36,7 @@ TikTools mantiene un único AppCore nativo detrás de operaciones de control tip
 - `crates/tiktools-desktop`: Winit/Wry, puente del hilo de interfaz, ciclo de vida y recursos empaquetados.
 - `src/web/app`: arranque, router y shell. `pages` compone `widgets` y `features`; `entities` contiene stores y contratos de dominio; `shared` reúne interfaz e infraestructura reutilizables.
 - `src/automation/contracts/generated`: contratos de eventos versionados para el frontend, generados desde Rust. No vuelvas a escribir esos schemas en la demo o las guías.
-- `packages`: SDK y componentes TypeScript existentes para plugins. Sus implementaciones viven en el repositorio externo de plugins.
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
 ## Límites de contribución {#contribution-boundary}
 

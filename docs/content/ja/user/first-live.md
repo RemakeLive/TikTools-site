@@ -7,53 +7,45 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
-translationRevision: "8515dc07d5a571d2b80206e7895fa54ee1a1886ded29650c56652880e521751e"
+sourceRevision: "65a2b36cd6d19fe68f4391e3b4fc9d6a51ab78bce04033c9ca953864df7dfae1"
+translationRevision: "7f6e22ac62175056ca17bc91e23125b2691bb6ba091cbd0cc776ddc64adc079e"
 order: 30
 ---
 
 # 最初の LIVE 接続 {#first-live-connection}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+## ここで試す {#goal-and-prerequisites}
 
-公開配信には TikTools アカウントで [ウェブ版から接続](web-app.md#connect) できます。以下のデスクトップ版の手順にはインストール済みのアプリ、インターネット接続、配信中のチャンネルが必要です。
-
-<DocCallout title="本番前に操作を試す" tone="tip">
-
-下の例は実際の操作画面と架空のデータを使います。TikTok アカウントなしで `demo_creator` に接続できます。デモで成功しても、実際の TikTok セッションが有効であるとは限りません。Cloud へのサインインは別の接続で、TikTok を認証するものではありません。
-
-</DocCallout>
+各パネルでは別々の架空データを使います。公開中の TikTok LIVE を見るには、アカウントで[ウェブ版に接続](web-app.md#connect)してください。
 
 ## 接続する {#connect}
 
-<DocSteps>
-
-1. **配信者を指定します。** **接続**、または下部ステータスバーの **接続** を開き、クリエイターのハンドルを入力します。先頭の `@` は省略できます。表示名ではなく識別子を使ってください。
-2. **接続オプションを選びます。** ゲスト接続が可能な場合は **セッションCookieを使用** を無効にします。許可された自分のセッションが必要なルームでは有効にし、専用のマスク欄だけに Cookie を入力します。最初の直接接続では **監視して自動接続** を無効のままにします。
-3. **接続状態を確認します。** **接続** を押し、状態が確定するまで待ちます。下の例で `demo_creator` に接続し、接続インジケーターの変化を確認してください。
-
-</DocSteps>
+**接続** → `demo_creator` → **接続** → **配信中**
 
 <DemoFrame scenario="connection" locale="ja" panel="connection" title="LIVE 接続パネルを操作する" />
 
-## 期待される結果 {#expected-result}
+## 結果を確認 {#expected-result}
 
-状態が接続済みに変わります。**ライブフィード** を開き、実際のイベントを待つか、問題のないチャットを依頼します。配信者と時刻を確認し、イベントを選んで詳細を表示します。視聴者名かアバターを選ぶと、記録されているプロフィールを確認できます。
+**ライブフィード** → コメントを選択 → 視聴者と時刻を確認
 
 <DemoFrame scenario="feed" locale="ja" panel="feed" title="架空の LIVE イベントを確認する" />
 
-静かなルームでは新しいイベントが届かないことも正常です。ポイントは有効なポイントルール、自動化の結果は設定したアクションとイベントに依存します。イベントの受信だけで、それらの機能が自動的に有効になるわけではありません。
-
 ## 監視と再接続 {#monitoring-and-reconnecting}
 
-直接接続に成功した後、**監視して自動接続** で配信開始を待てます。状態には待機、確認中、接続処理が区別されます。固定された配信者欄を編集するには監視を停止します。同じ配信者への再接続では現在のフィードを保持し、配信者を変えると別のフィード対象になります。
+| 場所 | 操作 |
+| --- | --- |
+| **監視して自動接続** | **LIVE待機中** → **クリエイターを確認中** |
+| **再接続** | 同じ配信者 |
+| **切断** | 配信者の切り替え |
 
-## 問題が起きたとき {#recovery}
+## うまくいかない場合 {#recovery}
 
 オフラインなら配信中か確認してから再試行します。認証やレート制限のエラーでは **診断** を読み、表示された再試行条件に従います。連打しても、配信元の期限切れセッションは直りません。
 
 <DocCallout title="セッション Cookie を公開しない" tone="warning">
 
-Cookie が必要なら、新しい許可済みセッションを取得します。値を画像、ログ、問い合わせに含めないでください。Cookie はメモリーに保持され、Cloud 用の再利用可能な認証情報ではありません。別の配信者を試す前に切断してください。
+セッション Cookie が必要な場合はデスクトップの保護された欄にだけ入力し、共有しないでください。
 
 </DocCallout>
+
+[LIVE 接続を管理する](live/connections.md) · [LIVE フィードを読む・調べる](live/feed.md)

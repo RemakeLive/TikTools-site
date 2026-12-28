@@ -7,57 +7,69 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2b98fbcb98c89ceb3d3278d2ad57e14863037fe8de1d7d6d4c9b7ec02951c80e"
-translationRevision: "b4ec7d9900c7ed37ec6aba2c2ecb6f6ad107abf0f46811c4e0e6c269b1392e3c"
+sourceRevision: "e495a824f08528bfdc4b59f62d911562afa82a7cc365f69b184d7ac4e44c3437"
+translationRevision: "714592f66cdc528739560543edfe7a48abce4a0d3aa5b9da44635949ed372c54"
 order: 10
 ---
 
 # LIVE 接続を管理する {#manage-live-connections}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+## ここで試す {#goal-and-prerequisites}
 
-特定の配信者への接続と再接続を理解し、プラグインサーバーを独立して設定します。正常な[デスクトップ環境](../installation.md)、ネットワーク、配信者のハンドルが必要です。OS の問題を診断する前に[動作要件](../requirements.md) を確認します。
-
-## LIVE プロバイダー {#providers}
-
-プロバイダーは TikTools と配信サービスを接続します。デモでは架空のデータで TikTok LIVE を試せます。デスクトップ版では **接続 → プラットフォームを追加** でプロバイダーを確認し、必要なものを有効にします。1 つなら直接接続でき、複数ある場合は一覧から選択します。
-
-## 接続内容を確認して操作する {#connect-deliberately}
-
-1. **接続** でハンドルを入力します。`@` の有無は問いません。表示名とは異なる識別子です。
-2. **セッションCookieを使用** を無効にして始めます。TikTok が許可済みセッションを求めたら有効にし、マスク欄だけに Cookie を入力します。Cookie はメモリー内に留まります。診断や Cloud 設定に貼り付けないでください。
-3. 直接試す場合は **監視して自動接続** を無効にして **接続** を選びます。再試行前に状態とエラーを読みます。
-4. [ライブフィード](feed.md) で正しい配信者と新しいイベントを確認します。接続済みでも静かなルームなら動きがない場合があります。
-5. 同じ配信者には **再接続**、配信者を変える前には **切断** を使います。処理中の試行は **キャンセル** で止めます。
-
-直接接続に成功した後、監視を有効にして配信開始を待てます。待機・確認中は接続済みとは異なります。固定されたハンドルの編集前に監視を停止します。最近の配信者を選ぶ操作は、入力を埋めるだけでなく接続も開始します。
-
-エクスプローラーには検出したルームが表示されますが、古くなることがあります。利用可能と判断する前に更新してください。下部パネルのプラグインサーバー接続は各サービスの設定で、プラグイン接続済みでも TikTok や Cloud の認証にはなりません。
-
-## 期待される結果と提供状況 {#expected-result-and-status}
-
-直接接続、監視、プラグイン接続の操作を利用できます。同じ配信者への再接続はフィードの対象を保持し、配信者の変更は対象を切り替えます。実際の TikTok アクセスは配信元のルームとセッションに依存し、ローカルテストの成功では保証されません。
-
-## 問題が起きたとき {#recovery}
-
-オフラインのルームでは配信中か確認します。セッションやレート制限のエラーでは示された再試行条件に従います。再接続の連打では認証は更新されません。[トラブルシューティング](../preferences/troubleshooting.md) に従い、認証情報を出さずに失敗した要素と時刻を記録します。
-
-実際の設定に触れる前にインタラクティブに試せます:
+**接続** → `demo_creator` → **接続**
 
 <DemoFrame scenario="connection" locale="ja" panel="connection" title="LIVE接続パネルを試す" />
 
-## コマンドライン操作 {#command-line-operations}
+[デスクトップ環境](../installation.md) · [動作要件](../requirements.md)
 
-このガイドのすべての操作はCLIからも利用できます——オフライン、スクリプト可能、エージェント対応。使用法の行はパーサー構文であり、すべての言語で英語のままです。
+## LIVE プロバイダー {#providers}
 
-<!--@include: @/../.generated/cli-domain-live.ja.md-->
+**接続** → **プラットフォームを追加** → 複数のプロバイダーが有効な場合は選択します。
 
-規約、JSON出力、破壊的操作のマーカーについては[完全なコマンドリファレンス](../../developer/cli.md)を参照してください。
+## ユーザー名で接続 {#connect-deliberately}
+
+<TourFrame id="connection" locale="ja" title="インタラクティブガイド: クリエイターに接続" />
+
+<DocSteps>
+
+1. **接続** → 配信者のユーザー名
+2. Cookie なしで監視をオフにして接続します。
+3. **接続** → **配信中** → [ライブフィード](feed.md)
+
+</DocSteps>
+
+セッション Cookie が必要な場合はデスクトップの保護された欄にだけ入力し、共有しないでください。
+
+## 結果を確認 {#expected-result-and-status}
 
 <TourFrame id="feed" locale="ja" title="インタラクティブガイド: ライブフィード" />
 
 <TourFrame id="feedInspector" locale="ja" title="インタラクティブガイド: フィードインスペクター" />
 
-<TourFrame id="connection" locale="ja" title="インタラクティブガイド: クリエイターに接続" />
+<details>
+<summary>その他のオプション</summary>
+
+直接接続に成功した後、監視を有効にして配信開始を待てます。待機・確認中は接続済みとは異なります。固定されたハンドルの編集前に監視を停止します。最近の配信者を選ぶ操作は、入力を埋めるだけでなく接続も開始します。
+
+エクスプローラーには検出したルームが表示されますが、古くなることがあります。利用可能と判断する前に更新してください。下部パネルのプラグインサーバー接続は各サービスの設定で、プラグイン接続済みでも TikTok や Cloud の認証にはなりません。
+
+直接接続、監視、プラグイン接続の操作を利用できます。同じ配信者への再接続はフィードの対象を保持し、配信者の変更は対象を切り替えます。実際の TikTok アクセスは配信元のルームとセッションに依存し、ローカルテストの成功では保証されません。
+
+</details>
+
+## うまくいかない場合 {#recovery}
 
 <TourFrame id="connectionRecovery" locale="ja" title="インタラクティブガイド: 接続の復旧" />
+
+オフラインのルームでは配信中か確認します。セッションやレート制限のエラーでは示された再試行条件に従います。再接続の連打では認証は更新されません。[トラブルシューティング](../preferences/troubleshooting.md) に従い、認証情報を出さずに失敗した要素と時刻を記録します。
+
+## コマンドライン操作 {#command-line-operations}
+
+<details>
+<summary>コマンドとオプションを表示</summary>
+
+[完全なコマンドリファレンス](../../developer/cli.md)
+
+<!--@include: @/../.generated/cli-domain-live.ja.md-->
+
+</details>

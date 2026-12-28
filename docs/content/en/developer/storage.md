@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e6b39b02c2ed7bfed6278ebdd2aac1647584f956ea236b3b7f7df0ba4ce10134"
-translationRevision: "e6b39b02c2ed7bfed6278ebdd2aac1647584f956ea236b3b7f7df0ba4ce10134"
+sourceRevision: "5eb7d287eda1696bca6c82ba0b8c322fd75a7fc75394035b4e1e789264fa88ba"
+translationRevision: "5eb7d287eda1696bca6c82ba0b8c322fd75a7fc75394035b4e1e789264fa88ba"
 order: 60
 ---
 
 # Persistence and durable recovery {#persistence-and-durable-recovery}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Change persistent state through its owning service and preserve recoverable outcomes. Use a disposable profile, close its host before copying databases and read [control metadata](control-api.md) before editing versioned resources. `TIKTOOLS_HOME` selects the application root; `AppPaths` resolves its data and private stores.
+Set a private `TIKTOOLS_HOME`. Stop its host before copying databases. Inspect revisions before writing.
+
+[control metadata](control-api.md)
 
 ## Identify the store {#identify-the-store}
 
@@ -26,11 +28,15 @@ Startup can copy checkout-local legacy databases into platform app data only whe
 
 ## Make a recoverable change {#make-a-recoverable-change}
 
+<DocSteps>
+
 1. Locate the service transaction and its schema/migration tests.
 2. Store the business change, revision and required journal/outbox reservation in the same transaction where that domain supports it.
 3. Preserve revision tombstones on deletion. A reused record ID must not accept a pre-deletion edit revision.
 4. Publish committed invalidation metadata through the existing outbox; a delivery retry must not repeat the underlying action.
 5. Reopen the same private test home after interruption and resolve the original command before attempting another mutation.
+
+</DocSteps>
 
 Useful read-only checks against an already running test host:
 
@@ -48,10 +54,15 @@ Supported durable workflow, points and owner journals retain original outcomes a
 
 Keep SQLite files and any active WAL/SHM together when making an offline backup. A UI timeout does not prove rollback. On `revision_conflict`, preserve the draft and compare a fresh read. On uncertain external effects, inspect the retained effect record rather than replaying a feed. See the [path authority](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/paths.rs) and [Cloud recovery](cloud.md) for their distinct boundaries.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Resolve paths before experiments or backups with `tiktools api call system.info --json`. `TIKTOOLS_HOME` selects the root; independent `TIKTOOLS_DATA_DIR`, `TIKTOOLS_PLUGINS_DIR`, `TIKTOOLS_PLUGIN_DATA_DIR`, `TIKTOOLS_PLUGIN_STORE_DIR`, `TIKTOOLS_LOG_DIR` and `TIKTOOLS_TEMP_DIR` override their derived directories. Relative overrides resolve against the launching working directory. An isolated home alone does not neutralize inherited overrides; inspect/unset them first.
 
 Analytics is aggregated data with a dedicated writer: current queue 1,024, batches 128, flush deadline 10 s. A sibling `*.pending.json` recovery file is derived from the analytics database path. Startup replays retained batches with IDs, then retires the file before `ready` admits new work. Unreadable/over-16-MiB recovery, unavailable database or failure to retire the file keeps admission disabled. Preserve the database and recovery file, inspect `ready`/pending/error diagnostics and back up before repair. Do not delete pending evidence to make startup appear healthy; points journals have a separate durability contract.
 
 `system.info` reports effective home/dataDir; resolve the other directories from the host’s actual launch environment, not an unrelated terminal. Use `system.health` for analytics ready/pending and LIVE ingress counters.
+
+</details>

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4ada30da1240e2d7ed1095316defa95411595dbc9d7a781016a8e777bc99dab1"
-translationRevision: "4ada30da1240e2d7ed1095316defa95411595dbc9d7a781016a8e777bc99dab1"
+sourceRevision: "369375bd35cc7469c651d35d0d101371f5df359b5d9edc6a86f0a11c56d1eba8"
+translationRevision: "369375bd35cc7469c651d35d0d101371f5df359b5d9edc6a86f0a11c56d1eba8"
 order: 170
 ---
 
@@ -25,9 +25,13 @@ bun x --no-install tiktools-overlay --demo
 
 Use the private URL from the local Overlay SDK as an OBS browser source on the same computer. Keep it secret.
 
+[Set up a browser source in OBS](../user/overlays/index.md)
+
+<GuideWalkthrough ids="webStageAlerts" />
+
 ## LIVE {#design-and-preview}
 
-For LIVE events, stop the sample with Ctrl+C. Start TikTools with a connected account and run this command with the CLI on your PATH.
+For LIVE events, stop the sample with <kbd>Ctrl</kbd> + <kbd>C</kbd>. Start TikTools with a connected account and run this command with the CLI on your PATH.
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin

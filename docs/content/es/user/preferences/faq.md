@@ -7,41 +7,54 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "efa3a64ab4d688fd7650801112a8d3200f2d685b223735f39c9163dbf095e6c4"
-translationRevision: "610ece2ee9771f678092e33a419435a4760f693c58f0efd6159a7ae7e0b2f097"
+sourceRevision: "b9fa2c3ff8a6342c573d59779c0810fd8753991ec0e7703542f9efd389b832df"
+translationRevision: "b2c3e6fbd49c43cff8d66e46902285d1c4419e7f03eb72dda1899076bc9285fb"
 order: 40
 ---
 
 # Preguntas frecuentes {#frequently-asked-questions}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+## Antes de empezar {#goal-and-prerequisites}
 
-Resuelve dudas habituales antes de modificar datos o credenciales. Necesitas la aplicación de escritorio para las comprobaciones; [requisitos](../requirements.md) describe los paquetes compatibles. Las funciones locales mencionadas están disponibles salvo que se indique una limitación experimental o dependiente de servicios.
+[requisitos](../requirements.md)
 
 ## ¿Iniciar sesión en Cloud conecta TikTok? {#does-cloud-sign-in-connect-tiktok}
 
-No. Abre [Connections](../live/connections.md), elige un creador e inicia LIVE por separado. La identidad Cloud sirve a operaciones vinculadas a cuentas. La cookie de TikTok pertenece únicamente a su campo oculto de conexión.
+No. Abre [Conexiones](../live/connections.md), elige al creador y pulsa **Conectar**. Si TikTok pide una cookie, introdúcela solo en el campo oculto de la app de escritorio.
 
 ## ¿Por qué está vacío un feed conectado? {#why-is-a-connected-feed-empty}
 
-Una sala tranquila puede no generar eventos nuevos. Selecciona todos, borra la búsqueda, reanuda el desplazamiento y comprueba la conexión. Pausar la vista mantiene la recepción y las automatizaciones. Vaciar el feed no reinicia puntos ni estadísticas persistentes.
+**Todo** → **Reanudar desplazamiento automático** → **Conexiones**
+
+Borra la búsqueda y revisa la conexión.
 
 ## ¿Las estadísticas son solo de esta sesión? {#are-statistics-only-for-this-session}
 
-La [página Analytics](../points/statistics.md) actual consulta agregados persistentes del creador y período seleccionados. Amplía las fechas y actualiza para revisar historial registrado. No es una transcripción completa. Los saldos utilizan reglas distintas y pueden incluir ajustes manuales o de automatizaciones.
+| Alcance | Resultado |
+| --- | --- |
+| Escritorio | [Analíticas](../points/statistics.md) · **Personalizado** |
+| Navegador | Solo la sesión actual |
 
 ## ¿Dónde están plantillas, variables y rankings? {#where-are-templates-variables-and-rankings}
 
-Las plantillas y perfiles están en [Automations](../automations/templates.md); Explore de Plugins solicita plugins. Los valores de ejecución están en Variables de Automations. El espacio experimental de rankings conserva `#/rankings`, pero está oculto en la navegación y no se restaura al iniciar. Las tablas de puntos y paneles del feed siguen siendo vistas separadas.
+- [Plantillas y perfiles](../automations/templates.md)
+- **Automatizaciones** → **Variables** → [Reutilizar y revisar variables de ejecución](../automations/variables.md)
+- **Puntos** → [Entender rankings y competiciones](../points/rankings.md)
 
 ## ¿Guardar sincroniza todo? {#does-saving-synchronize-everything}
 
-No. Changes de Eventos/Acciones compara una referencia local. Variables guarda localmente y ofrece operaciones revisadas separadas de envío/adopción/retirada cuando son compatibles. Los secretos se ocultan en comparaciones. Las superposiciones Cloud usan creación/revisión y biblioteca; esta versión no tiene un adaptador Changes compartido. Lee [Changes](../cloud/changes.md) antes de elegir dirección.
+Escritorio → [Cambios](../cloud/changes.md)
+
+Revisa cada colección antes de compartir. Los perfiles web se guardan en tu cuenta.
 
 ## ¿Las pruebas son inocuas y las importaciones se ejecutan inmediatamente? {#are-tests-harmless-and-do-imports-run-immediately}
 
-Las pruebas pueden producir efectos, incluidos audio, solicitudes de red y cambios de puntos. Comienza con [core.log](../automations/first-rule.md). Las definiciones importadas permanecen desactivadas: revísalas y actívalas explícitamente. Instalar un plugin también exige configurar su servicio antes de utilizar sus acciones.
+Para esta prueba vincula solo `core.log` y usa datos ficticios. El audio, HTTP y los plugins pueden causar efectos reales.
 
-## Resultado esperado y recuperación {#expected-result-and-recovery}
+[core.log](../automations/first-rule.md) → [Importar plantillas y administrar perfiles](../automations/templates.md)
 
-Estas comprobaciones deberían identificar la página responsable sin reiniciar datos. Las consultas automáticas de actualización son opcionales; la instalación es experimental y está desactivada en el flujo de publicación actual. La colaboración remota completa y la búsqueda por apodo en producción dependen del despliegue y la aceptación. Si persiste una duda, conserva [copias](backups.md) y reúne un [informe de diagnóstico](troubleshooting.md) con versión, hora y reproducción.
+Revisa qué se activará antes de confirmar la importación o el cambio de perfil.
+
+## Si algo falla {#expected-result-and-recovery}
+
+[copias](backups.md) · [informe de diagnóstico](troubleshooting.md)

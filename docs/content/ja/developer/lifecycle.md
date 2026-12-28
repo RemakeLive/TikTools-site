@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c87dc29765b5d7a8dfcd65fc881c503972859b7f4e19734e7420be10cba1eaef"
-translationRevision: "8b54f9bf951d0bd15983759d2eec827e66d3ba21de969cf746ee2abc7a784c4c"
+sourceRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
+translationRevision: "e6101d106a79bc436d73e178f8a07ee821b8d30ef94199fe4721af89722e3328"
 order: 50
 ---
 
 # ライフサイクル・所有権・後始末 {#lifecycle-ownership-and-cleanup}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-マウント、再接続、終了時に所有リソースを解放します。[構造](architecture.md) を把握し、ネイティブの実験には分離した `TIKTOOLS_HOME` を使います。フロントエンドの購読解除とホスト終了は、異なる所有権の問題を解決します。
+一時的な `TIKTOOLS_HOME` でマウント、再接続、終了時のリソース解放を検証します。
+
+[構造](architecture.md)
 
 ## デスクトップの寿命を追う {#follow-the-desktop-lifetime}
 
@@ -49,6 +51,11 @@ onUnmounted(stop);
 
 QuickJS 起動がタイムアウトしても結果が不明な場合があります。管理側はワーカー ID を保持して置換を禁止し、停止成功を装いません。一部の同期プラグイン制御は呼び出し側をブロックすることがあります。特に更新引き渡し時は実装上の制限として扱います。稼働中ロックを消さず所有ホストを正常停止します。[終了処理ソース](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/shutdown.rs) と実行時テストは、過去のライフサイクル図より強い根拠です。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 終了はまず LIVE 受け付けを停止して入口を排出し、観測処理の中止・切断とプラグイン polling 停止を行います。Analytics の flush、ポイント書き込み解決（30 秒）、SQLite checkpoint（5 秒）、ネイティブ終了へ進みます。polling timeout、集計失敗、未解決ポイント、checkpoint 失敗は更新終了を危険と判定します。`AppCore::update_shutdown_safe()` は終了完了と安全フラグの両方を要求し、完了だけでは不十分です。更新器はこのネイティブ結果を使い、未知の処理を認証するユーザー設定はありません。置換前にログ・回復データを保持し、不確実性を解決します。
+
+</details>

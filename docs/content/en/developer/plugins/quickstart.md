@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "15687d225406b5fe2ce9918a010ddd3bfaf984f518805d63f5dd516ddf32ac1a"
-translationRevision: "15687d225406b5fe2ce9918a010ddd3bfaf984f518805d63f5dd516ddf32ac1a"
+sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
+translationRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
 order: 250
 ---
 
 # Build a first plugin {#build-a-first-plugin}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Produce a validated package that returns a harmless action summary. Use the repository's matching `tiktools-plugin` devkit and Bun 1.5.0 for TypeScript authoring. Create this sample in a separate development directory; it is an authoring example, not an application dependency change.
+Build a harmless action in a separate directory with Bun 1.5.0 and the matching `tiktools-plugin` devkit.
 
 ## Scaffold and validate {#scaffold-and-validate}
 
@@ -66,7 +66,10 @@ Install the generated package's declared dependencies in that separate package, 
 
 If the entry is missing, build before packaging and check its manifest-relative path. Do not point the process runtime at uncompiled JavaScript. For local staging, use `tiktools-plugin dev stage --into /absolute/path/dev-plugins` and a private test host configured for that root. Development staging is separate from installation; it does not prove signed registry trust. Continue with [runtime limits](runtimes.md) and [signing](packaging-registry.md) before distributing the sample.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Read `hostCompatibility`, `publishReady` and `warnings` in `validate` output. Missing built entry is a warning; `--publish` fails on publication issues, not every compatibility warning. Revalidate after building, inspect the packaged entry/target, and test the destination host. Exit success before compilation does not prove a usable package.
 
@@ -80,3 +83,5 @@ tiktools-plugin validate acme-process --publish
 tiktools-plugin build acme-native --release
 tiktools-plugin validate acme-native --publish
 ```
+
+</details>

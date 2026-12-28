@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f95476bce45a314c99e448b7be7aa969808f8a0d36a0c56551cdc01809316fc4"
-translationRevision: "68c32318a8f5051ffb8dccf1a0ec01623a23edf6cdd180a4abe6e9b73b72d7f6"
+sourceRevision: "75a12b8a6975948738d5c2292b8c57fc3f626ca787a859b49c74c7c8927432ce"
+translationRevision: "71942611d4291010047488de747de571c041fa12ece88d117fa933971d435e84"
 order: 270
 ---
 
 # 插件权限与隔离 UI {#plugin-permissions-and-isolated-ui}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-公开配置和有明确意图的宿主效果，同时不将插件脚本导入主应用。使用已验证清单、匹配的插件 SDK/UI 包及私有测试宿主。先阅读[运行时信任](runtimes.md)：清单能力并不是针对原生库或进程可执行文件的操作系统沙箱。
+在专用主机上测试清单和隔离界面。原生进程保留系统权限。
+
+[运行时信任](runtimes.md)
 
 ## 声明范围有限的贡献 {#declare-a-narrow-contribution}
 
@@ -51,7 +53,10 @@ window.addEventListener('pagehide', stop, { once: true });
 
 框架空白时，先检查资源路径、CSP 和不透明来源 CORS，再考虑放宽策略。出现 `broker unavailable` 时，验证承载上下文。运行 `bun scripts/task.ts test bun plugin-ui` 和 `bun scripts/task.ts test web plugin-webview-host`。[代理包](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts)负责封装/版本行为及释放语义。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 证据处理器必须同时声明 `processorTypes` 和 `events.enrich` 能力；决策处理器使用 `stage: "decision"` 和 `events.decide` 能力。声明式包不执行处理器代码，因此会跳过。先安装并启用包，检查就绪状态，再测试事件样本。请参考 TextIntel 清单和 SDK 的 `Plugin::enrich`，而非仅声明式清单。参见[处理器操作流程](../automations.md#operational-details)。
 
@@ -70,3 +75,5 @@ await broker.getSettings();
 ```json
 {"capabilities":["events.enrich"],"processorTypes":[{"id":"acme.analyze","title":{"default":"Analyze"},"eventTypes":["live.chat"],"stage":"evidence","timeoutMs":250,"failureMode":"pass-through","inputs":[{"path":"event.data.comment","role":"message"}]}]}
 ```
+
+</details>

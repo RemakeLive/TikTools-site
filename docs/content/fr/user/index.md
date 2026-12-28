@@ -7,31 +7,38 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "da079c3428204e1632a3c703e8a3d482b714e68af73ccee390082882fe51216f"
-translationRevision: "982c2a8417987e9df74f66fb86ce6eb5c008581266970d6e0addc6a42f5a381c"
+sourceRevision: "d7a1aacecfa6d4c9d533a30582bd1d0f12454117c990b2ea1e8a75f1cca3f1d4"
+translationRevision: "4599c226a08e9942fcae5f11d16db4fcef08655985ab93d8cc949215a5a9c0b1"
 order: 0
 ---
 
 # Utiliser TikTools {#use-tiktools}
 
-Pour un LIVE TikTok public, [utilisez TikTools dans votre navigateur](web-app.md) avec votre compte TikTools. L’application Windows et Linux fonctionne en local sans identification et accepte les plugins natifs. Les étapes qui suivent concernent la version de bureau.
+| Où | Action |
+| --- | --- |
+| Navigateur | [utilisez TikTools dans votre navigateur](web-app.md) · Compte TikTools |
+| Bureau | [prérequis](requirements.md) · [installez un binaire publié](installation.md) · Connexion facultative |
 
 ## Choisir votre première tâche {#choose-your-first-task}
 
-1. Vérifiez les [prérequis](requirements.md) et [installez un binaire publié](installation.md). Rust, Cargo et Bun ne sont pas nécessaires pour utiliser la version de bureau.
-2. [Connectez-vous à un LIVE](first-live.md), en commençant sans cookie TikTok lorsque la salle autorise l’accès invité.
-3. Utilisez **Live feed** pour examiner les événements. **Points** conserve les totaux des spectateurs ; **Analytics** affiche les statistiques. **Automations** relie des déclencheurs aux actions configurées.
-4. Installez des intégrations facultatives depuis **Plugins**. Les paquets de plugins externes sont distribués séparément de l’application.
-5. Dans OBS, ajoutez comme source navigateur l’URL privée du SDK local de superposition sur le même ordinateur. Gardez-la secrète.
+| À essayer | Ouvrir |
+| --- | --- |
+| **Connexions** | [Connectez-vous à un LIVE](first-live.md) |
+| **Activité en direct** | [Lire et examiner le flux LIVE](live/feed.md) |
+| **Points** | [Configurer les règles de points](points/rules.md) · [Comprendre les classements et compétitions](points/rankings.md) |
+| **Statistiques** | [Consulter les statistiques sur plusieurs dates](points/statistics.md) |
+| **Automatisations** | [Créer votre première règle de journalisation](automations/first-rule.md) · [Adapter des recettes pratiques d’automatisation](automations/recipes.md) |
+| **Plugins** | [Installer et gérer les plugins](plugins/index.md) · [Préparer des incrustations pour OBS](overlays/index.md) |
+| **Paramètres** | [Trouver les préférences et les commandes clavier](preferences/index.md) · [Sauvegarder et restaurer le travail local](preferences/backups.md) |
 
 ## Fonctionnalités disponibles et expérimentales {#available-and-experimental-features}
 
-La navigation principale présente Live feed, Points, Analytics, Connections, Automations, Plugins et Settings. Les classements et compétitions disposent d’un moteur natif et d’une route directe, mais leur page de gestion reste masquée dans la navigation habituelle. Ne supposez pas que tous les prototypes décrits dans un ancien document de conception sont des fonctionnalités publiées.
+Essayez les événements fictifs de la démo. La gestion des classements et des équipes dépend de la version.
 
-Les changements Cloud des plugins et les Variables examinées utilisent des commandes explicites par section. Automations effectue actuellement une comparaison avec une copie de référence locale ; ce bouton ne publie pas de profils sur Cloud. Les transports de collaboration et certains transferts vers les installateurs restent expérimentaux. Une commande désactivée indique généralement une capacité absente de l’hôte ou un prérequis non satisfait.
+[Examiner les changements par domaine](cloud/changes.md) · [Préparer la collaboration et l’accès des équipes](cloud/collaboration.md)
 
 ## En cas d’échec {#when-something-fails}
 
-Ouvrez **Diagnostics**, conservez la source de l’erreur et l’identifiant de requête, et notez la version installée. Évitez d’inclure des cookies, jetons d’invitation ou valeurs de variables privées. Commencez par la procédure de récupération de chaque guide, puis consultez les guides d’assistance. La démo interactive utilise des données fictives et ne permet pas de vérifier votre compte TikTok, OBS ou votre réseau.
+**Diagnostics** → Notez le code et la version. Retirez les secrets avant tout partage.
 
-Pour développer le code source, consultez la [documentation de développement](../developer/index.md).
+[Diagnostiquer une opération échouée](preferences/troubleshooting.md) · [Questions fréquentes](preferences/faq.md) · [documentation de développement](../developer/index.md)

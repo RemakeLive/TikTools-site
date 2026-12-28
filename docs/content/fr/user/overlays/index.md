@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2276f8e998732087c5d86455f7c9930f5e14c02cb2ea78cc8fe11d9b5e0c4eef"
-translationRevision: "fea8e880b1a699672f8d07d4aa4ac9ee9c6f7408e423c74c1be9e7622b7d831c"
+sourceRevision: "6fbaa29ecb2add39690a72c0fc746138579c2a25700f02b41f96b1804c7b8cf2"
+translationRevision: "fdd025952cc2d1fe79811a37d7f9c95645379422ea92a57f206dee82393b16c7"
 order: 10
 ---
 
@@ -16,27 +16,46 @@ order: 10
 
 ## Tester les alertes dans la démo {#demo-alerts}
 
+[Première connexion LIVE](../first-live.md) → **Connecter** → **Stage Alerts** → **Installer**
+
+<DocSteps>
+
+1. Saisissez un nom fictif et connectez-vous au canal de démonstration. Dans **Tester les alertes**, vérifiez et installez **Stage Alerts**. Choisissez un cadeau, un abonnement, un message du chat ou une victoire au classement. Réglez le message et la durée, puis cliquez sur **Lire** pour créer un projet. La même carte 3D apparaît dans Stage Engine et dans l’aperçu flottant.
+2. Sélectionnez une scène et cliquez sur **Tester** pour la lire une fois. Activez **Écouter** pour réagir aux événements simulés. Chaque projet possède son propre identifiant, par exemple `main` ou `overlay-2`. L’écoute est désactivée au départ.
+
+</DocSteps>
+
+<details>
+<summary>Autres options</summary>
+
 Quand la démo est visible, le curseur peut se connecter, installer le module local et lire une alerte. Le guide attend quand vous intervenez et reprend après quelques secondes. Utilisez Pause pour l’arrêter. Si les animations sont réduites, sélectionnez ▶ pour commencer.
-
-Saisissez un nom fictif et connectez-vous au canal de démonstration. Dans **Tester les alertes**, vérifiez et installez **Stage Alerts**. Choisissez un cadeau, un abonnement, un message du chat ou une victoire au classement. Réglez le message et la durée, puis cliquez sur **Lire** pour créer un projet. La même carte 3D apparaît dans Stage Engine et dans l’aperçu flottant.
-
-Sélectionnez une scène et cliquez sur **Tester** pour la lire une fois. Activez **Écouter** pour réagir aux événements simulés. Chaque projet possède son propre identifiant, par exemple `main` ou `overlay-2`. L’écoute est désactivée au départ.
 
 Dans la démo autonome, cliquez sur **Copier l’URL locale** et ouvrez le lien dans deux onglets du même profil de navigateur. Laissez la démo ouverte. Les deux onglets afficheront le prochain test de la scène sélectionnée. L’ouverture du second ne relance pas la lecture dans le premier. Pour afficher un seul projet dans l’aperçu de la démo, saisissez son identifiant de document.
 
 Pour essayer un calque Vue, cliquez sur **Copier le composant**. Dans **Automatisations → Modèle rapide**, collez un composant de confiance et cliquez sur **Tester une fois**. L’aperçu s’exécute uniquement à votre demande.
 
+</details>
+
 ## Transférer une alerte sur ordinateur {#stage-transfer}
 
-Sauvegardez votre profil et vos projets avant la mise à niveau. TikTools `4.8.0-alpha.6` s’installe manuellement et les mises à jour automatiques sont désactivées. Les projets Stage Engine et les réglages du plugin utilisent des formats JSON différents. Recréez l’alerte sur ordinateur avec le même identifiant de document.
+[Sauvegarder et restaurer le travail local](../preferences/backups.md) → **Plugins** → **Stage Alerts**
 
-Téléchargez [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) depuis [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2). Le plugin pour ordinateur est distribué sans signature. Vérifiez l’éditeur et comparez la somme SHA-256 du fichier à celle de [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) avant de l’installer dans **Plugins**. L’archive `.tgz` sert à compiler la version web.
+Le plugin de bureau et les projets de l’éditeur utilisent des fichiers différents. Recréez l’alerte avec le même identifiant.
 
-Activez **Stage Alerts**, ouvrez son onglet et cliquez sur **New project**. Dans **Target document**, saisissez `main` ou votre propre identifiant. Cliquez sur **Play preview**, puis sur **Save document**. Enregistrer sous un autre identifiant crée une copie.
+<DocSteps>
 
-Dans **Automatisations**, choisissez un modèle de cadeau, d’abonnement, de chat ou de victoire au classement. Utilisez le même identifiant, réglez le message et la durée dans l’action, puis activez l’événement et l’action. Les nouveaux modèles affichent le pseudonyme du spectateur lorsqu’il est disponible. Laissez le projet enregistré ouvert dans l’onglet du plugin pour recevoir les alertes correspondantes.
+1. Téléchargez [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) depuis [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2). Le plugin pour ordinateur est distribué sans signature. Vérifiez l’éditeur et comparez la somme SHA-256 du fichier à celle de [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) avant de l’installer dans **Plugins**. L’archive `.tgz` sert à compiler la version web.
+2. Activez **Stage Alerts**, ouvrez son onglet et cliquez sur **Nouveau projet**. Dans **Document cible**, saisissez `main` ou votre propre identifiant. Cliquez sur **Lire l’aperçu**, puis sur **Enregistrer le document**. Enregistrer sous un autre identifiant crée une copie.
+3. Dans **Automatisations**, choisissez un modèle de cadeau, d’abonnement, de chat ou de victoire au classement. Utilisez le même identifiant, réglez le message et la durée dans l’action, puis activez l’événement et l’action. Les nouveaux modèles affichent le pseudonyme du spectateur lorsqu’il est disponible. Laissez le projet enregistré ouvert dans l’onglet du plugin pour recevoir les alertes correspondantes.
+
+</DocSteps>
 
 ## OBS {#goal-and-prerequisites}
+
+| À essayer | Ouvrir |
+| --- | --- |
+| Navigateur | [TikTools dans le navigateur](../web-app.md#stage) → Stage Alerts → OBS |
+| Bureau | Overlay SDK → OBS |
 
 Pour ajouter une source navigateur dans OBS, utilisez le SDK local de superposition. Avec Bun et Node.js 22 ou une version ultérieure, exécutez ces commandes dans un dossier de projet et laissez le terminal ouvert. Un cadeau simulé apparaît toutes les quatre secondes.
 
@@ -59,6 +78,8 @@ Si la source est vide, vérifiez le terminal et essayez la simulation. Chaque re
 
 ## Cloud {#use-the-cloud-library}
 
-Le proxy local est en lecture seule. Le SDK filtre l’historique et les identifiants en double. Un futur fournisseur Cloud pourra implémenter `OverlaySource` avec ses propres autorisations. Cette version ne diffuse pas via Cloud.
+[TikTools dans le navigateur](../web-app.md#stage) → Stage Alerts → OBS
+
+Le proxy local est en lecture seule. Le SDK filtre l’historique et les identifiants en double.
 
 [Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)

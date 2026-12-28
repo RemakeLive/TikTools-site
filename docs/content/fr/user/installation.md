@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19d14a5e483ba63a791e63993623bd370d97160d0cd704e6547f6c765b204df9"
-translationRevision: "c80cd35dd3599922048e51a47a0a05a78d8d7a853c528e51d681f7d64b59488b"
+sourceRevision: "b3f095939dedde19fae8e8563aab8e4b4df0ddf1b4eceb0b2705f54aa1bad46d"
+translationRevision: "20241a64d0cdd33304bb38092c1fe6892624e1feaafc7ddf0d0adbe56927d3ee"
 order: 20
 ---
 
 # Installer sous Windows ou Linux {#install-windows-or-linux}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+## Avant de commencer {#goal-and-prerequisites}
 
-Installez un paquet de bureau publié sans configurer de compilateur. Téléchargez-le depuis les [versions GitHub](https://github.com/RemakeLive/TikTools-app/releases) du projet, puis suivez les instructions correspondant à votre système d’exploitation.
+[versions GitHub](https://github.com/RemakeLive/TikTools-app/releases)
 
 <DocRequirements title="Avant de commencer">
 
@@ -33,9 +33,10 @@ Installez un paquet de bureau publié sans configurer de compilateur. Téléchar
 
 <template #windows>
 
-Choisissez **`installer.exe`** pour x86_64 afin d’effectuer une installation NSIS par utilisateur. L’application de bureau nécessite **WebView2** ; installez-le si l’installateur le demande.
-
-Utilisez le paquet **ZIP** pour obtenir un répertoire portable. Extrayez toute l’archive et conservez l’exécutable, `web/` et toutes les autres ressources du paquet ensemble.
+| Paquet | Utilisation |
+| --- | --- |
+| `installer.exe` | Windows x86_64 · WebView2 |
+| `ZIP` | Dossier portable |
 
 [Suivre les instructions Windows](#windows)
 
@@ -43,17 +44,17 @@ Utilisez le paquet **ZIP** pour obtenir un répertoire portable. Extrayez toute 
 
 <template #linux>
 
-Choisissez **`installer.AppImage`** pour une image exécutable portable sur un bureau Linux compatible, **`installer.deb`** pour une installation avec le gestionnaire de paquets Debian/Ubuntu, ou **TAR.GZ** pour un répertoire portable contenant l’exécutable et ses ressources.
-
-L’AppImage nécessite une autorisation d’exécution. Le DEB utilise votre gestionnaire de paquets pour résoudre les dépendances d’exécution. Extrayez tout le répertoire TAR.GZ et conservez toutes les ressources du paquet ensemble.
+| Paquet | Utilisation |
+| --- | --- |
+| `installer.AppImage` | Linux x86_64 · `chmod +x` |
+| `installer.deb` | Debian / Ubuntu |
+| `TAR.GZ` | Dossier portable |
 
 [Suivre les instructions Linux](#linux)
 
 </template>
 
 </DocTabs>
-
-Vérifiez si la version est stable ou s’il s’agit d’une préversion. Les préversions servent au débogage et ne garantissent pas automatiquement la compatibilité en production. Utilisez le fichier `SHA256SUMS.txt` de la version pour vérifier les octets téléchargés avant de remplacer une installation existante.
 
 ## Windows {#windows}
 
@@ -77,14 +78,14 @@ Vérifiez si la version est stable ou s’il s’agit d’une préversion. Les p
 
 </DocSteps>
 
-## Résultat attendu {#expected-result}
+## Vérifier le résultat {#expected-result}
 
 TikTools s’ouvre hors ligne. Les données sont stockées séparément de l’installation, normalement dans `%LOCALAPPDATA%/TikTools` sous Windows ou `~/.local/share/TikTools` sous Linux.
 
-## Récupération {#recovery}
+## En cas d’échec {#recovery}
 
 Si le paquet échoue avant l’apparition d’une fenêtre, consultez les diagnostics et les erreurs de bibliothèques manquantes avant de modifier les paramètres de compte ou de migration. Sauvegardez le répertoire de données lorsque l’application est arrêtée avant d’essayer une autre version. Réinstaller un exécutable plus ancien n’annule pas les migrations de base de données. Poursuivez avec [votre premier LIVE](first-live.md) ou les [mises à jour](updates.md).
 
-## Détails de fonctionnement {#operational-details}
+## Détails et limites {#operational-details}
 
 Si aucune fenêtre ne s’ouvre, consultez le journal natif `tiktools.log` : Windows `%LOCALAPPDATA%/TikTools/logs`, Linux `${XDG_DATA_HOME:-~/.local/share}/TikTools/logs`, sauf modification par `TIKTOOLS_HOME` ou `TIKTOOLS_LOG_DIR`. L’initialisation peut échouer avant la création du fichier. Conservez l’erreur du terminal et consultez [conservation et confidentialité](preferences/troubleshooting.md#operational-details) avant partage.

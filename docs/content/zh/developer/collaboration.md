@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a9fa8a5bf5697fe7ed488b48da0c7b7fd33f6e3721668d763beebda8192c68ce"
-translationRevision: "699620c2ecb03730409b4b11992af4adc9f49e0f5ba694de3484cce9fe680aae"
+sourceRevision: "9c8e6f877a0f3b496a7ebe8c5eb48683bc051165db1004a04a7940ed517c777b"
+translationRevision: "90ad96ecfc7ff196615f2d01b086ff3c84948c6f7c7939593ba88ec733edfa4e"
 order: 190
 ---
 
 # 协作权限与身份验证 {#collaboration-authority-and-authentication}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-允许获批准的设备查看现有宿主，或在其上执行范围有限的操作。使用测试所有者配置、支持远程的构建及已配置传输。账户登录、Cloud 团队成员身份、本地所有权和直接委托会话是不同的权限来源。
+为测试设备授予单项操作权限。分别核实所有者、会话和授权范围。
 
 ## 建立信任链 {#establish-the-trust-chain}
 
@@ -44,8 +44,13 @@ tiktools api call collaboration.status '{}' --format json
 
 撤销或身份改变时，停止订阅并丢弃私有投影。按协商领域和游标有效性使用 `collaboration.subscribe`、`snapshot` 和 `resume`。确认不确定时，查询原始命令 ID。不要换新 ID 重试删除，也不要根据旧回执恢复权限。[授权源码](https://github.com/RemakeLive/TikTools-app/tree/remake/crates/tiktools-collaboration/src)和注册表策略定义边界；仅通过 TLS 不是授权测试。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 Teams 流程：注册设备、发出/加入邀请或访问请求、批准，再由宿主确认原生权限的当前修订。`pendingHost` 表示最后一步未完成。新修订使旧确认失效；expectedRevision 过期时重新加载。原生接收要求新快照、活动宿主/设备、有效权限且 confirmedRevision 等于 revision。UI 提供宿主/加入面板及可用批准入口；原生确认是 API 契约，不保证所有构建都有相应按钮。
 
 旧角色映射为封闭集合：observer 获得 live/workflows/积分/竞赛/自动化/结果读取；moderator 额外获得积分调整、workflow/自动化开关及竞赛管理；automationEditor 在读取外增加自动化编辑。预设不授予任意脚本、外部副作用或可复用自动化委派。显式 `nativeGrant` 要求 `custom`，并在那里限制资源、副作用范围和积分 delta。原生客户端只支持 `desktop` 或 `agent`。不支持的策略直接失败，不会扩大权限。分别诊断配对、宿主确认、修订新鲜度和传输。
+
+</details>

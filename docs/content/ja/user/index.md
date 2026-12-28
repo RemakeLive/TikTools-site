@@ -7,31 +7,38 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "da079c3428204e1632a3c703e8a3d482b714e68af73ccee390082882fe51216f"
-translationRevision: "000295d40e889b85b82bfa91564f3c6a831167f9179df6391623324078d679b8"
+sourceRevision: "d7a1aacecfa6d4c9d533a30582bd1d0f12454117c990b2ea1e8a75f1cca3f1d4"
+translationRevision: "9ac68fb9d79f4ba284991c03229e7c831383e909984dfd432bffcb34c67f8a1f"
 order: 0
 ---
 
 # TikTools を使う {#use-tiktools}
 
-TikTools アカウントで [ブラウザーから公開 LIVE に接続](web-app.md) できます。Windows と Linux のデスクトップ版はログインせずにローカルで使え、ネイティブプラグインも利用できます。以下はデスクトップ版の手順です。
+| 場所 | 操作 |
+| --- | --- |
+| ブラウザー | [ブラウザーから公開 LIVE に接続](web-app.md) · TikTools アカウント |
+| デスクトップ | [動作要件](requirements.md) · [公開済みバイナリをインストール](installation.md) · ログインは任意 |
 
 ## 最初の作業を選ぶ {#choose-your-first-task}
 
-1. [動作要件](requirements.md) を確認し、[公開済みバイナリをインストール](installation.md) します。デスクトップ版の利用に Rust、Cargo、Bun は不要です。
-2. [LIVE に接続](first-live.md) します。ゲスト参加できるルームなら TikTok Cookie なしで始めます。
-3. **ライブフィード** でイベントを確認します。**ポイント** は視聴者の合計、**分析** は統計を表示します。**自動化** はトリガーを設定済みアクションに結び付けます。
-4. **プラグイン** から任意の連携をインストールします。外部プラグインはアプリと別に配布されます。
-5. 同じパソコンの OBS でブラウザソースを追加し、ローカルのオーバーレイ SDK が発行する非公開 URL を入力します。URL は共有しないでください。
+| 試す操作 | 開く画面 |
+| --- | --- |
+| **接続** | [LIVE に接続](first-live.md) |
+| **ライブフィード** | [LIVE フィードを読む・調べる](live/feed.md) |
+| **ポイント** | [ポイントルールを設定する](points/rules.md) · [ランキングと競技を理解する](points/rankings.md) |
+| **分析** | [日付を指定して統計を確認する](points/statistics.md) |
+| **自動化** | [最初のログ記録ルールを作る](automations/first-rule.md) · [実用的な自動化レシピを応用する](automations/recipes.md) |
+| **プラグイン** | [プラグインをインストール・管理する](plugins/index.md) · [OBS 用のオーバーレイを準備する](overlays/index.md) |
+| **設定** | [設定とキーボード操作を見つける](preferences/index.md) · [ローカル作業のバックアップと復元](preferences/backups.md) |
 
 ## 利用可能な機能と実験的な機能 {#available-and-experimental-features}
 
-メインナビゲーションにはライブフィード、ポイント、分析、接続、自動化、プラグイン、設定があります。ランキングと競技にはネイティブエンジンと直接アクセス用ルートがありますが、管理ページは通常のナビゲーションにまだ表示されません。古い設計書の試作機能がすべて公開済みとは限りません。
+デモの架空イベントで試せます。ランキング管理やチーム機能はビルドによって異なります。
 
-Cloud のプラグイン変更と確認付き変数操作は、各セクションの明示的な操作を使います。自動化では現在、ローカルの基準コピーと比較します。そのボタンでプロファイルを Cloud 公開することはありません。共同操作の通信と一部のインストーラーへの引き渡しは実験段階です。無効な操作欄は、多くの場合ホスト機能不足か前提条件の未達を示します。
+[領域ごとに変更を確認する](cloud/changes.md) · [共同操作とチームアクセスを準備する](cloud/collaboration.md)
 
 ## 問題が起きたとき {#when-something-fails}
 
-**診断** を開き、エラーの発生元と要求 ID、インストール済みバージョンを記録します。Cookie、招待トークン、非公開の変数値は含めないでください。各ガイドの対処から始め、必要に応じてサポートガイドを使います。対話型デモは架空のデータを使うため、TikTok アカウント、OBS、ネットワークの動作を確認するものではありません。
+**診断** → コードとバージョンを記録し、共有前に機密情報を削除します。
 
-ソース開発には別の[開発者向けドキュメント](../developer/index.md) を使ってください。
+[失敗した操作を診断する](preferences/troubleshooting.md) · [よくある質問](preferences/faq.md) · [開発者向けドキュメント](../developer/index.md)

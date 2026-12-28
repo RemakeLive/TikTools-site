@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2dfeb39be21f19baf2413acd33dea09410f9c85cd697edbbefc1588179494a16"
-translationRevision: "186b947140dc7b706ed3443fabdee5dbc2af57492828ed8608bbbad13630583b"
+sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
+translationRevision: "5f94d58bb5d4cc7a486587097f6ffbce59b1920999e2a6033ea685022dc2988c"
 order: 130
 ---
 
 # 診断と安全な証拠収集 {#diagnostics-and-safe-evidence}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-アカウントの秘密を残さず、診断と復旧を混同せずに、原因特定に十分な証拠を集めます。非公開テストホストを使い、選択された[通信経路](transports.md) を把握します。アプリはセッション用収集器を1つ設置し、状態部品は描画中に記録を追加せず、そこへ移動します。
+テスト環境で障害を再現します。通信方式を記録し、ログから認証情報を除きます。
+
+[通信経路](transports.md)
 
 ## 失敗を調べる {#inspect-a-failure}
+
+<DocSteps>
 
 1. 失敗した接続、プラグイン、同期、更新の状態操作を開きます。デスクトップのログ操作はホバーと同様にキーボードフォーカスでも表示されます。
 2. 発生元、重大度、文字列で絞り、選択項目の文脈と繰り返し数を確認します。
 3. 説明に役立つ選択項目か絞り込んだ項目をコピーします。書き出しは共有前に確認します。
 4. ネイティブの健全性とフロントエンドの観測を比べます。
+
+</DocSteps>
 
 ```sh
 target/debug/tiktools --json system info

@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2dfeb39be21f19baf2413acd33dea09410f9c85cd697edbbefc1588179494a16"
-translationRevision: "89bf120d5d97d2da3da701db8f2540c20046643cb643fa580961936009229623"
+sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
+translationRevision: "54d8f8742cf94530b6640e9c9012c9171f42b1cbb41304fb07b00da87030e1ff"
 order: 130
 ---
 
 # Diagnostics et preuves sans secrets {#diagnostics-and-safe-evidence}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Recueillir assez d’éléments pour localiser un échec sans conserver de secrets de compte ni confondre diagnostics et récupération. Utilisez un hôte de test privé et connaissez le [transport](transports.md) sélectionné. L’application installe un collecteur par session ; les composants d’état y naviguent plutôt que d’ajouter des entrées pendant le rendu.
+Reproduisez l’erreur sur un hôte privé. Notez le transport et retirez les identifiants des journaux.
+
+[transport](transports.md)
 
 ## Examiner un échec {#inspect-a-failure}
+
+<DocSteps>
 
 1. Ouvrez l’action d’état contextuelle de la connexion, du plugin, de la synchronisation ou du système de mise à jour en échec. Le focus clavier révèle l’action de journal de bureau comme le survol.
 2. Filtrez par source, gravité et texte, puis examinez le contexte de l’entrée sélectionnée et son nombre de répétitions.
 3. Copiez les entrées sélectionnées ou filtrées lorsqu’elles expliquent le problème. Examinez les exportations avant de les partager.
 4. Comparez la santé native à l’observation de l’interface :
+
+</DocSteps>
 
 ```sh
 target/debug/tiktools --json system info

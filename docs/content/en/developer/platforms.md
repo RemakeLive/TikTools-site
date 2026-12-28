@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1140b1d8dd6046d38dfbe820aab4e24ae93ef34655f070481759ba49c5721869"
-translationRevision: "1140b1d8dd6046d38dfbe820aab4e24ae93ef34655f070481759ba49c5721869"
+sourceRevision: "19a362e07d4004742372f8ea8c504a306b25f9a91f5647f09e02ca458561617a"
+translationRevision: "19a362e07d4004742372f8ea8c504a306b25f9a91f5647f09e02ca458561617a"
 order: 20
 ---
 
 # Platforms and native Termux builds {#platforms-and-native-termux-builds}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Choose a build that matches the target operating system. Desktop development needs Bun 1.5.0, Rust 1.95 or newer and the platform WebView dependencies described in [setup](setup.md). Termux builds the Rust CLI directly inside Android's private home; Android shared storage is unsuitable for executables and Unix sockets.
+Choose the target WebView for desktop. In Termux, keep the CLI and sockets in Android’s private home.
+
+[setup](setup.md)
 
 ## Build the appropriate host {#build-the-appropriate-host}
 
@@ -42,7 +44,10 @@ Local IPC, SQLite and portable process/QuickJS plugins have implemented Android 
 
 Run `node scripts/termux/doctor.ts`, `node scripts/termux/test.ts` and `node scripts/termux/smoke.ts` from the checkout root. Report skipped frontend checks honestly. For broken `protoc` C++ symbols, compare `env -u LD_LIBRARY_PATH protoc --version` before changing libraries. A missing CA bundle must be repaired, never bypassed. Cross-compilation alone does not establish phone acceptance. The [Termux smoke script](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/termux/smoke.ts) records the targeted probes and remaining restrictions.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 For a local browser adapter, build frontend assets containing index.html and a CLI with `local-web`. Clear inherited path overrides and set a disposable `TIKTOOLS_HOME`; start the IPC host first. In a second terminal with the same home run the adapter command below, open its loopback one-click link or enter the six-digit one-use pairing code (valid five minutes). Stop the adapter and host independently when finished. Loopback binding and pairing do not provide remote/LAN access. A Termux device needs its own native Android toolchain and built web assets; a Linux desktop binary is not an Android binary.
 
@@ -57,3 +62,5 @@ target/debug/tiktools host --ipc
 export TIKTOOLS_HOME=/absolute/path/disposable-home
 target/debug/tiktools web --assets /absolute/path/to/TikTools/dist/web --port 4174
 ```
+
+</details>

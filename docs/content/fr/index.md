@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
-translationRevision: "4c18f00d42b4db13abfe1977050345405ebe6ecdf5134c6bea70e04228175c01"
+sourceRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
+translationRevision: "02c2a8d37bc38fd7ea33d40fcc5d2b8dc44f7922e15ef2aad556e27b55af1028"
 layout: page
 order: 0
 ---
@@ -49,7 +49,7 @@ Configurez votre premier direct, automatisez les événements du chat ou créez 
 
 ### [Guides d’utilisation](./user/index.md) {#user-guides}
 
-Connectez votre diffusion, récompensez vos spectateurs et automatisez les moments qui comptent. Suivez chaque parcours du premier clic jusqu’à un résultat que vous pouvez vérifier.
+Connectez une chaîne et récompensez les participants au chat.
 
 - [Utiliser TikTools dans votre navigateur](./user/web-app.md)
 - [Créer votre première automatisation](./user/automations/first-rule.md)
@@ -62,7 +62,7 @@ Connectez votre diffusion, récompensez vos spectateurs et automatisez les momen
 
 ### [Guides de développement](./developer/index.md) {#developer-guides}
 
-Travaillez avec l’hôte Rust, l’interface Vue et l’API de contrôle typée. Commencez ici si vous développez ou étendez l’application.
+Démarrez l’hôte Rust, modifiez un panneau Vue ou testez un plugin.
 
 - [Préparer votre environnement de développement](./developer/setup.md)
 - [Explorer l’architecture et les contrats](./developer/architecture.md)
@@ -82,7 +82,7 @@ Travaillez avec l’hôte Rust, l’interface Vue et l’API de contrôle typée
 
 <template #footer>
 
-La démo dans le navigateur utilise la véritable interface TikTools avec des données fictives. Aucune installation ni aucun compte ne sont nécessaires pour l’essayer. Les guides couvrent les prérequis de votre installation réelle.
+Testez des événements fictifs dans le navigateur, sans compte ni installation.
 
 [Code source sur GitHub](https://github.com/RemakeLive/TikTools-app)
 

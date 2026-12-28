@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6b1bc34671a2ed2b42e65b8ab4a2efd3df7719eb9cb38551a81b6e146ec490bd"
-translationRevision: "c36720e45da0369f8ef48b5bfeceea80410e9fbdab1bdfc4bc73617650a887df"
+sourceRevision: "735f69a9977930881661871527dc0671714cffeed9e2ff5ec42843273b736114"
+translationRevision: "35fa5d0700fd2c7126fb43f97f3926b6eb8761b87fbd215ce799b57fcab140fc"
 order: 220
 ---
 
 # 发布、安装包与更新器门控 {#releases-packages-and-updater-gates}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-准备可审查的发布产物，并区分已验证下载与自动安装。这是维护者流程，需要相应平台工具链和受保护的签名材料。普通贡献者可以检查打包与版本校验，无需发布或创建发布标签。
+创建标签前检查软件包。由持有受保护签名密钥的维护者发布签名版本。
 
 ## 准备一致的产物 {#prepare-consistent-artifacts}
 
@@ -28,17 +28,17 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-维护者有意更改版本时，使用 `bun scripts/task.ts version bump v4.2.3`，并替换为选定的下一版本。桌面应用不附带 OBS 浏览器资源。仍可在本地预览。发布打包将原生可执行文件放在 `web/index.html` 旁，并发布校验和。安装器流程还会构建 NSIS、DEB 和 AppImage，并对照便携式暂存验证资源。插件包仍作为独立运行时安装。
+维护者有意更改版本时，使用 `bun scripts/task.ts version bump <version>`，并替换为选定的下一版本。桌面应用不附带 OBS 浏览器资源。仍可在本地预览。发布打包将原生可执行文件放在 `web/index.html` 旁，并发布校验和。安装器流程还会构建 NSIS、DEB 和 AppImage，并对照便携式暂存验证资源。插件包仍作为独立运行时安装。
 
-公开文档从 `docs/experience/releases.json` 渲染发行版卡片。发布后请明确刷新该快照：
+[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `docs/experience/releases.json`
 
 ```sh
 bun scripts/release/refresh-docs-releases.ts
+bun scripts/release/refresh-docs-releases.ts --check
+git diff -- docs/experience/releases.json
 ```
 
-此命令通过 GitHub API 读取已发布发行版，只保留实际上传完成的附件，并记录卡片上显示的验证日期。构建离线使用仓库中已提交的快照，不会获取 GitHub 发行数据。提交前请审查快照变化，包括平台文件名、发行通道和下载 URL。仅有源码标签不能生成安装器链接；此快照也不会启用或验证更新器安装。
-
-发布新版本时，请在版本检查旁一并执行此刷新。CI 的 `docs` 作业会运行 `bun scripts/release/refresh-docs-releases.ts --check`：当最新发布的版本不在快照中，或无法读取 GitHub API 时，该检查会失败。
+根据已发布的软件包检查渠道、文件名和下载链接。本地构建使用已保存的快照。仅凭源码标签无法确认是否提供安装包或签名更新。
 
 公开发行说明（包括旧版本）中的链接应使用 `RemakeLive/TikTools-app`，以免依赖 GitHub 在仓库转移后的重定向。请保留原有标签、路径和历史记录。
 
@@ -56,7 +56,10 @@ bun scripts/release/refresh-docs-releases.ts
 
 运行 `bun scripts/task.ts rust test -p tiktools-app-update --locked` 验证本地协议/签名夹具。真实升级、失败、配置保留及重启验收，需要可丢弃的受支持安装。保留前一个已验证产物；更新源/附属文件发布中断时必须保持封闭失败。插件关闭仍不确定时，不要重新启用交接。[发布工作流程](https://github.com/RemakeLive/TikTools-app/blob/remake/.github/workflows/release.yml)和更新器源码负责当前门控；历史发布计划不是部署检查表。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 本地便携包要求源码/清单/二进制版本一致，已构建 web 及 release 桌面程序。示例使用当前源码版本；只有有意升级版本时才更改 tag。`package` 检查程序和归档布局，并生成 `release/TikTools-<version>-<platform>.tar.gz`（Linux）或 `.zip`（Windows）。`RELEASE_BINARY` 可选择明确程序。Windows 使用 PowerShell 环境赋值及 `windows-x86_64`。安装器还需 release workflow 的平台依赖和固定 cargo-packager，再以相同 tag/platform 运行 `bun scripts/release/package-installers.ts`。便携打包本身不产生 NSIS/DEB/AppImage。
 
@@ -67,11 +70,11 @@ bun scripts/release/refresh-docs-releases.ts
 ```sh
 bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
-RELEASE_TAG=v4.2.2 RELEASE_PLATFORM=linux-x86_64 bun scripts/task.ts package
+RELEASE_TAG="v$(jq -r .version package.json)" RELEASE_PLATFORM=linux-x86_64 bun scripts/task.ts package
 ```
 
 ```powershell
-$env:RELEASE_TAG = 'v4.2.2'
+$env:RELEASE_TAG = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
 $env:RELEASE_PLATFORM = 'windows-x86_64'
 bun scripts/task.ts package
 ```
@@ -79,3 +82,5 @@ bun scripts/task.ts package
 ```sh
 TIKTOOLS_TEST_APPIMAGE=/absolute/path/disposable-v4.0.0.AppImage bun scripts/task.ts rust test -p tiktools-app-update --locked preflight_runs_a_real_appimage -- --ignored --nocapture
 ```
+
+</details>

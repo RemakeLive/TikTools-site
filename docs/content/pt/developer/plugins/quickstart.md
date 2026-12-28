@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "15687d225406b5fe2ce9918a010ddd3bfaf984f518805d63f5dd516ddf32ac1a"
-translationRevision: "8727a54f3573093c2ee8bc336def456ad4c9b7bda2dcee4b37fcac23cab91380"
+sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
+translationRevision: "55f5b3675664f1bd15088408cd368b7816ccc5af1b91d6129e6e7a0ab419177d"
 order: 250
 ---
 
 # Crie seu primeiro plugin {#build-a-first-plugin}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Produza um pacote validado que retorne um resumo de ação inofensivo. Use o devkit `tiktools-plugin` correspondente ao repositório e Bun 1.5.0 para autoria TypeScript. Crie esta amostra em um diretório de desenvolvimento separado; é um exemplo de autoria, não uma alteração de dependências do aplicativo.
+Crie uma ação de teste em uma pasta separada com Bun 1.5.0 e a versão compatível de `tiktools-plugin`.
 
 ## Gere a estrutura e valide {#scaffold-and-validate}
 
@@ -66,7 +66,10 @@ Instale as dependências declaradas do pacote gerado nesse pacote separado e exe
 
 Se a entrada estiver ausente, compile antes de empacotar e confira seu caminho relativo ao manifesto. Não aponte o runtime de processo para JavaScript não compilado. Para preparação local, use `tiktools-plugin dev stage --into /absolute/path/dev-plugins` e um host privado de teste configurado para essa raiz. Preparação de desenvolvimento é separada da instalação; não comprova confiança em registro assinado. Continue com [limites de execução](runtimes.md) e [assinatura](packaging-registry.md) antes de distribuir a amostra.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Leia `hostCompatibility`, `publishReady` e `warnings` de `validate`. Entrada não compilada é advertência; `--publish` falha por problemas de publicação, não por toda advertência de compatibilidade. Valide novamente após compilar, confira entrada/destino empacotados e teste o host de destino. Saída bem-sucedida antes da compilação não prova pacote utilizável.
 
@@ -80,3 +83,5 @@ tiktools-plugin validate acme-process --publish
 tiktools-plugin build acme-native --release
 tiktools-plugin validate acme-native --publish
 ```
+
+</details>

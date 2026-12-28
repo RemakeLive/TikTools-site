@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "0311ce93124f5d71a5da67da3b24a8a75806df855f03df19ded0787888544f90"
-translationRevision: "de5bec861a8d557b55f2d1a68a884f2816f96113517c484ea54d38406f33cac5"
+sourceRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
+translationRevision: "b6c501f084f2ee697e0fe6847569239c28eda709bd7165b89ceecdb33af9357e"
 order: 240
 ---
 
 # Desarrollo de plugins {#plugin-development-overview}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Elige el límite más pequeño que proporcione tu integración. TikTools descubre paquetes en raíces integradas, de usuario y de desarrollo; añadir un paquete no exige compilar un plugin concreto dentro del host. Usa devkit/SDK compatibles y un perfil privado antes de probar efectos.
+Usa el SDK de tu versión del host y un perfil de prueba privado. Carga el plugin como paquete separado.
+
+<GuideWalkthrough ids="webPlugins" />
 
 ## Seguir el recorrido de autoría {#follow-the-authoring-path}
+
+<DocSteps>
 
 1. Empieza con [inicio rápido](quickstart.md) para crear, validar y compilar un paquete aislado.
 2. Elige [runtime](runtimes.md) según dependencias nativas y confianza, no solo por extensión.
 3. Declara [permisos e interfaz](permissions-ui.md) para que el host revise efectos y renderice configuración.
 4. Usa [empaquetado y registro](packaging-registry.md) para integridad, confianza del editor y actualizaciones.
+
+</DocSteps>
 
 La autoridad Rust es [`tiktools-plugin-api`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api): validación de manifiestos, protocolo y contratos de interfaz. [`tiktools-plugin-sdk`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) proporciona la API Rust; `@tiktools/plugin-sdk` contiene utilidades TypeScript y el [esquema del editor](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json). La carga corresponde a [`tiktools-plugin-loader`](https://github.com/RemakeLive/tiktools-plugin-runtime), no al frontend.
 

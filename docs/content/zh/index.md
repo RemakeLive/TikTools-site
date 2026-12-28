@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
-translationRevision: "c8b553cd50883528c43d466393ae3938078f2f3bb9ff7603fef6478d1424e98f"
+sourceRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
+translationRevision: "5d89c538da7160126a3db1a858ad1877766470e5a12f3b6a2266367d5ce6944e"
 layout: page
 order: 0
 ---
@@ -49,7 +49,7 @@ order: 0
 
 ### [用户指南](./user/index.md) {#user-guides}
 
-连接直播、奖励观众，将重要时刻转为自动化操作。跟随指南，从第一次点击走到可检查的结果。
+连接频道，奖励参与聊天的观众。
 
 - [在浏览器中使用 TikTools](./user/web-app.md)
 - [创建第一条自动化](./user/automations/first-rule.md)
@@ -62,7 +62,7 @@ order: 0
 
 ### [开发者指南](./developer/index.md) {#developer-guides}
 
-开发 Rust 宿主、Vue 前端及类型化控制 API。构建或扩展应用的开发者请从这里开始。
+运行 Rust 主机，编辑 Vue 面板或测试插件。
 
 - [设置开发环境](./developer/setup.md)
 - [探索架构与契约](./developer/architecture.md)
@@ -82,7 +82,7 @@ order: 0
 
 <template #footer>
 
-浏览器演示运行真实的 TikTools 界面，使用虚构数据。无需安装或注册账户即可试用。指南会说明真实配置所需的条件。
+无需注册或安装，即可在浏览器中体验模拟事件。
 
 [GitHub 源码](https://github.com/RemakeLive/TikTools-app)
 

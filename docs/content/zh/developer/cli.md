@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2270a45c934e8cc46c100e568f5aae4891606fdc2157a59d8f152cc9d8e97592"
-translationRevision: "7856c734f5ea288dd6ef93ff3049267a09a96182e11860554ad96ff55dcefdf2"
+sourceRevision: "8ce3fe6539fc7c8e7aeac3c94ea575c460edca1ce2c493db7c18123625c1b449"
+translationRevision: "c9844d4d451587e8a54a859b848ac36bb5a6ab498c36ffbfe2d91779fb018117"
 order: 75
 ---
 
 # CLI 命令参考 {#cli-command-reference}
 
-## 目标与前提 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-无需阅读 Rust 源码或解析人类可读的帮助输出，即可发现每个 `tiktools` 命令形式。需要一个匹配的已编译 `tiktools` 二进制文件；本参考完全离线，从不需要运行中的 host。权威来源是 `crates/tiktools-cli/src/commands/spec.rs` 中的命令规范注册表；每个领域模块拥有其解析器在错误中报告的用法字符串，因此本参考不会与解析器实际接受的语法产生偏差。
+使用本机的 `tiktools` 离线查询命令。命令定义 · `crates/tiktools-cli/src/commands/spec.rs`
 
 ## 离线检查帮助 {#inspect-help-offline}
 
@@ -38,13 +38,24 @@ tiktools help --json
 
 <!--@include: @/../.generated/cli.zh.md-->
 
-## 操作细节 {#operational-details}
+<span id="operational-details"></span>
 
-快照从使用 `--features local-web` 编译的二进制文件重新生成，以便特性门控的领域（cloud、publisher、web）保持完整。`docs check` 中的来源检查比较每个 Rust 源代码的哈希值，因此任何命令规范的更改都会导致构建失败，直到重新生成契约。正常的文档构建从不运行 Cargo。
+<details>
+<summary>操作细节</summary>
+
+在 TikTools-app 中用 `control-reference` 重新生成 CLI 和 RPC 契约。复制到同级 TikTools-site 仓库，检查快照哈希。
 
 ```sh
-bun scripts/build/generate-site-artifacts.ts  # in TikTools-app, then copy api/v1 into docs/contracts/
-bun docs/scripts/generate-references.ts --check
+bun scripts/build/regenerate-control.ts
+bun scripts/build/generate-site-artifacts.ts
+cd ../TikTools-site
+api=../TikTools-app/dist/api/v1
+cp "$api"/site-api.json "$api"/contracts/*.json docs/contracts/
+cp "$api"/provenance.json docs/contracts/api-provenance.json
+bun run docs:check
+git diff -- docs/contracts
 ```
 
 在更改任何命令解析器或规范后运行重新生成，并检查版本控制中的契约差异及生成的参考资料。文档检查、开发和构建会在本地生成 Markdown 片段。使用 `help --json` 的代理应将架构版本 1 视为加法稳定：新的动词、领域或字段可能会在没有通知的情况下出现；现有键保持其含义不变。
+
+</details>

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c87dc29765b5d7a8dfcd65fc881c503972859b7f4e19734e7420be10cba1eaef"
-translationRevision: "eba80ba9d171159f69a3fd93a844b4b29529f2bff9af1eb107bf1c65eb0690f0"
+sourceRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
+translationRevision: "f22d45d4a915dd2ff65d79f1e29c441e0383b6a65cbd81f624096f1e5ca47734"
 order: 50
 ---
 
 # 生命周期、所有权与清理 {#lifecycle-ownership-and-cleanup}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-确保挂载、重连和关闭都会释放各自拥有的资源。先了解[架构](architecture.md)，原生生命周期实验使用隔离的 `TIKTOOLS_HOME`。前端取消订阅与关闭宿主解决的是不同所有权问题。
+使用临时 `TIKTOOLS_HOME`，检查挂载、重连和关闭时释放的资源。
+
+[架构](architecture.md)
 
 ## 理解桌面生命周期 {#follow-the-desktop-lifetime}
 
@@ -49,6 +51,11 @@ onUnmounted(stop);
 
 QuickJS 启动超时后可能仍处于不确定状态；管理器会保留工作线程身份并阻止替换，不会假装已经停止。部分同步插件生命周期控制路径仍可能阻塞调用者。这些属于实现限制，尤其需要在更新器交接时考虑。应正常停止拥有资源的宿主，不要删除运行中的锁。[关闭源码](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/shutdown.rs)及运行时测试，比历史生命周期图更有证明力。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 关闭首先停止 LIVE 接收并排空入口，然后取消观察器、断开连接并停止插件轮询。随后刷新 Analytics、解决积分写入（期限 30 秒）、执行 SQLite checkpoint（5 秒），最后完成原生关闭。插件轮询超时、Analytics 失败、未解决的积分写入或 checkpoint 失败都会将更新关闭标记为不安全。`AppCore::update_shutdown_safe()` 同时要求关闭已完成且安全标记有效；完成关闭本身不够。更新器使用该原生结果，没有用户开关能够证明未知工作安全。替换二进制前，请保留日志和待恢复数据并解决不确定性。
+
+</details>

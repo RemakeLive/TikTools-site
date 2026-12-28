@@ -7,19 +7,19 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "497ae3fedccfed0009e5281bab3bfaa7b801fa8787fe2b5bd0394b75c313b445"
-translationRevision: "4f57bbcc96a259c78a14b5ae26abc50e2a610640860b5f427acb58f6d12cc1fd"
+sourceRevision: "c00aa4b56ff96f360f98645d4e8434be57d825b1e5387e0fad88ea59d21c66fe"
+translationRevision: "03d5590a34eb405db8554bbaf8421bb199a40c93234720e4cdba12a500f31c35"
 ---
 
 # 发行版与通道 {#releases-and-channels}
 
-选择适合操作系统的已发布安装包，更新前请先阅读发行说明。下方卡片区分稳定版与预发行版，并显示发行快照中记录的可下载文件。
+选择稳定版或预发布版，下载前确认操作系统和架构。
 
 <ReleaseList />
 
-<DocCallout title="源码标签不等于安装器" tone="info">
+<DocCallout title="更新前" tone="info">
 
-源码标签不能证明对应安装器已经发布。下载前请核对可用附件及其平台。快照标明了验证日期；如需当前发行列表及验证日期之后的变化，请打开 GitHub 查看。
+备份数据。在 GitHub 查看所示日期之后发布的安装包。仅有源码标签无法确认安装包是否已发布。
 
 </DocCallout>
 
@@ -27,4 +27,4 @@ translationRevision: "4f57bbcc96a259c78a14b5ae26abc50e2a610640860b5f427acb58f6d1
 - [更新与安装](../user/updates.md)
 - [4.2.2 源码](https://github.com/RemakeLive/TikTools-app/tree/v4.2.2)
 
-4.2.1 候选版保留了 Cloud 恢复和 Linux 打包的证据。原始记录仍保存在内部归档中；它们不能证明每项外部服务都正常，也不能替代对实际下载包的验证。
+4.2.1 云恢复和 Linux 软件包的验证记录 [RC1](4.2.1-rc.1.md) · [RC2](4.2.1-rc.2.md) · [RC3](4.2.1-rc.3.md)

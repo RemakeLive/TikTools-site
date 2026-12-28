@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "907fc340a0bd92806dddafac3067fd72f2998350fe9021b237560f45aec07749"
-translationRevision: "2c42048f682b78de09bca2624749a13ebaf2369e7f5a0b1c57315d22c9577452"
+sourceRevision: "c963c8f4ef0bc81bb2929922b819e37f7d89d4ba3533bba6d1ef2486ea2f9efa"
+translationRevision: "17c5447e577396f8d4eff23987cd36acc1bfa007864675d03c158c7f8ee386b2"
 order: 80
 ---
 
 # エージェントと型付き Rust SDK {#agents-and-the-typed-rust-sdk}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-デスクトップと同じホストを使うスクリプトやエージェントを作ります。分離したホスト、対応する `tiktools` CLI、[機能検出](control-api.md) へのアクセスを用意します。SDK は `crates/tiktools-client` で、直接、接続済みローカル、任意のリモートバックエンドを公開します。通常のクライアント経路に別の業務コアを作りません。
+テスト用ホストに `crates/tiktools-client` を接続し、同じバージョンの CLI で権限を確認します。
+
+[機能検出](control-api.md)
 
 ## 読み取り専用の機能検出から始める {#start-with-read-only-discovery}
 
@@ -52,6 +54,11 @@ async fn inspect() -> Result<(), tiktools_client::ClientError> {
 
 メソッド追加後は `bun scripts/task.ts rust test -p tiktools-client --test parity --locked` を実行します。シグネチャの正本は [SDK ソース](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-client/src/lib.rs) と正規レジストリです。過去のエージェント例は新しい所有者復旧コーディネーターに追従していない場合があります。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 副作用前に schema を取得し、`--dry-run --explain` で CAS・加算・永続性・破壊性を確認します。[分離した読み取り/CAS/元結果の手順](control-api.md#operational-details)と[スナップショット/適用/acknowledge 回復](remote-client.md#operational-details)を使います。ツールはメタデータ・元 payload/コマンド ID・呼出範囲を保持します。timeout 後の ID 変更は副作用を重複させます。`--confirm` は破壊操作の確認であり権限拡大ではありません。
+
+</details>

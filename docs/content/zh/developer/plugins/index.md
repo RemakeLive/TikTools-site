@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "0311ce93124f5d71a5da67da3b24a8a75806df855f03df19ded0787888544f90"
-translationRevision: "2a90c33a97d6e8b7c51e1aac8b0b68450ea0763451522f7342befec7490555e8"
+sourceRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
+translationRevision: "d47c025ecc09646af2916b1054d0c7c9d223cae5ff824904fe7115bfa18969e8"
 order: 240
 ---
 
 # 插件开发概览 {#plugin-development-overview}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-选择能够满足集成需要的最小插件边界。TikTools 从内置、用户及开发根目录发现运行时包；添加包不需要把特定插件重新编译进宿主。测试效果前，使用匹配的 devkit/SDK 和私有开发配置。
+使用与主机版本匹配的 SDK 和专用测试配置，单独加载插件包。
+
+<GuideWalkthrough ids="webPlugins" />
 
 ## 按开发路径推进 {#follow-the-authoring-path}
+
+<DocSteps>
 
 1. 从[快速入门](quickstart.md)开始，创建、验证并构建隔离的包。
 2. 根据原生依赖和信任选择[运行时](runtimes.md)，不要只看文件扩展名。
 3. 声明[权限与 UI](permissions-ui.md)，让宿主可以审查效果并渲染配置。
 4. 通过[打包与注册表](packaging-registry.md)处理完整性、发布者信任及更新策略。
+
+</DocSteps>
 
 底层 Rust 权威实现是 [`tiktools-plugin-api`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api)，负责清单验证、协议和 UI 契约。[`tiktools-plugin-sdk`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) 提供 Rust 作者接口；`@tiktools/plugin-sdk` 包含 TypeScript 辅助函数及[编辑器 schema](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json)。运行时加载属于 [`tiktools-plugin-loader`](https://github.com/RemakeLive/tiktools-plugin-runtime)，不属于前端。
 

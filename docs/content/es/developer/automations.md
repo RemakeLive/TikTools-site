@@ -7,27 +7,35 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
-translationRevision: "6ef110d60bffad1ad811a9f71d864277ea832b5f905695b6d7b83bdbcb0f6247"
+sourceRevision: "a20f6322028e28b5fcf9ad5bccbccd8d5d79287dd627f7b9d07b4bea908e0594"
+translationRevision: "e754a42c6b68a5560f05212d9543ea2526e19fb127ab7ae9a8d4f2e4afb8ec48"
 order: 150
 ---
 
 # Ejecución de automatizaciones y contratos de scripts {#automation-execution-and-script-contracts}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Implementa automatizaciones con descriptores del host y contratos de eventos generados. Trabaja en un perfil privado con efectos externos desactivados hasta probarlos intencionalmente. Conoce la [normalización](events.md) y los [metadatos de control](control-api.md); el editor Vue configura ejecución propiedad de Rust.
+Prueba una regla de chat en un perfil privado. Mantén desactivadas las acciones externas hasta verificar el resultado.
+
+[normalización](events.md) · [metadatos de control](control-api.md)
 
 Usa `live.chat` y los demás disparadores LIVE publicados para crear reglas y procesadores. Los disparadores antiguos de TikTok están inactivos. Abre la regla para revisar la conversión, comprueba sus acciones y pruébala antes de activarla. Para limitarla a TikTok, exige que `event.platform` sea igual a `org.remakelive.tiktok` en todas las ramas.
 
 ## Crear una regla mínima {#build-a-minimal-rule}
 
+<GuideWalkthrough ids="webEvents webBonus" />
+
 Una acción de comportamiento guarda un tipo configurado. Un evento selecciona disparador, filtros, enfriamiento e identificadores de acciones. Los workflows componen nodos y puertos versionados. Los descriptores integrados provienen del núcleo y los de plugins de sus manifiestos instalados. No copies otro catálogo de acciones al editor.
+
+<DocSteps>
 
 1. Selecciona un disparador emitido en `src/automation/contracts/generated/event-registry.generated.ts`.
 2. Usa su muestra para elegir una ruta real como `event.user.uniqueId` o `event.data.giftName`.
 3. Empieza con registro o una acción desactivada y prueba filtro/enfriamiento con un evento saneado.
 4. Guarda mediante el coordinador nativo correspondiente, conservando candidato y versiones revisadas cuando proceda.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts
@@ -75,7 +83,10 @@ Las reglas guardadas ejecutan mediante el runtime y su intermediario de capacida
 
 Ante conflictos, compara los registros actuales sin perder el candidato. Un borrador remoto permanece desactivado hasta revisión y transferencia de autoridad; inspeccionar una vista previa no autoriza ejecución. Los efectos externos inciertos requieren inspección y recuperación retenida. Repetir historial visual nunca debe disparar automatizaciones. Usa [plantillas](templates.md) para importaciones controladas y [pruebas](testing.md) para evidencia por límite.
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 El grafo siguiente usa puertos v1 de catálogo trigger → transform → log y está desactivado. Guárdalo como `docs-graph.json` y contrasta versiones/puertos con `automation.nodes.list`. `workflow save --record` persiste; `workflow get` y enable/disable con metadatos verifican estado guardado. Usa revisiones recién leídas. Guardar/habilitar no prueba ejecutor completo ni editor visual en todo build: el runtime normal de este checkout ejecuta Eventos/Acciones de comportamiento. Usa la plantilla de log de [plantillas](templates.md#operational-details), revísala, habilita intencionalmente ambos registros y prueba chat saneado para observar un efecto inocuo. Guardar grafo no demuestra ejecución LIVE.
 
@@ -95,3 +106,5 @@ tiktools api call workflows.enable '{"id":"docs-example"}' --expected-revision R
 tiktools api call automation.library.get '{}' --json
 tiktools api call automation.adoption.get '{}' --json
 ```
+
+</details>

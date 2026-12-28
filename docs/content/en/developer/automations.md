@@ -7,27 +7,35 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
-translationRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
+sourceRevision: "a20f6322028e28b5fcf9ad5bccbccd8d5d79287dd627f7b9d07b4bea908e0594"
+translationRevision: "a20f6322028e28b5fcf9ad5bccbccd8d5d79287dd627f7b9d07b4bea908e0594"
 order: 150
 ---
 
 # Automation execution and script contracts {#automation-execution-and-script-contracts}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Implement an automation using host descriptors and generated event contracts. Work in a private profile with external effects disabled until intentionally tested. Understand [event normalization](events.md) and [control metadata](control-api.md); the Vue editor configures execution owned by Rust.
+Test a chat rule in a private profile. Keep external actions disabled until you review the result.
+
+[event normalization](events.md) · [control metadata](control-api.md)
 
 Use `live.chat` and the other published LIVE triggers for new rules and processors. Old TikTok triggers are inactive. Open an old rule to review its conversion, check its actions and test it before enabling it. To restrict a rule to TikTok, require `event.platform` to equal `org.remakelive.tiktok` in every matching branch.
 
 ## Build a minimal rule {#build-a-minimal-rule}
 
+<GuideWalkthrough ids="webEvents webBonus" />
+
 A behavior action stores a configured action type. A behavior event selects a trigger, filters, cooldown and action IDs. Workflow graphs instead compose versioned nodes and ports. Built-in descriptors come from core; plugin descriptors come from installed manifests. Never hardcode a second action catalog into the editor.
+
+<DocSteps>
 
 1. Select an emitted trigger from `src/automation/contracts/generated/event-registry.generated.ts`.
 2. Use its sample to choose a real dotted field such as `event.user.uniqueId` or `event.data.giftName`.
 3. Start with logging or a disabled action, then test the filter and cooldown against a sanitized event.
 4. Save through the owning native coordinator, retaining the editor candidate and reviewed versions when required.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts
@@ -75,7 +83,10 @@ Saved rules execute through the core runtime and its capability broker. Processo
 
 On conflict, compare current records without losing the candidate. A remote draft remains disabled pending owner review and authority transfer; preview/manifest inspection alone does not authorize execution. Unknown external-effect outcomes require the retained effect inspection/recovery flow. Replaying UI history must never fire the automation again. Use [templates](templates.md) for controlled library import and [testing](testing.md) for boundary-specific evidence.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 The graph below uses catalog v1 trigger → transform → log ports and is disabled. Save it as `docs-graph.json` and validate node versions/ports against `automation.nodes.list`. `workflow save --record` persists the graph; `workflow get`/metadata-aware enable/disable calls verify saved state. Replace versions from fresh reads. Persistence/enablement is not proof of a complete graph executor or visual editor on every build: this checkout’s normal runtime executes behavior Events/Actions. Use the disabled log template in [templates](templates.md#operational-details), inspect it, intentionally enable both records and test a sanitized chat for an observable harmless runtime result. Do not claim LIVE execution merely because a graph saved.
 
@@ -95,3 +106,5 @@ tiktools api call workflows.enable '{"id":"docs-example"}' --expected-revision R
 tiktools api call automation.library.get '{}' --json
 tiktools api call automation.adoption.get '{}' --json
 ```
+
+</details>

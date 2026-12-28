@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4524b25dd780aca74ad0b37ed5066bdd468e4ae2f1e55ced070f13e4a17662a4"
-translationRevision: "216e5a45f1ee9370d8c351a134d05727405173a0808d8a0e20d22580c710f62b"
+sourceRevision: "85bee1d711c1a0d50d669a70a1a1da3a02199099e1730845e6f50c6fb1e3fdde"
+translationRevision: "ab66967718ab1c2277891ea1487cd097711626ab7252a95ac3883a49135a412b"
 order: 100
 ---
 
 # イベントの正規化・バッチ・欠落 {#event-normalization-batches-and-gaps}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-二重計上や表示復旧と実行の混同を避けて LIVE イベントを利用します。[永続化](storage.md) を理解し、実アカウントの記録ではなく無害化したフィクスチャーを使います。`tiktools-tiktok` は固定された署名・デコード依存関係を包み、安定した TikTools の値を公開します。コアは protobuf オブジェクトをアプリ API として公開しません。
+架空の LIVE イベントで順序、重複、欠落後の復旧を確認します。
+
+[永続化](storage.md)
 
 ## 実装された流れを追う {#follow-the-implemented-pipeline}
 
@@ -28,10 +30,14 @@ order: 100
 
 ## 受信側を実装する {#implement-a-consumer}
 
+<DocSteps>
+
 1. `src/automation/contracts/generated/` の型か、その境界用のウィジェットドメイン包みのパーサーを使います。
 2. 直列化を通して配信カーソルを保持し、リアルタイムと補完をつなぐ際に重複を除きます。
 3. イベントごとに再描画せず、順序付きバッチを処理します。
 4. 欠落・過負荷を明示します。制限付きページや新しいスナップショットで表示を復旧し、ポイントやアクションを再実行しません。
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts --check
@@ -49,7 +55,10 @@ ID 付きイベントが現在の有限 replay store に残る間だけ、再接
 
 無害化したギフト・エモートのフィクスチャーで、最終コンボ、ID 不足、別ルームの識別、再接続の欠落を検査します。古い信頼性報告からハッシュをコピーせず、現在の `Cargo.toml` の署名依存リビジョンを確認します。未知の配信元メソッドは、正規化と生成契約で意図的に追加するまで未知のまま扱います。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 現在の既定値（2026-11-13）は実装上の制限で、SLA ではありません。LIVE 入口は 2,048 件、副作用キューは 128 件で、バイト上限ではありません。ライフサイクルイベントは空きを待ちます。ギフト・フォロー・シェアは最大 1 秒待ってから欠落を記録して破棄し、チャット・いいね・参加・その他は飽和時に即時破棄します。`droppedCritical`、いいねのバッチ・単位、副作用の欠落数を確認します。入力の欠落では副作用自体が未実行の場合があります。Backfill は表示だけを回復し、ポイントやアクションを補完しません。
 
@@ -62,3 +71,5 @@ TikTok はセッション、ルーム、ギフトカタログ、署名 bundle、
 ```sh
 tiktools api call system.health '{}' --json
 ```
+
+</details>

@@ -7,16 +7,18 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f9197157e3e6bf1e4472a9619f73eae90d6cf0436eff3a4e3b0200db36604849"
-translationRevision: "f9197157e3e6bf1e4472a9619f73eae90d6cf0436eff3a4e3b0200db36604849"
+sourceRevision: "35ea1cf3808f90d4cb21f1297563d9473af54245197817a91b4e48b9948715d9"
+translationRevision: "35ea1cf3808f90d4cb21f1297563d9473af54245197817a91b4e48b9948715d9"
 order: 40
 ---
 
 # Downloads and updates {#downloads-and-updates}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+## Before you start {#goal-and-prerequisites}
 
-Choose the right release channel and update without confusing an update check with an automatic installation. Close active sessions and back up local data before changing versions, especially across a documented database migration.
+**Settings** → **General** → **Application updates**
+
+[Back up and restore local work](preferences/backups.md)
 
 ## Select a channel {#select-a-channel}
 
@@ -24,13 +26,15 @@ The [release list](https://github.com/RemakeLive/TikTools-app/releases) identifi
 
 ## Check and install {#check-and-install}
 
-1. Open **Settings → General** and inspect the updater's current state and installed version.
-2. Run the available check. Builds without the configured public key/feed capability show that checks are unavailable.
-3. Read the release notes and choose the package for your platform.
-4. When the build offers a download/manual handoff, follow that path. The release workflow enables authenticated checks only when the repository public-key variable is configured; automatic installation has additional gates.
-5. For a manual update, close TikTools, replace or install the complete verified package, and reopen it. Keep the data directory separate from the application files.
+<DocSteps>
 
-## Expected result {#expected-result}
+1. **Check for updates**
+2. Read the release notes and choose the package for your platform.
+3. For a manual update, close TikTools, replace or install the complete verified package, and reopen it. Keep the data directory separate from the application files.
+
+</DocSteps>
+
+## Check the result {#expected-result}
 
 The restarted app reports the chosen version and can read the expected local profile. Portable ZIP/TAR packages require manual replacement. Unknown or extracted layouts may also require a manual path even when an AppImage installer exists.
 
@@ -40,6 +44,15 @@ A failed signature check is a failed update; download a fresh official copy and 
 
 Report the installed version, package format and updater error from Diagnostics. Do not attach signing keys, invitation tokens or account data. The [installation guide](installation.md) describes the supported package layouts.
 
-## Operational details {#operational-details}
+## Details and limits {#operational-details}
+
+<details>
+<summary>How it works</summary>
+
+Run the available check. Builds without the configured public key/feed capability show that checks are unavailable.
+
+When the build offers a download/manual handoff, follow that path. The release workflow enables authenticated checks only when the repository public-key variable is configured; automatic installation has additional gates.
 
 Updater capability is fixed when the app is built. Checks require a configured feed and public key. Automatic AppImage replacement additionally requires the common install gate and a detected supported installation; NSIS requires that same common gate AND the NSIS-specific gate. Setting environment variables after installation does not enable those compiled gates. Portable/extracted/unknown layouts use manual replacement. Verify version, restart and profile after an actual installation; download, checksum or installer launch alone cannot establish completion.
+
+</details>

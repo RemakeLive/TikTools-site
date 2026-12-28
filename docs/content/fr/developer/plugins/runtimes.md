@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "76c5c4c5ca352e41821046209bc53c2c4dc5b89c8a7f572470d1fe5e24f0714b"
-translationRevision: "a12e10427f34d4c8ed1862d866896b80890df99359ddff26f3863ccb1d491ea8"
+sourceRevision: "e9278c9d04528ae8a285994a44aeaccc62c2c1d3630c59baca475e098ca23720"
+translationRevision: "6560a0ab1e41768dcc57bda58b103bf29537e2a911e9b74737531f499026a8c1"
 order: 260
 ---
 
 # Environnements d’exécution des plugins et limites de confiance {#plugin-runtimes-and-trust-limits}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Choisir un format exécutable dont les dépendances et la confiance correspondent à l’hôte. Lisez la [présentation des plugins](index.md), validez le manifeste contre la compilation réelle et examinez les restrictions propres aux cibles avant de charger du code. La compatibilité du protocole, celle de l’ABI native et les permissions accordées sont des vérifications indépendantes.
+Validez le manifeste sur la version cible. Vérifiez séparément le protocole, l’ABI et les droits.
+
+[présentation des plugins](index.md)
 
 ## Choisir un environnement implémenté {#choose-an-implemented-runtime}
 
@@ -49,6 +51,11 @@ L’analyse du manifeste rejette les combinaisons protocole/ABI non prises en ch
 
 Redémarrez un hôte privé après remplacement d’une bibliothèque native. Si le démarrage dépasse le délai et devient incertain, le gestionnaire peut conserver l’identité du worker et bloquer le remplacement ; ne contournez pas cet état en déclarant l’arrêt réussi. Les tampons d’événements sont bornés et la livraison peut signaler du retard ; l’émission au démarrage n’est pas une file durable. L’[implémentation du chargeur](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src) définit le moteur actuel et le comportement du cycle de vie.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Les limites actuelles sont 512 MiB de mémoire QuickJS, pile 2 MiB, budget d’interruption par appel, trames 16 MiB et jusqu’à 128 appels en file par instance. Elles ne garantissent pas l’annulation des effets. Un processus en timeout est terminé/retiré ; un appel natif ne peut pas être tué sûrement et son instance reste retenue. Des effets OS peuvent déjà avoir eu lieu. Examinez résultat original et cycle de vie avant remplacement/reprise. Les addons `.node` fiables utilisent les privilèges du processus hôte hors du périmètre JS.
+
+</details>

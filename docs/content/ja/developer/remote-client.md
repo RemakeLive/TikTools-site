@@ -7,22 +7,24 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "cbcf45b2b944946dcf62755fb41941764046db049d7bcc9c9ad6aebe95c54dee"
-translationRevision: "fded54f22fbb43b01523afa63c9d2fbbfd3d414f0a04c2d3b24fe88a4c84e068"
+sourceRevision: "d6dc6343bec557c65b946cc53c364638de05734163e5a58ffba9ae87b5461928"
+translationRevision: "63b924c2774dac4daa238af90b3ee8e4f4a0b70e80261ba33386a6f051fc65e4"
 order: 90
 ---
 
 # リモートクライアントと復旧 {#remote-clients-and-recovery}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-ローカルの LIVE コアを作らずに、別のデバイスからホストを操作します。リモート制御はホストにも CLI にもコンパイルされていません。インストール可能な `tiktools.remote-control` プラグインが WSS リレーを所有し、能力で制限された `host.call` チャネルだけでホストに到達します。ホストでの Cloud サインイン、インストールして有効化したプラグイン、所有者が承認したチーム招待が必要です（権限は[コラボレーション](collaboration.md)、その他の経路は[トランスポート](transports.md)を参照）。
+ホストで Cloud にログインして `tiktools.remote-control` を有効にし、所有者の招待を承認します。プラグインは WSS と `host.call` を使います。
+
+[コラボレーション](collaboration.md) · [トランスポート](transports.md)
 
 以前の `tiktools remote inspect|pair` コマンド、`--remote-profile` と `--fingerprint` オプション、プロファイルファイル、SDK の `remote-profiles` 機能、`RecoveryStream` ヘルパーはもうありません。`tiktools-desktop --controller` と `--remote-profile` は起動時に拒否され、プラグインを案内するメッセージが表示されます。
 
 ## プラグインのゲートウェイを開始する {#start-the-plugin-gateway}
 
-参照実装は [`examples/plugin-remote`](https://github.com/RemakeLive/TikTools-app/tree/remake/examples/plugin-remote) です。パッケージ化されたプラグインではなく例であり、製品版パッケージは外部プラグインリポジトリでビルドされます。マニフェストは 4 つのアクションを提供し、プラグインをインストールして起動すれば CLI から実行できます。
+[tiktools.remote-control](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/remote-control) · `plugin.json`
 
 ```sh
 tiktools plugin start tiktools.remote-control
@@ -38,8 +40,12 @@ tiktools plugin tiktools.remote-control stop
 
 プラグインはベアラートークン、`ControlApi` ハンドル、Cookie、生の設定を受け取りません。`host.call` を通じてホストに 2 つを要求します。
 
+<DocSteps>
+
 1. `cloud.status` は秘密でない Cloud のオリジンを返します。
 2. `remote.controller.ticket` は、ホストが自身の Cloud セッションで発行する短命で 1 回限りのリレーチケットを返します。
+
+</DocSteps>
 
 これで `/api/v3/remote/socket` を開き、チケットを送り、`controller` ロールの `ready` フレームを待ち、受理した各 `command` フレームを `remote.command.dispatch` に転送します。有効期限、ポリシーのリビジョン、身元はホストが管理するため、プラグインはコントローラーの認可を偽造できません。ディスパッチされるのは閉じた読み取り操作の一覧（LIVE の状態、ワークフロー・オートメーション・コンペティションの読み取り、ポイント情報とリーダーボード）だけで、それ以外は拒否されます。ペアリングと権限は `remote.pair.list`、`remote.grant.list`、`remote.grant.revoke` で管理します。リレー接続はトランスポートを証明するだけで、RPC の権限にはなりません。
 
@@ -55,7 +61,10 @@ tiktools plugin tiktools.remote-control stop
 
 シーケンスに欠落があれば、ネゴシエートした購読のスナップショット／再開の経路を使い、身元が変わったら非公開の投影を消去します。再接続後に業務上の変更を自動で再実行してはいけません。リレーのソケットが閉じると、プラグインは理由を記録し、`stop` を実行するまでランタイムを保持します。`stop` のあとに `start` をもう一度実行すると、新しいチケットが要求されます。複数 PC での実環境での受け入れは、ループバックのテストとは別に報告します。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 信頼イベントは対応するスナップショット・投影へ適用してから `acknowledge` します。先に確認すると回復証拠を失います。再開にはホストインスタンス・購読・セッション・grant の一致が必要です。gap、文脈変更、カーソル拒否、gap によるブラウザー切断では新しい認可済みスナップショットと購読を取得します。履歴から更新処理を再実行しません。不明な書き込みは[メタデータと元 ID の手順](control-api.md#operational-details)で確認します。
 
@@ -66,6 +75,8 @@ tiktools plugin tiktools.remote-control stop
 {"jsonrpc":"2.0","method":"event","params":{"topic":"workflow.changed","data":{},"hostInstanceId":"h1","subscriptionId":"s1","sequence":"7","eventId":"e7","resource":{"kind":"workflow","id":"docs-example","scope":"host","revision":"2"},"actor":{"principalId":"owner"}}}
 {"jsonrpc":"2.0","method":"event.gap","params":{"lost":3,"resync":true}}
 ```
+
+</details>
 
 ## コマンドライン操作 {#command-line-operations}
 

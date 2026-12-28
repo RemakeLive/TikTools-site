@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2276f8e998732087c5d86455f7c9930f5e14c02cb2ea78cc8fe11d9b5e0c4eef"
-translationRevision: "2276f8e998732087c5d86455f7c9930f5e14c02cb2ea78cc8fe11d9b5e0c4eef"
+sourceRevision: "6fbaa29ecb2add39690a72c0fc746138579c2a25700f02b41f96b1804c7b8cf2"
+translationRevision: "6fbaa29ecb2add39690a72c0fc746138579c2a25700f02b41f96b1804c7b8cf2"
 order: 10
 ---
 
@@ -16,27 +16,46 @@ order: 10
 
 ## Try alerts in the demo {#demo-alerts}
 
+[First LIVE connection](../first-live.md) → **Connect** → **Stage Alerts** → **Install**
+
+<DocSteps>
+
+1. Enter a made-up name and select **Connect**. Under **Try alerts**, review and install **Stage Alerts**. Pick a gift, follow, chat message or ranking win. Edit the message and duration, then select **Play** to create a project and see the same 3D card in Stage Engine and the floating preview.
+2. Choose a scene and select **Test** to play it once. Turn on **Listen** to react to simulated events. Each project starts with listening off and has its own ID, such as `main` or `overlay-2`.
+
+</DocSteps>
+
+<details>
+<summary>More options</summary>
+
 When the demo is in view, the virtual cursor can connect, install the local package and play a sample alert. Interacting pauses the guide briefly. Select Pause to keep it stopped. With reduced motion, select ▶ to start.
-
-Enter a made-up name and select **Connect**. Under **Try alerts**, review and install **Stage Alerts**. Pick a gift, follow, chat message or ranking win. Edit the message and duration, then select **Play** to create a project and see the same 3D card in Stage Engine and the floating preview.
-
-Choose a scene and select **Test** to play it once. Turn on **Listen** to react to simulated events. Each project starts with listening off and has its own ID, such as `main` or `overlay-2`.
 
 In the standalone demo, select **Copy local URL** and open it in two tabs of the same browser profile. Keep the demo open. Both tabs receive the next test of the selected scene. Opening the second leaves the first player running. To isolate one project in the demo preview, enter its document ID.
 
 To try one Vue layer, choose **Copy component**. In **Automations → Quick template**, paste a component you trust and select **Run once**. This preview runs only on request.
 
+</details>
+
 ## Move an alert to desktop {#stage-transfer}
 
-Back up your profile and projects first. TikTools `4.8.0-alpha.6` uses manual installation with automatic updates off. Stage Engine projects and desktop plugin settings use different JSON formats. Recreate the alert on desktop using the same document ID.
+[Back up and restore local work](../preferences/backups.md) → **Plugins** → **Stage Alerts**
 
-Download [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) from [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2). The desktop plugin is unsigned. Check the publisher and compare the file’s SHA-256 with [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) before installing it under **Plugins**. The `.tgz` is for browser builds.
+Desktop plugin settings and editor projects use different files. Rebuild the alert under the same ID.
 
-Enable **Stage Alerts**, open its tab and choose **New project**. Set **Target document** to `main` or your own ID, try **Play preview** and select **Save document**. Saving under a different ID creates a copy.
+<DocSteps>
 
-In **Automations**, choose a gift, follow, chat or ranking winner template. Enter the same ID, set the message and duration in the action and enable both the event and the action. New templates use the viewer’s nickname when available. Keep the saved project open in the plugin tab to receive matching alerts.
+1. Download [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) from [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2). The desktop plugin is unsigned. Check the publisher and compare the file’s SHA-256 with [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) before installing it under **Plugins**. The `.tgz` is for browser builds.
+2. Enable **Stage Alerts**, open its tab and choose **New project**. Set **Target document** to `main` or your own ID, try **Play preview** and select **Save document**. Saving under a different ID creates a copy.
+3. In **Automations**, choose a gift, follow, chat or ranking winner template. Enter the same ID, set the message and duration in the action and enable both the event and the action. New templates use the viewer’s nickname when available. Keep the saved project open in the plugin tab to receive matching alerts.
+
+</DocSteps>
 
 ## OBS {#goal-and-prerequisites}
+
+| To try | Open |
+| --- | --- |
+| Browser | [TikTools in the browser](../web-app.md#stage) → Stage Alerts → OBS |
+| Desktop | Overlay SDK → OBS |
 
 For an OBS browser source, use the local Overlay SDK. In a project directory with Bun and Node.js 22 or newer, run these commands and leave the terminal open. A simulated gift appears every four seconds.
 
@@ -59,6 +78,8 @@ If the source is blank, check the terminal and test the sample. Each restart cre
 
 ## Cloud {#use-the-cloud-library}
 
-The local proxy is read-only. The SDK filters history and duplicate IDs. A future Cloud provider can implement `OverlaySource` with its own access checks. Cloud delivery is unavailable in this version.
+[TikTools in the browser](../web-app.md#stage) → Stage Alerts → OBS
+
+The local proxy is read-only. The SDK filters history and duplicate IDs.
 
 [Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)

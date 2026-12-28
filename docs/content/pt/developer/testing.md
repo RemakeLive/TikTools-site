@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f9f27eab2fd39a0323f5a205971574458db897f84f11095fc82dc9f4c5720a08"
-translationRevision: "0ff608c0a8a0db099e7a8fd886125cdd451fbf9172da0aa032b1388da4e4417c"
+sourceRevision: "549f3ebc6e12503490272464e17065f8437f69fa3b7e6486909e299c47d27e26"
+translationRevision: "314e0572727b1b462582f6502749fff3b999be0189ee7bb3b78fb2a357a175e8"
 order: 210
 ---
 
 # Testes e limites das evidências {#tests-and-evidence-boundaries}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Escolha verificações que possam comprovar o comportamento alterado. Use Bun 1.5.0, uma instalação fiel ao lockfile e Rust apenas para os limites nativos afetados. Mantenha testes isolados de hosts, credenciais e contas de produção. Um cenário de navegador bem-sucedido é evidência útil para seu limite, não para toda integração abaixo dele.
+Instale com `bun ci` e Bun 1.5.0. Use hosts e contas de teste.
 
 ## Escolha uma suíte focada {#choose-a-focused-suite}
 
@@ -45,27 +45,43 @@ A CI compara o intervalo completo do push ou pull request. Caminhos de documenta
 
 Caches Rust são separados por papel, sistema operacional, ferramentas, lockfile e revisão de código. A CI mantém informações de depuração de tabelas de linhas e desativa sessões incrementais para reduzir o volume de cache. Testes seriais de SQLite/perfil continuam seriais até seus recursos compartilhados serem isolados independentemente. Não remova essa proteção para obter uma medição mais rápida.
 
-O fluxo do site é executado à noite, quando há alterações relevantes na documentação ou nos testes do site, e manualmente. A publicação do site exige uma execução manual. A recuperação de lançamento também é manual: seu padrão verifica apenas Linux e não publica. As verificações de ambas as plataformas e uma escolha explícita de publicar são exigidas para a publicação de uma versão. Nunca dispare nem repita trabalho em executores pagos apenas para confirmar uma edição de Markdown.
+[Site](https://github.com/RemakeLive/TikTools-site/blob/main/.github/workflows/site.yml) · A CI verifica alterações relevantes em PRs e na main, além de uma execução semanal. Para publicar, ative `publish` no disparo manual ou pelo repositório. A compilação e os testes de navegador devem passar.
 
 ## Resultado esperado e status {#expected-result-and-status}
 
-Um relatório de alteração nomeia a suíte aprovada e seu escopo. Execute verificações de lint/tipagem/compilação de frontend e os controles obrigatórios de CI para alterações de implementação; conteúdo de documentação usa `bun scripts/task.ts docs check` e `docs test`. Não altere dependências apenas para fazer um comando de teste baixar uma ferramenta mais recente.
+**TikTools-app** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
+
+[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `bun run docs:check` · `bun test docs/scripts`
 
 ## Recuperação {#recovery}
 
 Se um filtro não corresponder a nada, corrija-o em vez de informar sucesso. Se um cenário de teste não tiver um RPC recém-exigido, amplie seu contrato explícito em vez de fazer chamadas desconhecidas terem sucesso. Mantenha visível a aceitação manual incerta/ignorada. O [executor de testes](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/lib/test-runner.ts) define a sintaxe atual de comandos; [desempenho](performance.md) explica evidências de carga reproduzíveis.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
 
-Instalar Bun não instala navegadores Playwright. Use o comando local bloqueado abaixo; Linux `--with-deps` também instala pacotes do sistema e exige privilégios OS. `playwright.config.ts` administra Vite e SPA com host falso, não Wry. Para testar a interface real do plugin, execute `bun scripts/dev/test-plugin-frame.ts` manualmente com o catálogo opcional disponível. Suítes widget precisam de assets/configuração própria. Site usa `playwright.site.config.ts` e docs/demo montados: construa antes de `docs test`, que executa scripts, demo/ajuda, frontend produção e Chromium. Skip não é aceitação.
+<details>
+<summary>Detalhes de operação</summary>
 
-`bun run ci` e workflow serializam Rust workspace com `-- --test-threads=1`. CI local não substitui matriz MSRV/OS. PR seleciona frontend/native/desktop/MSRV por caminhos; CodeQL só tag/manual e não há dependency-review versionado. Políticas externas podem variar. Execute docs/site localmente antes de enviar alterações; os caminhos de documentação e testes do site também acionam o fluxo dedicado. Use Bun estável 1.5.0; fixture unitária VizePress limitada e `docs check` valida o corpus completo.
+**TikTools-app**
 
 ```sh
 bun x --no-install playwright install chromium
-# Linux, when browser system libraries are missing:
-bun x --no-install playwright install --with-deps chromium
 bun scripts/task.ts test e2e
-TIKTOOLS_SITE_ALLOW_DIRTY=1 bun scripts/task.ts site build
-bun scripts/task.ts docs test
 ```
+
+[TikTools-site](https://github.com/RemakeLive/TikTools-site)
+
+Compile os dois repositórios antes de testar o site. O fluxo Site coloca a demo e o app web da revisão fixada junto ao manual.
+
+```sh
+bun run site:build
+git clone https://github.com/RemakeLive/TikTools-app.git app-src
+git -C app-src checkout --detach "$(jq -r .sourceCommit docs/contracts/api-provenance.json)"
+(cd app-src && bun ci && bun scripts/task.ts demo build && bun scripts/task.ts web-app build)
+cp -r app-src/dist/demo dist/site/demo
+cp -r app-src/dist/web-app dist/site/app
+bun x --no-install playwright install --only-shell chromium
+bun run test:site
+```
+
+</details>

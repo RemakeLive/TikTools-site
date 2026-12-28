@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "17f53a3adb0638cf5c9beab004f65214e0754b20af7e2e27be1190e3b2839599"
-translationRevision: "de847e1cb7328445e75f90bb2dc77cbdcd2a4bd5ed7295ff63c77c4383146686"
+sourceRevision: "2742d92845a31468d8b3cbe09359346ae58ff2f3bbf9a36f771108554f7023e5"
+translationRevision: "046ec3da1cdf58b65ce8875a33d82b6213971d72a017a33c3e3772d03f56d566"
 order: 40
 ---
 
 # Couches de l’interface et circulation des données {#frontend-layers-and-data-flow}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Étendre l’application Vue sans coupler une page à l’IPC natif. L’interface utilise Vue 3.5, Pinia 4, Vue Router 5 et vue-i18n 11 selon les plages de l’espace de travail installé. Utilisez les dépendances verrouillées et les commandes de [configuration](setup.md) plutôt qu’un nouveau squelette d’interface.
+Créez un écran Vue avec les stores partagés et `src/web/shared/api`.
+
+[configuration](setup.md)
 
 ## Trouver la couche responsable {#find-the-owning-layer}
 
@@ -35,10 +37,14 @@ Composez les couches supérieures à partir des inférieures. Gardez les appels 
 
 ## Implémenter une modification ciblée {#implement-a-focused-change}
 
+<DocSteps>
+
 1. Repérez la route dans `app/router/routes.ts`, puis suivez sa page vers la fonctionnalité et le store d’entité.
 2. Utilisez un composant partagé existant pour les champs, états ou boîtes de dialogue. Préservez ses libellés, son comportement de focus et son contrat d’événements.
 3. Séparez les propositions modifiables des enregistrements sauvegardés de l’hôte. Utilisez `shared/lib/request-scope.ts` pour ignorer les réponses asynchrones obsolètes ; l’invalidation n’annule pas une mutation acceptée par l’hôte.
 4. Ajoutez les clés de langue via `shared/i18n` et libérez les abonnements à la fin de leur durée de vie propriétaire.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web rule-profiles
@@ -52,7 +58,10 @@ La route affiche les données actuelles de l’hôte et conserve les modificatio
 
 Si une réponse obsolète remplace une requête plus récente, vérifiez sa génération avant de modifier le serveur. Si une route perd sa page de plugin, revenez à la vue des plugins installés comme le fait déjà l’exécution. Le [runtime de l’application](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/app/model/use-app-runtime.ts) est la référence pour le rattachement, la resynchronisation et le nettoyage.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Bootstrap choisit le ControlClient réel/demo ; `mountWorkspace({client,locale,target})` installe Pinia, i18n, router et `controlClientKey` ; AppShell lance abonnements/resync des gaps et présentation via `useAppRuntime`. `useControlClient` échoue sans fournisseur même avec Pinia/i18n. Réutilisez la factory ou fournissez le client en test ; démontez et detach à la fin. Les entities ne choisissent pas le transport.
 
@@ -81,3 +90,5 @@ const app = await mountWorkspace({ client, locale: 'en', target: '#app' });
 app.unmount();
 client.detach();
 ```
+
+</details>

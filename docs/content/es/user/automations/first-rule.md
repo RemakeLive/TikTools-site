@@ -7,32 +7,29 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
-translationRevision: "52be331b6d52f6490f0446028cc17db7e260c27c3fe7125df0ac8248a040f568"
+sourceRevision: "203cadf46b86f16b12a4208cefe8093d11b1dc688bb8792f303a3646cf154b69"
+translationRevision: "5f6bf4b125f2363eae7fe5a68362e89a9ba7b957aac949da3248428fbfab8fda"
 order: 20
 ---
 
 # Crear tu primera regla de registro {#create-your-first-logging-rule}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+## Pruébalo aquí {#goal-and-prerequisites}
 
-¿Usas TikTools en el navegador? Sigue [la regla de saludo en la web](../web-app.md#profile) para probar un filtro de chat, la voz o los puntos extra.
+Para esta prueba vincula solo `core.log` y usa datos ficticios. El audio, HTTP y los plugins pueden causar efectos reales.
 
-Aprende a convertir un mensaje de chat en una línea de registro local. Primero crearás la acción y después el evento que la dispara. Necesitas el host de escritorio abierto y acceso a **Automatizaciones**; no hacen falta cuenta de Cloud, servicio de audio ni destino externo.
+[la regla de saludo en la web](../web-app.md#profile)
 
-<DocCallout title="Empieza con un efecto fácil de comprobar" tone="tip">
-
-Utiliza únicamente la acción de registro durante esta primera prueba. Usa texto ficticio o no sensible: el registro conserva el mensaje resultante.
-
-</DocCallout>
+<DemoFrame scenario="automation" locale="es" panel="automation" title="Explora las acciones y eventos de una automatización" />
 
 ## Crear la acción {#create-the-action}
 
+<TourFrame id="automationActions" locale="es" title="Guía interactiva: Automatizaciones: acciones" />
+
 <DocSteps>
 
-1. **Abre Automatizaciones → Acciones** en el perfil que quieras utilizar.
-2. **Crea la acción.** Selecciona **Write to the log** (`core.log`, escribir en el registro) y llámala `Comprobar chat`.
-3. **Configura el mensaje.** Introduce la siguiente plantilla en el campo del mensaje, pulsa **Guardar** y activa la acción.
+1. **Automatizaciones** → **Acciones** → **Nueva acción…** → **Escribir en el registro** → `Comprobar chat`
+2. Pega esta plantilla en el mensaje, guarda y activa la acción.
 
 </DocSteps>
 
@@ -40,37 +37,31 @@ Utiliza únicamente la acción de registro durante esta primera prueba. Usa text
 Comprobar chat: {{ event.user.uniqueId }} dijo {{ event.data.comment }}
 ```
 
-Estas son las rutas normalizadas actuales del chat. `event.data.comment` contiene el mensaje; `event.user.uniqueId`, el identificador del espectador. El nombre visible utiliza otro campo.
-
-<DemoFrame scenario="automation" locale="es" panel="automation" title="Explora las acciones y eventos de una automatización" />
-
 ## Crear el evento {#create-the-event}
-
-<DocSteps>
-
-1. **Crea el disparador.** Abre **Eventos**, crea `Evento comprobar chat` y selecciona `live.chat`.
-2. **Vincula tu acción.** Añade únicamente `Comprobar chat` y conserva el modo normal de ejecutar todas las acciones.
-3. **Prepara la primera muestra.** Deja los filtros vacíos y configura una espera global de `10` segundos para limitar después el tráfico real.
-4. **Guarda y prueba.** Revisa cualquier vista previa de cambios. Con solo la acción de registro vinculada, utiliza su prueba e inspecciona la ejecución y el texto resultante. El host puede aportar una muestra; ese resultado no demuestra conectividad real con TikTok.
-5. **Añade una condición.** Usa el campo `event.data.command`, operador igual (`eq`), valor `hello`. Guarda otra vez y activa explícitamente el evento.
-6. **Comprueba un mensaje real.** Conecta a un [LIVE](../live/connections.md) donde tengas autorización para probar. Observa un mensaje nuevo `!hello` en el [feed](../live/feed.md) y consulta el historial cuando la espera permita ejecutarlo.
-
-</DocSteps>
-
-## Resultado esperado y estado {#expected-result-and-status}
-
-La acción local de registro y el disparador de chat están disponibles. La muestra debería producir una línea legible; un chat real coincidente, una ejecución con el identificador y mensaje recibidos. Por ejemplo, el resultado para `luna` sería `Comprobar chat: luna dijo !hello`. Otro texto no debería superar la condición exacta.
-
-## Recuperación {#recovery}
-
-Si la muestra deja de coincidir tras añadir el filtro, su comentario puede ser distinto de `!hello`. Comprueba los campos reales, el perfil activo, la espera y los interruptores antes de repetir.
-
-<DocCallout title="Revisa el efecto antes de ejecutar" tone="warning">
-
-Las pruebas de acciones y el disparo de un evento pueden ejecutar efectos. Esta regla solo escribe un registro, por lo que su efecto es previsible. Desactívala al terminar o continúa con las [recetas](recipes.md).
-
-</DocCallout>
 
 <TourFrame id="automationEvents" locale="es" title="Guía interactiva: Automatizaciones: eventos" />
 
-<TourFrame id="automationActions" locale="es" title="Guía interactiva: Automatizaciones: acciones" />
+<DocSteps>
+
+1. **Eventos** → **Nuevo evento** → `Evento comprobar chat` → **Alguien comenta** → `Comprobar chat`
+2. Tiempo de espera → 10 s · Global
+3. **Guardar** → **Probar evento** → **Prueba (sin ejecutar)**
+4. `event.data.command` → `eq` → `hello` → **Guardar** → Activar
+5. **Comprueba un mensaje real.** Conecta a un [LIVE](../live/connections.md) donde tengas autorización para probar. Observa un mensaje nuevo `!hello` en el [feed](../live/feed.md) y consulta el historial cuando la espera permita ejecutarlo.
+
+</DocSteps>
+
+## Comprueba la ejecución {#expected-result-and-status}
+
+**Ejecuciones recientes**
+
+| Entrada de prueba | Registro |
+| --- | --- |
+| `!hello` | `Comprobar chat: ana dijo !hello` |
+| `hello` | Sin coincidencia |
+
+## Si algo falla {#recovery}
+
+Si la muestra deja de coincidir tras añadir el filtro, su comentario puede ser distinto de `!hello`. Comprueba los campos reales, el perfil activo, la espera y los interruptores antes de repetir.
+
+Al terminar, desactiva el evento. Después puedes [probar otras reglas](recipes.md).

@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "0311ce93124f5d71a5da67da3b24a8a75806df855f03df19ded0787888544f90"
-translationRevision: "71585312660da9a09227f2be61906750efb64faaeb9e227410bf7d2400d9c73d"
+sourceRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
+translationRevision: "c72106a12c633a8805f5cb4462b5e2c13bd1487cd730b38f091e34cbd6dde572"
 order: 240
 ---
 
 # プラグイン開発の概要 {#plugin-development-overview}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-目的の連携を実現する最小のプラグイン境界を選びます。TikTools は組み込み、ユーザー、開発用ルートから実行パッケージを検出します。パッケージ追加のため特定プラグインをホストへ再コンパイルする必要はありません。対応する devkit/SDK と非公開の開発プロファイルで実処理を試します。
+ホストに対応する SDK とテスト専用プロファイルを使い、プラグインを別パッケージとして読み込みます。
+
+<GuideWalkthrough ids="webPlugins" />
 
 ## 作成の流れ {#follow-the-authoring-path}
+
+<DocSteps>
 
 1. [クイックスタート](quickstart.md) で分離パッケージのひな型を作り、検証・ビルドします。
 2. 拡張子だけでなく、ネイティブ依存と信頼に基づき[ランタイム](runtimes.md) を選びます。
 3. ホストが処理を確認し設定を描画できるよう[権限と UI](permissions-ui.md) を宣言します。
 4. 完全性、発行者の信頼、更新方針には[パッケージとレジストリ](packaging-registry.md) を使います。
+
+</DocSteps>
 
 低水準の Rust の正本は [`tiktools-plugin-api`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api) で、マニフェスト検証、プロトコル、UI 契約を持ちます。[`tiktools-plugin-sdk`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) は Rust 作成 API、`@tiktools/plugin-sdk` は TypeScript ヘルパーと[エディタースキーマ](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json) を提供します。読み込みはフロントエンドではなく [`tiktools-plugin-loader`](https://github.com/RemakeLive/tiktools-plugin-runtime) が担当します。
 

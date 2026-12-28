@@ -7,27 +7,35 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
-translationRevision: "4066f7375685859ff001d4dc4c830a99650365151e227f2eded139cfa6eb1573"
+sourceRevision: "a20f6322028e28b5fcf9ad5bccbccd8d5d79287dd627f7b9d07b4bea908e0594"
+translationRevision: "4812f78462a37dbfe0153a080f2c10de521cf13185c383225c00b067d12bac2b"
 order: 150
 ---
 
 # Exécution des automatisations et contrats de scripts {#automation-execution-and-script-contracts}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Implémenter une automatisation à partir des descripteurs de l’hôte et des contrats d’événements générés. Travaillez dans un profil privé avec les effets externes désactivés jusqu’à un test intentionnel. Comprenez la [normalisation des événements](events.md) et les [métadonnées de contrôle](control-api.md) ; l’éditeur Vue configure l’exécution possédée par Rust.
+Testez une règle de chat dans un profil privé. Gardez les actions externes désactivées jusqu’à la vérification du résultat.
+
+[normalisation des événements](events.md) · [métadonnées de contrôle](control-api.md)
 
 Utilisez `live.chat` et les autres déclencheurs LIVE publiés pour les nouvelles règles et les processeurs. Les anciens déclencheurs TikTok sont inactifs. Ouvrez la règle, vérifiez sa conversion et ses actions, puis testez-la avant de l’activer. Pour la limiter à TikTok, exigez que `event.platform` soit égal à `org.remakelive.tiktok` dans chaque branche.
 
 ## Construire une règle minimale {#build-a-minimal-rule}
 
+<GuideWalkthrough ids="webEvents webBonus" />
+
 Une action de comportement stocke un type d’action configuré. Un événement de comportement sélectionne un déclencheur, des filtres, un délai et des identifiants d’action. Les graphes de workflow composent plutôt des nœuds et ports versionnés. Les descripteurs intégrés proviennent du cœur ; ceux des plugins proviennent des manifestes installés. Ne codez jamais en dur un second catalogue d’actions dans l’éditeur.
+
+<DocSteps>
 
 1. Sélectionnez un déclencheur émis dans `src/automation/contracts/generated/event-registry.generated.ts`.
 2. Utilisez son échantillon pour choisir un vrai chemin de champ pointé tel que `event.user.uniqueId` ou `event.data.giftName`.
 3. Commencez par la journalisation ou une action désactivée, puis testez le filtre et le délai avec un événement expurgé.
 4. Enregistrez via le coordinateur natif propriétaire, en conservant la proposition de l’éditeur et les versions examinées lorsque cela est requis.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts
@@ -75,7 +83,10 @@ Les règles enregistrées s’exécutent via le runtime du cœur et son courtier
 
 En cas de conflit, comparez les enregistrements actuels sans perdre la proposition. Un brouillon distant reste désactivé en attendant l’examen du propriétaire et le transfert d’autorité ; l’aperçu ou l’inspection du manifeste seul n’autorise pas l’exécution. Les résultats d’effets externes inconnus nécessitent le parcours d’inspection/récupération des effets conservés. Rejouer l’historique d’interface ne doit jamais déclencher à nouveau l’automatisation. Utilisez les [modèles](templates.md) pour une importation contrôlée de bibliothèque et les [tests](testing.md) pour des preuves propres à chaque frontière.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Le graphe suivant utilise les ports v1 trigger → transform → log du catalogue et reste désactivé. Enregistrez-le comme `docs-graph.json` et vérifiez versions/ports avec `automation.nodes.list`. `workflow save --record` persiste ; `workflow get` et enable/disable avec métadonnées vérifient l’état sauvegardé. Utilisez les révisions fraîchement lues. Sauvegarder/activer ne prouve pas un exécuteur complet ou un éditeur visuel sur toute build : le runtime normal de ce checkout exécute Events/Actions de comportement. Utilisez le modèle de log de [modèles](templates.md#operational-details), révisez-le, activez volontairement les deux enregistrements et testez un chat nettoyé pour un résultat inoffensif. Sauvegarder un graphe ne prouve pas l’exécution LIVE.
 
@@ -95,3 +106,5 @@ tiktools api call workflows.enable '{"id":"docs-example"}' --expected-revision R
 tiktools api call automation.library.get '{}' --json
 tiktools api call automation.adoption.get '{}' --json
 ```
+
+</details>

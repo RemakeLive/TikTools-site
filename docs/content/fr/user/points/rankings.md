@@ -7,53 +7,61 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "78d87c9c4eae59333b83d04dc0c9b4f630713412c560fe5955ed986b6181df8f"
-translationRevision: "3bfad32009ccdfd833f989455a85ce81f054e6e91f7f7795e5c1f79766d31209"
+sourceRevision: "37874dc0fda22de3d898d39f924a562f6f4fd65caa94795cfac6954e50a05692"
+translationRevision: "3f8d41c324e4c1d8f74edf65e11e657c93c6c1be78b5f8da1094608bd845d2c1"
 order: 30
 ---
 
 # Comprendre les classements et compétitions {#understand-rankings-and-competitions}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+## Essayer ici {#goal-and-prerequisites}
 
-Choisir la vue de classement appropriée et reconnaître les limites de l’espace de classements en développement. Une activité entrante est nécessaire pour obtenir des scores pertinents. Commencez par le classement ordinaire de [Points](rules.md) ou les panneaux des meilleurs spectateurs de [Live feed](../live/feed.md) pour simplement examiner les spectateurs actuels.
+[Points](rules.md) · [Activité en direct](../live/feed.md)
+
+<DemoFrame scenario="points" locale="fr" panel="points" title="Essayez classements et points des spectateurs" />
 
 ## Utiliser la bonne vue {#use-the-right-view}
 
-1. Dans **Points**, recherchez un spectateur et triez par points, niveau ou identité. Actualisez avant de comparer un ajustement manuel à une attribution.
-2. Dans **Live feed**, examinez les panneaux de classement de spectateurs disponibles. Ils peuvent recevoir des instantanés du moteur de classement indépendamment du tableau des soldes de points.
-3. Pour une incrustation, ouvrez [Overlays](../overlays/index.md), sélectionnez le type de classement et examinez les options de source. Une source de classement configurée doit exister avant que sa sortie puisse apparaître.
-
-L’espace dédié **Rankings & competitions** est expérimental. Sa route d’interface est `#/rankings`, mais il est volontairement masqué dans la navigation principale et n’est pas restauré comme onglet de démarrage. L’absence d’entrée latérale ne signifie pas que la route ou le moteur de classement a été supprimé.
+| Où | Action |
+| --- | --- |
+| **Points** | Recherchez un spectateur et triez par points, niveau ou identifiant. |
+| **Activité en direct** | Comparez les classements par diamants et par mentions J’aime. |
+| OBS | [Habillages OBS](../overlays/index.md) |
 
 ## Configurer un classement expérimental {#configure-an-experimental-ranking}
+
+L’espace dédié **Classements et concours** est expérimental. Sa route d’interface est `#/rankings`, mais il est volontairement masqué dans la navigation principale et n’est pas restauré comme onglet de démarrage.
+
+<details>
+<summary>Autres options</summary>
 
 Si votre environnement expose cet espace, commencez avec un créateur, une salle, un regroupement par utilisateur et une fenêtre de session. Ajoutez une métrique annoncée, telle que `live.like` / `like.count`, avec un poids de `1`. Fixez une limite de résultats modeste et créez la définition. Le formulaire prend aussi en charge des fenêtres glissantes et quotidiennes, avec des bornes explicites de durée ou d’événements, ou un décalage de fuseau horaire.
 
 Lisez l’instantané obtenu avant d’introduire d’autres sources. La pause et la reprise affectent la collecte du classement ; la réinitialisation efface intentionnellement son état. Les options de compétition et les sources liées aux votes ont leurs propres règles de regroupement. Ne supposez pas qu’une réinitialisation des points réinitialise aussi une compétition, ni que tous les regroupements personnalisés fonctionnent avec toutes les métriques.
 
-## Résultat attendu et état {#expected-result-and-status}
+</details>
 
-Les classements ordinaires sont disponibles ; la page de gestion dédiée reste expérimentale. Les scores proviennent de l’hôte et non du comptage des lignes affichées dans le flux. Ce guide ne démontre ni la validation en diffusion réelle/OBS ni celle de toutes les combinaisons de compétition.
+## Vérifier le résultat {#expected-result-and-status}
 
-## Récupération {#recovery}
+Un message peut rapporter des points sans ajouter de diamants ni de mentions J’aime. Vérifiez le salon et la période.
+
+## En cas d’échec {#recovery}
 
 Vérifiez le créateur, la salle, l’activation des sources, la fenêtre et l’état de pause lorsque les scores restent vides. Retirez les combinaisons source/regroupement non prises en charge plutôt que d’inventer des noms de champs. Préservez les données importantes par des [sauvegardes](../preferences/backups.md) avant toute réinitialisation, et incluez l’identifiant de définition et le code de diagnostic dans votre rapport.
 
-## Détails de fonctionnement {#operational-details}
+## Détails et limites {#operational-details}
 
-Le tableau Points demande 100 spectateurs et filtre/trie uniquement ces lignes. Actualiser ou trier par nom ne recherche pas toute la base. Les classements du fil affichent 10 lignes par session créateur/salle : diamants des cadeaux pour Top et quantités pour Likes, avec un suivi limité à 5 000 spectateurs. Ils ne mesurent pas les points enregistrés. Comparez d’abord unités et périodes.
-
-Essayez interactivement avant de toucher à votre vraie configuration :
-
-<DemoFrame scenario="points" locale="fr" panel="points" title="Essayez classements et points des spectateurs" />
+Le tableau Points demande 100 spectateurs et filtre/trie uniquement ces lignes. Actualiser ou trier par nom ne recherche pas toute la base. Les classements du fil affichent 10 lignes par session créateur/salle : diamants des cadeaux pour Général et quantités pour Mentions J’aime, avec un suivi limité à 5 000 spectateurs. Ils ne mesurent pas les points enregistrés. Comparez d’abord unités et périodes.
 
 ## Opérations en ligne de commande {#command-line-operations}
 
-Chaque opération de ce guide est aussi disponible depuis la CLI — hors ligne, scriptable et adaptée aux agents. Les lignes d'usage sont la syntaxe du parseur et restent en anglais dans toutes les langues.
+<details>
+<summary>Afficher les commandes et options</summary>
+
+[référence complète des commandes](../../developer/cli.md)
 
 <!--@include: @/../.generated/cli-domain-ranking.fr.md-->
 
 <!--@include: @/../.generated/cli-domain-competition.fr.md-->
 
-Consultez la [référence complète des commandes](../../developer/cli.md) pour les conventions, la sortie JSON et les marqueurs d’opérations destructives.
+</details>

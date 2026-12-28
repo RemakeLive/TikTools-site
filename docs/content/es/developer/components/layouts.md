@@ -7,39 +7,30 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "663e199bc373a0ca9c8383932e723e00063d5194ef186f4d092d0eb3b3f58e52"
-translationRevision: "dbe8f229ab26171ac0eaef07b29ca317431655b61a58ef6cc63378454c2fdfec"
+sourceRevision: "29c69c50394d91eb9cde1fcda615719c0bc0b47c948669e252d73eb535552d11"
+translationRevision: "2699bb51a35e09b3d800f733341368a138cd4a3a53d266ed2fcee3e49a4136db"
 ---
 
 # Splitter y MasterDetail {#splitter-and-masterdetail}
 
-## Objetivo y requisitos {#purpose}
+<span id="purpose"></span>
 
-Mantén montadas colección y detalle al redimensionar. En pantallas estrechas usa navegación de retorno y restaura el foco al elemento de origen. Usa el workspace Vue existente con su proveedor i18n. La vista monta los componentes reales en un iframe aislado de la aplicación; el tema documental no carga el CSS global del escritorio.
+Mantén montadas colección y detalle al redimensionar. En pantallas estrechas usa navegación de retorno y restaura el foco al elemento de origen.
 
 ## Probar el ejemplo {#example}
 
-1. Carga la vista o abre la demo completa.
-2. Cambia el selector para inspeccionar carga, vacío, error, desactivado, texto largo y móvil cuando correspondan. Un estado sin presentación distinta no añade comportamiento artificial al componente.
-3. Usa Tab, Enter, Escape y flechas según el control. Comprueba nombre accesible, foco visible y retorno del foco al cerrar menús o diálogos.
-4. Cambia un valor o ejecuta su acción y revisa la selección o resultado. Recargar o Reiniciar restaura el estado de la demo.
+Arrastra el divisor, cambia a móvil y abre el detalle. Vuelve atrás y revisa el foco en la lista.
 
 <DemoFrame scenario="settings" locale="es" route="/components/layouts" title="Ejemplo de Splitter y MasterDetail" />
 
-## API {#api}
+## Accesibilidad y recuperación {#accessibility}
 
-Las propiedades, valores por defecto, eventos, slots y modelos siguientes se generan desde el componente. Los tipos importados conservan su referencia al código sin duplicarse manualmente. Los atributos no declarados siguen el contrato de reenvío del componente; revisa el código antes de asociar un evento nativo a un contenedor.
-
-<!--@include: @/../.generated/components/layouts.es.md-->
+Prueba con teclado y en una ventana estrecha. Si la vista se bloquea, reinicia la demo. [Todos los componentes](index.md)
 
 ## Código ejecutable {#source}
 
-Este archivo se compila para la vista y se incluye como snippet. El estado pequeño pertenece al ejemplo. La lógica de cuentas, plugins y host permanece en features/entities, fuera de shared/ui.
-
 <<< @/../examples/layouts.vue
 
-## Accesibilidad y recuperación {#accessibility}
+## API {#api}
 
-Proporciona etiqueta visible o aria-label, conserva el manejo por teclado y evita depender solo del color. Prueba un ancho reducido y etiquetas traducidas largas. En formularios asocia controlAttrs de la fila al input real para conservar errores y estado obligatorio. Un control desactivado no explica por sí mismo un fallo: muestra estado cercano y recuperación.
-
-Si falla la vista, ciérrala y ábrela y luego reinicia su instancia. La API estática y el código siguen siendo útiles sin demo. Los diálogos nativos, servicios externos y funciones del sistema requieren pruebas separadas de escritorio. [Volver a la guía de componentes](index.md).
+<!--@include: @/../.generated/components/layouts.es.md-->

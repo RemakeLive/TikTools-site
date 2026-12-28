@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1140b1d8dd6046d38dfbe820aab4e24ae93ef34655f070481759ba49c5721869"
-translationRevision: "963a7e6594a7a4663d19f9c319b7eeae27d61d86f21567fe5a2a4411fe5c41be"
+sourceRevision: "19a362e07d4004742372f8ea8c504a306b25f9a91f5647f09e02ca458561617a"
+translationRevision: "d488ba7aab325948090c87120012f3f6c0d7f1dade6e13d6ae8b0266b12bb0ea"
 order: 20
 ---
 
 # 平台与原生 Termux 构建 {#platforms-and-native-termux-builds}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-选择匹配目标操作系统的构建。桌面开发需要 Bun 1.5.0、Rust 1.95 或更新版本，以及[环境设置](setup.md)中说明的平台 WebView 依赖。Termux 在 Android 私有主目录中直接构建 Rust CLI；Android 共享存储不适合可执行文件和 Unix 套接字。
+选择桌面端的 WebView。在 Termux 中将 CLI 和套接字放在 Android 私有主目录中。
+
+[环境设置](setup.md)
 
 ## 构建适合的宿主 {#build-the-appropriate-host}
 
@@ -42,7 +44,10 @@ cargo build -p tiktools-cli --locked
 
 在检出目录根运行 `node scripts/termux/doctor.ts`、`node scripts/termux/test.ts` 和 `node scripts/termux/smoke.ts`。如跳过前端检查，应如实报告。`protoc` C++ 符号损坏时，先比较 `env -u LD_LIBRARY_PATH protoc --version`，再修改库。缺少 CA 证书包必须修复，不能绕过。仅交叉编译不能证明手机端通过验收。[Termux 冒烟脚本](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/termux/smoke.ts)记录了针对性探测与剩余限制。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 本地浏览器适配器需要含 index.html 的前端资源及启用 `local-web` 的 CLI。清除继承路径覆盖，设置可丢弃 `TIKTOOLS_HOME`，先启动 IPC 宿主。另一个使用同一 home 的终端运行下方适配器命令，打开 loopback 一键链接，或输入六位一次性配对码（有效五分钟）。完成后分别停止适配器和宿主。loopback 与配对并不提供远程/LAN 访问。Termux 需要原生 Android 工具链及前端资源；Linux 桌面二进制不能代替 Android 程序。
 
@@ -57,3 +62,5 @@ target/debug/tiktools host --ipc
 export TIKTOOLS_HOME=/absolute/path/disposable-home
 target/debug/tiktools web --assets /absolute/path/to/TikTools/dist/web --port 4174
 ```
+
+</details>

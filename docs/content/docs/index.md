@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "91a2a2a8e8a370a107b98281e5fc073deddedb85d81609c465a4928419d1cc1e"
-translationRevision: "91a2a2a8e8a370a107b98281e5fc073deddedb85d81609c465a4928419d1cc1e"
+sourceRevision: "d842b22d0fdee29a5e98e48aa314b1cdde069e692048f79f4831ff5093e09d09"
+translationRevision: "d842b22d0fdee29a5e98e48aa314b1cdde069e692048f79f4831ff5093e09d09"
 search: false
 layout: page
 order: 0
@@ -20,7 +20,7 @@ order: 0
 
 # TikTools documentation {#tiktools}
 
-Choose your language to browse user guides, developer references and release notes.
+Choose a language to practice a LIVE connection, set up a chat command or build a plugin.
 
 </template>
 
@@ -34,8 +34,9 @@ Choose your language to browse user guides, developer references and release not
 
 ### [Use TikTools](../en/user/index.md) {#user-guides}
 
-Install a released app, connect to your first LIVE, and turn viewer events into useful actions.
+Follow the highlighted control to practice each step.
 
+- [Practice in the browser](../en/user/web-app.md)
 - [Installation and requirements](../en/user/installation.md)
 - [Your first LIVE connection](../en/user/first-live.md)
 - [Create your first automation](../en/user/automations/first-rule.md)
@@ -46,7 +47,7 @@ Install a released app, connect to your first LIVE, and turn viewer events into 
 
 ### [Build with TikTools](../en/developer/index.md) {#developer-guides}
 
-Find your way around the Rust host, Vue interface, shared contracts, and plugin development tools.
+Run the Rust host and Vue panels, then test a plugin.
 
 - [Set up your development environment](../en/developer/setup.md)
 - [Understand the architecture](../en/developer/architecture.md)
@@ -66,7 +67,7 @@ Find your way around the Rust host, Vue interface, shared contracts, and plugin 
 
 <template #footer>
 
-The browser demo runs the real TikTools interface with fictional data. No installation or account is needed to try it.
+The demo uses fictional events. Try it without installing TikTools or creating an account.
 
 [Source on GitHub](https://github.com/RemakeLive/TikTools-app)
 

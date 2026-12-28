@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "15687d225406b5fe2ce9918a010ddd3bfaf984f518805d63f5dd516ddf32ac1a"
-translationRevision: "0c4fcebfbdb93ff53b8a6bef54a4d15058459897d2e5a1adae94512e92fe47fb"
+sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
+translationRevision: "55e14e94c5925e1844e0dbc353551dfe2610bd7b81c9b4453a1d3d2bdae2f2f4"
 order: 250
 ---
 
 # Crear el primer plugin {#build-a-first-plugin}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Produce un paquete validado que devuelva un resumen de acción sin efectos. Usa el devkit `tiktools-plugin` correspondiente al repositorio y Bun 1.5.0 para TypeScript. Crea la muestra en otro directorio de desarrollo; es un ejemplo de autoría, no un cambio de dependencias de la aplicación.
+Crea una acción de prueba en una carpeta aparte con Bun 1.5.0 y la versión compatible de `tiktools-plugin`.
 
 ## Crear y validar {#scaffold-and-validate}
 
@@ -66,7 +66,10 @@ Instala las dependencias declaradas por el paquete generado dentro de ese paquet
 
 Si falta la entrada, compila y comprueba su ruta relativa al manifiesto. No dirijas runtime de proceso a JavaScript sin compilar. Para preparación local utiliza `tiktools-plugin dev stage --into /absolute/path/dev-plugins` y un host privado configurado para esa raíz. Preparación e instalación son flujos separados; no demuestra confianza de registro firmado. Continúa con [límites del runtime](runtimes.md) y [firmas](packaging-registry.md).
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 Lee `hostCompatibility`, `publishReady` y `warnings` del resultado de `validate`. Una entrada sin compilar es advertencia; `--publish` falla por problemas de publicación, no por todas las advertencias de compatibilidad. Revalida tras compilar, inspecciona entrada/destino empaquetados y prueba el host destino. Salida correcta antes de compilar no prueba paquete utilizable.
 
@@ -80,3 +83,5 @@ tiktools-plugin validate acme-process --publish
 tiktools-plugin build acme-native --release
 tiktools-plugin validate acme-native --publish
 ```
+
+</details>

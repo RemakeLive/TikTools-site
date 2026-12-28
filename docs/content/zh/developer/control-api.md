@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4d3eb032ec5c3b560ddf275b095b409c797ac92b3bddb1e3264cdf7aaaa3813b"
-translationRevision: "2890ef0776c0c024b5c41e9c27b5b626686512ce6ba042c133e039eb84d281b5"
+sourceRevision: "9337e7f8f46ede1d8f7189d8c123efda91091e228d93f471299a88754c959cbf"
+translationRevision: "f2dbb7c9aca5f2a0947512f61e92a500197847f44e35530beb83057383aebce0"
 order: 70
 ---
 
 # Control API 契约与发现 {#control-api-contracts-and-discovery}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-调用宿主发布的契约，不要编造方法名或响应 schema。使用运行中的私有宿主及匹配 CLI。规范的 [Rust 注册表](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs)描述方法；注册模块提供 schema、能力、桌面要求及并发标志。选择操作前，先发现实际构建支持的内容。
+使用专用主机及配套 CLI 检查方法、架构和权限。
+
+[Rust 注册表](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs)
 
 ## 先检查，再调用 {#inspect-then-call}
 
@@ -53,7 +55,10 @@ target/debug/tiktools api verify --sandbox
 
 <!--@include: @/../.generated/control-api.zh.md-->
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 使用可丢弃的 `TIKTOOLS_HOME`，按[存储指南](storage.md)清除继承的路径覆盖，启动 `tiktools host --ipc`，并在控制终端使用同一 home。以下流程假设已存在试验 workflow `docs-example`；请先创建[自动化](automations.md#operational-details)中的禁用示例。保留读取返回的 `meta.resourceVersions` 修订及 `meta.hostInstanceId`，替换 `REVISION`/`HOST_INSTANCE`。固定命令 ID 及其确切 payload。超时后查询原始 ID，再刷新资源；`accepted`、`running`、`unknown` 不允许新发副作用。修订冲突要求重新读取和审核，不能自动覆盖。`points.adjust` 为加法操作：接受命令 ID，不接受预期修订。
 
@@ -82,6 +87,8 @@ tiktools api event get rose --type gift --author mango --limit 10 --json
 ```json
 {"jsonrpc":"2.0","id":1,"error":{"code":"revision_conflict","message":"Resource revision changed","data":{"resourceVersions":[{"kind":"workflow","id":"docs-example","scope":"host","revision":"2"}]}}}
 ```
+
+</details>
 
 ## 命令行操作 {#command-line-operations}
 

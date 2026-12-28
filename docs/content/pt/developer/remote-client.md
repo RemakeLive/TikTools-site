@@ -7,22 +7,24 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "cbcf45b2b944946dcf62755fb41941764046db049d7bcc9c9ad6aebe95c54dee"
-translationRevision: "ce10b7da84fb123c98b6c12053638f19ab1b07ae62e756af1c8f9d18d900a2ee"
+sourceRevision: "d6dc6343bec557c65b946cc53c364638de05734163e5a58ffba9ae87b5461928"
+translationRevision: "10dcef1d7b617969acf1286ffd6c27e1893ef881be9e18f70290b1b6a907d72e"
 order: 90
 ---
 
 # Clientes remotos e recuperação {#remote-clients-and-recovery}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Controle um host a partir de outro dispositivo sem criar um núcleo LIVE local. O controle remoto não é compilado no host nem na CLI: é o plugin instalável `tiktools.remote-control`, que possui seu relay WSS e chega ao host somente pelo canal `host.call`, restrito por capacidades. Você precisa do login no Cloud no host, do plugin instalado e ativado e de um convite de equipe aprovado pelo proprietário (veja [colaboração](collaboration.md) para as permissões e [transportes](transports.md) para as outras rotas).
+Entre no Cloud no host, ative `tiktools.remote-control` e aceite o convite do proprietário. O plugin usa WSS e `host.call`.
+
+[colaboração](collaboration.md) · [transportes](transports.md)
 
 Os comandos `tiktools remote inspect|pair`, as opções `--remote-profile` e `--fingerprint`, os arquivos de perfil, o recurso `remote-profiles` do SDK e o auxiliar `RecoveryStream` não existem mais. `tiktools-desktop --controller` e `--remote-profile` são recusados na inicialização com uma mensagem que aponta para o plugin.
 
 ## Inicie o gateway do plugin {#start-the-plugin-gateway}
 
-A implementação de referência é [`examples/plugin-remote`](https://github.com/RemakeLive/TikTools-app/tree/remake/examples/plugin-remote). É um exemplo, não um plugin empacotado: o pacote de produção é construído a partir do repositório externo de plugins. Seu manifesto oferece quatro ações, e a CLI pode executá-las quando o plugin está instalado e iniciado:
+[tiktools.remote-control](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/remote-control) · `plugin.json`
 
 ```sh
 tiktools plugin start tiktools.remote-control
@@ -38,8 +40,12 @@ tiktools plugin tiktools.remote-control stop
 
 O plugin nunca recebe um token de portador, um identificador `ControlApi`, cookies nem configurações brutas. Ele pede duas coisas ao host por meio de `host.call`:
 
+<DocSteps>
+
 1. `cloud.status` retorna a origem do Cloud, que não é secreta.
 2. `remote.controller.ticket` retorna um ticket de relay de curta duração e uso único, que o host emite com sua própria sessão do Cloud.
+
+</DocSteps>
 
 Com isso, abre `/api/v3/remote/socket`, envia o ticket, aguarda um quadro `ready` com o papel `controller` e encaminha cada quadro `command` admitido para `remote.command.dispatch`. O host controla expiração, revisão de política e identidade, então um plugin não consegue forjar a autorização de um controlador. Apenas uma lista fechada de operações de leitura é despachada (status de LIVE, leituras de workflows, automações e competições, e informações e ranking de pontos); qualquer outra é recusada. Pareamento e permissões são gerenciados com `remote.pair.list`, `remote.grant.list` e `remote.grant.revoke`. Uma conexão de relay prova apenas o transporte, nunca autoridade RPC.
 
@@ -55,7 +61,10 @@ O controle remoto é experimental. Iniciar o relay, concluir o pareamento ou ter
 
 Em uma lacuna de sequência, use o caminho negociado de snapshot/retomada da assinatura e limpe as projeções privadas quando a identidade mudar. Não reproduza mutações de negócio automaticamente após reconectar. Se o socket do relay fechar, o plugin registra o motivo e mantém seu runtime até você executar `stop`; execute `stop` e depois `start` novamente, o que solicita um novo ticket. A aceitação real entre vários PCs deve ser relatada separadamente dos testes em loopback.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Aplique cada evento confiável à captura/projeção correspondente antes de `acknowledge`; confirmar antes perde evidências de recuperação. Retome apenas com a mesma instância, assinatura, sessão e permissão. Lacuna, contexto alterado, cursor rejeitado ou fechamento do navegador por gap exige novas capturas autorizadas e outra assinatura. Não repita mutações pelo histórico. Use a [receita de metadados/ID original](control-api.md#operational-details) para escritas incertas.
 
@@ -66,6 +75,8 @@ O `event` local contém `{topic,data?}`; variantes unitárias podem omitir dados
 {"jsonrpc":"2.0","method":"event","params":{"topic":"workflow.changed","data":{},"hostInstanceId":"h1","subscriptionId":"s1","sequence":"7","eventId":"e7","resource":{"kind":"workflow","id":"docs-example","scope":"host","revision":"2"},"actor":{"principalId":"owner"}}}
 {"jsonrpc":"2.0","method":"event.gap","params":{"lost":3,"resync":true}}
 ```
+
+</details>
 
 ## Operações de linha de comando {#command-line-operations}
 

@@ -7,39 +7,30 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "886c87e8e93a5548927a2500b6c37165e052b892ae434be20235e65e298b6dc9"
-translationRevision: "877ca0ea33c6f8d58a6c847432b32b94baab6ba94a668ab212808c58a39d2cb6"
+sourceRevision: "35c4f0769a031fc0f167642cd477d95a0e38c77b26121184664cfbe38bc85bcd"
+translationRevision: "fcfd74ea066eeff0b29b550b25cd71657cbb4300d3c52b3761a811947048d109"
 ---
 
 # Alertas, vacíos y estados {#alerts-empty-states-and-status}
 
-## Objetivo y requisitos {#purpose}
+<span id="purpose"></span>
 
-Muestra fallos y progreso en la superficie de trabajo. Ofrece recuperación y evita presentar una consulta fallida como un vacío exitoso. Usa el workspace Vue existente con su proveedor i18n. La vista monta los componentes reales en un iframe aislado de la aplicación; el tema documental no carga el CSS global del escritorio.
+Muestra fallos y progreso en la superficie de trabajo. Ofrece recuperación y evita presentar una consulta fallida como un vacío exitoso.
 
 ## Probar el ejemplo {#example}
 
-1. Carga la vista o abre la demo completa.
-2. Cambia el selector para inspeccionar carga, vacío, error, desactivado, texto largo y móvil cuando correspondan. Un estado sin presentación distinta no añade comportamiento artificial al componente.
-3. Usa Tab, Enter, Escape y flechas según el control. Comprueba nombre accesible, foco visible y retorno del foco al cerrar menús o diálogos.
-4. Cambia un valor o ejecuta su acción y revisa la selección o resultado. Recargar o Reiniciar restaura el estado de la demo.
+Cambia el estado de carga a vacío y luego a error. Comprueba cómo cambia el mensaje al terminar o fallar la petición.
 
 <DemoFrame scenario="settings" locale="es" route="/components/feedback" title="Ejemplo de Alertas, vacíos y estados" />
 
-## API {#api}
+## Accesibilidad y recuperación {#accessibility}
 
-Las propiedades, valores por defecto, eventos, slots y modelos siguientes se generan desde el componente. Los tipos importados conservan su referencia al código sin duplicarse manualmente. Los atributos no declarados siguen el contrato de reenvío del componente; revisa el código antes de asociar un evento nativo a un contenedor.
-
-<!--@include: @/../.generated/components/feedback.es.md-->
+Prueba con teclado y en una ventana estrecha. Si la vista se bloquea, reinicia la demo. [Todos los componentes](index.md)
 
 ## Código ejecutable {#source}
 
-Este archivo se compila para la vista y se incluye como snippet. El estado pequeño pertenece al ejemplo. La lógica de cuentas, plugins y host permanece en features/entities, fuera de shared/ui.
-
 <<< @/../examples/feedback.vue
 
-## Accesibilidad y recuperación {#accessibility}
+## API {#api}
 
-Proporciona etiqueta visible o aria-label, conserva el manejo por teclado y evita depender solo del color. Prueba un ancho reducido y etiquetas traducidas largas. En formularios asocia controlAttrs de la fila al input real para conservar errores y estado obligatorio. Un control desactivado no explica por sí mismo un fallo: muestra estado cercano y recuperación.
-
-Si falla la vista, ciérrala y ábrela y luego reinicia su instancia. La API estática y el código siguen siendo útiles sin demo. Los diálogos nativos, servicios externos y funciones del sistema requieren pruebas separadas de escritorio. [Volver a la guía de componentes](index.md).
+<!--@include: @/../.generated/components/feedback.es.md-->

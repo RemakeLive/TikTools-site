@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6a5fcd19211bdd279a0696cde31c26cc7444a128e50c3ca752489b25acb7cd9a"
-translationRevision: "e061718f08cd5971f353da7709d4ea21feae8b6e2962b55de82e86544ca28209"
+sourceRevision: "adbd928beffa7b2ebbec9c084834b5f905b6cf2b20a777122f89da71591c8daa"
+translationRevision: "2becae48f8525b0aab6dccb0ec19030579742d9fe7b0da5a9aa46a653a943b2f"
 order: 200
 ---
 
 # 当前传输方式与平台限制 {#current-transports-and-platform-restrictions}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-选择目标构建和平台上实际存在的传输方式。先阅读 [Control API](control-api.md) 和[协作](collaboration.md)。传输负责承载序列化操作，不能引入第二个核心，也不能自行授予权限。
+连接前检查平台、传输方式和权限。
+
+[Control API](control-api.md) · [协作](collaboration.md)
 
 ## 选择边界 {#choose-the-boundary}
 
@@ -50,6 +52,11 @@ bun scripts/task.ts test web browser-transport
 
 对于已接受的操作，断连可能意味着结果不确定。重连时必须作废旧投影、重新协商身份，并恢复或快照有界流。切勿降级证书校验，也不要在远程失败后静默回退到本地所有者。过期的控制器票据和已撤销的授权必须 fail closed。
 
-## 运维细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运维细节</summary>
 
 授权应遵循最小权限并设时限，每次重连后都要重新检查。分别排查身份、票据过期、授权范围、中继可达性与帧大小。超大帧会在帧校验处失败，不会变成部分 RPC。在真实双设备验收前，先用 fixture 测试变更或撤销的会话。
+
+</details>

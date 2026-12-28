@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4ada30da1240e2d7ed1095316defa95411595dbc9d7a781016a8e777bc99dab1"
-translationRevision: "777684501f81bf0e69145a163a9215151197ad81b93714bb18749dd3f2b93b89"
+sourceRevision: "369375bd35cc7469c651d35d0d101371f5df359b5d9edc6a86f0a11c56d1eba8"
+translationRevision: "9b62490f5456449f17333716f08eb9ab2d002b3dbb7532a81412f657da4171e2"
 order: 170
 ---
 
@@ -25,9 +25,13 @@ bun x --no-install tiktools-overlay --demo
 
 在同一台电脑上，将本地叠加层 SDK 生成的私密网址添加为 OBS 浏览器源。请勿分享该网址。
 
+[在 OBS 设置浏览器源](../user/overlays/index.md)
+
+<GuideWalkthrough ids="webStageAlerts" />
+
 ## LIVE {#design-and-preview}
 
-要接收 LIVE 事件，请按 Ctrl+C 停止模拟，在 TikTools 中连接账号，确保 CLI 位于 PATH 中，然后运行以下命令。
+要接收 LIVE 事件，请按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 停止模拟，在 TikTools 中连接账号，确保 CLI 位于 PATH 中，然后运行以下命令。
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin

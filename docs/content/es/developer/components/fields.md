@@ -7,39 +7,30 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "60930935a5adeaac90cd24c5119e993543216a93c03f2b9008ff7fa51df28733"
-translationRevision: "2330d7d6ac3a50bff1bed4dcbab3b408f6f2e1af62cafe0cd5ff77d912b36532"
+sourceRevision: "ba85226b402e496000cc70d2c2225a52e87dc7ff8edfc482436eb7f289e5550b"
+translationRevision: "434653c0baa9a5e8e49d03c8796a120855f88330a19d86f8b62b3d493b2a333e"
 ---
 
 # TextField y SpinBox {#textfield-and-spinbox}
 
-## Objetivo y requisitos {#purpose}
+<span id="purpose"></span>
 
-Edita texto y valores numéricos acotados. Valida en la funcionalidad responsable y asocia etiquetas y descripciones de error. Usa el workspace Vue existente con su proveedor i18n. La vista monta los componentes reales en un iframe aislado de la aplicación; el tema documental no carga el CSS global del escritorio.
+Edita texto y valores numéricos acotados. Valida en la funcionalidad responsable y asocia etiquetas y descripciones de error.
 
 ## Probar el ejemplo {#example}
 
-1. Carga la vista o abre la demo completa.
-2. Cambia el selector para inspeccionar carga, vacío, error, desactivado, texto largo y móvil cuando correspondan. Un estado sin presentación distinta no añade comportamiento artificial al componente.
-3. Usa Tab, Enter, Escape y flechas según el control. Comprueba nombre accesible, foco visible y retorno del foco al cerrar menús o diálogos.
-4. Cambia un valor o ejecuta su acción y revisa la selección o resultado. Recargar o Reiniciar restaura el estado de la demo.
+Escribe un nombre. Prueba los botones del campo numérico en los límites de `0` y `100`.
 
 <DemoFrame scenario="settings" locale="es" route="/components/fields" title="Ejemplo de TextField y SpinBox" />
 
-## API {#api}
+## Accesibilidad y recuperación {#accessibility}
 
-Las propiedades, valores por defecto, eventos, slots y modelos siguientes se generan desde el componente. Los tipos importados conservan su referencia al código sin duplicarse manualmente. Los atributos no declarados siguen el contrato de reenvío del componente; revisa el código antes de asociar un evento nativo a un contenedor.
-
-<!--@include: @/../.generated/components/fields.es.md-->
+Prueba con teclado y en una ventana estrecha. Si la vista se bloquea, reinicia la demo. [Todos los componentes](index.md)
 
 ## Código ejecutable {#source}
 
-Este archivo se compila para la vista y se incluye como snippet. El estado pequeño pertenece al ejemplo. La lógica de cuentas, plugins y host permanece en features/entities, fuera de shared/ui.
-
 <<< @/../examples/fields.vue
 
-## Accesibilidad y recuperación {#accessibility}
+## API {#api}
 
-Proporciona etiqueta visible o aria-label, conserva el manejo por teclado y evita depender solo del color. Prueba un ancho reducido y etiquetas traducidas largas. En formularios asocia controlAttrs de la fila al input real para conservar errores y estado obligatorio. Un control desactivado no explica por sí mismo un fallo: muestra estado cercano y recuperación.
-
-Si falla la vista, ciérrala y ábrela y luego reinicia su instancia. La API estática y el código siguen siendo útiles sin demo. Los diálogos nativos, servicios externos y funciones del sistema requieren pruebas separadas de escritorio. [Volver a la guía de componentes](index.md).
+<!--@include: @/../.generated/components/fields.es.md-->

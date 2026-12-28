@@ -8,4 +8,6 @@
 .doc-steps > ol > li:last-child { border-left-color:transparent; padding-bottom:4px; }
 .doc-steps > ol > li::before { content:counter(guide-step, decimal-leading-zero); position:absolute; left:-16px; top:2px; display:grid; place-items:center; width:32px; height:32px; background:var(--vp-c-bg); border:1px solid var(--vp-c-divider); border-radius:50%; color:var(--vp-c-brand-1); font:600 12px var(--vp-font-family-mono); }
 .doc-steps > ol > li p:first-child { margin-top:0; }
+.doc-steps > ol > li strong { display:inline; padding:1px 5px; background:var(--site-bg-soft); border:1px solid var(--site-border); border-radius:var(--site-radius-sm); box-decoration-break:clone; font-size:.92em; font-weight:600; }
+.doc-steps > ol > li { overflow-wrap:anywhere; }
 </style>

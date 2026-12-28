@@ -3,8 +3,8 @@ import { access, readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { contentRoot, metadataErrors, readArticles } from './content.ts';
 import { parseDemoOptions } from '../.vizepress/theme/demo/scenarios.ts';
-import { demoTourScenarios, type DemoTourId } from '../.vizepress/theme/demo/catalog.ts';
-import { tourCoverageErrors } from './tour-coverage.ts';
+import { demoTourScenarios, tourModules, tourRegistry, tourScenes, type DemoTourId } from '../.vizepress/theme/demo/catalog.ts';
+import { tourCoverageErrors, walkthroughErrors } from './tour-coverage.ts';
 
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
@@ -100,6 +100,12 @@ for (const article of articles) {
 }
 // Every tour the in-app catalog offers in the demo must also be explained in the docs, in every language.
 errors.push(...tourCoverageErrors(embeddedTours));
+errors.push(...await walkthroughErrors(articles, {
+  hosted: tourModules.filter(module => module.hosted).map(module => module.id),
+  registry: tourRegistry,
+  scenes: tourScenes,
+  framed: embeddedTours,
+}));
 // The historical docs-migration provenance (inventory.json/migration-map.json)
 // is kept as a record; its validator asserted app-root legacy files that do
 // not exist in this repo, so it is not part of the site check anymore.

@@ -7,25 +7,31 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "993add2377a4d0998858bafc0fe34c126cd867191f638c8a69503cc5b6ac02ad"
-translationRevision: "b23aae7de1961acff8d63507c851995efc99a71b1299f4fd71a78fae3ca39c9f"
+sourceRevision: "93457297c5cccf39721464e6d62cfaa5ec6ae89ac6cbae2d9d7c386da7bc5b89"
+translationRevision: "16c7c14b5b426ad79d33844847942cfae5f80163b6dde61c7839ebf1a8a99054"
 order: 120
 ---
 
 # Internacionalización y accesibilidad {#internationalization-and-accessibility}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Añade pantallas comprensibles en los idiomas admitidos y utilizables con teclado, tacto y tecnologías de asistencia. Lee las [capas frontend](frontend.md) y usa la interfaz compartida. Los idiomas de la aplicación y las ediciones publicadas de esta documentación son sistemas distintos.
+Prueba una pantalla en seis idiomas con teclado, pantalla táctil y lector de pantalla.
+
+[capas frontend](frontend.md)
 
 ## Añadir contenido localizado {#add-localized-content}
 
 El catálogo está en `src/web/shared/i18n/`. Inglés es la referencia tipada; los demás catálogos compatibles se cargan bajo demanda. `activateLocale` carga los mensajes y actualiza `document.documentElement.lang`. Guarda la preferencia mediante el almacén existente, sin crear otra clave de almacenamiento local.
 
+<DocSteps>
+
 1. Añade la clave semántica al catálogo inglés y a sus módulos equivalentes en los otros idiomas.
 2. Conserva identificadores API, rutas de eventos y recursos guardados; traduce sus etiquetas visibles.
 3. Usa interpolación para textos variables y las utilidades compartidas de formato.
 4. Para descriptores de plugins, emplea `{default,i18key}` y los catálogos integrados por el host. Nunca interpreta como HTML los textos traducidos o proporcionados por plugins.
+
+</DocSteps>
 
 ## Conservar la semántica de los controles {#preserve-control-semantics}
 
@@ -48,10 +54,15 @@ El tipado y las comprobaciones de catálogos detectan claves ausentes; los contr
 
 Si aparece texto sin traducir, revisa carga diferida y nombre exacto de la clave antes de añadir inglés dentro del componente. Si desaparece el foco, inspecciona el control receptor de atributos y el destino de retorno. La [implementación i18n](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/shared/i18n/i18n.ts) y las pruebas definen el comportamiento actual; [componentes](components/index.md) presenta las entradas compartidas.
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 Detección: `tiktok-live-locale` guardado → `navigator.languages` → inglés. `normalizeLocale` normaliza regiones y `jp` → `ja`. Códigos/regiones: `en/en-US`, `es/es-ES`, `pt/pt-BR`, `fr/fr-FR`, `zh/zh-CN`, `ja/ja-JP`; usa formatCount/formatDate de `intl.ts`. `activateLocale` carga mensajes/lang; `useLocaleStore().setLocale` además persiste y prepara preferencias de mejor esfuerzo. Usa store para ajustes. Inglés es fallback; zh/ja cargan módulos de mensajes host. Para nuevo idioma actualiza supported-locales, loaders, catálogos/host, regiones, tests de preferencias y claves/placeholders/plurales/compilación, y rutas docs/sitio. Conserva IDs/API y parámetros.
 
 Usa tokens de espacio/tipo/control/foco/capas. Puntero grueso o ancho menor de 700px eleva controles a 44px; navegación cambia bajo 900px y filas bajo 600px, independientemente. Movimiento reducido deja duraciones a cero. Prueba tacto también en escritorio ancho. La app es oscura globalmente; override claro solo aplica a JSON.
 
 Teclado: pestañas usan flechas/Home/End y selección automática; selects flechas/Home/End/Enter y Escape cancela; menús devuelven foco al disparador. Diálogos usan showModal nativo, pero `closable=false` bloquea Escape y cerrar desmonta contenido. Conserva borradores en propietario y verifica foco inicial/retorno. Botones icono requieren `label`; `hint`/tooltip explica, no nombra. Tooltip espera 500ms en hover/foco, cierra con Escape y respeta top layer del diálogo. Revisa flujos reales de teclado/asistencia; unit tests no certifican pantalla completa.
+
+</details>

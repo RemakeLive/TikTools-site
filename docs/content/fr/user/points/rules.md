@@ -7,43 +7,41 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "37d3128b4a65ab73c26a62da63d734036da53d24df8e32ddfeeada3db156e32c"
-translationRevision: "9ec41573c6789c3440914bbb9ccde13bcd96d2d463141872d44e6a0b267b5972"
+sourceRevision: "ca0d6c1387483c298255d18520d0f830f6334ad72a897d17a9024af98db176bb"
+translationRevision: "709c9a3ac6875ef841343d5457319ac23900dcebd4f7711b5611c26d50bf172d"
 order: 10
 ---
 
 # Configurer les règles de points {#configure-point-rules}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+## Tester un message {#goal-and-prerequisites}
 
-Choisissez comment l’activité entrante rapporte votre monnaie locale, puis vérifiez une attribution simple. TikTools doit être lancé et vous devez connaître un créateur pour une vérification LIVE ultérieure. Les règles de points et les actions d’automatisation sont distinctes : une règle peut attribuer des points même sans automatisation créée.
-
-<DocCallout title="Testez une source à la fois" tone="tip">
-
-Commencez uniquement avec le chat, à un point par message. Le solde attendu est alors facile à vérifier avant d’ajouter les cadeaux, mentions J’aime ou bonus d’abonné. Il s’agit de points locaux de l’application, pas d’une monnaie TikTok ou d’une promesse de paiement.
-
-</DocCallout>
-
-## Définir la politique d’attribution {#set-the-earning-policy}
-
-<DocSteps>
-
-1. **Nommez la monnaie.** Ouvrez **Points**, trouvez **Règles de points** et choisissez un **Nom de la monnaie** reconnaissable, comme `Étoiles`.
-2. **Choisissez les sources.** Chaque source a son taux et son interrupteur : Pièces de cadeaux, Messages du chat, J’aime, Partages, Abonnements et Arrivées. Pour la première vérification, activez uniquement **Messages du chat** à `1` point. Laissez **Bonus d’abonné** à `0`.
-3. **Réglez la progression.** Définissez **Points par niveau**, par exemple `100`. L’éditeur impose un minimum de `10` ; les taux ne peuvent pas être négatifs.
-4. **Enregistrez la politique.** Sélectionnez **Enregistrer les règles** et attendez la confirmation. **Annuler** restaure la configuration enregistrée pendant l’édition.
-
-</DocSteps>
+**Points** → **Règles de points** → **Messages du chat** → 1
 
 <DemoFrame scenario="points" locale="fr" panel="points" title="Essayer les règles de points et les soldes des spectateurs" />
 
+## Définir la politique d’attribution {#set-the-earning-policy}
+
+<TourFrame id="points" locale="fr" title="Guide interactif : Points" />
+
+| Réglage | Exemple |
+| --- | --- |
+| **Nom de la monnaie** | `Stars` |
+| **Messages du chat** | 1 |
+| **J’aime** | 0.1 |
+| **Bonus d’abonné** | 0 % |
+| **Points par niveau** | 100 |
+
+**Enregistrer les règles** → **Règles enregistrées**
+
+## Vérifier le résultat {#expected-result-and-status}
+
 Connectez-vous via [Connexions](../live/connections.md), observez un nouveau message dans le [flux](../live/feed.md), puis utilisez **Actualiser le classement** et recherchez ce spectateur.
 
-Les taux des cadeaux et mentions J’aime utilisent les quantités reçues. Par exemple, une contribution de `10` mentions J’aime à `0.1` point chacune donne `1` point avant tout bonus applicable. Une ligne affichée dans le flux ne correspond pas forcément à une unité de contribution. Changer les taux définit la politique des attributions suivantes ; cela ne recalcule pas le passé.
-
-## Résultat attendu et état {#expected-result-and-status}
-
-Les règles locales, soldes des spectateurs et commandes manuelles d’ajout/retrait sont disponibles. Avec la configuration isolée du chat, un nouveau message accepté doit augmenter d’un point le solde de son auteur. Les niveaux suivent la valeur configurée de points par niveau.
+| Test | Résultat |
+| --- | --- |
+| **Messages du chat** | 1 × 1 = **+1** |
+| **J’aime** | 10 × 0.1 = **+1** |
 
 <DocCallout title="Comparez le solde obtenu" tone="info">
 
@@ -51,11 +49,11 @@ Une automatisation attribuant aussi des points peut ajouter une seconde attribut
 
 </DocCallout>
 
-## Récupération {#recovery}
+## En cas d’échec {#recovery}
 
 Vérifiez d’abord l’interrupteur de la source, le taux enregistré et l’identifiant du spectateur. Les commandes de réinitialisation sont verrouillées pendant les connexions LIVE actives ou occupées. Déconnectez-vous avant une réinitialisation prévue, lisez sa confirmation et conservez une [sauvegarde avec l’application fermée](../preferences/backups.md) avant d’effacer les soldes accumulés.
 
-## Détails de fonctionnement {#operational-details}
+## Réinitialiser les points {#operational-details}
 
 <DocCallout title="Comprenez la portée de la réinitialisation" tone="warning">
 
@@ -63,14 +61,22 @@ Le menu d’une ligne remet un spectateur à 0 point et au niveau 1 et ajoute un
 
 </DocCallout>
 
+<details>
+<summary>Taux et ajustements</summary>
+
+Les taux des cadeaux et mentions J’aime utilisent les quantités reçues. Par exemple, une contribution de `10` mentions J’aime à `0.1` point chacune donne `1` point avant tout bonus applicable. Une ligne affichée dans le flux ne correspond pas forcément à une unité de contribution. Changer les taux définit la politique des attributions suivantes ; cela ne recalcule pas le passé.
+
 Les ajustements manuels positifs appliquent le bonus d’abonné enregistré : +100 avec un bonus de 50 % accorde +150 à un abonné. Un ajustement de −100 n’applique pas ce bonus ; le solde reste au minimum à zéro. Vérifiez le solde final plutôt que de supposer que la variation saisie est exacte. La recherche du tableau porte seulement sur son instantané des 100 premiers ; une absence ne prouve pas l’absence de fiche enregistrée.
+
+</details>
 
 ## Opérations en ligne de commande {#command-line-operations}
 
-Chaque opération de ce guide est aussi disponible depuis la CLI — hors ligne, scriptable et adaptée aux agents. Les lignes d'usage sont la syntaxe du parseur et restent en anglais dans toutes les langues.
+<details>
+<summary>Afficher les commandes et options</summary>
+
+[référence complète des commandes](../../developer/cli.md)
 
 <!--@include: @/../.generated/cli-domain-points.fr.md-->
 
-Consultez la [référence complète des commandes](../../developer/cli.md) pour les conventions, la sortie JSON et les marqueurs d’opérations destructives.
-
-<TourFrame id="points" locale="fr" title="Guide interactif : Points" />
+</details>

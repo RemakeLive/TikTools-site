@@ -7,36 +7,47 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
-translationRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
+sourceRevision: "620a1c965c7fb7d8ff9f085df7adae94ae8728d8c84a0254bfc25da41b180407"
+translationRevision: "620a1c965c7fb7d8ff9f085df7adae94ae8728d8c84a0254bfc25da41b180407"
 order: 30
 ---
 
 # Adapt practical automation recipes {#adapt-practical-automation-recipes}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+## Try it here {#goal-and-prerequisites}
 
-Turn a working [logging rule](first-rule.md) into narrowly matched reactions. You need an active profile and observed event fields. Begin with `core.log` actions; replace them with another effect only after confirming matching and frequency.
+[logging rule](first-rule.md) → `core.log`
+
+<DemoFrame scenario="automation" locale="en" panel="automation" title="Try the automations workspace" />
 
 ## Match a chat command {#match-a-chat-command}
 
-The host parses bot-style commands for you. When a comment starts with one of `!` `/` `-` `.` `$` `>` `?` immediately followed by a word, the `live.chat` event carries three extra fields: `event.data.command` (the word without the prefix, lowercased), `event.data.args` (everything after the word, trimmed) and `event.data.prefix` (the character the viewer used). Plain chat carries none of them, and the host derives them from the comment itself, so a rule never strips prefixes or compares capitalization by hand. The picker lists the generic `live.*` family: those rules already receive every TikTok event of their kind, while platform-specific `tiktok.*` triggers and rules saved with them keep working unchanged.
+<TourFrame id="automationEventChat" locale="en" title="Guided tour: Chat events and commands" />
 
-Create a `live.chat` event with `event.data.command` equals (`eq`) `hello` — no prefix, lowercase. Log:
+`live.chat` → `event.data.command` → `eq` → `hello`
 
 ```text
 Hello {{ event.user.uniqueId }}
 ```
 
-Viewers can type `!hello`, `/hello` or `-hello` in any capitalization; the rule matches all of them because the command word is the real gate. Use a per-user cooldown of `30` seconds so one viewer cannot continually trigger it while another viewer still has an independent opportunity.
+| Field | `!HELLO Ana` |
+| --- | --- |
+| `event.data.prefix` | `!` |
+| `event.data.command` | `hello` |
+| `event.data.args` | `Ana` |
+
+Cooldown → 30 s per viewer
+
+<details>
+<summary>Command arguments and roles</summary>
 
 For a command with arguments, add a second condition `event.data.args` not equal (`neq`) to an empty value, so the bare command without arguments does not fire. Read the arguments in action templates as <code v-pre>{{ event.data.args }}</code> — a song request rule passes them straight to its search action, with no prefix-stripping configuration at all. Older rules that filter `event.data.comment` with starts-with keep working unchanged.
 
 Moderator-only or subscriber-only reactions use the same field rule: add `event.user.isModerator` or `event.user.isSubscriber` with `is-true`. Either field can be `null` or absent when the platform does not report that role, so do not read `is-false` as a reliable “not a moderator” or “not a subscriber” gate unless inspected events explicitly carry `false`.
 
-## Choose a comparison operator {#choose-a-comparison-operator}
+</details>
 
-Every operator compares the event value at its path against one value or a list of values.
+## Choose a comparison operator {#choose-a-comparison-operator}
 
 | Operator | Comparison | Letters |
 | --- | --- | --- |
@@ -49,11 +60,11 @@ Every operator compares the event value at its path against one value or a list 
 | `gt` `gte` `lt` `lte` | Numeric comparison; never matches plain text | — |
 | `is-true` `is-false` | Boolean state, takes no compared value | — |
 
-The empty-text trick from the command recipe depends on this table: `neq` against an empty value passes only when the field holds actual text, because an absent or empty field compares equal to it.
-
 ## Record a qualifying gift {#record-a-qualifying-gift}
 
-Create a `live.gift` event with `event.data.diamondCount` greater than or equal (`gte`) `10`. Log:
+<TourFrame id="automationEventGift" locale="en" title="Guided tour: Gift events" />
+
+`live.gift` → `event.data.diamondCount` → `gte` → `10`
 
 ```text
 Gift {{ event.data.giftName }} from {{ event.user.uniqueId }}
@@ -63,27 +74,30 @@ Inspect actual gift details first. A gift's diamond value, repeat count and comp
 
 ## Bound a shared reaction {#bound-a-shared-reaction}
 
+<TourFrame id="automationEventSocial" locale="en" title="Guided tour: Social events" />
+
 Create a `live.follow` event with a global cooldown of `10` seconds. Link a short log action. If two viewers follow during that interval, the global cooldown can suppress the later reaction. Use per-user scope instead when each viewer needs a separate allowance.
 
-For multiple actions, order the list and keep all-actions mode when each step is required. Random mode chooses an action; it does not execute every step in random order. Add `core.delay` only when later steps should wait.
+## Check execution {#expected-result-and-status}
 
-## Expected result and status {#expected-result-and-status}
+**Recent runs**
 
-These triggers, field filters and cooldown controls are available in the local engine. A run should correspond to an accepted matching event, subject to cooldown and enabled state. Provider-specific acceptance still needs your actual LIVE check.
+| Test input | Logged result |
+| --- | --- |
+| `!hello` · `/HELLO` · `-Hello` | `hello` |
+| `diamondCount = 9` | No match |
+| `diamondCount = 10` | `live.gift` |
 
-## Recovery {#recovery}
+## If it fails {#recovery}
 
 If a recipe fails, return to a single log action, inspect the payload and temporarily simplify conditions. Do not disable limits on a busy stream while investigating. Audio, points, HTTP and plugin tests can perform real effects. Check [audio setup](../plugins/audio.md), [variables](variables.md) and [run diagnostics](../preferences/troubleshooting.md) before adding those dependencies.
 
-Try it interactively before touching your real setup:
+<details>
+<summary>More options</summary>
 
-<DemoFrame scenario="automation" locale="en" panel="automation" title="Try the automations workspace" />
+For multiple actions, order the list and keep all-actions mode when each step is required. Random mode chooses an action; it does not execute every step in random order. Add `core.delay` only when later steps should wait.
 
-<TourFrame id="automationEventChat" locale="en" title="Guided tour: Chat events and commands" />
-
-<TourFrame id="automationEventGift" locale="en" title="Guided tour: Gift events" />
-
-<TourFrame id="automationEventSocial" locale="en" title="Guided tour: Social events" />
+</details>
 
 <TourFrame id="automationEventRoom" locale="en" title="Guided tour: Room events" />
 

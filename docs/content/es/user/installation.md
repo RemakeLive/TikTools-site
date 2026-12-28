@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19d14a5e483ba63a791e63993623bd370d97160d0cd704e6547f6c765b204df9"
-translationRevision: "686831e5cb8ca1db6c6360e5b915bafac85f360e4033029500bf1a7932feb179"
+sourceRevision: "b3f095939dedde19fae8e8563aab8e4b4df0ddf1b4eceb0b2705f54aa1bad46d"
+translationRevision: "a9e68ddec9d0832faa3487ed30a969eda564b96ba4a2a6e144aa21571e03fa3b"
 order: 20
 ---
 
 # Instalar en Windows o Linux {#install-windows-or-linux}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+## Antes de empezar {#goal-and-prerequisites}
 
-Instala un paquete de escritorio publicado sin preparar un compilador. Descarga desde las [versiones de GitHub](https://github.com/RemakeLive/TikTools-app/releases) del proyecto y sigue las instrucciones de tu sistema operativo.
+[versiones de GitHub](https://github.com/RemakeLive/TikTools-app/releases)
 
 <DocRequirements title="Antes de empezar">
 
@@ -33,9 +33,10 @@ Instala un paquete de escritorio publicado sin preparar un compilador. Descarga 
 
 <template #windows>
 
-Elige el **`installer.exe`** x86_64 para una instalación NSIS por usuario. La aplicación de escritorio requiere **WebView2**; instálalo si el instalador lo solicita.
-
-Usa el paquete **ZIP** para un directorio portátil. Extrae el archivo completo y conserva juntos el ejecutable, `web/` y el resto de los recursos empaquetados.
+| Paquete | Uso |
+| --- | --- |
+| `installer.exe` | Windows x86_64 · WebView2 |
+| `ZIP` | Carpeta portátil |
 
 [Instrucciones para Windows](#windows)
 
@@ -43,17 +44,17 @@ Usa el paquete **ZIP** para un directorio portátil. Extrae el archivo completo 
 
 <template #linux>
 
-Elige **`installer.AppImage`** para una imagen ejecutable portátil en un escritorio Linux compatible, **`installer.deb`** para instalar mediante un gestor de paquetes Debian/Ubuntu, o **TAR.GZ** para un directorio portátil con el ejecutable y sus recursos.
-
-AppImage necesita permiso de ejecución. DEB usa tu gestor de paquetes para resolver las dependencias de ejecución. Extrae el directorio TAR.GZ completo y conserva juntos todos los recursos empaquetados.
+| Paquete | Uso |
+| --- | --- |
+| `installer.AppImage` | Linux x86_64 · `chmod +x` |
+| `installer.deb` | Debian / Ubuntu |
+| `TAR.GZ` | Carpeta portátil |
 
 [Instrucciones para Linux](#linux)
 
 </template>
 
 </DocTabs>
-
-Comprueba si la versión es estable o preliminar. Los prereleases son candidatos de depuración, no una garantía automática de compatibilidad en producción. Usa el `SHA256SUMS.txt` de la versión para comprobar los bytes descargados antes de sustituir una instalación existente.
 
 ## Windows {#windows}
 
@@ -77,14 +78,14 @@ Comprueba si la versión es estable o preliminar. Los prereleases son candidatos
 
 </DocSteps>
 
-## Resultado esperado {#expected-result}
+## Comprueba el resultado {#expected-result}
 
 TikTools abre sin conexión. Los datos se guardan aparte de la instalación, normalmente en `%LOCALAPPDATA%/TikTools` en Windows o `~/.local/share/TikTools` en Linux.
 
-## Recuperación {#recovery}
+## Si algo falla {#recovery}
 
 Si el paquete falla antes de mostrar una ventana, revisa los diagnósticos y los errores de bibliotecas ausentes antes de modificar cuentas o migraciones. Antes de probar otra versión, respalda el directorio de datos con la aplicación detenida. Reinstalar un ejecutable antiguo no revierte migraciones de la base de datos. Continúa con el [primer LIVE](first-live.md) o las [actualizaciones](updates.md).
 
-## Detalles de operación {#operational-details}
+## Detalles y límites {#operational-details}
 
 Si la ventana no llega a abrirse, usa el log nativo `tiktools.log`: Windows `%LOCALAPPDATA%/TikTools/logs`, Linux `${XDG_DATA_HOME:-~/.local/share}/TikTools/logs`, salvo que `TIKTOOLS_HOME` o `TIKTOOLS_LOG_DIR` cambien la ubicación. La inicialización del registro puede fallar antes de que exista un archivo. Conserva el error de terminal disponible y revisa [retención y privacidad de diagnósticos](preferences/troubleshooting.md#operational-details) antes de compartir.

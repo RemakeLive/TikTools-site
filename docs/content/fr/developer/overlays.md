@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4ada30da1240e2d7ed1095316defa95411595dbc9d7a781016a8e777bc99dab1"
-translationRevision: "cce110de09a01f3a61efbfb3da28a6b079447692b0a4676a67b2f83de4b2d988"
+sourceRevision: "369375bd35cc7469c651d35d0d101371f5df359b5d9edc6a86f0a11c56d1eba8"
+translationRevision: "269340b8749344fe21cb87bea51523d5b7ed1d15b87c493cb73ae46f2b740c25"
 order: 170
 ---
 
@@ -25,9 +25,13 @@ bun x --no-install tiktools-overlay --demo
 
 Dans OBS, ajoutez comme source navigateur l’URL privée du SDK local de superposition sur le même ordinateur. Gardez-la secrète.
 
+[Configurer une source navigateur dans OBS](../user/overlays/index.md)
+
+<GuideWalkthrough ids="webStageAlerts" />
+
 ## LIVE {#design-and-preview}
 
-Pour recevoir les événements LIVE, arrêtez la simulation avec Ctrl+C. Ouvrez TikTools avec un compte connecté et lancez cette commande avec la CLI dans le PATH.
+Pour recevoir les événements LIVE, arrêtez la simulation avec <kbd>Ctrl</kbd> + <kbd>C</kbd>. Ouvrez TikTools avec un compte connecté et lancez cette commande avec la CLI dans le PATH.
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin

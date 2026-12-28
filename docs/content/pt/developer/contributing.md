@@ -7,24 +7,30 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3d83628b5cea3dc942342b8cbaea8f47df753f66ceec839fb33e61aca2dbd98a"
-translationRevision: "f305032040b074dcd3b6cde99cef53a49e0b407f0fca185b7a39ef2f7c02b5d2"
+sourceRevision: "13975907c7723cf9e14ec7aae4ffda68b306d60ce4c33c9852fd455471917730"
+translationRevision: "c7b417b1c8ae30e436c2f5d1653cfb7a4fd004a9f70895d3c5fa452b1977e137"
 order: 230
 ---
 
 # Contribua com alterações focadas {#contributing-focused-changes}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Prepare uma alteração que outro contribuidor possa revisar e verificar. Leia o [CONTRIBUTING.md](https://github.com/RemakeLive/TikTools-app/blob/remake/CONTRIBUTING.md) do repositório, os arquivos `AGENTS.md` aplicáveis e a [configuração](setup.md) antes de editar. Use Bun 1.5.0, Rust 1.95 ou mais recente quando necessário, lockfiles versionados e uma branch baseada no destino pretendido.
+Crie uma branch a partir do destino, leia `AGENTS.md` e preserve os arquivos de bloqueio.
+
+[CONTRIBUTING.md](https://github.com/RemakeLive/TikTools-app/blob/remake/CONTRIBUTING.md) · [configuração](setup.md)
 
 ## Defina e implemente a alteração {#define-and-implement-the-change}
+
+<DocSteps>
 
 1. Inspecione `git status` e preserve trabalho de outras pessoas. Mantenha recursos gerados, credenciais e bancos de dados locais fora do patch.
 2. Siga o responsável atual pelo código: núcleo Rust para comportamento de serviços, módulos da API de controle para contratos, cliente tipado para cobertura do SDK e o [mapa de camadas do frontend](frontend.md) para apresentação.
 3. Para uma alteração de contrato, atualize sua definição canônica e regenere a saída derivada em conjunto. Não mantenha manualmente outra tabela completa de esquemas RPC ou eventos.
 4. Mantenha implementações específicas de plugins em seus pacotes externos; código genérico do host deve descobrir manifestos em vez de importar um plugin pelo nome.
 5. Explique o acionador concreto e o comportamento resultante, incluindo caminhos incompletos ou experimentais.
+
+</DocSteps>
 
 ## Valide proporcionalmente {#validate-proportionately}
 
@@ -45,8 +51,13 @@ A revisão contém alterações focadas de código, evidências significativas d
 
 Se a validação falhar por dependência ou biblioteca de plataforma ausente, informe e corrija o ambiente em vez de enfraquecer uma verificação. Se arquivos gerados divergirem, regenere a partir de sua fonte responsável e inspecione a diferença. Nunca publique cookies de sessão, chaves, credenciais ou capturas de eventos não sanitizadas. Se código e um projeto legado divergirem, descreva a discrepância e use a implementação atual nas orientações públicas. Não sobrescreva arquivos pendentes de outro responsável para fazer uma limpeza ampla parecer consistente.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Selos têm significados separados: `sourceRevision` resume o corpo inglês atual e `translationRevision` o corpo localizado (sem frontmatter/espaço externo). Após revisar fonte e traduções use `bun docs/scripts/record-review.ts developer/example.md`. Edições posteriores invalidam o selo correspondente. Detecta alterações, não identidade humana nem equivalência semântica: compare comandos, IDs RPC/ambiente, chaves payload, limites, ativação/recuperação e negações. Traduza prosa completa mantendo instruções técnicas.
 
 Para migração dividida registre tema/título original e destino concreto no mapa, usando fragmento para seção. O checker valida arquivos/fragmentos e bytes históricos, mas revisão editorial verifica cobertura temática. Não edite originais/provenance históricos para aprovar.
+
+</details>

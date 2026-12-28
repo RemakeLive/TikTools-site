@@ -7,53 +7,45 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
-translationRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
+sourceRevision: "65a2b36cd6d19fe68f4391e3b4fc9d6a51ab78bce04033c9ca953864df7dfae1"
+translationRevision: "65a2b36cd6d19fe68f4391e3b4fc9d6a51ab78bce04033c9ca953864df7dfae1"
 order: 30
 ---
 
 # First LIVE connection {#first-live-connection}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+## Try it here {#goal-and-prerequisites}
 
-For a public stream you can [connect from the web app](web-app.md#connect) with a TikTools account. For the desktop steps below you need an installation, internet access and a creator who is live now.
-
-<DocCallout title="Practice before your broadcast" tone="tip">
-
-The examples below use the real controls with fictional data. You can connect `demo_creator` without a TikTok account. A successful demo does not validate a real TikTok session. Cloud sign-in is a separate connection and does not authenticate TikTok.
-
-</DocCallout>
+The two panels use independent fictional sessions. For a real public TikTok LIVE, use your account. [connect from the web app](web-app.md#connect)
 
 ## Connect {#connect}
 
-<DocSteps>
-
-1. **Choose the creator.** Open **Connections**, or use **Connect** in the bottom status bar. Enter the creator's handle; the leading `@` is optional. Use the identifier rather than the display name.
-2. **Choose the connection options.** Leave **Use a session cookie** off when guest access is possible. If the room requires your authorized session, enable the control and enter the cookie only in its masked field. Leave **Monitor and auto-connect** off for this first direct connection.
-3. **Make the connection.** Press **Connect** and wait for the status to settle. Try the panel below with `demo_creator` and watch the connection indicator.
-
-</DocSteps>
+**Connections** → `demo_creator` → **Connect** → **Live**
 
 <DemoFrame scenario="connection" locale="en" panel="connection" title="Try the LIVE connection panel" />
 
-## Expected result {#expected-result}
+## Check the result {#expected-result}
 
-The status changes to connected. Open **Live feed** and wait for an event or ask for a harmless chat message. Check the creator and timestamp, then select the event to inspect its details. Select a viewer's name or avatar to inspect their tracked profile.
+**Live feed** → Select a comment → Check the viewer and time
 
 <DemoFrame scenario="feed" locale="en" panel="feed" title="Inspect fictional LIVE events" />
 
-An idle room can legitimately produce no new events. Points depend on enabled point rules, and automation results depend on configured actions and events. Receiving an event is the first check; it does not enable those features automatically.
-
 ## Monitoring and reconnecting {#monitoring-and-reconnecting}
 
-After a successful direct connection, **Monitor and auto-connect** can wait for the creator to go live. Its status distinguishes waiting, checking and connection activity. Stop monitoring to edit a locked creator field. Reconnection to the same creator retains the current feed; changing creator starts another feed context.
+| Where | What to do |
+| --- | --- |
+| **Monitor and auto-connect** | **Waiting for LIVE** → **Checking creator** |
+| **Reconnect** | Same creator |
+| **Disconnect** | Change creator |
 
-## Recovery {#recovery}
+## If it fails {#recovery}
 
 For an offline creator, confirm the room is live before retrying. For authentication or rate-limit errors, inspect **Diagnostics** and follow the reported retry condition; repeated clicks do not repair an expired upstream session.
 
 <DocCallout title="Keep session cookies private" tone="warning">
 
-If a cookie is needed, obtain a fresh authorized session and keep its value out of screenshots, logs and support requests. It remains in memory and is not a reusable Cloud credential. Disconnect before testing another creator.
+Only enter a session cookie in the masked desktop field if the room requires it. Never share it.
 
 </DocCallout>
+
+[Manage LIVE connections](live/connections.md) · [Read and inspect the LIVE feed](live/feed.md)

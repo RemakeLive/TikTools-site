@@ -7,19 +7,19 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "497ae3fedccfed0009e5281bab3bfaa7b801fa8787fe2b5bd0394b75c313b445"
-translationRevision: "497ae3fedccfed0009e5281bab3bfaa7b801fa8787fe2b5bd0394b75c313b445"
+sourceRevision: "c00aa4b56ff96f360f98645d4e8434be57d825b1e5387e0fad88ea59d21c66fe"
+translationRevision: "c00aa4b56ff96f360f98645d4e8434be57d825b1e5387e0fad88ea59d21c66fe"
 ---
 
 # Releases and channels {#releases-and-channels}
 
-Choose a published package for your operating system and read its release notes before updating. The cards below distinguish stable releases from prereleases and show the downloadable files recorded in the release snapshot.
+Choose a stable release or prerelease. Check the operating system and architecture before downloading.
 
 <ReleaseList />
 
-<DocCallout title="A source tag is not an installer" tone="info">
+<DocCallout title="Before updating" tone="info">
 
-A source tag does not establish that its installers have already been published. Check the available assets and their platform before downloading. The snapshot has a verification date; open GitHub for the current release list and any changes since that date.
+Back up your data. Check GitHub for installers published after the date shown here. A source tag alone cannot confirm availability.
 
 </DocCallout>
 
@@ -27,4 +27,4 @@ A source tag does not establish that its installers have already been published.
 - [Updating and installation](../user/updates.md)
 - [4.2.2 source](https://github.com/RemakeLive/TikTools-app/tree/v4.2.2)
 
-The 4.2.1 candidates retain evidence of Cloud recovery and Linux packaging. Their original records remain in the internal archive; they do not establish every external service or replace verification of the package you download.
+For the 4.2.1 checks on Cloud recovery and Linux packages, see [RC1](4.2.1-rc.1.md) · [RC2](4.2.1-rc.2.md) · [RC3](4.2.1-rc.3.md)

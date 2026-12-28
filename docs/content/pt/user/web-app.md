@@ -7,42 +7,54 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8cfbed36c06f147960a6669e04f909390419d18334026586d64d064f174f33b6"
-translationRevision: "585f4455a18519bec96683525de2a498cd7632df843f4e07daf0cbe5866ba837"
+sourceRevision: "19651538bc94e870c52527fa2823087f42686dc3a7baedfb1de1f1a243ad62eb"
+translationRevision: "be63adde4c67d459a30b66c2e88bc382998aea9a1acc07a91b65e2cd06037c01"
 order: 5
 ---
 
 # TikTools no navegador {#web-app}
 
-Registre uma saudação personalizada quando alguém enviar `!hello` e experimente a leitura em voz alta (TTS), a moderação, os pontos extras ou um alerta no OBS. Mantenha a aba do aplicativo aberta enquanto as regras estiverem em execução. Para acompanhar na tela, abra **Ajuda → Guias e tutoriais**.
-
-Você pode [preparar a regra](#profile) e testar o exemplo antes da transmissão. A saudação aparece no TikTools. Nenhuma resposta é publicada no TikTok.
+Mantenha a aba aberta. [Configure a regra](#profile) para que `!hello` registre uma saudação no TikTools sem enviá-la ao chat.
 
 ## Conecte uma LIVE pública {#connect}
+
+<GuideWalkthrough ids="webConnection feed feedInspector" />
 
 <DocSteps>
 
 1. Abra o <a href="../../app/?locale=pt" target="_blank" rel="noopener">TikTools web</a>. Entre ou use **Criar conta** com um e-mail e uma senha de 8 a 128 caracteres. A [demonstração](first-live.md#connect) usa eventos fictícios. Sua conta do TikTools dá acesso ao seu próprio espaço.
-2. Em **Conexões**, procure uma LIVE pública do TikTok e selecione **Conectar** na linha correspondente. Você também pode digitar o nome de usuário do criador e clicar em **Conectar**. A busca sozinha não estabelece a conexão.
-3. Em **Atividade ao vivo**, confira o canal, aguarde um novo comentário e selecione o espectador para ver a atividade dele. Procure o usuário em **Pontos** e anote o saldo. Consulte **Análises** antes de desconectar. A desconexão apaga os totais e as estatísticas da sessão.
+2. **Conexões** → Busque uma LIVE pública ou digite o usuário do criador → **Conectar**
+3. **Atividade ao vivo** → Espectador → Pontos → **Análises**. A desconexão apaga os totais e as estatísticas da sessão.
 
 </DocSteps>
 
 ## Prepare uma saudação {#profile}
 
-1. Abra **Automações**. No seletor de perfis, escolha **Novo perfil…** e crie `Chat`. Apenas os eventos e as ações do perfil ativo são executados.
-2. Em **Variáveis**, clique em **Adicionar variável global**. Use `greeting` como chave, escolha texto, digite `Olá` e clique em **Salvar variáveis globais**. Todos os perfis compartilham essas variáveis. Evite guardar senhas e URLs privadas nelas.
-3. Abra **Ações → Nova ação…** e escolha **Escrever no registro**. Dê o nome `Boas-vindas`. Cole a mensagem abaixo, salve e confira se a ação está ativada.
+<GuideWalkthrough ids="webVariables" />
+
+<DocSteps>
+
+1. **Automações** → **Novo perfil…** → `Chat`
+2. **Variáveis** → **Adicionar variável global** → `greeting` → Texto → `Olá` → **Salvar variáveis globais**
+3. **Ações → Nova ação…** → **Escrever no registro** → Nome `Boas-vindas` → Cole o modelo abaixo em **Mensagem** → **Salvar**
+
+</DocSteps>
 
 ```text
 {{ globals.greeting }} {{ event.user.nickname }}
 ```
 
+Ative a ação. Todos os perfis compartilham as globais. Não guarde segredos nelas.
+
 ## Filtre um comentário {#rule}
 
-1. Em **Eventos → Novo evento**, dê o nome `Saudação`, escolha **Alguém comenta** e marque `Boas-vindas`.
-2. Nas condições, abra **Modelos… → Mensagem contém texto**. Digite `!hello`, aplique e salve. Mensagens mais longas com esse comando também correspondem ao filtro.
-3. No editor do evento, use o ícone de frasco para abrir **Testar evento → Editar dados e executar**. Substitua o exemplo pelo JSON abaixo e escolha **Simulação (sem executar)**. Procure `Olá Ana`. **Executar evento real** pode reproduzir a voz ou enviar alertas. Eventos de teste nunca alteram os saldos reais.
+<DocSteps>
+
+1. **Eventos → Novo evento** → `Saudação` → **Alguém comenta** → `Boas-vindas`
+2. **Modelos… → Mensagem contém texto** → `!hello` → Aplicar → **Salvar**
+3. **Testar evento → Editar dados e executar** → Cole este JSON → **Simulação (sem executar)** → `Olá Ana`
+
+</DocSteps>
 
 ```json
 {
@@ -52,24 +64,52 @@ Você pode [preparar a regra](#profile) e testar o exemplo antes da transmissão
 }
 ```
 
-Ative o evento e clique em **Confirmar alteração**. Peça a alguém que envie `!hello` e depois `bom dia`. Em **Execuções recentes**, procure uma saudação com o nome da pessoa apenas para a primeira mensagem. Se não aparecer, confira o perfil ativo, os dois controles de ativação, a condição e o intervalo de espera.
+Um teste real pode tocar áudio ou enviar alertas. Eventos de teste não alteram saldos.
+
+Ativar → **Confirmar alteração** → **Execuções recentes**
+
+| Teste | Resultado |
+| --- | --- |
+| `!hello` | `Olá Ana` |
+| `bom dia` | Sem saudação |
 
 ## Experimente uma ação web por vez {#actions}
 
-Crie cada ação em **Ações**, salve e vincule em **Eventos**. Mantenha a ação de registro para comparar. Deixe a seleção aleatória desativada. Desative cada experimento ao terminar.
+<GuideWalkthrough ids="webBonus webEvents webSpeak webModerate webPoints webAnalytics" />
 
-- **Ler em voz alta**. Use o modelo anterior e vincule a ação a `Saudação`. Ao receber outro `!hello`, você deverá ouvir só a saudação e o nome. Confira o volume e se há uma voz local no dispositivo. Permita o áudio na aba. A voz lê os primeiros 240 caracteres e cabem três mensagens entre a reprodução e a fila.
-- **Dar pontos extras**. Escolha 10 pontos e vincule a ação a `Saudação`. Compare o saldo novo com o anterior mais os pontos normais do chat e o bônus. Configure no evento um intervalo de 30 segundos por espectador para limitar repetições.
-- **Moderar chat**. Crie outro evento **Alguém comenta** com a condição de texto `!quiet`, seleção aleatória desativada e intervalo zero. **Ocultar mensagem** impede que ela apareça no feed do TikTools, gere pontos ou acione efeitos em qualquer regra. **Silenciar voz** bloqueia apenas a leitura. Com a saudação e a voz ativas, teste `!hello !quiet` e, após o intervalo, `!hello`. A mensagem original continua no TikTok.
+Vincule uma ação por vez. Desative a seleção aleatória.
+
+| Ajuste | Exemplo |
+| --- | --- |
+| **Ler em voz alta** | Modelo de saudação · Voz local · 240 caracteres · fila de 3 |
+| **Dar pontos extras** | +10 · 30 s por espectador |
+| **Moderar chat** | **Alguém comenta** → `!quiet` → 0 s |
+
+Crie uma regra separada e teste `!hello !quiet`. **Ocultar mensagem** ignora feed, pontos e ações. **Silenciar voz** impede só a leitura. A mensagem permanece no TikTok.
 
 ## Teste o Stage Alerts no OBS {#stage}
 
+<GuideWalkthrough ids="webPlugins webStageAlerts" />
+
+<DocSteps>
+
 1. Em **Plugins**, procure em **Plugins web** **Stage Alerts** e escolha **Instalar** ou **Abrir**. Selecione o primeiro projeto, `stage-alerts`, ou crie outro overlay para testar.
-2. Selecione **Presente**, digite `Valeu, {name}, por {gift}!` e clique em **Salvar overlay**. O plugin usa chaves simples nesse campo. Aguarde a **Saída para OBS** carregar e clique em **Testar**. Faça isso fora do ar porque o alerta chega às fontes conectadas ao projeto.
-3. Clique em **Copiar URL do overlay** e cole o endereço em uma fonte de navegador do OBS. Teste de novo com a cena visível. Mantenha a URL em segredo. Se ela vazar, use **Rodar token** e atualize a fonte ou **Revogar token** para cortar o acesso.
-4. Com uma LIVE conectada, ative **Enviar novos eventos ao overlay** para o evento escolhido. Editar a mensagem ou trocar o evento desativa a escuta. Para filtrar alertas, mantenha esse controle desligado e vincule uma ação **Mostrar alerta** a `Saudação`. Use `main` para o primeiro projeto ou digite o ID do outro. Na ação, use o modelo com chaves duplas.
+2. **Presente** → `Valeu, {name}, por {gift}!` → **Salvar overlay**
+3. **Saída para OBS** → **Testar** → Teste fora do ar. Todas as fontes conectadas recebem o alerta.
+4. Clique em **Copiar URL do overlay** e cole o endereço em uma fonte de navegador do OBS. Teste de novo com a cena visível. Mantenha a URL em segredo. Se ela vazar, use **Rodar token** e atualize a fonte ou **Revogar token** para cortar o acesso.
+
+</DocSteps>
+
+<details>
+<summary>Ouvir ou filtrar por regra</summary>
+
+Com uma LIVE conectada, ative **Enviar novos eventos ao overlay** para o evento escolhido. Editar a mensagem ou trocar o evento desativa a escuta. Para filtrar alertas, mantenha esse controle desligado e vincule uma ação **Mostrar alerta** a `Saudação`. Use `main` para o primeiro projeto ou digite o ID do outro. Na ação, use o modelo com chaves duplas.
+
+</details>
 
 ## Se algo faltar {#troubleshooting}
+
+<GuideWalkthrough ids="webAccount webSettings" />
 
 - **Canal ausente.** Confira o usuário e se o criador está ao vivo. Desconecte qualquer transmissão ativa na conta. Se atingir o limite de conexões, espere um minuto antes de tentar novamente. Salas que exigem uma sessão do TikTok precisam do [aplicativo de desktop](installation.md).
 - **Alterações ausentes.** Reabra o perfil salvo na mesma conta. Se outra aba mudou a cópia na nuvem, guarde o texto do rascunho antes de recarregar a versão nova.

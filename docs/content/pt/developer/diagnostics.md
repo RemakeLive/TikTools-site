@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2dfeb39be21f19baf2413acd33dea09410f9c85cd697edbbefc1588179494a16"
-translationRevision: "cea97105fa375bbe65d4e06077b5b1a3ef9165c615e31e9e6cf02a0ebd092546"
+sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
+translationRevision: "9ff2092836a477105e90895f9694a0c80ac257a293405d8bf5af6596b6258e39"
 order: 130
 ---
 
 # Diagnósticos e evidências seguras {#diagnostics-and-safe-evidence}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Colete evidências suficientes para localizar uma falha sem reter segredos de conta nem confundir diagnóstico com recuperação. Use um host privado de teste e saiba qual [transporte](transports.md) está selecionado. O aplicativo instala um coletor de sessão; componentes de status navegam até ele em vez de adicionar entradas durante a renderização.
+Reproduza a falha em um host privado. Anote o transporte e remova credenciais dos logs.
+
+[transporte](transports.md)
 
 ## Inspecione uma falha {#inspect-a-failure}
+
+<DocSteps>
 
 1. Abra a ação de status contextual da conexão, plugin, rodada de sincronização ou atualizador com falha. O foco de teclado expõe a ação de registro do desktop assim como passar o ponteiro.
 2. Filtre por origem, gravidade e texto e inspecione o contexto e a contagem de repetições da entrada selecionada.
 3. Copie entradas selecionadas ou filtradas quando explicarem o problema. Revise exportações antes de compartilhá-las.
 4. Compare a integridade nativa com a observação do frontend:
+
+</DocSteps>
 
 ```sh
 target/debug/tiktools --json system info

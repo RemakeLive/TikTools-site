@@ -7,14 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3a1252e21d32cb499eca1aa12fff87a77da2517b951699f29f4e540caeaa9df2"
-translationRevision: "95fc1c048fe04c9fa5b88984f4cf0e0fe0e0ff2398b9b2d52a01eb786d6fa878"
+sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
+translationRevision: "92815c7cb5db063c78833db70036c049a354f72165e6e4bbe097d58a3b50e1e6"
 order: 0
 ---
 
 # Desenvolva o TikTools {#develop-tiktools}
 
-O TikTools mantém um único AppCore nativo por trás de operações de controle tipadas. Vue renderiza as interfaces de desktop, navegador local e controlador; Winit/Wry é responsável pelas janelas de desktop. A CLI e o SDK usam as mesmas operações. Comece pela [configuração de desenvolvimento](setup.md), depois escolha o menor ciclo que cubra sua alteração.
+Use o ambiente mais simples que permita verificar a mudança.
+
+[configuração de desenvolvimento](setup.md)
 
 ## Escolha um ponto de entrada {#choose-an-entry-point}
 
@@ -24,7 +26,7 @@ O TikTools mantém um único AppCore nativo por trás de operações de controle
 | Integração de desktop | `bun run start` | Integração de WebView e IPC de desenvolvimento. |
 | Serviços nativos | Testes Cargo específicos | Contratos do núcleo, persistência e comportamento de serviços. |
 | Acesso por navegador sem interface gráfica no host | `bun run dev` | Um host nativo, adaptador local e Vite com pareamento. |
-| Documentação | `bun scripts/task.ts docs dev` | Markdown, VizePress e o servidor demo para os exemplos incorporados. |
+| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | Demonstração pública | Entrada de demonstração separada e transporte simulado | Cenários determinísticos fictícios, não os serviços externos. |
 
 ## Responsabilidade pelo código-fonte {#source-ownership}
@@ -34,7 +36,7 @@ O TikTools mantém um único AppCore nativo por trás de operações de controle
 - `crates/tiktools-desktop`: Winit/Wry, ponte com a thread de interface, ciclo de vida e recursos empacotados.
 - `src/web/app`: inicialização, roteador e estrutura da interface. `pages` compõe `widgets` e `features`; `entities` é responsável por stores/contratos de domínio; `shared` contém interface e infraestrutura reutilizáveis.
 - `src/automation/contracts/generated`: contratos de eventos do frontend versionados e gerados a partir de Rust. Não redigite esses esquemas em uma demonstração ou guia.
-- `packages`: os pacotes TypeScript existentes de SDK/interface para plugins. Implementações de plugins ficam no repositório externo de plugins.
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
 ## Limites de contribuição {#contribution-boundary}
 
