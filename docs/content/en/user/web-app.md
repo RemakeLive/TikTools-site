@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "16934ffa4f332059aa015ed0fee1d3695c0e6eff35be691c666360483939a7db"
-translationRevision: "16934ffa4f332059aa015ed0fee1d3695c0e6eff35be691c666360483939a7db"
+sourceRevision: "50082650b432ff47882fe6fb87fe3cf87b28b1c9370a336a7968c1db27da7577"
+translationRevision: "50082650b432ff47882fe6fb87fe3cf87b28b1c9370a336a7968c1db27da7577"
 order: 5
 ---
 
@@ -98,7 +98,7 @@ The model checks matching comments up to 220 characters long. Low risk passes. M
 
 </details>
 
-## Test Stage Alerts in OBS {#stage}
+## Use Stage Alerts or a text overlay in OBS {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
@@ -111,20 +111,25 @@ The model checks matching comments up to 220 characters long. Low risk passes. M
 
 </DocSteps>
 
+For a lower third, install **Declarative overlay** from **Plugins**. Choose a gift, follow or chat trigger, enter the text and set **Accent** and **Duration**. Select **Save overlay** before testing. Check **OBS output** and copy this project’s own URL into OBS.
+
 <details>
 <summary>Listen or filter by rule</summary>
 
-With a LIVE connected, turn on **Send new events to the overlay** for the selected event. Editing the message or changing the event turns listening off. For filtered alerts, leave that switch off and link a **Show alert** action to `Greeting`. Target `main` for the first project or enter the other project’s ID. Use the double-brace greeting template in the action.
+With a LIVE connected, enable **Send new events to the overlay** to show every matching event. Changing the event or message stops listening.
+
+To show only `!hello`, leave listening off. Link **Show alert** to `Greeting`, select the saved Stage Alerts or Declarative overlay project from the list and use the double-brace greeting template as the action text.
 
 </details>
 
-## Move a saved document {#documents}
+## Inspect and move saved documents {#documents}
 
 <DocSteps>
 
-1. Go to **Settings → Account & Cloud → My documents**. Select **Download** beside the version you want to keep.
-2. Choose **Import JSON**, select the file and expand **Review changes**. If replacing a document, download the current version before confirming.
-3. Confirm the cloud save. Preferences apply immediately. An overlay gets a new ID and needs its own OBS link.
+1. Open **Settings → Account & Cloud → My documents**. Search by name or ID, filter by type and sort by name or file size. Select a JSON row to inspect the saved revision.
+2. Use the download icon for one file. **Download ZIP** includes all downloadable JSON files, even when the list is filtered. Extract the archive before importing.
+3. Choose **Import JSON**, select one file and open **Review changes**. Download the current version before replacing it.
+4. Confirm the save. Preferences apply immediately. Each imported overlay gets a new ID and needs its own OBS link.
 
 </DocSteps>
 

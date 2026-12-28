@@ -3,11 +3,16 @@ import { selector, stageTestId, openStage, stageFrame, trackPageErrors } from '.
 
 // Test the frame contract without credentials or a backend. The app repository
 // exercises the actual sign-in form, session expiry and authenticated workspace.
-function stubClient(page: Page) {
+function stubClient(page: Page, pending = false) {
   return page.route('**/app/?**', route => route.fulfill({
     contentType: 'text/html',
     body: '<!doctype html><html lang="es"><body>Web client</body></html>',
-  }));
+  })).then(() => page.addInitScript((wait) => {
+    if (wait || window === window.top || !location.pathname.endsWith('/app/')) return;
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!location.search.includes('resume=1')) parent.postMessage('tiktools:login-ready', location.origin);
+    });
+  }, pending));
 }
 
 for (const width of [390, 1280]) {
@@ -50,6 +55,9 @@ for (const width of [390, 1280]) {
 
     await page.reload();
     await expect(frame).toHaveAttribute('src', /&resume=1$/);
+    await expect(page.locator('.web-access')).toBeHidden();
+    await expect(page.locator('.web-resume progress')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Cargar demo interactiva' })).toBeVisible();
     await expect(fake).toHaveCount(0);
     await app.evaluate(() => parent.postMessage('tiktools:workspace-ready', location.origin));
     await expect(page.locator('.web-access--workspace')).toBeVisible();
@@ -117,7 +125,7 @@ test('the top web entry opens access in place and restores focus on dismissal', 
 });
 
 test('a signed-in tab can revisit the landing page and use Back without signing out', async ({ page }) => {
-  await stubClient(page);
+  await stubClient(page, true);
   await page.addInitScript(() => {
     if (window !== window.top) return;
     sessionStorage.setItem('tiktools.landing.workspace', '1');
@@ -132,6 +140,8 @@ test('a signed-in tab can revisit the landing page and use Back without signing 
   await entry.click();
   const app = page.frameLocator('.web-access iframe').locator('body');
   await expect(app).toContainText('Web client');
+  await expect(page.locator('.web-access')).toBeHidden();
+  await expect(page.locator('.web-access-progress')).toBeVisible();
   await app.evaluate(() => parent.postMessage('tiktools:workspace-ready', location.origin));
   await expect(page.locator('.web-access--workspace')).toBeVisible();
   await page.goBack();
@@ -146,4 +156,24 @@ test('a signed-in tab can revisit the landing page and use Back without signing 
   await page.goto('landing/es/');
   await expect(page.locator('.landing-header')).toBeVisible();
   await expect(frame).toHaveCount(0);
+});
+
+test('an invalid session switches the launcher back to sign-in', async ({ page }) => {
+  await stubClient(page, true);
+  await page.addInitScript(() => {
+    if (window === window.top) sessionStorage.setItem('tiktools-web-session-expiry', String(Date.now() / 1000 + 3600));
+  });
+  await page.goto('landing/es/#demo');
+  const entry = page.locator('.landing-stage__account');
+  await expect(entry).toHaveText('Abrir la app');
+  await entry.click();
+  const app = page.frameLocator('.web-access iframe').locator('body');
+  await app.evaluate(() => {
+    sessionStorage.removeItem('tiktools-web-session-expiry');
+    parent.postMessage('tiktools:login-ready', location.origin);
+  });
+  await expect(page.locator('.web-access')).toBeVisible();
+  await app.evaluate(() => parent.postMessage('tiktools:login-close', location.origin));
+  await expect(entry).toHaveText('Iniciar sesión');
+  await expect(entry).toBeFocused();
 });

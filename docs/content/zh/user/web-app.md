@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "16934ffa4f332059aa015ed0fee1d3695c0e6eff35be691c666360483939a7db"
-translationRevision: "4a387a94042e0b7ee4f83d437fed89dbe4d7382f379845afff1b722d3b27558f"
+sourceRevision: "50082650b432ff47882fe6fb87fe3cf87b28b1c9370a336a7968c1db27da7577"
+translationRevision: "9bd71cf2144f84ab6f1c266df116dd8f15235e6dfbd5b266dbdea9959108c531"
 order: 5
 ---
 
@@ -98,7 +98,7 @@ order: 5
 
 </details>
 
-## 在 OBS 中测试 Stage Alerts {#stage}
+## 在 OBS 中使用 Stage Alerts 或底部字幕 {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
@@ -111,20 +111,25 @@ order: 5
 
 </DocSteps>
 
+如需在画面下方显示字幕，请在 **插件** 中安装 **声明式叠加层**。选择礼物、关注或聊天消息作为触发条件，输入文字并设置 **强调色** 和 **时长**。点击 **保存叠加层** 后再测试。检查 **OBS 输出**，并将该项目的专用网址复制到 OBS。
+
 <details>
 <summary>监听或按规则筛选</summary>
 
-连接 LIVE 后，为所选事件启用 **将新事件发送到叠加层**。编辑消息或切换事件会停止监听。若要筛选提醒，请关闭此开关，并将显示提醒的操作关联到 `问候`。首个项目填 `main`，其他项目填相应 ID。在操作中使用带双层花括号的问候模板。
+连接 LIVE 后，打开 **将新事件发送到叠加层** 即可显示所选类型的所有事件。更改事件或消息会停止监听。
+
+若只想显示 `!hello` 触发的问候语，请保持监听关闭。将 **Show alert** 操作关联到 `问候`，从列表中选择已保存的 Stage Alerts 或声明式叠加层项目，再将带双层花括号的问候模板填入操作文本。
 
 </details>
 
-## 转移已保存的文档 {#documents}
+## 查看和转移已保存的文档 {#documents}
 
 <DocSteps>
 
-1. 在 **设置 → 账户与云端 → 我的文档** 中，点击要保留的版本旁的 **下载**。
-2. 点击 **导入 JSON**，选择文件并展开 **检查更改**。替换文档前请先下载当前版本。
-3. 确认保存到云端。偏好设置立即生效。导入的叠加层会获得新 ID，需要单独创建 OBS 链接。
+1. 打开 **设置 → 账户与云端 → 我的文档**。可按名称或 ID 搜索、按类型筛选，再按名称或大小排序。选择 JSON 行即可查看已保存的版本。
+2. 点击下载图标可保存单个文件。**下载 ZIP** 会包含全部可下载的 JSON 文件，即使列表已经筛选。导入前请先解压 ZIP。
+3. 点击 **导入 JSON**，选择一个文件并展开 **检查更改**。替换前请先下载当前版本。
+4. 确认保存。偏好设置立即生效。导入的叠加层会获得新 ID，需要单独创建 OBS 链接。
 
 </DocSteps>
 

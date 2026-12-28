@@ -34,7 +34,10 @@ function hasSessionHint() {
   try { return Number(sessionStorage.getItem('tiktools-web-session-expiry')) * 1000 > Date.now(); }
   catch { return false; }
 }
-const returning = hasSessionHint();
+const returning = ref(hasSessionHint());
+function refreshSessionHint() {
+  returning.value = hasSessionHint();
+}
 const accountLink = {
   en: 'Sign in', es: 'Iniciar sesión', pt: 'Entrar', fr: 'Connexion', zh: '登录', ja: 'ログイン',
 } as const;
@@ -107,6 +110,8 @@ const startDelay = 6500;
 let observer: IntersectionObserver | undefined;
 function visibility() { foreground.value = !document.hidden; }
 onMounted(() => {
+  window.addEventListener('storage', refreshSessionHint);
+  window.addEventListener('focus', refreshSessionHint);
   document.addEventListener('visibilitychange', visibility);
   observer = new IntersectionObserver(([entry]) => {
     const available = Math.min(innerHeight, entry?.boundingClientRect.height ?? 0);
@@ -131,6 +136,8 @@ watch([inView, guideReady, paused, automatic], ([seen, ready, motionOff, auto], 
   cleanup(() => clearTimeout(timer));
 });
 onBeforeUnmount(() => {
+  window.removeEventListener('storage', refreshSessionHint);
+  window.removeEventListener('focus', refreshSessionHint);
   observer?.disconnect();
   document.removeEventListener('visibilitychange', visibility);
   sound.stop('overlay');
