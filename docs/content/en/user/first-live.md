@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fff247a8ec59baa1ebf6f4ad0019f456f1f48cfdd95ab624007bda0f7f208c96"
-translationRevision: "fff247a8ec59baa1ebf6f4ad0019f456f1f48cfdd95ab624007bda0f7f208c96"
+sourceRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
+translationRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
 order: 30
 ---
 
@@ -16,7 +16,7 @@ order: 30
 
 ## Goal and prerequisites {#goal-and-prerequisites}
 
-Connect one creator, receive an event, and inspect its details before enabling automations. For a real LIVE you need a working desktop installation, internet access, and a creator who is currently broadcasting.
+For a public stream you can [connect from the web app](web-app.md#connect) with a TikTools account. For the desktop steps below you need an installation, internet access and a creator who is live now.
 
 <DocCallout title="Practice before your broadcast" tone="tip">
 

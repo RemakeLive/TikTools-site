@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
-translationRevision: "f12d0d9b9a89f14b195af6e23de35bbaa645ecb20c4a1795f958300c90d94b58"
+sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
+translationRevision: "c8b553cd50883528c43d466393ae3938078f2f3bb9ff7603fef6478d1424e98f"
 layout: page
 order: 0
 ---
@@ -51,6 +51,7 @@ order: 0
 
 连接直播、奖励观众，将重要时刻转为自动化操作。跟随指南，从第一次点击走到可检查的结果。
 
+- [在浏览器中使用 TikTools](./user/web-app.md)
 - [创建第一条自动化](./user/automations/first-rule.md)
 - [设置 OBS 与叠加层](./user/overlays/index.md)
 - [了解观众积分](./user/points/rules.md)

@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "50f54f3b542f48f07fb92a5cca554a5e864eace874367f04560bdf19f8a74104"
-translationRevision: "50f54f3b542f48f07fb92a5cca554a5e864eace874367f04560bdf19f8a74104"
+sourceRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
+translationRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
 order: 20
 ---
 
 # Create your first logging rule {#create-your-first-logging-rule}
 
 ## Goal and prerequisites {#goal-and-prerequisites}
+
+Using TikTools in a browser? Follow [the web greeting rule](../web-app.md#profile) to try a filtered comment, speech or bonus points.
 
 Turn a chat event into one readable local log line. You need a running desktop host and access to **Automations**. No Cloud account, audio service or external endpoint is needed.
 

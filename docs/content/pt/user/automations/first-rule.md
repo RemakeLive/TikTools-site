@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "50f54f3b542f48f07fb92a5cca554a5e864eace874367f04560bdf19f8a74104"
-translationRevision: "f933ebeb7a81377603b716841bcdfa7b41f56406afab804265d0b7bd6a7bf6ee"
+sourceRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
+translationRevision: "52e4f9b66fd836b3f3b623949c8c7e37543e70c8992a463d241ae4c9abe10daf"
 order: 20
 ---
 
 # Crie sua primeira regra de registro {#create-your-first-logging-rule}
 
 ## Objetivo e pré-requisitos {#goal-and-prerequisites}
+
+Usa o TikTools no navegador? Siga [a regra de saudação na web](../web-app.md#profile) para testar um filtro de chat, a voz ou os pontos extras.
 
 Transforme um evento de chat em uma linha de registro local legível. Você precisa de um host de desktop em execução e acesso a **Automações**. Não é necessária conta do Cloud, serviço de áudio nem destino externo.
 

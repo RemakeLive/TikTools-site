@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "50f54f3b542f48f07fb92a5cca554a5e864eace874367f04560bdf19f8a74104"
-translationRevision: "4c161270d3773d86b6d75b672e7cff6fbf6f04936894783a04b75d78ddabaf16"
+sourceRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
+translationRevision: "660d7b5c6c4fd3b33660885f4b29c8f8ff6d6dfc198d5fb7dc892fc1c8966b59"
 order: 20
 ---
 
 # Créer votre première règle de journalisation {#create-your-first-logging-rule}
 
 ## Objectif et prérequis {#goal-and-prerequisites}
+
+Vous utilisez TikTools dans le navigateur ? Suivez [la règle d’accueil sur le web](../web-app.md#profile) pour essayer un filtre de chat, la voix ou les points bonus.
 
 Transformez un événement de chat en une ligne de journal locale et lisible. Il faut un hôte de bureau actif et un accès à **Automatisations**. Aucun compte Cloud, service audio ou point de terminaison externe n’est nécessaire.
 

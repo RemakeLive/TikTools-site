@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fff247a8ec59baa1ebf6f4ad0019f456f1f48cfdd95ab624007bda0f7f208c96"
-translationRevision: "05d7feeabb75f05a83a37d6c4d33ff3cd7da4b8fd7f463ac4b6d30d3c63e7572"
+sourceRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
+translationRevision: "a3fcaaebe450f5e2dd602b3d682f5c10a0c112bf69f3b556199ef92fe15e934d"
 order: 30
 ---
 
@@ -16,7 +16,7 @@ order: 30
 
 ## 目标与前置条件 {#goal-and-prerequisites}
 
-启用自动化前，先连接一位主播，接收事件并查看详情。连接真实直播需要可正常运行的桌面安装、网络连接，以及一位当前正在直播的主播。
+对于公开直播，可用 TikTools 账户[从网页版连接](web-app.md#connect)。以下桌面版步骤需要先安装应用、连接网络，并找到一位正在直播的主播。
 
 <DocCallout title="开播前先练习" tone="tip">
 

@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
-translationRevision: "893455076f51d92bbc1875fd05e4cca56bf77a57746fc08ab94994c6d8314259"
+sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
+translationRevision: "4c18f00d42b4db13abfe1977050345405ebe6ecdf5134c6bea70e04228175c01"
 layout: page
 order: 0
 ---
@@ -51,6 +51,7 @@ Configurez votre premier direct, automatisez les événements du chat ou créez 
 
 Connectez votre diffusion, récompensez vos spectateurs et automatisez les moments qui comptent. Suivez chaque parcours du premier clic jusqu’à un résultat que vous pouvez vérifier.
 
+- [Utiliser TikTools dans votre navigateur](./user/web-app.md)
 - [Créer votre première automatisation](./user/automations/first-rule.md)
 - [Configurer OBS et les incrustations](./user/overlays/index.md)
 - [Comprendre les points des spectateurs](./user/points/rules.md)

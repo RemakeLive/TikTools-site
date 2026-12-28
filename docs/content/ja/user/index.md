@@ -7,14 +7,14 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "24b338e5d23e537cd8f170002370c0133e93b48bf5fd219dd5384577de89d525"
-translationRevision: "fb60b322eb2c0df6a2e7a50a8e560ccf67a78ba8fb91550379226449be0feabc"
+sourceRevision: "da079c3428204e1632a3c703e8a3d482b714e68af73ccee390082882fe51216f"
+translationRevision: "000295d40e889b85b82bfa91564f3c6a831167f9179df6391623324078d679b8"
 order: 0
 ---
 
 # TikTools を使う {#use-tiktools}
 
-TikTools は Windows または Linux のデスクトップを TikTok LIVE に接続し、イベントの表示、視聴者ポイントの保持、PC 上でのルール実行を行います。デスクトップ画面と任意のヘッドレスホストは同じ Rust コアを共有します。Cloud アカウントは TikTok 接続とは別です。
+TikTools アカウントで [ブラウザーから公開 LIVE に接続](web-app.md) できます。Windows と Linux のデスクトップ版はログインせずにローカルで使え、ネイティブプラグインも利用できます。以下はデスクトップ版の手順です。
 
 ## 最初の作業を選ぶ {#choose-your-first-task}
 

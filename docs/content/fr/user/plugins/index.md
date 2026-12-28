@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "959f11c42a4314bc8e09730f5fe56cc762f9e826e268f8f761c404b7d8250430"
-translationRevision: "69fd167a6cb50e1ace8c0c875cd7908e487f97d72cf2d8b25ed7c0fef5467615"
+sourceRevision: "79bf6734e521ca5c8fb4caf0e89fcf851c56f9f606c484caba0c1a50f1b418dc"
+translationRevision: "fa66f7df02f4cc22f22a0850d5192110f8408f1dc8f8222273e6493b9ce3268a"
 order: 10
 ---
 
 # Installer et gérer les plugins {#install-and-manage-plugins}
 
 ## Objectif et prérequis {#goal-and-prerequisites}
+
+Dans le navigateur, utilisez les [actions intégrées](../web-app.md#actions) ou [installez Stage Alerts pour OBS](../web-app.md#stage). Les instructions sur les paquets ci-dessous concernent l’application de bureau.
 
 Ajouter une intégration, examiner les accès demandés et confirmer que ses actions sont utilisables. Il faut un paquet de bureau compatible avec le système d’exploitation, l’architecture et la version d’hôte du plugin. Les opérations de catalogue distant et de téléchargement nécessitent un accès réseau ; certains services liés au compte nécessitent aussi une [connexion Cloud](../cloud/account.md).
 

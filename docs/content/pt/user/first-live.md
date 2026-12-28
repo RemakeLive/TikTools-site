@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fff247a8ec59baa1ebf6f4ad0019f456f1f48cfdd95ab624007bda0f7f208c96"
-translationRevision: "a3aadc121faf797d0e1b38741c2d95efdcc3336166d0b61ad04ef05f2214a1c1"
+sourceRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
+translationRevision: "ae6bc8e021ac14a32482ae4ba09fdb613529a9c6879dcb84f68418dcf193d183"
 order: 30
 ---
 
@@ -16,7 +16,7 @@ order: 30
 
 ## Objetivo e pré-requisitos {#goal-and-prerequisites}
 
-Conecte um criador, receba um evento e inspecione seus detalhes antes de ativar automações. Para uma LIVE real, você precisa de uma instalação de desktop funcional, acesso à internet e um criador que esteja transmitindo no momento.
+Em uma transmissão pública você pode [se conectar pela web](web-app.md#connect) com sua conta do TikTools. Para os passos de desktop, você precisa do aplicativo instalado, internet e um criador ao vivo.
 
 <DocCallout title="Pratique antes da sua transmissão" tone="tip">
 

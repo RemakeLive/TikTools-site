@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "959f11c42a4314bc8e09730f5fe56cc762f9e826e268f8f761c404b7d8250430"
-translationRevision: "4bf58f9bd60c3e5b22498e84ad8231ad2a24370b4d9b332e1f7d0369499a11b8"
+sourceRevision: "79bf6734e521ca5c8fb4caf0e89fcf851c56f9f606c484caba0c1a50f1b418dc"
+translationRevision: "2d48e3ee86da057735324d0ac0aa83459284eeec7c9b00ff0e3056ad20200db5"
 order: 10
 ---
 
 # 安装与管理插件 {#install-and-manage-plugins}
 
 ## 目标与前置条件 {#goal-and-prerequisites}
+
+在浏览器中可以使用[内置操作](../web-app.md#actions)或[为 OBS 安装 Stage Alerts](../web-app.md#stage)。以下安装包说明适用于桌面版。
 
 添加集成，审查其访问请求，并确认操作可用。桌面包需要兼容插件要求的操作系统、架构和宿主版本。远程目录及下载操作需要网络；部分基于账户的服务还需要[登录 Cloud](../cloud/account.md)。
 

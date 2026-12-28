@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
-translationRevision: "6d732184c8c257b096095e91f89f54e39b9b48e3716fa792b97d45548d019caa"
+sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
+translationRevision: "8b9b946cb2ab264fa6a560ee8138102288d2874bacb514b6dd481f8cc41e480d"
 layout: page
 order: 0
 ---
@@ -51,6 +51,7 @@ Configure sua primeira transmissão, automatize eventos do chat ou crie um plugi
 
 Configure sua transmissão, responda ao público e facilite as tarefas do dia a dia. Comece aqui se você usa o aplicativo.
 
+- [Use o TikTools no navegador](./user/web-app.md)
 - [Crie sua primeira automação](./user/automations/first-rule.md)
 - [Configure OBS e overlays](./user/overlays/index.md)
 - [Entenda os pontos dos espectadores](./user/points/rules.md)

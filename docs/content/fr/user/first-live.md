@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fff247a8ec59baa1ebf6f4ad0019f456f1f48cfdd95ab624007bda0f7f208c96"
-translationRevision: "090edc41ce906e586902a3f29adeedc52db5de950bbb2c237333b936a7621e41"
+sourceRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
+translationRevision: "0858688d2bd0564f9d80fef4c26e65b085ecb1186021c77f94ddc5c68d206da4"
 order: 30
 ---
 
@@ -16,7 +16,7 @@ order: 30
 
 ## Objectif et prérequis {#goal-and-prerequisites}
 
-Connectez un créateur, recevez un événement et examinez ses détails avant d’activer les automatisations. Pour un véritable LIVE, il vous faut une installation de bureau fonctionnelle, un accès à Internet et un créateur actuellement en direct.
+Pour un direct public, vous pouvez [vous connecter depuis le navigateur](web-app.md#connect) avec votre compte TikTools. Les étapes ci-dessous nécessitent l’application de bureau installée, un accès à Internet et un créateur en direct.
 
 <DocCallout title="Entraînez-vous avant votre diffusion" tone="tip">
 

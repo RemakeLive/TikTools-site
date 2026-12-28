@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "959f11c42a4314bc8e09730f5fe56cc762f9e826e268f8f761c404b7d8250430"
-translationRevision: "7c9995aeea10397f82bdb2fa558ed80de7a867dcdc43796182e4849f5a3435a5"
+sourceRevision: "79bf6734e521ca5c8fb4caf0e89fcf851c56f9f606c484caba0c1a50f1b418dc"
+translationRevision: "e373b27c640571bb9b9459c4c1a1e68273d19cea4e2dae55719f5f937a444060"
 order: 10
 ---
 
 # プラグインをインストール・管理する {#install-and-manage-plugins}
 
 ## 目的と前提条件 {#goal-and-prerequisites}
+
+ブラウザーでは [組み込みアクション](../web-app.md#actions) を使うか、[OBS 用の Stage Alerts をインストール](../web-app.md#stage) します。以下のパッケージの手順はデスクトップ版向けです。
 
 連携を追加し、要求アクセスを確認してアクションが使えることを確かめます。プラグインの OS、アーキテクチャ、ホストバージョンに対応するデスクトップパッケージが必要です。リモートカタログとダウンロードにはネットワークが、一部のアカウント方式サービスには [Cloud サインイン](../cloud/account.md) も必要です。
 

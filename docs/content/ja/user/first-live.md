@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fff247a8ec59baa1ebf6f4ad0019f456f1f48cfdd95ab624007bda0f7f208c96"
-translationRevision: "faf4c7ffdeebe01eeeedd05ad3411d23c1235af81a238ff8ce421d25b0a4706f"
+sourceRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
+translationRevision: "8515dc07d5a571d2b80206e7895fa54ee1a1886ded29650c56652880e521751e"
 order: 30
 ---
 
@@ -16,7 +16,7 @@ order: 30
 
 ## 目的と前提条件 {#goal-and-prerequisites}
 
-配信者を1人選び、イベントを受信して詳細を確認してから、自動化を有効にしましょう。実際の LIVE に接続するには、正常に動くデスクトップ版、インターネット接続、現在配信中の配信者が必要です。
+公開配信には TikTools アカウントで [ウェブ版から接続](web-app.md#connect) できます。以下のデスクトップ版の手順にはインストール済みのアプリ、インターネット接続、配信中のチャンネルが必要です。
 
 <DocCallout title="本番前に操作を試す" tone="tip">
 
