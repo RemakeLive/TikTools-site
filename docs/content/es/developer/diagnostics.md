@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2dfeb39be21f19baf2413acd33dea09410f9c85cd697edbbefc1588179494a16"
-translationRevision: "707a5db8b374b9c4f3a5f263464d028b85508f3feed2e0819a6bc7825a4eaf15"
+sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
+translationRevision: "dfa6bbc5ae67567d9e9ef529b344f8c93527a8461943aa556ec271a485cb403a"
 order: 130
 ---
 
 # Diagnósticos y evidencia segura {#diagnostics-and-safe-evidence}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Recoge evidencia suficiente para localizar un fallo sin conservar secretos ni confundir diagnóstico con recuperación. Usa un host privado y conoce el [transporte](transports.md) seleccionado. La aplicación instala un único recolector por sesión; los componentes de estado llevan a él y no añaden entradas durante el renderizado.
+Reproduce el fallo en un host privado. Anota el transporte y elimina las credenciales de los registros.
+
+[transporte](transports.md)
 
 ## Inspeccionar un fallo {#inspect-a-failure}
+
+<DocSteps>
 
 1. Abre la acción contextual del estado de la conexión, plugin, sincronización o actualizador afectado. El foco de teclado muestra la acción de registros igual que el cursor.
 2. Filtra por origen, nivel y texto; inspecciona contexto y número de repeticiones.
 3. Copia las entradas seleccionadas o filtradas que expliquen el problema. Revisa las exportaciones antes de compartirlas.
 4. Compara la salud nativa con lo observado en el frontend:
+
+</DocSteps>
 
 ```sh
 target/debug/tiktools --json system info

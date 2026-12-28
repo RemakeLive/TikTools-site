@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f95476bce45a314c99e448b7be7aa969808f8a0d36a0c56551cdc01809316fc4"
-translationRevision: "f83a640f530fe9f5a3482a319189b2433c71c0887ec7b215384f4164cd3b8349"
+sourceRevision: "75a12b8a6975948738d5c2292b8c57fc3f626ca787a859b49c74c7c8927432ce"
+translationRevision: "3c2a61b02d9740263d35971e3a86bf78d7d859fa4b697e62525cf66f76425a4c"
 order: 270
 ---
 
 # プラグインの権限と分離 UI {#plugin-permissions-and-isolated-ui}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-プラグインスクリプトをメインアプリへ取り込まず、設定と意図したホスト処理を公開します。検証済みマニフェスト、対応 SDK/UI パッケージ、非公開テストホストを使います。[ランタイムの信頼](runtimes.md) を読んでください。マニフェストの機能はネイティブライブラリや process 実行ファイル用の OS サンドボックスではありません。
+専用ホストでマニフェストと分離 UI を検証します。ネイティブプロセスには OS 権限が残ります。
+
+[ランタイムの信頼](runtimes.md)
 
 ## 提供範囲を絞って宣言する {#declare-a-narrow-contribution}
 
@@ -51,7 +53,10 @@ window.addEventListener('pagehide', stop, { once: true });
 
 空白フレームでは方針を緩める前にアセットパス、CSP、不透明オリジンの CORS を確認します。`broker unavailable` ならホストされている文脈を確認します。`bun scripts/task.ts test bun plugin-ui` と `bun scripts/task.ts test web plugin-webview-host` を実行します。[ブローカーパッケージ](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts) が包み・バージョンと終了時処理の正本です。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 証拠プロセッサーには `processorTypes` と `events.enrich` の両方が必要です。判定プロセッサーは `stage: "decision"` と `events.decide` 能力を使います。宣言型は処理コードを実行しないため除外します。パッケージを導入・有効化し、準備状態を確認してからイベントサンプルを試します。TextIntel の manifest と SDK `Plugin::enrich` を参考にし、宣言だけの manifest は使いません。[処理手順](../automations.md#operational-details)も参照してください。
 
@@ -70,3 +75,5 @@ await broker.getSettings();
 ```json
 {"capabilities":["events.enrich"],"processorTypes":[{"id":"acme.analyze","title":{"default":"Analyze"},"eventTypes":["live.chat"],"stage":"evidence","timeoutMs":250,"failureMode":"pass-through","inputs":[{"path":"event.data.comment","role":"message"}]}]}
 ```
+
+</details>

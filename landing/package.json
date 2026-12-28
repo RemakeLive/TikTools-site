@@ -9,7 +9,7 @@
   "dependencies": {
     "@tiktools/stage-alerts": "https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.4.0/tiktools-stage-alerts-0.4.0.tgz",
     "@tiktools/overlay-sdk": "https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz",
-    "@remakelive/ui": "https://github.com/RemakeLive/remake-ui/releases/download/v0.5.0-dev.5/remakelive-ui-0.5.0-dev.5.tgz",
+    "@remakelive/ui": "https://github.com/RemakeLive/remake-ui/releases/download/v0.5.0-dev.12/remakelive-ui-0.5.0-dev.12.tgz",
     "vue": "^3.5.47"
   },
   "devDependencies": {

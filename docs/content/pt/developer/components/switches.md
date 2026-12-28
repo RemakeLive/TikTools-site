@@ -7,39 +7,30 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "942520dd613638e38f7fd0b02bd816631da4c47e1ecebe72cb62470ea35bb338"
-translationRevision: "fedceef43cbe05dcabd67f1ffce056ce2d23fe81c608e335ace8c3509042c441"
+sourceRevision: "11f6fbfd21a9a49b4139c56498d7b5e3b383ae64cb5d40e345f43710face689e"
+translationRevision: "851e84eefad0bddf690026f30b44f11966c9e073b7145555758a082fa94be7d3"
 ---
 
 # Interruptores {#switches}
 
-## Objetivo e pré-requisitos {#purpose}
+<span id="purpose"></span>
 
-Altere uma configuração booleana com um interruptor acessível. Separe alterações em rascunho da persistência e informe erros de salvamento por perto. Use o workspace Vue existente e seu provedor i18n. A prévia monta os componentes compartilhados reais em um quadro isolado do aplicativo; o tema da documentação não carrega o CSS global do desktop.
+Altere uma configuração booleana com um interruptor acessível. Separe alterações em rascunho da persistência e informe erros de salvamento por perto.
 
 ## Experimente o exemplo {#example}
 
-1. Carregue a prévia ou abra a demonstração completa.
-2. Altere o seletor de estado para inspecionar carregamento, vazio, erro, desativado, texto longo e apresentação móvel quando aplicável. Um estado sem renderização distinta não acrescenta comportamento artificial ao componente.
-3. Use Tab, Enter, Escape e as setas conforme o controle. Verifique seu nome acessível, o foco visível e o retorno do foco ao fechar uma janela flutuante.
-4. Altere um valor ou execute a ação e inspecione a seleção ou saída resultante. Recarregar ou usar Reset restaura o estado da demonstração.
+Foque o interruptor e pressione <kbd>Espaço</kbd> duas vezes. Confira o texto após cada toque.
 
 <DemoFrame scenario="settings" locale="pt" route="/components/switches" title="Exemplo: Interruptores" />
 
-## API {#api}
+## Acessibilidade e recuperação {#accessibility}
 
-As propriedades, os valores padrão, eventos, slots e declarações de modelo a seguir são gerados a partir do código-fonte do componente. Os tipos importados continuam vinculados a esse código, em vez de serem duplicados manualmente. Os atributos não declarados seguem o contrato de encaminhamento do componente; revise seu código antes de associar um evento nativo a um elemento envolvente.
-
-<!--@include: @/../.generated/components/switches.pt.md-->
+Teste com o teclado e em uma janela estreita. Se a prévia travar, reinicie a demo. [Todos os componentes](index.md)
 
 ## Código-fonte executável {#source}
 
-Este mesmo arquivo é compilado para a prévia e incluído como trecho de código. Seu pequeno estado pertence ao exemplo. A lógica de contas, plugins e host permanece em features/entities, fora da interface compartilhada.
-
 <<< @/../examples/switches.vue
 
-## Acessibilidade e recuperação {#accessibility}
+## API {#api}
 
-Use um rótulo visível ou aria-label, preserve a operação pelo teclado e evite depender apenas da cor. Teste em uma largura estreita e com rótulos traduzidos longos. Nos formulários, vincule controlAttrs da linha ao campo real para manter a associação dos erros e do estado obrigatório. Um controle desativado não explica uma falha sozinho; mostre um status adjacente e uma ação de recuperação.
-
-Se uma prévia falhar, feche-a e abra-a novamente, depois use Reset na própria instância da demonstração. Revise a API estática e o código mesmo quando a demonstração estiver indisponível. Diálogos nativos, serviços externos e integração com o sistema operacional exigem testes de desktop separados. [Voltar ao guia de componentes](index.md).
+<!--@include: @/../.generated/components/switches.pt.md-->

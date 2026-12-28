@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f95476bce45a314c99e448b7be7aa969808f8a0d36a0c56551cdc01809316fc4"
-translationRevision: "4c27697d568a907a932d481e63c3137cf353c474fcd18b1a86ac148cfb0b0d66"
+sourceRevision: "75a12b8a6975948738d5c2292b8c57fc3f626ca787a859b49c74c7c8927432ce"
+translationRevision: "7b48f727671bc14a9f0b3ecf09ad25d178869bfd4905ed3eebce5472d65f1f91"
 order: 270
 ---
 
 # Permissões de plugins e interface isolada {#plugin-permissions-and-isolated-ui}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Exponha configuração e efeitos intencionais do host sem importar scripts de plugins para o aplicativo principal. Use um manifesto validado, o pacote SDK/interface de plugins correspondente e um host privado de teste. Leia [confiança de execução](runtimes.md): uma capacidade de manifesto não é uma sandbox do sistema operacional para bibliotecas nativas ou executáveis de processo.
+Teste o manifesto e a interface isolada em um host privado. Processos nativos mantêm as permissões do sistema.
+
+[confiança de execução](runtimes.md)
 
 ## Declare uma contribuição restrita {#declare-a-narrow-contribution}
 
@@ -51,7 +53,10 @@ Renderização declarativa, quadros incorporados e janelas nativas destacadas t�
 
 Para um quadro em branco, inspecione caminhos de recursos, CSP e CORS de origem opaca antes de flexibilizar a política. Para `broker unavailable`, verifique o contexto de hospedagem. Execute `bun scripts/task.ts test bun plugin-ui` e `bun scripts/task.ts test web plugin-webview-host`. O [pacote broker](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts) define o comportamento de envelope/versão e a semântica de desmontagem.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Processadores de evidência precisam de `processorTypes` e capacidade `events.enrich`; processadores de decisão usam `stage: "decision"` e a capacidade `events.decide`. Pacotes declarativos são ignorados porque não executam código de processamento. Instale/habilite o pacote e confira prontidão antes da amostra. Use o manifesto TextIntel e `Plugin::enrich` do SDK como referência, não manifesto apenas declarativo. Veja [a receita operacional](../automations.md#operational-details).
 
@@ -70,3 +75,5 @@ await broker.getSettings();
 ```json
 {"capabilities":["events.enrich"],"processorTypes":[{"id":"acme.analyze","title":{"default":"Analyze"},"eventTypes":["live.chat"],"stage":"evidence","timeoutMs":250,"failureMode":"pass-through","inputs":[{"path":"event.data.comment","role":"message"}]}]}
 ```
+
+</details>

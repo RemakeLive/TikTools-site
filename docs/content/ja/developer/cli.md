@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2270a45c934e8cc46c100e568f5aae4891606fdc2157a59d8f152cc9d8e97592"
-translationRevision: "41167c29850ec8df01ccf8d0956444c7af07a160b3348856ad114a6eb0ff37b7"
+sourceRevision: "8ce3fe6539fc7c8e7aeac3c94ea575c460edca1ce2c493db7c18123625c1b449"
+translationRevision: "35a67f3703fb3eac5c26ceff53db34c7af7960ecccd69f68891d9cb98df6aa38"
 order: 75
 ---
 
 # CLI コマンドリファレンス {#cli-command-reference}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Rust のソースを読んだり人間向けのヘルプ出力を解析したりせずに、すべての `tiktools` コマンド形式を発見します。一致する `tiktools` バイナリがビルドされている必要があります。このリファレンスはオフラインで、実行中の host を必要としません。正規のソースは `crates/tiktools-cli/src/commands/spec.rs` のコマンド仕様レジストリです。各ドメインモジュールはパーサーがエラーで報告する使用法文字列を所有しているため、このリファレンスはパーサーが受け入れるものから逸脱しません。
+手元の `tiktools` でオフラインのコマンド一覧を確認します。定義元 · `crates/tiktools-cli/src/commands/spec.rs`
 
 ## オフラインでヘルプを検査 {#inspect-help-offline}
 
@@ -38,13 +38,24 @@ tiktools help --json
 
 <!--@include: @/../.generated/cli.ja.md-->
 
-## 運用上の詳細 {#operational-details}
+<span id="operational-details"></span>
 
-スナップショットは `--features local-web` でビルドされたバイナリから再生成され、フィーチャーゲートされたドメイン（cloud、publisher、web）が完全であることを保証します。`docs check` のプロベナンスチェックはすべての Rust ソースのハッシュを比較するため、コマンド仕様の変更はコントラクトが再生成されるまでビルドを失敗させます。通常のドキュメントビルドで Cargo が実行されることはありません。
+<details>
+<summary>運用上の詳細</summary>
+
+TikTools-app で `control-reference` を使い CLI と RPC の契約を再生成します。隣の TikTools-site にコピーしてハッシュを確認します。
 
 ```sh
-bun scripts/build/generate-site-artifacts.ts  # in TikTools-app, then copy api/v1 into docs/contracts/
-bun docs/scripts/generate-references.ts --check
+bun scripts/build/regenerate-control.ts
+bun scripts/build/generate-site-artifacts.ts
+cd ../TikTools-site
+api=../TikTools-app/dist/api/v1
+cp "$api"/site-api.json "$api"/contracts/*.json docs/contracts/
+cp "$api"/provenance.json docs/contracts/api-provenance.json
+bun run docs:check
+git diff -- docs/contracts
 ```
 
 コマンドパーサーまたは仕様を変更した後に再生成を実行し、バージョン管理された契約の diff と生成されたリファレンスを確認してください。ドキュメントのチェック、開発、ビルドでは Markdown フラグメントをローカルで生成します。`help --json` を消費するエージェントは、スキーマバージョン 1 を加法的に安定しているものとして扱うべきです。新しい動詞、ドメイン、フィールドが予告なく現れることがありますが、既存のキーはその意味を保持します。
+
+</details>

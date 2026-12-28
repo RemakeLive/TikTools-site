@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b90ffac20a894f3a9e83348fd146ecde7fb8a150bf9646d0fdd9d085cc89a0c4"
-translationRevision: "f168b0561b9115979483b9e900accd1c53eea3e93e0d14ef7ce3cef8e4768166"
+sourceRevision: "73e35835a65412974128fa2760e11e01c67a1fa4b9ba5e8749ec7b1f3045915d"
+translationRevision: "7e35184260dfe0e239b0f652ff345d3bb9f2e09af80c9e6cb766df44852bd199"
 order: 30
 ---
 
 # アプリケーションとサービスの構造 {#application-and-service-architecture}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-状態を所有するサービスに変更を配置します。[セットアップ](setup.md) を読み、既存ホストと明示的な単独ホストの違いを理解します。デスクトップは `AppCore` を1つ作り、1つの `ControlApi` で包み、そのインスタンスを WebView、ローカル CLI、エージェントに公開します。
+WebView または CLI のリクエストが `ControlApi` を経由し、共通の `AppCore` に届くまでを追います。
+
+[セットアップ](setup.md)
 
 ## 操作の経路を追う {#trace-an-operation}
+
+<DocSteps>
 
 1. `crates/tiktools-control-api/src/modules/` でメソッド登録を探します。登録はスキーマ、方針、検出メタデータを提供します。
 2. ハンドラーから `crates/tiktools-core/src/control/` と担当サービスへ進みます。ドメイン検証と永続的な変更は通信アダプターではなくここに置きます。
 3. `crates/tiktools-client` に型付きラッパーを追加します。整合性テストが SDK の対応範囲と登録済み API を比較します。
 4. `src/web/shared/api/control-client.ts` 経由で利用します。Vue の entities が表示状態を持ち、デスクトップは WebView に DB やネイティブ連携オブジェクトを渡しません。
+
+</DocSteps>
 
 Winit はイベントループ、Wry は WebView、トレイ連携はトレイを所有します。`HostEmitter` とドメインイベントが直列化した値をコアから運びます。デスクトップはイベントループプロキシを介して処理を渡し、WebView のスクリプト評価はそのスレッドで行います。非同期ホスト処理は Tokio が実行します。
 
@@ -46,8 +52,13 @@ bun scripts/task.ts rust test -p tiktools-client --test parity --locked
 
 ![TikTools の AppCore、通信層、ControlClient、実際の Vue ワークスペース](/architecture.svg)
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 選択バイナリの Cargo features がコンパイル対象を決めます。コア既定は `native-plugins` と `napi-vm-node-api`、`persistence` は SQLite、`provider-runtime` は LIVE アダプターと入口、`plugin-install`・`cloud-auth`・`app-update` は各サービスを追加します。`cargo tree -p tiktools-desktop -e features`（または実際の CLI）と実行時の `system.info`・discovery を確認します。コンパイル済みでも構成済みサービスとは限りません。[性能](performance.md)の `provider-runtime` 回帰で LIVE 入口を明示的に検証します。
 
 TikTok LIVE は標準で同梱される独立した実行ファイルで動作します。このファイルがなくてもホストは起動できます。`tiktools provider list` でパッケージを確認し、`tiktools provider link <directory>` で信頼できるローカルビルドをテストできます。ホストは標準入力にリクエストを送信する前にプロバイダーの識別子とプロトコルを確認します。ネイティブプロバイダーは OS のユーザーアカウントと同じ権限で実行されます。
+
+</details>

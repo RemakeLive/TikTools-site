@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a9fa8a5bf5697fe7ed488b48da0c7b7fd33f6e3721668d763beebda8192c68ce"
-translationRevision: "f0629ed20b13b669c76948f3946fe393ca8058df5d676483f8035be2b0773ac2"
+sourceRevision: "9c8e6f877a0f3b496a7ebe8c5eb48683bc051165db1004a04a7940ed517c777b"
+translationRevision: "204ebe5ffa4e7baa9f3fe99bd5b8affb626edbf21ada9fc8a83ae0718b6ca87f"
 order: 190
 ---
 
 # Autorité et authentification de collaboration {#collaboration-authority-and-authentication}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Permettre à un appareil approuvé d’examiner ou d’effectuer une opération précisément délimitée sur un hôte existant. Utilisez un profil propriétaire de test, une compilation avec prise en charge distante et un transport configuré. La connexion au compte, l’appartenance à une équipe Cloud, la propriété locale et une session déléguée directe sont des autorités distinctes.
+Autorisez une opération sur un appareil de test. Vérifiez séparément le propriétaire, la session et la portée.
 
 ## Établir la chaîne de confiance {#establish-the-trust-chain}
 
@@ -44,8 +44,13 @@ La collaboration native directe implémente des lectures délimitées, certaines
 
 À la révocation ou au changement d’identité, arrêtez les abonnements et supprimez les projections privées. Utilisez `collaboration.subscribe`, `snapshot` et `resume` selon les domaines négociés et la validité du curseur. Résolvez l’identifiant de commande original après un accusé incertain. Ne réessayez pas une suppression avec un nouvel identifiant et ne restaurez pas une autorité depuis un ancien reçu. La [source d’autorisation](https://github.com/RemakeLive/TikTools-app/tree/remake/crates/tiktools-collaboration/src) et la politique du registre définissent la frontière ; réussir TLS seul n’est pas un test d’autorisation.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Séquence Teams : enregistrez l’appareil, émettez/rejoignez une invitation ou demande, approuvez puis faites confirmer par l’hôte la révision actuelle de permission native. `pendingHost` indique cette dernière étape. Une nouvelle révision invalide la confirmation ; rechargez si expectedRevision est périmée. L’acceptation native exige instantané récent, hôte/appareil actifs, permission active et confirmedRevision égale à revision. L’UI expose panneaux hôte/jonction et approbations disponibles ; la confirmation native est un contrat API, pas un bouton garanti partout.
 
 Conversion héritée fermée : observer lit live/workflows/points/compétitions/automatisation/résultats ; moderator ajoute ajustement de points, toggles workflow/automatisation et gestion des compétitions ; automationEditor ajoute édition aux lectures. Aucun preset n’implique scripts arbitraires, effets externes ou délégation réutilisable. `nativeGrant` explicite exige `custom` ; limitez ressources, effets et delta. Client natif : `desktop` ou `agent` seulement. Une politique non supportée échoue sans élargir les droits. Diagnostiquez pairing, confirmation, révision et transport séparément.
+
+</details>

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fce9c48b2536cf4f4eb965f99fe52c9889e4360b9d41befbd32104131262cac2"
-translationRevision: "381e5c6c74f5f77049082cb66fbe28d2a1ef2fd60cac0914873df9bb434bb854"
+sourceRevision: "402df3c1613615938cbc003f7c54d1ec0e7dea5406186d3b6a441ba9af5e4673"
+translationRevision: "b28ddf599651f142a41049a6d62f4ea479de2830f9d95fc1678642f012712fb7"
 order: 10
 ---
 
 # Configuration et boucles de développement {#development-setup-and-loops}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Compiler les sources actuelles de `remake` sans modifier le profil installé de l’utilisateur. Utilisez Bun 1.5.0 indiqué dans `package.json`, Rust 1.95 ou ultérieur et une version de Node compatible avec le Vite verrouillé : `^20.19.0 || >=22.12.0`. La CI utilise actuellement Rust 1.99.1. La compilation des sources est distincte de l’[installation binaire](../user/installation.md).
+Utilisez la branche **remake** · Bun 1.5.0 · Rust ≥ 1.100 · Node.js `^20.19.0 || >=22.12.0`
+
+[installation binaire](../user/installation.md)
 
 ## Préparer la plateforme {#platform-setup}
 
@@ -39,7 +41,7 @@ git switch remake
 bun ci
 ```
 
-Utilisez les fichiers de verrouillage Bun et Cargo du dépôt. `bun install` est réservé aux changements intentionnels de dépendances. La version de VizePress est fixée dans `docs/package.json`. Utilisez Node.js 22.18 ou une version ultérieure pour la CLI.
+Conservez les fichiers de verrouillage Bun et Cargo. Pour la documentation, utilisez Node.js ≥ 22.18 dans le dépôt TikTools-site. [VizePress](https://github.com/RemakeLive/TikTools-site/blob/main/docs/package.json)
 
 ## Choisir une boucle {#choose-a-loop}
 

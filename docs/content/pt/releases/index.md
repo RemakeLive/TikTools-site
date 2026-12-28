@@ -7,19 +7,19 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "497ae3fedccfed0009e5281bab3bfaa7b801fa8787fe2b5bd0394b75c313b445"
-translationRevision: "b94548207ccc637e857169f9e9be5111f3b145c062a3b588305cbe252a1f66bb"
+sourceRevision: "c00aa4b56ff96f360f98645d4e8434be57d825b1e5387e0fad88ea59d21c66fe"
+translationRevision: "f68eb0580f315c443b03910f3c06110c32a3ac52415a258df80bf2ce956ffa51"
 ---
 
 # Versões e canais {#releases-and-channels}
 
-Leia as notas antes de mudar de versão. O GitHub distingue versões estáveis publicadas e versões preliminares. Uma tag de código-fonte não comprova que seus instaladores já foram publicados.
+Escolha uma versão estável ou preliminar. Confira o sistema operacional e a arquitetura antes de baixar.
 
 <ReleaseList />
 
-<DocCallout title="Escolha o pacote do seu sistema" tone="tip">
+<DocCallout title="Antes de atualizar" tone="info">
 
-Confira o canal, as notas e os arquivos publicados para a versão desejada. Use o instalador ou o pacote portátil adequado ao seu sistema e confira os checksums quando disponíveis.
+Faça um backup dos dados. Consulte o GitHub para ver os instaladores publicados após a data indicada. Uma tag de código por si só não garante que haja instaladores.
 
 </DocCallout>
 
@@ -27,4 +27,4 @@ Confira o canal, as notas e os arquivos publicados para a versão desejada. Use 
 - [Atualização e instalação](../user/updates.md)
 - [Código-fonte 4.2.2](https://github.com/RemakeLive/TikTools-app/tree/v4.2.2)
 
-As candidatas 4.2.1 mantêm evidências de recuperação do Cloud e empacotamento Linux. Seus registros originais permanecem no arquivo interno; eles não comprovam todos os serviços externos nem substituem a verificação do pacote baixado.
+Para consultar os testes de recuperação do Cloud e pacotes Linux da versão 4.2.1, veja [RC1](4.2.1-rc.1.md) · [RC2](4.2.1-rc.2.md) · [RC3](4.2.1-rc.3.md)

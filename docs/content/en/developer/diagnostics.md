@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2dfeb39be21f19baf2413acd33dea09410f9c85cd697edbbefc1588179494a16"
-translationRevision: "2dfeb39be21f19baf2413acd33dea09410f9c85cd697edbbefc1588179494a16"
+sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
+translationRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
 order: 130
 ---
 
 # Diagnostics and safe evidence {#diagnostics-and-safe-evidence}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Collect enough evidence to locate a failure without retaining account secrets or confusing diagnostics with recovery. Use a private test host and know which [transport](transports.md) is selected. The application installs one session collector; status components navigate to it rather than append entries while rendering.
+Reproduce the failure on a private host. Record the transport and remove credentials from logs.
+
+[transport](transports.md)
 
 ## Inspect a failure {#inspect-a-failure}
+
+<DocSteps>
 
 1. Open the contextual status action for the failing connection, plugin, sync pass or updater. Keyboard focus exposes the desktop log action as hover does.
 2. Filter by source, severity and text, then inspect the selected entry's context and repetition count.
 3. Copy selected or filtered entries when they explain the issue. Review exports before sharing them.
 4. Compare native health with the frontend observation:
+
+</DocSteps>
 
 ```sh
 target/debug/tiktools --json system info

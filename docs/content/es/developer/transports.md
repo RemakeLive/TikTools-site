@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6a5fcd19211bdd279a0696cde31c26cc7444a128e50c3ca752489b25acb7cd9a"
-translationRevision: "15e858773e746822b7f728503f4ecb7de0b01bff30aadc52426dbc9470470f02"
+sourceRevision: "adbd928beffa7b2ebbec9c084834b5f905b6cf2b20a777122f89da71591c8daa"
+translationRevision: "13840134591466e558103a572857ed91bd41c3ca3e988cdb0450daf8a726c08c"
 order: 200
 ---
 
 # Transportes actuales y restricciones de plataforma {#current-transports-and-platform-restrictions}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Selecciona el transporte que existe en la compilación y plataforma de destino. Lee [Control API](control-api.md) y [colaboración](collaboration.md). Un transporte lleva operaciones serializadas; no debe crear otro núcleo ni otorgar autoridad por sí mismo.
+Comprueba la plataforma, el transporte y los permisos antes de conectarte al host.
+
+[Control API](control-api.md) · [colaboración](collaboration.md)
 
 ## Elegir el límite {#choose-the-boundary}
 
@@ -50,6 +52,11 @@ El IPC local y el transporte de escritorio son rutas establecidas. El control re
 
 Trata la desconexión como incertidumbre posible para operaciones aceptadas. La reconexión debe invalidar proyecciones privadas, renegociar la identidad y reanudar o capturar flujos limitados. Nunca debilites la verificación de certificados ni vuelvas silenciosamente a un propietario local tras un fallo remoto. Los tickets caducados y los permisos revocados deben fallar en cerrado.
 
-## Detalles operativos {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles operativos</summary>
 
 Mantén los permisos con el mínimo privilegio y plazo limitado; vuelve a comprobarlos tras cada reconexión. Diagnostica por separado identidad, caducidad del ticket, alcance del permiso, alcance del relay y tamaño de trama. Las tramas grandes fallan en la validación de encuadre, no producen RPC parciales. Prueba sesiones modificadas o revocadas con fixtures antes de la aceptación real con dos dispositivos.
+
+</details>

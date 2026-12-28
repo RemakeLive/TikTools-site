@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4d3eb032ec5c3b560ddf275b095b409c797ac92b3bddb1e3264cdf7aaaa3813b"
-translationRevision: "4d3eb032ec5c3b560ddf275b095b409c797ac92b3bddb1e3264cdf7aaaa3813b"
+sourceRevision: "9337e7f8f46ede1d8f7189d8c123efda91091e228d93f471299a88754c959cbf"
+translationRevision: "9337e7f8f46ede1d8f7189d8c123efda91091e228d93f471299a88754c959cbf"
 order: 70
 ---
 
 # Control API contracts and discovery {#control-api-contracts-and-discovery}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Call the host's published contract without inventing method names or response schemas. Use a running private host and the matching CLI. The canonical [Rust registry](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs) describes methods; registration modules provide their schemas, capabilities, desktop requirements and concurrency flags. Discover the actual build before choosing an operation.
+Use a private host and its matching CLI to check method names, schemas and permissions.
+
+[Rust registry](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs)
 
 ## Inspect, then call {#inspect-then-call}
 
@@ -53,7 +55,10 @@ Generated from the checked-in discovery snapshot; the running host remains autho
 
 <!--@include: @/../.generated/control-api.en.md-->
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Use a disposable `TIKTOOLS_HOME`, clear inherited path overrides as described in [storage](storage.md), start `tiktools host --ipc`, and use the same home in the controlling terminal. The recipe assumes an existing disposable workflow `docs-example`; create the disabled sample in [automations](automations.md#operational-details) first. Capture the read’s `meta.resourceVersions` revision and `meta.hostInstanceId`; replace `REVISION`/`HOST_INSTANCE` below. Keep one stable command ID with its exact payload. On timeout, query the original ID, then refresh the resource; `accepted`, `running` and `unknown` do not authorize a new effect. A revision conflict requires a fresh read and review, not automatic overwrite. `points.adjust` is additive: it accepts a command ID but no expected revision.
 
@@ -82,6 +87,8 @@ tiktools api event get rose --type gift --author mango --limit 10 --json
 ```json
 {"jsonrpc":"2.0","id":1,"error":{"code":"revision_conflict","message":"Resource revision changed","data":{"resourceVersions":[{"kind":"workflow","id":"docs-example","scope":"host","revision":"2"}]}}}
 ```
+
+</details>
 
 ## Command line operations {#command-line-operations}
 

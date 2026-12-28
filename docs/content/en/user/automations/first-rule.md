@@ -7,32 +7,29 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
-translationRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
+sourceRevision: "203cadf46b86f16b12a4208cefe8093d11b1dc688bb8792f303a3646cf154b69"
+translationRevision: "203cadf46b86f16b12a4208cefe8093d11b1dc688bb8792f303a3646cf154b69"
 order: 20
 ---
 
 # Create your first logging rule {#create-your-first-logging-rule}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+## Try it here {#goal-and-prerequisites}
 
-Using TikTools in a browser? Follow [the web greeting rule](../web-app.md#profile) to try a filtered comment, speech or bonus points.
+For this test, link only `core.log` and use fictional data. Audio, HTTP and plugins can have real effects.
 
-Turn a chat event into one readable local log line. You need a running desktop host and access to **Automations**. No Cloud account, audio service or external endpoint is needed.
+[the web greeting rule](../web-app.md#profile)
 
-<DocCallout title="Start with a visible, local result" tone="tip">
-
-Keep the first rule log-only so you can inspect its result. Use fictional or non-sensitive chat text: logging records the rendered message. The interactive example uses a prepared sample workspace that you can reset.
-
-</DocCallout>
+<DemoFrame scenario="automation" locale="en" panel="automation" title="Explore the automation editor" />
 
 ## Create the action {#create-the-action}
 
+<TourFrame id="automationActions" locale="en" title="Guided tour: Automations: actions" />
+
 <DocSteps>
 
-1. **Open the action editor.** Go to **Automations → Actions** in the profile you want to use.
-2. **Name the action.** Create an action of type **Write to the log** (`core.log`) named `Chat check`.
-3. **Set the message.** Enter the template below in **Message**, then save and enable the action.
+1. **Automations** → **Actions** → **New action…** → **Write to the log** → `Chat check`
+2. Paste this template into the message, save and enable the action.
 
 </DocSteps>
 
@@ -40,37 +37,31 @@ Keep the first rule log-only so you can inspect its result. Use fictional or non
 Chat check: {{ event.user.uniqueId }} said {{ event.data.comment }}
 ```
 
-`event.data.comment` is the normalized chat message; `event.user.uniqueId` is the viewer handle. A display name uses a different field.
-
-<DemoFrame scenario="automation" locale="en" panel="automation" title="Explore the automation editor" />
-
 ## Create the event {#create-the-event}
-
-<DocSteps>
-
-1. **Choose the trigger.** Open **Events**, create `Chat check event` and select `live.chat`.
-2. **Link the action.** Add only `Chat check` and keep the normal all-actions mode.
-3. **Establish a baseline.** Leave filters empty for the first sample test. Set a global cooldown of `10` seconds to bound real traffic later.
-4. **Test the result.** Save and review any change preview. With only the logging action linked, use **Test** and inspect the returned run and log text. A host-supplied sample does not establish real TikTok connectivity.
-5. **Narrow the rule.** Add a condition on `event.data.command`, operator equals (`eq`), value `hello`. Save again and explicitly enable the event.
-6. **Check a real chat.** Connect to a [LIVE](../live/connections.md) you are authorized to test. Observe a new `!hello` chat in the [feed](../live/feed.md), then check automation history after the cooldown allows it.
-
-</DocSteps>
-
-## Expected result and status {#expected-result-and-status}
-
-The local logging action and chat trigger are available. A sample should produce a readable log result. A matching real chat should produce a run with the actual viewer handle and message; other chat text should fail the exact-match condition.
-
-<DocCallout title="Check the complete path" tone="info">
-
-Confirm the active profile, enabled action, enabled event, matching message and elapsed cooldown. Seeing a chat in the feed alone does not prove that an automation ran.
-
-</DocCallout>
-
-## Recovery {#recovery}
-
-If a sample stops matching after adding the filter, its supplied comment may differ from `!hello`. Check the real event fields, active profile and enabled states instead of repeatedly firing. Tests can run effects; keeping this rule log-only makes its effect predictable. Disable the event when finished, or continue with [recipes](recipes.md).
 
 <TourFrame id="automationEvents" locale="en" title="Guided tour: Automations: events" />
 
-<TourFrame id="automationActions" locale="en" title="Guided tour: Automations: actions" />
+<DocSteps>
+
+1. **Events** → **New event** → `Chat check event` → **Someone comments** → `Chat check`
+2. Cooldown → 10 s · Global
+3. **Save** → **Test event** → **Dry run**
+4. `event.data.command` → `eq` → `hello` → **Save** → Enable
+5. **Check a real chat.** Connect to a [LIVE](../live/connections.md) you are authorized to test. Observe a new `!hello` chat in the [feed](../live/feed.md), then check automation history after the cooldown allows it.
+
+</DocSteps>
+
+## Check execution {#expected-result-and-status}
+
+**Recent runs**
+
+| Test input | Logged result |
+| --- | --- |
+| `!hello` | `Chat check: ana said !hello` |
+| `hello` | No match |
+
+## If it fails {#recovery}
+
+Confirm the active profile, enabled action, enabled event, matching message and elapsed cooldown. Seeing a chat in the feed alone does not prove that an automation ran.
+
+Disable the event when done. [recipes](recipes.md)

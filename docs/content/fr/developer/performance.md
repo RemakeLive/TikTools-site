@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b71faae6daa95b93330d4d4fb85d09cd62635dbc8d19031701ef7ceca5076997"
-translationRevision: "7d4006db65f79850a39dd3710fdfb85cb4e6bcedc4f5eeec5e57208b0f6eb679"
+sourceRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
+translationRevision: "c4d86e53c4dc0aea8ddbf80d6e7381aa2ba22da1543c15580d7a17ab7559cdad"
 order: 110
 ---
 
 # Performance et travail borné {#performance-and-bounded-work}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Mesurer un goulot d’étranglement concret en préservant la comptabilisation des événements et l’arrêt. Commencez avec une compilation fixe, une entrée déterministe et un profil isolé. Lisez les [événements](events.md) pour ne pas confondre un flux plus rapide avec une persistance plus fiable. Les chiffres de benchmarks historiques sont des observations de leur compilation et machine nommées, pas des garanties produit actuelles.
+Rejouez les mêmes événements avec le même binaire et un profil vierge. Comparez la latence et les pertes.
+
+[événements](events.md)
 
 ## Mesurer la bonne frontière {#measure-the-right-boundary}
 
@@ -26,10 +28,14 @@ Le runtime de l’interface expose des diagnostics agrégés en développement o
 
 ## Exécuter une comparaison ciblée {#run-a-focused-comparison}
 
+<DocSteps>
+
 1. Notez la révision de compilation, la plateforme, le mélange d’événements, l’activation des images, l’onglet visible et la durée.
 2. Établissez une référence avec la même fixture et la même période d’échantillonnage.
 3. Modifiez une frontière, puis comparez débit, latence p95/p99, abandons de files, lacunes, mémoire conservée et vidage à l’arrêt.
 4. Incluez un plugin ou consommateur lent et une file saturée ; un benchmark au repos ne teste pas la contre-pression.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web live-feed-state

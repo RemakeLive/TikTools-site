@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4524b25dd780aca74ad0b37ed5066bdd468e4ae2f1e55ced070f13e4a17662a4"
-translationRevision: "60879267e7ce23b4a3f2990a114a913c25eed78393349a470e918c4ea23989a0"
+sourceRevision: "85bee1d711c1a0d50d669a70a1a1da3a02199099e1730845e6f50c6fb1e3fdde"
+translationRevision: "ffcafbca2b4e9a988c9279b2f4a1e120b8897cf2457e22f58c7a647aec60b892"
 order: 100
 ---
 
 # Normalización de eventos, lotes y huecos {#event-normalization-batches-and-gaps}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Consume eventos LIVE sin contabilizarlos dos veces ni confundir recuperación visual con ejecución. Conoce la [persistencia](storage.md) y utiliza muestras saneadas en lugar de capturas de cuentas reales. `tiktools-tiktok` envuelve las dependencias fijadas de firma y decodificación y exporta valores estables; el núcleo no publica objetos protobuf como API de aplicación.
+Usa eventos LIVE ficticios para comprobar orden, duplicados y recuperación tras una interrupción.
+
+[persistencia](storage.md)
 
 ## Seguir el recorrido implementado {#follow-the-implemented-pipeline}
 
@@ -28,10 +30,14 @@ La normalización de chat, chat de emotes y regalos conserva la identidad de usu
 
 ## Implementar un consumidor {#implement-a-consumer}
 
+<DocSteps>
+
 1. Usa los tipos de `src/automation/contracts/generated/` o el analizador de sobres del widget, según el límite.
 2. Conserva cursores al serializar y elimina solapamientos entre tiempo real y recuperación.
 3. Procesa lotes ordenados sin renderizar reactivamente una vez por evento.
 4. Muestra señales de hueco y sobrecarga. Recupera la presentación con páginas acotadas o una instantánea, nunca ejecutando puntos o acciones otra vez.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts --check
@@ -49,7 +55,10 @@ El solapamiento de reconexión solo se deduplica mientras el evento identificado
 
 Utiliza muestras saneadas de regalos/emotes y prueba finales de combo, identificadores ausentes, cambios de sala y huecos. Consulta la revisión del firmador en `Cargo.toml`, no un hash antiguo. Los métodos desconocidos siguen sin semántica inventada hasta ampliar normalización y contratos.
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 Los defaults actuales (2026-11-13) son límites de implementación, no un SLA. La entrada LIVE admite 2.048 elementos y el canal de efectos 128; no son presupuestos de bytes. El ciclo de vida espera capacidad. Regalos/follows/shares esperan como máximo un segundo antes de descartarse con hueco. Chat/likes/joins/otros datos se descartan inmediatamente al saturarse. Revisa `droppedCritical`, lotes/unidades de likes perdidos y pérdidas de efectos: una entrada descartada puede no haber ejecutado sus efectos. Backfill solo repara presentación, nunca puntos ni acciones.
 
@@ -62,3 +71,5 @@ TikTok inicializa sesión, sala, catálogo de regalos, bundle de firma y socket.
 ```sh
 tiktools api call system.health '{}' --json
 ```
+
+</details>

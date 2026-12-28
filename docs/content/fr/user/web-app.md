@@ -7,42 +7,54 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8cfbed36c06f147960a6669e04f909390419d18334026586d64d064f174f33b6"
-translationRevision: "fbbb52940732f1a927aba9ac865cc7a265132803d2345831625ff30112473a2d"
+sourceRevision: "19651538bc94e870c52527fa2823087f42686dc3a7baedfb1de1f1a243ad62eb"
+translationRevision: "ca70d9eb54e5d42bc936161f5117200f1404b43274664e26ab98aa26b11eda70"
 order: 5
 ---
 
 # TikTools dans le navigateur {#web-app}
 
-Inscrivez un message d’accueil personnalisé dans le journal à réception de `!hello`, puis essayez la synthèse vocale (TTS), la modération, les points bonus ou une alerte dans OBS. Gardez l’onglet de l’application ouvert pendant l’exécution des règles. Pour suivre les étapes à l’écran, ouvrez **Aide → Guides et tutoriels**.
-
-Vous pouvez [préparer la règle](#profile) et tester l’exemple avant le direct. Le message s’affiche dans TikTools. Aucune réponse n’est publiée sur TikTok.
+Gardez cet onglet ouvert. [Configurez la règle](#profile) pour que `!hello` inscrive une salutation dans le journal TikTools sans la publier dans le chat.
 
 ## Connecter un LIVE public {#connect}
+
+<GuideWalkthrough ids="webConnection feed feedInspector" />
 
 <DocSteps>
 
 1. Ouvrez <a href="../../app/?locale=fr" target="_blank" rel="noopener">TikTools web</a>. Connectez-vous ou sélectionnez **Créer un compte** avec une adresse e-mail et un mot de passe de 8 à 128 caractères. La [démo](first-live.md#connect) utilise des événements fictifs. Votre compte TikTools ouvre votre propre espace.
-2. Dans **Connexions**, recherchez un LIVE TikTok public et sélectionnez **Connecter** sur la ligne souhaitée. Vous pouvez aussi saisir directement l’identifiant du créateur et sélectionner **Connecter**. La recherche seule ne lance aucune connexion.
-3. Dans **Activité en direct**, vérifiez la chaîne, attendez un nouveau commentaire et sélectionnez son auteur pour voir son activité. Retrouvez son identifiant dans **Points** et notez le solde. Consultez **Statistiques** avant la déconnexion, qui efface les totaux et les statistiques de la session.
+2. **Connexions** → Trouvez un LIVE public ou saisissez l’identifiant du créateur → **Se connecter**
+3. **Activité en direct** → Spectateur → Points → **Statistiques**. La déconnexion efface les totaux et les statistiques de la session.
 
 </DocSteps>
 
 ## Préparer un message d’accueil {#profile}
 
-1. Ouvrez **Automatisations**. Dans le sélecteur de profils, choisissez **Nouveau profil…** et créez `Chat`. Seuls les événements et actions du profil actif s’exécutent.
-2. Dans **Variables**, choisissez **Ajouter une variable globale**. Utilisez la clé `greeting`, choisissez le type texte, saisissez `Bonjour` et cliquez sur **Enregistrer les variables globales**. Tous les profils partagent ces variables. Gardez vos mots de passe et URL privées à part.
-3. Ouvrez **Actions → Nouvelle action…** et choisissez **Écrire dans le journal**. Nommez l’action `Bienvenue`. Collez le message suivant, enregistrez et vérifiez que l’action est activée.
+<GuideWalkthrough ids="webVariables" />
+
+<DocSteps>
+
+1. **Automatisations** → **Nouveau profil…** → `Chat`
+2. **Variables** → **Ajouter une variable globale** → `greeting` → Texte → `Bonjour` → **Enregistrer les variables globales**
+3. **Actions → Nouvelle action…** → **Écrire dans le journal** → Nom `Bienvenue` → Collez le modèle ci-dessous dans **Message** → **Enregistrer**
+
+</DocSteps>
 
 ```text
 {{ globals.greeting }} {{ event.user.nickname }}
 ```
 
+Activez l’action. Les profils partagent les variables globales. N’y saisissez aucun secret.
+
 ## Filtrer un commentaire {#rule}
 
-1. Dans **Événements → Nouvel événement**, donnez le nom `Accueil`, choisissez **Quelqu’un commente** et cochez `Bienvenue`.
-2. Dans les conditions, ouvrez **Modèles… → Message contenant du texte**. Saisissez `!hello`, appliquez et enregistrez. Les messages plus longs contenant la commande déclenchent aussi la règle.
-3. Dans l’éditeur de l’événement, utilisez l’icône de fiole pour ouvrir **Tester l’événement → Modifier les données et exécuter**. Remplacez l’exemple par le JSON ci-dessous, puis sélectionnez **Simulation (sans exécuter)**. Cherchez `Bonjour Ana`. **Exécuter l’événement réel** peut lire un texte ou envoyer des alertes. Les événements de test ne changent jamais les soldes réels.
+<DocSteps>
+
+1. **Événements → Nouvel événement** → `Accueil` → **Quelqu’un commente** → `Bienvenue`
+2. **Modèles… → Message contenant du texte** → `!hello` → Appliquer → **Enregistrer**
+3. **Tester l’événement → Modifier les données et exécuter** → Collez le JSON ci-dessous → **Simulation (sans exécuter)** → `Bonjour Ana`
+
+</DocSteps>
 
 ```json
 {
@@ -52,24 +64,52 @@ Vous pouvez [préparer la règle](#profile) et tester l’exemple avant le direc
 }
 ```
 
-Activez l’événement et sélectionnez **Confirmer la modification**. Demandez à une personne d’envoyer `!hello`, puis `bonne journée`. Dans **Exécutions récentes**, cherchez une salutation à son nom uniquement pour le premier message. Si rien n’apparaît, vérifiez le profil actif, les deux interrupteurs, la condition et le délai d’attente.
+Un test réel peut lire de l’audio ou envoyer des alertes. Les tests ne changent pas les points.
+
+Activer → **Confirmer la modification** → **Exécutions récentes**
+
+| Test | Résultat |
+| --- | --- |
+| `!hello` | `Bonjour Ana` |
+| `bonne journée` | Aucun message |
 
 ## Essayer les actions web une par une {#actions}
 
-Créez chaque action dans **Actions**, enregistrez-la et associez-la dans **Événements**. Conservez l’action de journalisation pour comparer. Laissez le choix aléatoire désactivé. Désactivez chaque essai après vérification.
+<GuideWalkthrough ids="webBonus webEvents webSpeak webModerate webPoints webAnalytics" />
 
-- **Lire à voix haute**. Utilisez le modèle précédent et associez l’action à `Accueil`. Au prochain `!hello`, vous devriez entendre seulement la salutation et le nom. Vérifiez le volume et la présence d’une voix locale sur l’appareil. Autorisez l’audio dans l’onglet. La voix lit les 240 premiers caractères. Le total des messages en cours et en attente est limité à trois.
-- **Attribuer des points bonus**. Choisissez 10 points et associez l’action à `Accueil`. Comparez le nouveau solde à l’ancien augmenté des points habituels du chat et du bonus. Fixez un délai de 30 secondes par spectateur sur cet événement pour limiter les répétitions.
-- **Modérer le chat**. Créez un autre événement **Quelqu’un commente** avec la condition de texte `!quiet`, le choix aléatoire désactivé et un délai nul. **Masquer le message** écarte les commentaires correspondants du flux TikTools, des points et des effets de toutes les règles. **Couper la voix** bloque uniquement la lecture. Avec l’accueil et la voix activés, essayez `!hello !quiet`, puis `!hello` après le délai. Le message d’origine reste sur TikTok.
+Associez une action à la fois. Désactivez le choix aléatoire.
+
+| Réglage | Exemple |
+| --- | --- |
+| **Lire à voix haute** | Modèle de salutation · Voix locale · 240 caractères · file de 3 |
+| **Attribuer des points bonus** | +10 · 30 s par spectateur |
+| **Modérer le chat** | **Quelqu’un commente** → `!quiet` → 0 s |
+
+Créez une règle distincte et testez `!hello !quiet`. **Masquer le message** exclut le message du fil, des points et des actions. **Couper la voix** bloque uniquement la lecture. Le message reste sur TikTok.
 
 ## Tester Stage Alerts dans OBS {#stage}
 
+<GuideWalkthrough ids="webPlugins webStageAlerts" />
+
+<DocSteps>
+
 1. Dans **Plugins → Plugins web**, recherchez **Stage Alerts** et choisissez **Installer** ou **Ouvrir**. Sélectionnez le premier projet, `stage-alerts`, ou créez une incrustation de test distincte.
-2. Choisissez **Cadeau**, saisissez `Merci {name} pour {gift} !` et cliquez sur **Enregistrer**. Le plugin utilise des accolades simples ici. Attendez le chargement de **Sortie OBS**, puis cliquez sur **Tester**. Faites cet essai hors antenne car les sources connectées au projet recevront l’alerte.
-3. Cliquez sur **Copier l’URL de l’overlay** et collez-la dans une source navigateur d’OBS. Répétez le test avec cette scène visible. Gardez cette URL privée. En cas de fuite, choisissez **Renouveler le jeton** et actualisez la source, ou **Révoquer le jeton** pour couper l’accès.
-4. Une fois le LIVE connecté, activez **Envoyer les nouveaux événements à l’overlay** pour l’événement choisi. Modifier le message ou changer d’événement coupe l’écoute. Pour filtrer les alertes, laissez ce réglage désactivé et associez une action **Afficher une alerte** à `Accueil`. Indiquez `main` pour le premier projet ou l’identifiant de l’autre projet. Dans l’action, reprenez le modèle à doubles accolades.
+2. **Cadeau** → `Merci {name} pour {gift} !` → **Enregistrer**
+3. **Sortie OBS** → **Tester** → Testez hors antenne. Toutes les sources connectées reçoivent l’alerte.
+4. Cliquez sur **Copier l’URL de l’overlay** et collez-la dans une source navigateur d’OBS. Répétez le test avec cette scène visible. Gardez cette URL privée. En cas de fuite, choisissez **Renouveler le jeton** et actualisez la source, ou **Révoquer le jeton** pour couper l’accès.
+
+</DocSteps>
+
+<details>
+<summary>Écouter ou filtrer par règle</summary>
+
+Une fois le LIVE connecté, activez **Envoyer les nouveaux événements à l’overlay** pour l’événement choisi. Modifier le message ou changer d’événement coupe l’écoute. Pour filtrer les alertes, laissez ce réglage désactivé et associez une action **Afficher une alerte** à `Accueil`. Indiquez `main` pour le premier projet ou l’identifiant de l’autre projet. Dans l’action, reprenez le modèle à doubles accolades.
+
+</details>
 
 ## En cas de problème {#troubleshooting}
+
+<GuideWalkthrough ids="webAccount webSettings" />
 
 - **Chaîne absente.** Vérifiez l’identifiant et si le créateur est en direct. Déconnectez toute diffusion active sur le compte. Si vous atteignez la limite de connexions, attendez une minute avant de réessayer. Les salons qui exigent une session TikTok nécessitent [l’application de bureau](installation.md).
 - **Modifications absentes.** Rouvrez le profil enregistré avec le même compte. Si un autre onglet a modifié la copie en ligne, conservez le texte du brouillon avant de recharger la nouvelle version.

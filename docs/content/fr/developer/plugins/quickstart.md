@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "15687d225406b5fe2ce9918a010ddd3bfaf984f518805d63f5dd516ddf32ac1a"
-translationRevision: "dfa362d39bc257dc0f53c20d7b526ebfebfa30aa60f7f921e16e57f70e434fe3"
+sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
+translationRevision: "8149a15b994d18bb361a121029930eff665f1229466e54b2dc947a183e7ea8f5"
 order: 250
 ---
 
 # Créer un premier plugin {#build-a-first-plugin}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Produire un paquet validé renvoyant un résumé d’action sans danger. Utilisez le kit `tiktools-plugin` correspondant au dépôt et Bun 1.5.0 pour la création TypeScript. Créez cet exemple dans un répertoire de développement distinct ; c’est un exemple de création, pas une modification des dépendances applicatives.
+Créez une action de test dans un dossier séparé avec Bun 1.5.0 et le kit `tiktools-plugin` compatible.
 
 ## Générer et valider {#scaffold-and-validate}
 
@@ -66,7 +66,10 @@ Installez les dépendances déclarées du paquet généré dans ce paquet distin
 
 Si l’entrée manque, compilez avant d’empaqueter et vérifiez son chemin relatif au manifeste. Ne faites pas pointer l’environnement processus vers du JavaScript non compilé. Pour une préparation locale, utilisez `tiktools-plugin dev stage --into /absolute/path/dev-plugins` et un hôte privé de test configuré pour cette racine. La préparation de développement est distincte de l’installation ; elle ne prouve pas la confiance d’un registre signé. Poursuivez avec les [limites d’exécution](runtimes.md) et la [signature](packaging-registry.md) avant de distribuer cet exemple.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Lisez `hostCompatibility`, `publishReady` et `warnings` dans `validate`. Une entrée non construite est un avertissement ; `--publish` échoue sur les problèmes de publication, pas tous les avertissements de compatibilité. Revalidez après compilation, examinez entrée/cible empaquetées et testez l’hôte cible. Un succès avant compilation ne prouve pas un paquet utilisable.
 
@@ -80,3 +83,5 @@ tiktools-plugin validate acme-process --publish
 tiktools-plugin build acme-native --release
 tiktools-plugin validate acme-native --publish
 ```
+
+</details>

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4d3eb032ec5c3b560ddf275b095b409c797ac92b3bddb1e3264cdf7aaaa3813b"
-translationRevision: "dd939c23887ab0d7747cc99fcdab081577d918d6b726d70b4d67c9ff321a9adb"
+sourceRevision: "9337e7f8f46ede1d8f7189d8c123efda91091e228d93f471299a88754c959cbf"
+translationRevision: "eaf754cfb9b7e1abe6efff5f98fb1002a10e377648cafd888f0db4d20ef8df9d"
 order: 70
 ---
 
 # Contrats et découverte de l’API de contrôle {#control-api-contracts-and-discovery}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Appeler le contrat publié par l’hôte sans inventer de noms de méthodes ou schémas de réponse. Utilisez un hôte privé actif et la CLI correspondante. Le [registre Rust](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs) canonique décrit les méthodes ; les modules d’enregistrement fournissent leurs schémas, capacités, exigences de bureau et indicateurs de concurrence. Découvrez la compilation réelle avant de choisir une opération.
+Utilisez un hôte privé et sa CLI pour vérifier les méthodes, schémas et autorisations.
+
+[registre Rust](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs)
 
 ## Examiner, puis appeler {#inspect-then-call}
 
@@ -53,7 +55,10 @@ Générée depuis l’instantané de découverte versionné dans le dépôt ; l�
 
 <!--@include: @/../.generated/control-api.fr.md-->
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Utilisez un `TIKTOOLS_HOME` jetable, retirez les variables héritées selon [stockage](storage.md), démarrez `tiktools host --ipc` et utilisez la même racine dans le terminal de contrôle. La recette suppose le workflow jetable `docs-example` ; créez d’abord l’exemple désactivé d’[automatisation](automations.md#operational-details). Conservez révision de `meta.resourceVersions` et `meta.hostInstanceId` de la lecture ; remplacez `REVISION`/`HOST_INSTANCE`. Gardez un ID stable avec sa charge exacte. Après timeout, consultez l’ID original puis actualisez la ressource ; `accepted`, `running`, `unknown` n’autorisent pas un nouvel effet. Un conflit impose une nouvelle lecture/revue, pas un écrasement automatique. `points.adjust` est additif : ID de commande admis, sans révision attendue.
 
@@ -82,6 +87,8 @@ tiktools api event get rose --type gift --author mango --limit 10 --json
 ```json
 {"jsonrpc":"2.0","id":1,"error":{"code":"revision_conflict","message":"Resource revision changed","data":{"resourceVersions":[{"kind":"workflow","id":"docs-example","scope":"host","revision":"2"}]}}}
 ```
+
+</details>
 
 ## Opérations en ligne de commande {#command-line-operations}
 

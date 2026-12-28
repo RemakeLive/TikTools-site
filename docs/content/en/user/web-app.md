@@ -7,42 +7,54 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8cfbed36c06f147960a6669e04f909390419d18334026586d64d064f174f33b6"
-translationRevision: "8cfbed36c06f147960a6669e04f909390419d18334026586d64d064f174f33b6"
+sourceRevision: "19651538bc94e870c52527fa2823087f42686dc3a7baedfb1de1f1a243ad62eb"
+translationRevision: "19651538bc94e870c52527fa2823087f42686dc3a7baedfb1de1f1a243ad62eb"
 order: 5
 ---
 
 # TikTools in the browser {#web-app}
 
-Log a personal greeting when a viewer sends `!hello`, then try text-to-speech (TTS), moderation, bonus points or an OBS alert. Keep the app tab open while rules run. To follow along on screen, open **Help → Guides and tutorials**.
-
-You can [prepare the rule](#profile) and run the sample before your stream. The greeting appears in TikTools. It does not post a reply to TikTok.
+Keep the tab open. `!hello` logs a greeting in TikTools only. [prepare the rule](#profile)
 
 ## Connect a public LIVE {#connect}
+
+<GuideWalkthrough ids="webConnection feed feedInspector" />
 
 <DocSteps>
 
 1. Open <a href="../../app/?locale=en" target="_blank" rel="noopener">TikTools web</a>. Sign in or use **Create account** with an email address and a password of 8 to 128 characters. The [demo](first-live.md#connect) uses fictional events. Your TikTools account opens your own workspace.
-2. In **Connections**, search for a public TikTok LIVE and select **Connect** on the matching row. Alternatively, enter the creator’s handle directly and press **Connect**. Search alone leaves you offline.
-3. Open **Live feed**. Check the channel, wait for a new comment and select the viewer to inspect their activity. In **Points**, find that handle and note the total. Check **Analytics** before disconnecting. Disconnecting clears session totals and statistics.
+2. **Connections** → Find a public LIVE or enter the creator’s handle → **Connect**
+3. **Live feed** → Viewer → Points → **Analytics**. Disconnecting clears session totals and statistics.
 
 </DocSteps>
 
 ## Prepare a greeting {#profile}
 
-1. Open **Automations**. From the profile picker select **New profile…** and create `Chat`. Only the active profile’s events and actions run.
-2. In **Variables**, choose **Add global**. Enter `greeting` as the key, select text, enter `Hello` and choose **Save globals**. Globals are shared across profiles. Keep passwords and private URLs out of them.
-3. Open **Actions → New action…** and select **Write to the log**. Name it `Welcome`. Paste the following message, save and check that the action is enabled.
+<GuideWalkthrough ids="webVariables" />
+
+<DocSteps>
+
+1. **Automations** → **New profile…** → `Chat`
+2. **Variables** → **Add global** → `greeting` → Text → `Hello` → **Save globals**
+3. **Actions → New action…** → **Write to the log** → Name `Welcome` → Paste the template below into **Message** → **Save**
+
+</DocSteps>
 
 ```text
 {{ globals.greeting }} {{ event.user.nickname }}
 ```
 
+Enable the action. Globals are shared across profiles. Keep secrets out of them.
+
 ## Match a comment {#rule}
 
-1. In **Events → New event**, name the event `Greeting`, choose **Someone comments** and select `Welcome`.
-2. Under conditions, open **Templates… → Message contains text**. Enter `!hello`, apply and save. This also matches longer messages containing the command.
-3. In the event editor, use the flask icon to open **Test event → Edit data and fire**. Replace the sample with the JSON below and choose **Dry run**. Look for `Hello Ana`. **Fire real event** can play speech or send alerts. Sample events never change live balances.
+<DocSteps>
+
+1. **Events → New event** → `Greeting` → **Someone comments** → `Welcome`
+2. **Templates… → Message contains text** → `!hello` → Apply → **Save**
+3. **Test event → Edit data and fire** → Paste the JSON below → **Dry run** → `Hello Ana`
+
+</DocSteps>
 
 ```json
 {
@@ -52,24 +64,52 @@ You can [prepare the rule](#profile) and run the sample before your stream. The 
 }
 ```
 
-Enable the event and choose **Confirm change**. Have a viewer send `!hello`, then `good morning`. Under **Recent runs**, look for one greeting with the viewer’s name for the first message. If it’s missing, check the active profile, both switches, the condition and any cooldown.
+A real test can play audio or send alerts. Test events never change points.
+
+Enable → **Confirm change** → **Recent runs**
+
+| Try | Look for |
+| --- | --- |
+| `!hello` | `Hello Ana` |
+| `good morning` | No greeting |
 
 ## Try one browser action at a time {#actions}
 
-Create each action in **Actions**, save it, then link it in **Events**. Leave the log action attached for comparison. Leave random selection off. Disable each experiment after checking the result.
+<GuideWalkthrough ids="webBonus webEvents webSpeak webModerate webPoints webAnalytics" />
 
-- **Speak aloud**. Use the greeting template above and link it to `Greeting`. Another `!hello` should read just the greeting and name. Check for a local voice on your device, allow audio in the tab and check the volume. The voice reads the first 240 characters. At most three messages can be active or queued.
-- **Award bonus points**. Choose 10 points and link it to `Greeting`. Compare the viewer’s new balance against the previous one plus the normal chat award and bonus. Set a 30-second per-viewer cooldown on this event to limit repeats.
-- **Moderate chat**. Create a separate **Someone comments** event with the text condition `!quiet`, random selection off and zero cooldown. **Hide message** keeps matches out of the TikTools feed and skips their points and effects across rules. **Mute speech** only silences speech. With the greeting and speech enabled, try `!hello !quiet`, then `!hello` after any cooldown. The original message remains on TikTok.
+Link each action separately. Keep random selection off.
+
+| Setting | Example |
+| --- | --- |
+| **Speak aloud** | Greeting template · Local voice · 240 characters · queue of 3 |
+| **Award bonus points** | +10 · 30 s per viewer |
+| **Moderate chat** | **Someone comments** → `!quiet` → 0 s |
+
+Create a separate rule. Try `!hello !quiet`. **Hide message** skips the feed, points and actions. **Mute speech** skips speech only. The message stays on TikTok.
 
 ## Test Stage Alerts in OBS {#stage}
 
+<GuideWalkthrough ids="webPlugins webStageAlerts" />
+
+<DocSteps>
+
 1. In **Plugins**, search under **Web plugins** for **Stage Alerts** and choose **Install** or **Open**. Select the first project, `stage-alerts`, or create a separate overlay for testing.
-2. Select **Gift**, enter `Thanks {name} for {gift}!` and choose **Save overlay**. The plugin uses single braces here. Wait for **OBS output** to load and choose **Test**. This sends an alert to the project’s connected sources, so test off air.
-3. Select **Copy overlay URL** and paste it into an OBS browser source. Test again with that scene visible. Keep the URL private. If it leaks, use **Rotate token** and update the source, or **Revoke token** to stop access.
-4. With a LIVE connected, turn on **Send new events to the overlay** for the selected event. Editing the message or changing the event turns listening off. For filtered alerts, leave that switch off and link a **Show alert** action to `Greeting`. Target `main` for the first project or enter the other project’s ID. Use the double-brace greeting template in the action.
+2. **Gift** → `Thanks {name} for {gift}!` → **Save overlay**
+3. **OBS output** → **Test** → Test off air. All connected sources receive it.
+4. Select **Copy overlay URL** and paste it into an OBS browser source. Test again with that scene visible. Keep the URL private. If it leaks, use **Rotate token** and update the source, or **Revoke token** to stop access.
+
+</DocSteps>
+
+<details>
+<summary>Listen or filter by rule</summary>
+
+With a LIVE connected, turn on **Send new events to the overlay** for the selected event. Editing the message or changing the event turns listening off. For filtered alerts, leave that switch off and link a **Show alert** action to `Greeting`. Target `main` for the first project or enter the other project’s ID. Use the double-brace greeting template in the action.
+
+</details>
 
 ## Troubleshooting {#troubleshooting}
+
+<GuideWalkthrough ids="webAccount webSettings" />
 
 - **No channel.** Confirm the handle and that the creator is live. Disconnect an existing stream on the account. If you hit a connection limit, wait a minute before retrying. Rooms requiring a TikTok session need the [desktop app](installation.md).
 - **Missing changes.** Reopen the saved profile on the same account. If another tab changed the cloud copy, keep your draft text before reloading the newer version.

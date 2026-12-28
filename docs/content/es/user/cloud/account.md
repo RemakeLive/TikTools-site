@@ -7,57 +7,98 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c7fcb05cfc3468011866f55e3deb74f5e5c2cd37f7ae80581414ad68f7fd4163"
-translationRevision: "f5fd4cf93df2e9e1f72c080e710c40d0f70c0a0f2536a67deb0b1da42007318f"
+sourceRevision: "f070dee4f4b87935cf148893f18df93fd288c29a7e12ccd8a4dfdd89fa238f20"
+translationRevision: "b8fa9c310ba18fba78ae41631f21be830c5b118824cdd71adbdc034c0653a220"
 order: 10
 ---
 
 # Iniciar sesión en tu cuenta de Cloud {#sign-in-to-your-cloud-account}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+## Antes de empezar {#goal-and-prerequisites}
 
-Conecta la aplicación de escritorio a su servicio Cloud configurado para operaciones de catálogo y colaboración vinculadas a una cuenta. Necesitas Internet, un navegador del sistema y un almacén de credenciales del sistema operativo funcional. La edición local sigue siendo útil sin Cloud; su sesión no autentica la conexión LIVE de TikTok.
+| Para probar | Abre |
+| --- | --- |
+| Navegador | [TikTools en el navegador](../web-app.md) |
+| Escritorio | **Ajustes** → **Cuenta y Cloud** |
+| TikTok LIVE | [Administrar conexiones LIVE](../live/connections.md) |
 
 ## Iniciar y verificar la identidad {#sign-in-and-verify-identity}
 
-1. Abre **Settings → Account**. Lee el estado actual antes de iniciar otro acceso.
-2. Pulsa **Sign in**. El escritorio inicia un receptor de retorno local y abre la página de acceso configurada en el navegador del sistema.
-3. Completa el acceso del servicio y vuelve a TikTools. Si no se abrió el navegador, utiliza la URL mostrada para ese intento. Trátala como privada y no la publiques.
-4. Espera a que el estado indique sesión iniciada. Confirma nombre o correo antes de abrir un catálogo privado o equipo.
-5. Despliega los diagnósticos de Account si aparece un error. Usa **Cancel** para abandonar un intento pendiente en lugar de mantener varios activos.
-6. Al terminar en un equipo compartido, pulsa **Sign out** y verifica el cambio de estado.
+Usa la misma cuenta aquí y en la web. Puedes seguir usando la app de escritorio sin iniciar sesión.
 
-El host nativo administra el token de sesión. Guarda las credenciales mediante el almacén del sistema operativo y solo entrega estado no secreto a la interfaz. No existe una alternativa de archivo en texto plano si falla el almacenamiento seguro. Copiar la carpeta de datos no transporta una sesión autenticada.
+Correo → Contraseña → **Iniciar sesión** / **Crear cuenta**
+
+Aquí aparecen las preferencias, reglas y overlays guardados en la web. Los ajustes de escritorio se quedan en este equipo.
+
+<details>
+<summary>Gestionar la cuenta independiente de copias y sincronización</summary>
+
+Si ves esta opción, ábrela y usa las credenciales de ese servicio.
+
+<DocSteps>
+
+1. **Iniciar sesión**
+2. Completa el acceso del servicio y vuelve a TikTools. Si no se abrió el navegador, utiliza la URL mostrada para ese intento. Trátala como privada y no la publiques.
+3. Espera a que el estado indique sesión iniciada. Confirma nombre o correo antes de abrir un catálogo privado o equipo.
+4. Al terminar en un equipo compartido, pulsa **Cerrar sesión** y verifica el cambio de estado.
+
+</DocSteps>
+
+</details>
 
 ## Copia de seguridad en tu cuenta {#back-up-to-your-account}
 
-Con la sesión iniciada, **Settings → Account** muestra el panel **Copia de seguridad y restauración**. Guarda tus reglas, perfiles, ajustes y archivos en la nube en tu cuenta para restaurarlos en otro dispositivo, y tiene dos pestañas: **En la nube** y **En este PC**.
+<GuideWalkthrough ids="backup backupRestore" />
 
-1. En **En la nube**, conserva el nombre sugerido o escribe uno propio y selecciona **Guardar en la nube**. La copia aparece en la lista con su fecha, tamaño y contenido.
-2. Para guardar una copia en este PC, abre **En este PC** y selecciona **Exportar archivo**, que descarga tus datos actuales de la nube como un archivo `.json`. **Elegir archivo…** carga uno de esos archivos, muestra su contenido y te permite **Guardar en mi cuenta** con un nombre o restaurarlo directamente.
-3. Cada copia guardada se puede descargar, restaurar o eliminar. **Restaurar copia** muestra primero cuántos registros, documentos y archivos importará, y nada cambia hasta que confirmes con **Restaurar ahora**. Eliminar pide confirmación y no se puede deshacer.
-4. Revisa los medidores de **Plan y almacenamiento** (Espacio de trabajo, Recursos, Overlays y Copias). Cada uno compara un número de elementos y el espacio usado con los límites de tu plan. Cuando el número de copias alcanza su límite, no puedes guardar más hasta eliminar una.
+**Ajustes** → **Cuenta y Cloud** → Gestionar la cuenta independiente de copias y sincronización → **Copia de seguridad y restauración**
+
+| Para probar | Abre |
+| --- | --- |
+| **En la nube** | `Studio-1` → **Guardar en la nube** |
+| **En este PC** | **Exportar archivo** |
+| Restaurar | **Restaurar copia** |
 
 Una copia nunca contiene secretos, cookies ni el historial local del feed. No sustituye la copia con la aplicación cerrada descrita en [Respaldar y restaurar el trabajo local](../preferences/backups.md).
 
-## Resultado esperado y estado {#expected-result-and-status}
+<details>
+<summary>Contenido y límites</summary>
 
-El acceso nativo, la restauración y el cierre de sesión están disponibles en hosts compilados con autenticación Cloud. Una cuenta configurada puede restaurarse al reiniciar y validarse de nuevo con el servicio. Introducir otra cookie de TikTok no repara un host sin Cloud o sin configuración.
+Para guardar una copia en este PC, abre **En este PC** y selecciona **Exportar archivo**, que descarga tus datos actuales de la nube como un archivo `.json`. **Elegir archivo…** carga uno de esos archivos, muestra su contenido y te permite **Guardar en mi cuenta** con un nombre o restaurarlo directamente.
 
-La disponibilidad del acceso y la aceptación real de proveedores y plataformas dependen del servicio desplegado y del equipo. Una validación local no demuestra que funcionen todas las rutas de producción.
+Revisa los medidores de **Plan y almacenamiento** (Espacio de trabajo, Recursos, Overlays y Copias). Cada uno compara un número de elementos y el espacio usado con los límites de tu plan. Cuando el número de copias alcanza su límite, no puedes guardar más hasta eliminar una.
 
-## Recuperación {#recovery}
+</details>
 
-Si el intento caducó o se canceló, ciérralo e inicia uno nuevo. Ante fallos de red o servicio, conserva el código de diagnóstico y repite tras recuperarse. Si falla el almacén de credenciales, restablece el almacenamiento seguro del sistema; no pegues tokens en ajustes ni en mensajes de soporte. Consulta [Changes](changes.md) para sincronización explícita y [colaboración](collaboration.md) para los permisos separados.
+## Comprueba el resultado {#expected-result-and-status}
 
-## Detalles de operación {#operational-details}
+Cada copia guardada se puede descargar, restaurar o eliminar. **Restaurar copia** muestra primero cuántos registros, documentos y archivos importará, y nada cambia hasta que confirmes con **Restaurar ahora**. Eliminar pide confirmación y no se puede deshacer.
 
-Cerrar sesión elimina credenciales locales y limpia el contexto antes de intentar revocación remota de mejor esfuerzo. La UI sin sesión confirma retirada local, no revocación remota durante fallo de red. Usa administración de sesiones del servicio si existe. Exporta Diagnostics antes de cerrar/cambiar cuenta conocida: se limpia ese historial UI. Cookies TikTok y sesiones de host remoto son identidades separadas.
+## Si algo falla {#recovery}
+
+**Cancelar** → **Iniciar sesión** → **Diagnósticos**
+
+Comprueba el almacén seguro y la red. Protege las credenciales y el enlace de acceso.
+
+[Cambios](changes.md) · [colaboración](collaboration.md)
+
+## Detalles y límites {#operational-details}
+
+<details>
+<summary>Cómo funciona</summary>
+
+El host nativo administra el token de sesión. Guarda las credenciales mediante el almacén del sistema operativo y solo entrega estado no secreto a la interfaz. No existe una alternativa de archivo en texto plano si falla el almacenamiento seguro. Copiar la carpeta de datos no transporta una sesión autenticada.
+
+Cerrar sesión elimina credenciales locales y limpia el contexto antes de intentar revocación remota de mejor esfuerzo. La UI sin sesión confirma retirada local, no revocación remota durante fallo de red. Usa administración de sesiones del servicio si existe. Exporta Diagnósticos antes de cerrar/cambiar cuenta conocida: se limpia ese historial UI. Cookies TikTok y sesiones de host remoto son identidades separadas.
+
+</details>
 
 ## Operaciones de línea de comandos {#command-line-operations}
 
-Cada operación de esta guía también está disponible desde la CLI: sin conexión, scriptable y apta para agentes. Las líneas de uso son sintaxis del parser y permanecen en inglés en todos los idiomas.
+<details>
+<summary>Ver comandos y opciones</summary>
+
+[referencia completa de comandos](../../developer/cli.md)
 
 <!--@include: @/../.generated/cli-domain-cloud.es.md-->
 
-Consulta la [referencia completa de comandos](../../developer/cli.md) para las convenciones, la salida JSON y los marcadores de operaciones destructivas.
+</details>

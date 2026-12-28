@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4524b25dd780aca74ad0b37ed5066bdd468e4ae2f1e55ced070f13e4a17662a4"
-translationRevision: "7aff9c7e3ed8fd14360390f73270062afd98ce94aaa2fb9cd586aa66b90cf021"
+sourceRevision: "85bee1d711c1a0d50d669a70a1a1da3a02199099e1730845e6f50c6fb1e3fdde"
+translationRevision: "110fe93c94cb6e2e5c6f0025846112e68686cf28da6ef36902b57aebad30e8c4"
 order: 100
 ---
 
 # Normalisation, lots et lacunes d’événements {#event-normalization-batches-and-gaps}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Consommer les événements LIVE sans double comptage ni confusion entre récupération de présentation et exécution. Comprenez la [persistance](storage.md) et utilisez des fixtures expurgées plutôt que des captures de comptes réels. `tiktools-tiktok` enveloppe les dépendances verrouillées du signataire/décodeur et exporte des valeurs TikTools stables ; le cœur n’expose pas les objets protobuf comme API applicative.
+Testez l’ordre, les doublons et la reprise après une interruption avec des événements LIVE fictifs.
+
+[persistance](storage.md)
 
 ## Suivre le pipeline implémenté {#follow-the-implemented-pipeline}
 
@@ -28,10 +30,14 @@ La normalisation du chat, du chat d’émoticônes et des cadeaux conserve l’i
 
 ## Implémenter un consommateur {#implement-a-consumer}
 
+<DocSteps>
+
 1. Utilisez les types de `src/automation/contracts/generated/` ou l’analyseur d’enveloppe métier des widgets à cette frontière.
 2. Préservez les curseurs de livraison lors de la sérialisation et dédupliquez les chevauchements en réunissant temps réel et rattrapage.
 3. Traitez les lots ordonnés sans déclencher un rendu réactif par événement.
 4. Exposez des signaux explicites de lacune/surcharge. Récupérez la présentation avec des pages bornées ou un nouvel instantané, jamais en invoquant à nouveau les points ou actions.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts --check
@@ -49,7 +55,10 @@ Le chevauchement est dédupliqué seulement tant que l’événement identifié 
 
 Utilisez des fixtures expurgées de cadeaux/émoticônes et testez les paquets de fin de série, identifiants manquants, identités entre salles et lacunes de reconnexion. Consultez la révision du signataire dans le `Cargo.toml` actuel plutôt que de copier un hachage d’un ancien rapport de fiabilité. Les méthodes distantes inconnues restent inconnues jusqu’à leur ajout délibéré dans la normalisation et les contrats générés.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Les valeurs actuelles (2026-11-13) sont des limites d’implémentation, pas un SLA. L’entrée LIVE contient 2 048 éléments et la file d’effets 128 ; ce ne sont pas des budgets d’octets. Le cycle de vie attend une place. Cadeaux/follows/shares attendent au plus une seconde puis sont retirés avec signalement de lacune ; chat/likes/joins/autres données sont retirés immédiatement en saturation. Consultez `droppedCritical`, pertes de lots/unités de likes et d’effets : une entrée perdue peut n’avoir jamais exécuté ses effets. Le backfill répare uniquement l’affichage, jamais points ou actions.
 
@@ -62,3 +71,5 @@ TikTok initialise session, salle, catalogue de cadeaux, bundle de signature puis
 ```sh
 tiktools api call system.health '{}' --json
 ```
+
+</details>

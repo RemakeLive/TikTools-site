@@ -7,39 +7,30 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "663e199bc373a0ca9c8383932e723e00063d5194ef186f4d092d0eb3b3f58e52"
-translationRevision: "27f609e72d449b47f9dab0356ffe1398aefa80f082ccf9e9cd8085b912cbad34"
+sourceRevision: "29c69c50394d91eb9cde1fcda615719c0bc0b47c948669e252d73eb535552d11"
+translationRevision: "d3f0e5d389ea33f703f1a2bbfffd09116557fd1848673805546f9f46ec055708"
 ---
 
 # Splitter et MasterDetail {#splitter-and-masterdetail}
 
-## Objectif et prérequis {#purpose}
+<span id="purpose"></span>
 
-Gardez une collection et son détail montés pendant le redimensionnement. Les dispositions étroites utilisent une navigation de retour explicite et restaurent le focus sur l’élément d’origine. Utilisez l’espace de travail Vue existant et son fournisseur i18n. L’aperçu monte les vrais composants partagés dans un cadre applicatif isolé ; le thème documentaire ne charge pas le CSS global du bureau.
+Gardez une collection et son détail montés pendant le redimensionnement. Les dispositions étroites utilisent une navigation de retour explicite et restaurent le focus sur l’élément d’origine.
 
 ## Essayer l’exemple {#example}
 
-1. Chargez l’aperçu ou ouvrez la démo complète.
-2. Modifiez le sélecteur d’état pour examiner les présentations de chargement, vide, erreur, désactivée, texte long et mobile selon leur pertinence. Un état sans rendu distinct n’ajoute pas de comportement artificiel au composant.
-3. Utilisez Tab, Entrée, Échap et les flèches selon la commande. Vérifiez son nom accessible, le focus visible et le retour du focus à la fermeture d’une fenêtre contextuelle.
-4. Modifiez une valeur ou invoquez son action et examinez la sélection ou la sortie résultante. L’actualisation ou Reset restaure l’état de la démo.
+Déplacez le séparateur, passez au mode mobile et ouvrez le détail. Revenez à la liste et vérifiez le focus.
 
 <DemoFrame scenario="settings" locale="fr" route="/components/layouts" title="Exemple : Splitter et MasterDetail" />
 
-## API {#api}
+## Accessibilité et récupération {#accessibility}
 
-Les props, valeurs par défaut, événements, slots et déclarations de modèle suivants sont générés depuis la source du composant. Les types importés restent liés à cette source au lieu d’être dupliqués manuellement. Les attributs non déclarés suivent le contrat de transfert du composant ; examinez sa source avant d’attacher un événement natif à une enveloppe.
-
-<!--@include: @/../.generated/components/layouts.fr.md-->
+Testez au clavier et dans une fenêtre étroite. Si l’aperçu se bloque, réinitialisez la démo. [Tous les composants](index.md)
 
 ## Source exécutable {#source}
 
-Ce fichier exact est à la fois compilé pour l’aperçu et inclus comme extrait. Son petit état appartient à l’exemple. La logique de compte, de plugin et d’hôte reste dans features/entities plutôt que dans l’interface partagée.
-
 <<< @/../examples/layouts.vue
 
-## Accessibilité et récupération {#accessibility}
+## API {#api}
 
-Utilisez un libellé visible ou aria-label, préservez le fonctionnement au clavier et évitez de vous fier uniquement à la couleur. Testez à faible largeur et avec de longs libellés traduits. Pour les formulaires, liez les controlAttrs de la ligne au véritable champ pour que les erreurs et l’état requis restent associés. Une commande désactivée ne peut pas expliquer seule un échec ; affichez un état adjacent et une action de récupération.
-
-Si un aperçu échoue, fermez-le et rouvrez-le, puis utilisez Reset pour sa propre instance de démo. Examinez l’API statique et la source même lorsque la démo est indisponible. Les boîtes de dialogue natives, services externes et intégrations système nécessitent des tests de bureau distincts. [Revenir au guide des composants](index.md).
+<!--@include: @/../.generated/components/layouts.fr.md-->

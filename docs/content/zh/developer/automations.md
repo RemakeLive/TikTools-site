@@ -7,27 +7,35 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
-translationRevision: "5382bd8b5501a4b32ec5da1466e7ecd7a3a1211ff4fd4fe825c2708e6ade7d00"
+sourceRevision: "a20f6322028e28b5fcf9ad5bccbccd8d5d79287dd627f7b9d07b4bea908e0594"
+translationRevision: "f4196753d76b3b3cf911db18eb8040f45e3d76bcb763c1ac596176fe3657b30c"
 order: 150
 ---
 
 # 自动化执行与脚本契约 {#automation-execution-and-script-contracts}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-使用宿主描述符及生成的事件契约实现自动化。在私有配置中工作，有意测试前关闭外部效果。先理解[事件标准化](events.md)和[控制元数据](control-api.md)；Vue 编辑器配置的是由 Rust 负责的执行过程。
+在专用配置中测试聊天规则。确认结果前请保持外部操作禁用。
+
+[事件标准化](events.md) · [控制元数据](control-api.md)
 
 新规则和处理器请使用 `live.chat` 等已发布的 LIVE 触发器。旧版 TikTok 触发器已停用。打开旧规则，检查转换结果和操作，测试通过后再启用。若只允许 TikTok 触发，请在每个匹配分支中要求 `event.platform` 等于 `org.remakelive.tiktok`。
 
 ## 构建最小规则 {#build-a-minimal-rule}
 
+<GuideWalkthrough ids="webEvents webBonus" />
+
 行为操作保存一个已配置的操作类型。行为事件选择触发器、筛选、冷却和操作 ID。工作流程图则组合版本化节点和端口。内置描述符来自核心，插件描述符来自已安装清单。不要在编辑器中硬编码第二份操作目录。
+
+<DocSteps>
 
 1. 从 `src/automation/contracts/generated/event-registry.generated.ts` 选择已发出的触发器。
 2. 使用其样例选择真实点分字段，例如 `event.user.uniqueId` 或 `event.data.giftName`。
 3. 从日志或禁用的操作开始，再使用脱敏事件测试筛选和冷却。
 4. 通过所属原生协调器保存，并在需要时保留编辑器候选项和已审查版本。
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts
@@ -75,7 +83,10 @@ target/debug/tiktools --json automation fire --trigger live.chat --event '{"type
 
 冲突时比较当前记录，同时保留候选项。远程草稿保持禁用，等待所有者审查和权限转移；仅检查预览/清单不授权执行。外部效果结果未知时，需使用保留的效果检查/恢复流程。重放 UI 历史绝不能再次触发自动化。受控规则库导入见[模板](templates.md)，边界专属证据见[测试](testing.md)。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 下方图使用目录 v1 的 trigger → transform → log 端口，默认禁用。保存为 `docs-graph.json`，通过 `automation.nodes.list` 核对节点版本及端口。`workflow save --record` 保存图；`workflow get` 及带元数据的启用/禁用调用验证保存状态。使用新读取的修订。保存或启用不证明所有构建都提供完整图执行器或可视编辑器：本 checkout 的常规运行时执行行为 Events/Actions。要观察无害运行结果，请使用[模板](templates.md#operational-details)中的禁用日志规则，审核后有意启用两个记录，再测试脱敏聊天。图保存成功不等于 LIVE 执行成功。
 
@@ -95,3 +106,5 @@ tiktools api call workflows.enable '{"id":"docs-example"}' --expected-revision R
 tiktools api call automation.library.get '{}' --json
 tiktools api call automation.adoption.get '{}' --json
 ```
+
+</details>

@@ -7,36 +7,47 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
-translationRevision: "d03a6d222f5001a5e7a507af74303f33644a842aff8acc6be2ae6716d7c503c5"
+sourceRevision: "620a1c965c7fb7d8ff9f085df7adae94ae8728d8c84a0254bfc25da41b180407"
+translationRevision: "a64ccf3b7b0fe4a970623b6166024722e97dbe6a0b75ec0bdf0705f9716389f5"
 order: 30
 ---
 
 # Adapter des recettes pratiques d’automatisation {#adapt-practical-automation-recipes}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+## Essayer ici {#goal-and-prerequisites}
 
-Transformer une [règle de journalisation](first-rule.md) fonctionnelle en réactions précisément ciblées. Il faut un profil actif et des champs d’événement observés. Commencez avec des actions `core.log` ; remplacez-les par un autre effet seulement après avoir confirmé la correspondance et la fréquence.
+[règle de journalisation](first-rule.md) → `core.log`
+
+<DemoFrame scenario="automation" locale="fr" panel="automation" title="Essayez l'espace des automatisations" />
 
 ## Reconnaître une commande de chat {#match-a-chat-command}
 
-Le hôte analyse les commandes de style bot pour vous. Quand un commentaire commence par l'un de `!` `/` `-` `.` `$` `>` `?` immédiatement suivi d'un mot, l'événement `live.chat` porte trois champs supplémentaires : `event.data.command` (le mot sans le préfixe, en minuscules), `event.data.args` (tout ce qui suit le mot, sans espaces superflus) et `event.data.prefix` (le caractère utilisé par le spectateur). Le chat ordinaire ne porte aucun d'eux, et le hôte les dérive du commentaire lui-même : une règle ne nettoie jamais les préfixes ni ne compare la casse à la main. Le sélecteur liste la famille générique `live.*` : ces règles reçoivent déjà chaque événement TikTok de leur type, tandis que les déclencheurs `tiktok.*` spécifiques et les règles enregistrées avec eux continuent de fonctionner telles quelles.
+<TourFrame id="automationEventChat" locale="fr" title="Guide interactif : Événements de chat et commandes" />
 
-Créez un événement `live.chat` avec `event.data.command` égal (`eq`) à `hello` — sans préfixe, en minuscules. Journalisez :
+`live.chat` → `event.data.command` → `eq` → `hello`
 
 ```text
 Bonjour {{ event.user.uniqueId }}
 ```
 
-Les spectateurs peuvent taper `!hello`, `/hello` ou `-hello` avec n'importe quelle capitalisation ; la règle les accepte tous car le mot de commande est le vrai critère. Utilisez un délai par utilisateur de `30` secondes : cela limite la répétition d'un spectateur tout en laissant à un autre sa propre opportunité.
+| Champ | `!HELLO Ana` |
+| --- | --- |
+| `event.data.prefix` | `!` |
+| `event.data.command` | `hello` |
+| `event.data.args` | `Ana` |
+
+Délai → 30 s par spectateur
+
+<details>
+<summary>Arguments et rôles</summary>
 
 Pour une commande avec arguments, ajoutez une seconde condition `event.data.args` différent (`neq`) d'une valeur vide, afin que la commande seule sans arguments ne se déclenche pas. Lisez les arguments dans les modèles d'action avec <code v-pre>{{ event.data.args }}</code> — une règle de demande de chanson les transmet directement à son action de recherche, sans aucune configuration de suppression de préfixe. Les anciennes règles qui filtrent `event.data.comment` avec starts-with continuent de fonctionner telles quelles.
 
 Les réactions réservées aux modérateurs ou aux abonnés utilisent la même règle de champ : ajoutez `event.user.isModerator` ou `event.user.isSubscriber` avec `is-true`. L’un ou l’autre champ peut être `null` ou absent lorsque la plateforme ne signale pas ce rôle ; n’utilisez donc pas `is-false` comme condition fiable de « non modérateur » ou « non abonné », sauf si les événements inspectés portent explicitement `false`.
 
-## Choisir un opérateur de comparaison {#choose-a-comparison-operator}
+</details>
 
-Chaque opérateur compare la valeur de l'événement à son chemin avec une valeur ou une liste de valeurs.
+## Choisir un opérateur de comparaison {#choose-a-comparison-operator}
 
 | Opérateur | Comparaison | Lettres |
 | --- | --- | --- |
@@ -49,11 +60,11 @@ Chaque opérateur compare la valeur de l'événement à son chemin avec une vale
 | `gt` `gte` `lt` `lte` | Comparaison numérique ; ne correspond jamais au texte brut | — |
 | `is-true` `is-false` | État booléen, sans valeur comparée | — |
 
-L'astuce du texte vide de la recette de commande dépend de ce tableau : `neq` contre une valeur vide ne passe que lorsque le champ contient du texte réel, car un champ absent ou vide compare égal à celle-ci.
-
 ## Enregistrer un cadeau répondant au critère {#record-a-qualifying-gift}
 
-Créez un événement `live.gift` avec `event.data.diamondCount` supérieur ou égal (`gte`) à `10`. Journalisez :
+<TourFrame id="automationEventGift" locale="fr" title="Guide interactif : Événements de cadeau" />
+
+`live.gift` → `event.data.diamondCount` → `gte` → `10`
 
 ```text
 Cadeau {{ event.data.giftName }} de {{ event.user.uniqueId }}
@@ -63,27 +74,30 @@ Examinez d’abord les détails des cadeaux réels. La valeur en diamants, le no
 
 ## Limiter une réaction partagée {#bound-a-shared-reaction}
 
+<TourFrame id="automationEventSocial" locale="fr" title="Guide interactif : Événements sociaux" />
+
 Créez un événement `live.follow` avec un délai global de `10` secondes. Reliez une courte action de journalisation. Si deux spectateurs s’abonnent dans cet intervalle, le délai global peut supprimer la réaction suivante. Utilisez plutôt une portée par utilisateur lorsque chacun doit disposer de sa propre autorisation.
 
-Pour plusieurs actions, ordonnez la liste et conservez le mode exécutant toutes les actions lorsque chaque étape est nécessaire. Le mode aléatoire choisit une action ; il n’exécute pas toutes les étapes dans un ordre aléatoire. Ajoutez `core.delay` uniquement lorsque les étapes suivantes doivent attendre.
+## Vérifier l’exécution {#expected-result-and-status}
 
-## Résultat attendu et état {#expected-result-and-status}
+**Exécutions récentes**
 
-Ces déclencheurs, filtres de champs et commandes de délai sont disponibles dans le moteur local. Une exécution doit correspondre à un événement accepté satisfaisant les critères, sous réserve du délai et de l’activation. La validation propre au fournisseur nécessite toujours votre vérification LIVE réelle.
+| Donnée de test | Journal |
+| --- | --- |
+| `!hello` · `/HELLO` · `-Hello` | `hello` |
+| `diamondCount = 9` | Aucune correspondance |
+| `diamondCount = 10` | `live.gift` |
 
-## Récupération {#recovery}
+## En cas d’échec {#recovery}
 
 Si une recette échoue, revenez à une seule action de journalisation, examinez la charge utile et simplifiez temporairement les conditions. Ne désactivez pas les limites sur une diffusion chargée pendant l’enquête. Les tests audio, points, HTTP et plugins peuvent produire des effets réels. Consultez la [configuration audio](../plugins/audio.md), les [variables](variables.md) et les [diagnostics d’exécution](../preferences/troubleshooting.md) avant d’ajouter ces dépendances.
 
-Essayez interactivement avant de toucher à votre vraie configuration :
+<details>
+<summary>Autres options</summary>
 
-<DemoFrame scenario="automation" locale="fr" panel="automation" title="Essayez l'espace des automatisations" />
+Pour plusieurs actions, ordonnez la liste et conservez le mode exécutant toutes les actions lorsque chaque étape est nécessaire. Le mode aléatoire choisit une action ; il n’exécute pas toutes les étapes dans un ordre aléatoire. Ajoutez `core.delay` uniquement lorsque les étapes suivantes doivent attendre.
 
-<TourFrame id="automationEventChat" locale="fr" title="Guide interactif : Événements de chat et commandes" />
-
-<TourFrame id="automationEventGift" locale="fr" title="Guide interactif : Événements de cadeau" />
-
-<TourFrame id="automationEventSocial" locale="fr" title="Guide interactif : Événements sociaux" />
+</details>
 
 <TourFrame id="automationEventRoom" locale="fr" title="Guide interactif : Événements de salle" />
 

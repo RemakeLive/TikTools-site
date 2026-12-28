@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "907fc340a0bd92806dddafac3067fd72f2998350fe9021b237560f45aec07749"
-translationRevision: "764b542ebc8fccb6d932d1ebeaabf5572ab9ea5332401da06c3fe84bbecdcaea"
+sourceRevision: "c963c8f4ef0bc81bb2929922b819e37f7d89d4ba3533bba6d1ef2486ea2f9efa"
+translationRevision: "2e8456499fb77e4e005e24757fbf612db5d7b387859bdff1ffacc6d735b2a954"
 order: 80
 ---
 
 # Agents et SDK Rust typé {#agents-and-the-typed-rust-sdk}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Créer des scripts ou agents utilisant le même hôte que le bureau. Disposez d’un hôte isolé actif, d’une CLI `tiktools` correspondante et d’un accès à la [découverte](control-api.md). Le SDK se trouve dans `crates/tiktools-client` ; il expose des moteurs directs, locaux connectés et distants facultatifs sans introduire un autre cœur métier dans les parcours clients ordinaires.
+Connectez `crates/tiktools-client` à un hôte de test privé. Vérifiez les droits avec la CLI de même version.
+
+[découverte](control-api.md)
 
 ## Commencer par une découverte en lecture seule {#start-with-read-only-discovery}
 
@@ -52,6 +54,11 @@ Un agent reçoit les mêmes validations, événements et erreurs que les autres 
 
 Exécutez `bun scripts/task.ts rust test -p tiktools-client --test parity --locked` après l’ajout d’une méthode. Le [code source du SDK](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-client/src/lib.rs) et le registre canonique possèdent les signatures ; les exemples d’agents historiques peuvent être en retard sur les nouveaux coordinateurs de récupération du propriétaire.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Avant un effet, découvrez le schéma, utilisez `--dry-run --explain` et vérifiez CAS, additivité, durabilité et destruction. Suivez la [recette isolée lecture/CAS/résultat original](control-api.md#operational-details) et [instantané/application/acknowledge](remote-client.md#operational-details). L’adaptateur doit préserver métadonnées, charge/ID original et portée de l’appelant ; changer d’ID après timeout peut répéter l’effet. `--confirm` confirme un appel destructif sans élargir l’autorité.
+
+</details>

@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ea16b84d37e8c2b72e9ac4bad76dc803ca7e8235e556abbfc1dd3a601c5c9226"
-translationRevision: "5b5dee861256c4d8e83dcf805edbd17061365d96f102eebc40965a6efe62bcba"
+sourceRevision: "fd5b9dc30b22e7e596d4295796e8e0c72cd6b8ea84a510d7dfcacfe945d4ce57"
+translationRevision: "49622d93d79772ca54eb695279a33f9819852cfa357879236b6f6c4f7c189851"
 order: 280
 ---
 
 # Empaquetado, firmas y registros de plugins {#plugin-packaging-signing-and-registries}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Distribuye un paquete cuyos bytes, autoridad del editor y compatibilidad se comprueben por separado. Parte de un plugin validado y un destino admitido. Firmar requiere claves privadas fuera del repositorio; delegar desde la raíz del registro es responsabilidad distinta del operador.
+Revisa el manifiesto, la plataforma y el editor. Guarda las claves privadas fuera del repositorio.
 
 ## Preparar un archivo revisable {#prepare-a-reviewable-archive}
 
@@ -49,7 +49,10 @@ El instalador verifica bytes antes de aplicar el paquete revisado y conserva est
 
 Usa `cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plugin-package --locked` y pruebas de registro con muestras locales. El [verificador](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-package/src) y [modelo de registro](https://github.com/RemakeLive/tiktools-plugin-runtime/blob/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-registry/src/model.rs) poseen los formatos; la infraestructura de publicación necesita aceptación separada.
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 Interpreta el JSON de verificación, no solo el código de salida. `verify` puede terminar bien con `signature.status` igual a `unsigned` o `untrusted`. Acepta solo `verified` con ID de paquete, editor y clave esperados, y comprueba la política de distribución. Una clave local `--trust` prueba esa firma local, no delegación del registro ni aprobación de namespace. Checksums solos no prueban editor ni confianza del updater. La automatización siguiente debe fallar ante cualquier resultado inesperado.
 
@@ -57,6 +60,8 @@ Interpreta el JSON de verificación, no solo el código de salida. `verify` pued
 tiktools-plugin verify dist-plugin/acme.hello-0.1.0.plugin --trust /private/path/keys/acme-1.pub.json > verification.json
 bun -e 'const r = await Bun.file("verification.json").json(); if (r.signature?.status !== "verified" || r.id !== "acme.hello" || r.signature.publisher !== "acme" || r.signature.keyId !== "acme-1") throw new Error("Package trust did not match policy");'
 ```
+
+</details>
 
 ## Operaciones de línea de comandos {#command-line-operations}
 

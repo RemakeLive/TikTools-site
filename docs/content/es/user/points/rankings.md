@@ -7,53 +7,61 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "78d87c9c4eae59333b83d04dc0c9b4f630713412c560fe5955ed986b6181df8f"
-translationRevision: "50bc86ccc94a2306b04946da6251b65e6d2aa811da1fdac23b681727a7ff6688"
+sourceRevision: "37874dc0fda22de3d898d39f924a562f6f4fd65caa94795cfac6954e50a05692"
+translationRevision: "745d16ace389d1c391362a547d03bf1ca04a1389170b86fd6c76efb4d62611bc"
 order: 30
 ---
 
 # Entender rankings y competiciones {#understand-rankings-and-competitions}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+## Pruébalo aquí {#goal-and-prerequisites}
 
-Elige la clasificación adecuada y reconoce los límites del espacio de rankings en desarrollo. Necesitas actividad entrante para obtener puntuaciones útiles. Comienza con la tabla habitual de [Points](rules.md) o los paneles de espectadores destacados del [feed LIVE](../live/feed.md) si solo deseas consultar participantes actuales.
+[Puntos](rules.md) · [feed LIVE](../live/feed.md)
+
+<DemoFrame scenario="points" locale="es" panel="points" title="Prueba rankings y puntos de espectadores" />
 
 ## Elegir la vista {#use-the-right-view}
 
-1. En **Points**, busca un espectador y ordena por puntos, nivel o identidad. Actualiza antes de comparar un ajuste manual con una asignación.
-2. En **Live feed**, revisa los paneles de espectadores clasificados disponibles. Pueden recibir instantáneas del motor de rankings independientemente de la tabla de saldos.
-3. Para una superposición, abre [Overlays](../overlays/index.md), selecciona el tipo de ranking y revisa sus fuentes. La fuente configurada debe existir para que aparezcan resultados.
-
-El espacio dedicado **Rankings & competitions** es experimental. Su ruta de frontend es `#/rankings`, pero está oculto deliberadamente en la navegación principal y no se recupera como pestaña de inicio. La ausencia en la barra lateral no significa que se hayan eliminado la ruta o el motor.
+| Dónde | Qué hacer |
+| --- | --- |
+| **Puntos** | Busca un espectador y ordena por puntos, nivel o identificador. |
+| **Feed en vivo** | Compara los rankings de diamantes y de Me gusta. |
+| OBS | [Superposiciones para OBS](../overlays/index.md) |
 
 ## Configurar un ranking experimental {#configure-an-experimental-ranking}
+
+El espacio dedicado **Rankings y competiciones** es experimental. Su ruta de frontend es `#/rankings`, pero está oculto deliberadamente en la navegación principal y no se recupera como pestaña de inicio.
+
+<details>
+<summary>Más opciones</summary>
 
 Si tu entorno permite acceder a ese espacio, comienza con un creador, una sala, agrupación por usuario y una ventana de sesión. Añade una métrica anunciada, como `live.like` / `like.count`, con peso `1`. Establece un límite de resultados moderado y crea la definición. El formulario también admite ventanas móviles y diarias, con límites de duración y eventos o un desplazamiento horario explícito.
 
 Lee la instantánea resultante antes de añadir fuentes. Pausar y reanudar afectan a la recopilación; reiniciar borra intencionalmente el estado del ranking. Las opciones de competición y las fuentes de votos tienen restricciones de agrupación propias. No supongas que reiniciar puntos reinicia una competición ni que toda agrupación personalizada admite cualquier métrica.
 
-## Resultado esperado y estado {#expected-result-and-status}
+</details>
 
-Las tablas habituales están disponibles; la administración dedicada sigue siendo experimental. Las puntuaciones provienen del host, no de contar filas visibles. Esta guía no acredita aceptación real en emisión/OBS ni todas las combinaciones de competición.
+## Comprueba el resultado {#expected-result-and-status}
 
-## Recuperación {#recovery}
+Un chat puede sumar puntos sin aportar diamantes ni me gusta. Revisa la sala y el período antes de comparar totales.
+
+## Si algo falla {#recovery}
 
 Si no hay puntuaciones, revisa creador, sala, fuente activa, ventana y pausa. Retira combinaciones incompatibles en lugar de inventar campos. Conserva datos mediante [copias de seguridad](../preferences/backups.md) antes de reiniciar e incluye el ID de definición y el código de diagnóstico al informar de un fallo.
 
-## Detalles de operación {#operational-details}
+## Detalles y límites {#operational-details}
 
-La tabla de Points solicita 100 espectadores y filtra/ordena solo las filas recibidas. Refrescar u ordenar por nombre no consulta toda la base. Los rankings del feed muestran 10 filas por sesión de creador/sala: diamantes de regalos en Top y cantidades en Likes, con seguimiento limitado a 5.000 espectadores. No representan puntos guardados. Compara unidades y límites de sesión antes de comparar totales.
-
-Pruébalo interactivamente antes de tocar tu configuración real:
-
-<DemoFrame scenario="points" locale="es" panel="points" title="Prueba rankings y puntos de espectadores" />
+La tabla de Puntos solicita 100 espectadores y filtra/ordena solo las filas recibidas. Refrescar u ordenar por nombre no consulta toda la base. Los rankings del feed muestran 10 filas por sesión de creador/sala: diamantes de regalos en General y cantidades en Me gusta, con seguimiento limitado a 5.000 espectadores. No representan puntos guardados. Compara unidades y límites de sesión antes de comparar totales.
 
 ## Operaciones de línea de comandos {#command-line-operations}
 
-Cada operación de esta guía también está disponible desde la CLI: sin conexión, scriptable y apta para agentes. Las líneas de uso son sintaxis del parser y permanecen en inglés en todos los idiomas.
+<details>
+<summary>Ver comandos y opciones</summary>
+
+[referencia completa de comandos](../../developer/cli.md)
 
 <!--@include: @/../.generated/cli-domain-ranking.es.md-->
 
 <!--@include: @/../.generated/cli-domain-competition.es.md-->
 
-Consulta la [referencia completa de comandos](../../developer/cli.md) para las convenciones, la salida JSON y los marcadores de operaciones destructivas.
+</details>

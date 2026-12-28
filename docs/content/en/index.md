@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
-translationRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
+sourceRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
+translationRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
 layout: page
 order: 0
 ---
@@ -49,7 +49,7 @@ Set up your first stream, automate chat events or build a plugin.
 
 ### [User guides](./user/index.md) {#user-guides}
 
-Connect your stream, reward your viewers, and automate the moments that matter. Follow a workflow from its first click to a result you can check.
+Connect a channel and turn chat messages into rewards.
 
 - [Use TikTools in your browser](./user/web-app.md)
 - [Create your first automation](./user/automations/first-rule.md)
@@ -62,7 +62,7 @@ Connect your stream, reward your viewers, and automate the moments that matter. 
 
 ### [Developer guides](./developer/index.md) {#developer-guides}
 
-Work with the Rust host, Vue frontend, and typed control API. Start here if you build or extend the app.
+Run the Rust host, edit Vue panels or test a plugin.
 
 - [Set up your development environment](./developer/setup.md)
 - [Explore the architecture and contracts](./developer/architecture.md)
@@ -82,7 +82,7 @@ Work with the Rust host, Vue frontend, and typed control API. Start here if you 
 
 <template #footer>
 
-The browser demo runs the real TikTools interface with fictional data. No installation or account is needed to try it. Guides cover the requirements for your real setup.
+Try fictional events in the browser without an account or installation.
 
 [Source on GitHub](https://github.com/RemakeLive/TikTools-app)
 

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "76c5c4c5ca352e41821046209bc53c2c4dc5b89c8a7f572470d1fe5e24f0714b"
-translationRevision: "f4ddb4822bf9a3b65bd4d115d4e12bcf6227b425aebc7a7ad035dbc45e36fd6e"
+sourceRevision: "e9278c9d04528ae8a285994a44aeaccc62c2c1d3630c59baca475e098ca23720"
+translationRevision: "dcb2c9e20fdb0999073f71acbaab5d032bfe261106623c996aa08b36ed09228d"
 order: 260
 ---
 
 # プラグインのランタイムと信頼の制限 {#plugin-runtimes-and-trust-limits}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-依存と信頼がホストに合う実行形式を選びます。[概要](index.md) を読み、実際のビルドに対してマニフェストを検証し、読み込み前に対象固有の制限を確認します。プロトコル互換性、ネイティブ ABI 互換性、権限付与は独立した検査です。
+対象ビルドでマニフェストを検証し、プロトコル、ABI、権限を別々に確認します。
+
+[概要](index.md)
 
 ## 実装済みランタイムを選ぶ {#choose-an-implemented-runtime}
 
@@ -49,6 +51,11 @@ bun scripts/task.ts test bun packages
 
 ネイティブライブラリ置換後は非公開ホストを再起動します。起動がタイムアウトして不明になったら、管理側がワーカー ID を保持して置換を禁止する場合があります。終了成功を宣言して迂回しません。イベントバッファーは有限で遅れが報告され、起動時の送出は永続待機列ではありません。[ローダー実装](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src) が現行エンジンとライフサイクルの正本です。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 現在の制限は QuickJS メモリ 512 MiB、スタック 2 MiB、呼び出しごとの割り込み予算、プロトコルフレーム 16 MiB、インスタンスごとに最大 128 件の待機呼び出しです。副作用中止は保証しません。プロセスの timeout は終了・削除しますが、ネイティブ呼び出しは安全に強制終了できず、インスタンスを保持します。OS の副作用が既に起きた場合もあります。置換・再試行前に元結果とライフサイクルを調べます。信頼済み `.node` は JS の能力境界外でホスト権限を使います。
+
+</details>

@@ -7,25 +7,51 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c6fcdddbc454441dc0a1342cf6aefc022f50a0d89cc4fade052603e3c2c3b376"
-translationRevision: "3b1653c708959c6949cd4c3004299014ec246dcd20fe9e2ba0db073192cc452d"
+sourceRevision: "330604ad9a09f2b5dff38a308d9f9c72897d19e08ff787df16aec91cc0966dd4"
+translationRevision: "00400a0e541405b497ace8b84ae4774a4ae973734d6bb8ea313e9992de1f690f"
 order: 290
 ---
 
 # Composants d’interface partagés et composition {#shared-ui-components-and-composition}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Composer une fonctionnalité à partir du kit d’interface existant en préservant interaction et localisation. Utilisez la chaîne d’outils installée de l’espace Vue et lisez le [plan de l’interface](../frontend.md). Cette page présente le kit ; la source, les props, les tests et la référence dédiée de famille de chaque composant restent l’autorité pour son API exacte.
+Choisissez une famille et testez un contrôle avant de copier son exemple Vue.
+
+[plan de l’interface](../frontend.md)
+
+## Références interactives des familles {#families}
+
+- [Boutons et actions](buttons.md)
+- [Menus](menus.md)
+- [TextField et SpinBox](fields.md)
+- [ComboBox et SearchSelect](selects.md)
+- [Interrupteurs](switches.md)
+- [Formulaires](forms.md)
+- [Onglets et barres d’outils](tabs.md)
+- [Listes et tableaux](collections.md)
+- [Filtres et sélection](filters.md)
+- [Alertes, états vides et états d’opération](feedback.md)
+- [Panneaux et boîtes de dialogue](panels.md)
+- [FloatingPanel](floating.md)
+- [Splitter et MasterDetail](layouts.md)
+- [Vue JSON et différences](json.md)
+- [Importation et examen](import-review.md)
+- [Modèles d’examen Cloud](cloud-patterns.md)
+- [Modèles d’incrustation](overlay-patterns.md)
 
 ## Trouver la bonne primitive {#find-the-correct-primitive}
 
 `src/web/shared/ui/` contient boutons, champs texte/date/couleur, zones de texte, cases à cocher, interrupteurs, listes combinées, onglets, tableaux, formulaires, boîtes de dialogue, états, alertes et commandes structurelles. Les jetons de conception se trouvent dans `src/web/app/styles/tokens.css` ; les styles de base et adaptatifs composent l’application. Utilisez les jetons pour les espacements, couleurs, typographie et focus plutôt que de créer un second thème dans chaque fonctionnalité.
 
+<DocSteps>
+
 1. Trouvez une fonctionnalité existante avec l’interaction souhaitée.
 2. Lisez `defineProps`, les slots, les valeurs émises/de modèle et le test de la primitive avant de l’envelopper.
 3. Gardez validation métier, état enregistré et appels hôte dans leur fonctionnalité/entité propriétaire.
 4. Transmettez les libellés accessibles et attributs de commande via le contrat de transfert pris en charge par la primitive.
+
+</DocSteps>
 
 Un composant script-setup peut utiliser la véritable API des boutons :
 
@@ -51,26 +77,11 @@ Les primitives partagées offrent des comportements clavier, focus et ARIA cohé
 
 Exécutez `bun scripts/task.ts test web BaseButton`, le test ciblé du composant modifié et `bun scripts/task.ts frontend-lint`. Vérifiez la faible largeur, la navigation clavier et les libellés traduits. Si un attribut arrive sur une enveloppe plutôt que sur le champ, examinez `shared/composables/use-split-attrs.ts` et le test de la commande avant de contourner la primitive. Consultez l’[accessibilité](../i18n-accessibility.md) et la [source de l’interface](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/ui) pour adapter un exemple de référence de famille.
 
-## Références interactives des familles {#families}
+<span id="operational-details"></span>
 
-- [Boutons et actions](buttons.md)
-- [Menus](menus.md)
-- [TextField et SpinBox](fields.md)
-- [ComboBox et SearchSelect](selects.md)
-- [Interrupteurs](switches.md)
-- [Formulaires](forms.md)
-- [Onglets et barres d’outils](tabs.md)
-- [Listes et tableaux](collections.md)
-- [Filtres et sélection](filters.md)
-- [Alertes, états vides et états d’opération](feedback.md)
-- [Panneaux et boîtes de dialogue](panels.md)
-- [FloatingPanel](floating.md)
-- [Splitter et MasterDetail](layouts.md)
-- [Vue JSON et différences](json.md)
-- [Importation et examen](import-review.md)
-- [Modèles d’examen Cloud](cloud-patterns.md)
-- [Modèles d’incrustation](overlay-patterns.md)
-
-## Détails de fonctionnement {#operational-details}
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Les familles générées couvrent volontairement les primitives publiques. [Formulaires](forms.md) inclut SchemaForm/SettingsRow ; [champs](fields.md), textarea, slider, radio, tags, date, couleur et fichier unique ; [menus](menus.md), MenuBar/ContextMenu ; [feedback](feedback.md), Notification. Icônes, SchemaFieldRows et pièces internes ne sont pas des contrats publics autonomes. Lisez bindings de slots et props/modèles. Une signature générée ne garantit ni validation ni accessibilité.
+
+</details>

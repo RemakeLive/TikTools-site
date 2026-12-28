@@ -13,6 +13,7 @@ import SiteLanguageSwitcher from './components/SiteLanguageSwitcher.vue';
 import SiteLandingLink from './components/SiteLandingLink.vue';
 import DemoFrame from './components/DemoFrame.vue';
 import TourFrame from './components/TourFrame.vue';
+import GuideWalkthrough from './components/GuideWalkthrough.vue';
 import DocsHome from './components/DocsHome.vue';
 import DocSteps from './components/DocSteps.vue';
 import DocCallout from './components/DocCallout.vue';
@@ -30,6 +31,7 @@ export default {
   enhanceApp({ app }: Parameters<NonNullable<typeof DefaultTheme.enhanceApp>>[0]) {
     app.component('DemoFrame', DemoFrame);
     app.component('TourFrame', TourFrame);
+    app.component('GuideWalkthrough', GuideWalkthrough);
     app.component('DocsHome', DocsHome);
     app.component('DocSteps', DocSteps);
     app.component('DocCallout', DocCallout);

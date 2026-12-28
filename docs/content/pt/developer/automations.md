@@ -7,27 +7,35 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
-translationRevision: "264b15afc82df68255b07c885dbc10e9a5c819093778491f14c158b683515b7a"
+sourceRevision: "a20f6322028e28b5fcf9ad5bccbccd8d5d79287dd627f7b9d07b4bea908e0594"
+translationRevision: "adb309431defa7ddbbb49570d901735dc34aeee0603bfc60a6e653b8034a67b6"
 order: 150
 ---
 
 # Execução de automações e contratos de scripts {#automation-execution-and-script-contracts}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Implemente uma automação usando descritores do host e contratos gerados de eventos. Trabalhe em um perfil privado com efeitos externos desativados até testá-los intencionalmente. Entenda a [normalização de eventos](events.md) e os [metadados de controle](control-api.md); o editor Vue configura a execução sob responsabilidade do Rust.
+Teste uma regra de chat em um perfil privado. Mantenha as ações externas desativadas até conferir o resultado.
+
+[normalização de eventos](events.md) · [metadados de controle](control-api.md)
 
 Use `live.chat` e os demais gatilhos LIVE publicados para novas regras e processadores. Os gatilhos antigos do TikTok estão inativos. Abra a regra, revise a conversão e as ações e faça um teste antes de ativá-la. Para limitar a regra ao TikTok, exija que `event.platform` seja igual a `org.remakelive.tiktok` em todas as ramificações.
 
 ## Crie uma regra mínima {#build-a-minimal-rule}
 
+<GuideWalkthrough ids="webEvents webBonus" />
+
 Uma ação de comportamento armazena um tipo de ação configurado. Um evento de comportamento seleciona acionador, filtros, intervalo de espera e IDs de ações. Grafos de fluxo, por sua vez, compõem nós e portas versionados. Descritores integrados vêm do núcleo; descritores de plugins vêm dos manifestos instalados. Nunca fixe um segundo catálogo de ações no código do editor.
+
+<DocSteps>
 
 1. Selecione um acionador emitido de `src/automation/contracts/generated/event-registry.generated.ts`.
 2. Use sua amostra para escolher um campo pontuado real, como `event.user.uniqueId` ou `event.data.giftName`.
 3. Comece com registro ou uma ação desativada e depois teste filtro e espera com um evento sanitizado.
 4. Salve pelo coordenador nativo responsável, mantendo a candidata do editor e as versões revisadas quando exigidas.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts
@@ -75,7 +83,10 @@ Regras salvas executam pelo runtime do núcleo e seu intermediador de capacidade
 
 Em um conflito, compare os registros atuais sem perder a candidata. Um rascunho remoto permanece desativado enquanto aguarda revisão do proprietário e transferência de autoridade; inspecionar prévia/manifesto sozinho não autoriza execução. Resultados desconhecidos de efeitos externos exigem o fluxo de inspeção/recuperação do efeito mantido. Reproduzir o histórico da interface nunca deve disparar a automação novamente. Use [modelos](templates.md) para importação controlada de biblioteca e [testes](testing.md) para evidências específicas de cada limite.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 O grafo abaixo usa portas v1 do catálogo trigger → transform → log e está desativado. Salve como `docs-graph.json` e confira versões/portas com `automation.nodes.list`. `workflow save --record` persiste; `workflow get` e enable/disable com metadados verificam estado salvo. Use revisões recém-lidas. Persistir/habilitar não prova executor completo ou editor visual em toda build: o runtime normal deste checkout executa Events/Actions de comportamento. Use o template de log de [templates](templates.md#operational-details), revise, habilite ambos intencionalmente e teste chat saneado para observar um efeito inofensivo. Salvar grafo não comprova execução LIVE.
 
@@ -95,3 +106,5 @@ tiktools api call workflows.enable '{"id":"docs-example"}' --expected-revision R
 tiktools api call automation.library.get '{}' --json
 tiktools api call automation.adoption.get '{}' --json
 ```
+
+</details>

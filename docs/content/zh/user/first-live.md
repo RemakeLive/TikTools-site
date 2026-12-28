@@ -7,53 +7,45 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
-translationRevision: "a3fcaaebe450f5e2dd602b3d682f5c10a0c112bf69f3b556199ef92fe15e934d"
+sourceRevision: "65a2b36cd6d19fe68f4391e3b4fc9d6a51ab78bce04033c9ca953864df7dfae1"
+translationRevision: "93eb101228dcc2ede5e2c840c731d031c2bac896e662ea0df660896f2ea0c5e8"
 order: 30
 ---
 
 # 首次连接直播 {#first-live-connection}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+## 动手试试 {#goal-and-prerequisites}
 
-对于公开直播，可用 TikTools 账户[从网页版连接](web-app.md#connect)。以下桌面版步骤需要先安装应用、连接网络，并找到一位正在直播的主播。
-
-<DocCallout title="开播前先练习" tone="tip">
-
-下面的示例使用真实控件和虚构数据。无需 TikTok 账户即可连接 `demo_creator`。演示成功不代表真实 TikTok 会话有效。登录 Cloud 是另一条独立连接，不能用于 TikTok 身份验证。
-
-</DocCallout>
+两个面板各自使用独立的模拟数据。要查看公开的 TikTok 直播，请使用你的账户[从网页版连接](web-app.md#connect)。
 
 ## 连接步骤 {#connect}
 
-<DocSteps>
-
-1. **选择主播。** 打开 **连接**，或点击底部状态栏的 **连接**。输入主播账号名；开头的 `@` 可省略。请使用账号标识符，不要使用显示名称。
-2. **选择连接选项。** 允许访客访问时，保持 **使用会话 Cookie** 关闭。如果直播间需要你的授权会话，再启用该控件，并仅在遮蔽内容的字段中填写 Cookie。首次直接连接时，保持 **监控并自动连接** 关闭。
-3. **建立连接。** 点击 **连接**，等待状态稳定。在下方示例中使用 `demo_creator`，观察连接状态指示器。
-
-</DocSteps>
+**连接** → `demo_creator` → **连接** → **直播中**
 
 <DemoFrame scenario="connection" locale="zh" panel="connection" title="试用直播连接面板" />
 
-## 预期结果 {#expected-result}
+## 检查结果 {#expected-result}
 
-状态变为已连接。打开 **实时动态**，等待事件，或请对方发送一条无害的聊天消息。检查事件所属主播及时间戳，再选择事件查看详情。选择观众姓名或头像，可查看其已跟踪的资料。
+**实时动态** → 选择评论 → 查看观众和时间
 
 <DemoFrame scenario="feed" locale="zh" panel="feed" title="查看虚构直播事件" />
 
-直播间没有活动时，可能确实没有新事件。积分取决于已启用的积分规则，自动化结果取决于配置的操作和事件。接收到事件只是第一项检查，不会自动启用这些功能。
-
 ## 监控与重新连接 {#monitoring-and-reconnecting}
 
-直接连接成功后，可使用 **监控并自动连接** 等待主播开播。它会分别显示等待、检查和连接中的状态。要修改锁定的主播字段，请先停止监控。重新连接同一主播会保留当前事件流；切换主播会开始另一事件流上下文。
+| 位置 | 操作 |
+| --- | --- |
+| **监控并自动连接** | **等待开播** → **正在检查主播** |
+| **重新连接** | 相同主播 |
+| **断开连接** | 更换主播 |
 
-## 恢复方法 {#recovery}
+## 排查问题 {#recovery}
 
 如果主播未开播，请先确认直播间正在直播再重试。若出现身份验证或限流错误，请查看 **诊断** 并遵循其中的重试条件；反复点击不能修复过期的上游会话。
 
 <DocCallout title="会话 Cookie 应保密" tone="warning">
 
-如果需要 Cookie，请获取新的授权会话，且不要将其值放入截图、日志或支持请求。它仅保存在内存中，并非可复用的 Cloud 凭据。测试另一位主播前，请先断开连接。
+仅在直播间要求时将会话 Cookie 填入桌面端的隐藏字段。请勿分享。
 
 </DocCallout>
+
+[管理直播连接](live/connections.md) · [阅读与检查直播事件流](live/feed.md)

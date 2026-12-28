@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b90ffac20a894f3a9e83348fd146ecde7fb8a150bf9646d0fdd9d085cc89a0c4"
-translationRevision: "b90ffac20a894f3a9e83348fd146ecde7fb8a150bf9646d0fdd9d085cc89a0c4"
+sourceRevision: "73e35835a65412974128fa2760e11e01c67a1fa4b9ba5e8749ec7b1f3045915d"
+translationRevision: "73e35835a65412974128fa2760e11e01c67a1fa4b9ba5e8749ec7b1f3045915d"
 order: 30
 ---
 
 # Application and service architecture {#application-and-service-architecture}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Place a change in the service that owns its state. Read [setup](setup.md) and understand the difference between an existing host and an explicit standalone host. The desktop constructs one `AppCore`, wraps it in one `ControlApi` and exposes that instance to the WebView, local CLI and agents.
+Trace one request from the WebView or CLI through `ControlApi` to the shared `AppCore`.
+
+[setup](setup.md)
 
 ## Trace an operation {#trace-an-operation}
+
+<DocSteps>
 
 1. Find the method's registration in `crates/tiktools-control-api/src/modules/`. Registration supplies schemas, policy and discovery metadata.
 2. Follow the handler into `crates/tiktools-core/src/control/` and the owning service. Put domain validation and persistent mutations here rather than in a transport adapter.
 3. Add the typed wrapper in `crates/tiktools-client`; its parity test compares SDK coverage with the registered surface.
 4. Consume the method through `src/web/shared/api/control-client.ts`. Vue entities hold presentation state; the desktop does not hand the WebView a database or native integration object.
+
+</DocSteps>
 
 Winit owns the event loop, Wry the WebView and the tray integration the tray. `HostEmitter` and domain events carry serialized values out of core. The desktop forwards work through its event-loop proxy; WebView script evaluation stays on that thread. Tokio runs asynchronous host operations.
 
@@ -46,8 +52,13 @@ If two clients disagree, compare host identity, home directory, build features a
 
 ![TikTools AppCore, transport, ControlClient and real Vue workspace](/architecture.svg)
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 The selected binary’s Cargo features determine compiled paths. Core defaults enable `native-plugins` and `napi-vm-node-api`; `persistence` supplies SQLite services, `provider-runtime` the LIVE adapter/ingress, and `plugin-install`, `cloud-auth`, `app-update` add their respective services. Inspect `cargo tree -p tiktools-desktop -e features` (or the actual CLI target), then runtime `system.info`/discovery. Compiled support does not establish configured service availability. Exercise LIVE ingress explicitly with the `provider-runtime` regression in [performance](performance.md).
 
 TikTok LIVE runs in a separate executable bundled by default. The host starts without it. Use `tiktools provider list` to inspect packages and `tiktools provider link <directory>` to test a trusted local build. The host validates the provider identity and protocol before sending the request over standard input. Native providers run with your account’s OS permissions.
+
+</details>

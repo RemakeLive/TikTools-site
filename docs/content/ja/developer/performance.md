@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b71faae6daa95b93330d4d4fb85d09cd62635dbc8d19031701ef7ceca5076997"
-translationRevision: "9746f23fbce1d4ddc3490f3a25bde72b52bebb735efa9c633212504005ed7f12"
+sourceRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
+translationRevision: "7595d3bd3dcfbde469c2d449142f16fe2f6b2bbadcd9bbbd6bf4dc8058426bdb"
 order: 110
 ---
 
 # 性能と処理量の上限 {#performance-and-bounded-work}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-イベント計上と終了処理を維持しつつ、具体的なボトルネックを測ります。固定ビルド、決定的入力、分離プロファイルで始めます。フィード高速化と永続化の信頼性を混同しないよう[イベント](events.md) を読みます。過去のベンチマークは指定ビルドと端末の観測で、現行製品の保証ではありません。
+同じビルドと新しいプロファイルで同じイベントを再生し、遅延と欠落を比較します。
+
+[イベント](events.md)
 
 ## 適切な境界を測る {#measure-the-right-boundary}
 
@@ -26,10 +28,14 @@ order: 110
 
 ## 対象を絞って比較する {#run-a-focused-comparison}
 
+<DocSteps>
+
 1. ビルドリビジョン、環境、イベント構成、画像の有無、表示タブ、時間を記録します。
 2. 同じフィクスチャーと計測期間で基準を取ります。
 3. 境界を1つ変え、処理量、p95/p99 遅延、待機列の破棄、欠落、保持メモリー、終了時の排出を比較します。
 4. 遅いプラグイン・受信側と飽和した待機列も含めます。アイドル時の測定ではバックプレッシャーを検査できません。
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web live-feed-state

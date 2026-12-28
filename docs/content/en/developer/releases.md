@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6b1bc34671a2ed2b42e65b8ab4a2efd3df7719eb9cb38551a81b6e146ec490bd"
-translationRevision: "6b1bc34671a2ed2b42e65b8ab4a2efd3df7719eb9cb38551a81b6e146ec490bd"
+sourceRevision: "735f69a9977930881661871527dc0671714cffeed9e2ff5ec42843273b736114"
+translationRevision: "735f69a9977930881661871527dc0671714cffeed9e2ff5ec42843273b736114"
 order: 220
 ---
 
 # Releases, packages and updater gates {#releases-packages-and-updater-gates}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Prepare a reviewable release artifact and distinguish verified downloads from automatic installation. This is a maintainer workflow requiring the appropriate platform toolchains and protected signing material. Ordinary contributors can inspect packaging and version checks without publishing or creating a release tag.
+Inspect the packages before tagging. Only maintainers with protected signing keys should publish signed builds.
 
 ## Prepare consistent artifacts {#prepare-consistent-artifacts}
 
@@ -28,17 +28,17 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-A maintainer's intentional version change uses `bun scripts/task.ts version bump v4.2.3` with the selected next version. The desktop app ships without OBS browser assets. Local preview stays available. Release packaging places the native executable beside `web/index.html` and publishes checksums. Installer workflows additionally build NSIS, DEB and AppImage and verify their resources against portable staging. Plugin packages remain separate runtime installations.
+A maintainer's intentional version change uses `bun scripts/task.ts version bump <version>` with the selected next version. The desktop app ships without OBS browser assets. Local preview stays available. Release packaging places the native executable beside `web/index.html` and publishes checksums. Installer workflows additionally build NSIS, DEB and AppImage and verify their resources against portable staging. Plugin packages remain separate runtime installations.
 
-The public documentation renders release cards from `docs/experience/releases.json`. Refresh that snapshot explicitly after publishing:
+[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `docs/experience/releases.json`
 
 ```sh
 bun scripts/release/refresh-docs-releases.ts
+bun scripts/release/refresh-docs-releases.ts --check
+git diff -- docs/experience/releases.json
 ```
 
-This command reads published releases from the GitHub API, retains actual uploaded assets and records the verification date shown on the cards. Builds use the checked-in snapshot offline; they do not fetch GitHub release data. Review the changed snapshot, including platform filenames, release channels and download URLs, before committing it. A source tag alone must not create an installer link, and the snapshot does not enable or verify updater installation.
-
-Refresh it as part of cutting a release, next to the version check. The `docs` CI job runs `bun scripts/release/refresh-docs-releases.ts --check`, which fails when the newest published release is missing from the snapshot or when the GitHub API cannot be read.
+Check the channel, filenames and download links against the published assets. Local builds reuse the snapshot. A source tag alone provides no installer or signed update.
 
 Use `RemakeLive/TikTools-app` in public release-note links, including older notes, so they do not rely on GitHub transfer redirects. Keep tags, paths and historical records unchanged.
 
@@ -56,7 +56,10 @@ Portable packaging and platform installer tooling are implemented. Checks/downlo
 
 Run `bun scripts/task.ts rust test -p tiktools-app-update --locked` for local protocol/signature fixtures. Real upgrade, failure, profile preservation and restart acceptance need disposable supported installations. Keep the previous verified artifact available; an interrupted feed/sidecar publication must fail closed. Do not re-enable handoff when plugin shutdown remains uncertain. The [release workflow](https://github.com/RemakeLive/TikTools-app/blob/remake/.github/workflows/release.yml) and updater source own current gates; historical release plans are not a deployment checklist.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Local portable packaging requires matching source/manifest/binary version, built web and the release desktop executable. The example uses the current source version; replace the tag when intentionally changing versions. `package` validates the executable and archive layout and writes `release/TikTools-<version>-<platform>.tar.gz` (Linux) or `.zip` (Windows). `RELEASE_BINARY` can select an explicit binary. On Windows use native PowerShell environment assignments and `windows-x86_64`. Installer packaging additionally needs the platform dependencies and pinned cargo-packager from the release workflow, then `bun scripts/release/package-installers.ts` with the same tag/platform. Portable packaging alone does not produce NSIS/DEB/AppImage.
 
@@ -67,11 +70,11 @@ Default updater tests omit real AppImage acceptance. The two ignored tests requi
 ```sh
 bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
-RELEASE_TAG=v4.2.2 RELEASE_PLATFORM=linux-x86_64 bun scripts/task.ts package
+RELEASE_TAG="v$(jq -r .version package.json)" RELEASE_PLATFORM=linux-x86_64 bun scripts/task.ts package
 ```
 
 ```powershell
-$env:RELEASE_TAG = 'v4.2.2'
+$env:RELEASE_TAG = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
 $env:RELEASE_PLATFORM = 'windows-x86_64'
 bun scripts/task.ts package
 ```
@@ -79,3 +82,5 @@ bun scripts/task.ts package
 ```sh
 TIKTOOLS_TEST_APPIMAGE=/absolute/path/disposable-v4.0.0.AppImage bun scripts/task.ts rust test -p tiktools-app-update --locked preflight_runs_a_real_appimage -- --ignored --nocapture
 ```
+
+</details>

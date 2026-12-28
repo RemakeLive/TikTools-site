@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a9fa8a5bf5697fe7ed488b48da0c7b7fd33f6e3721668d763beebda8192c68ce"
-translationRevision: "eff27a15e36118804b9e173db0af40c50d07c921231cff49b48b03577952be19"
+sourceRevision: "9c8e6f877a0f3b496a7ebe8c5eb48683bc051165db1004a04a7940ed517c777b"
+translationRevision: "98b52a26b31ccadd20ed67b597ae161c04e2da3a86410345c91fec4a8575d089"
 order: 190
 ---
 
 # 共同操作の権限と認証 {#collaboration-authority-and-authentication}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-承認済み端末が既存ホストで範囲を絞った操作を調査・実行できるようにします。テスト用所有者プロファイル、リモート対応ビルド、設定済み通信を使います。アカウントログイン、Cloud チーム所属、ローカル所有権、直接委任セッションは異なる権限です。
+テスト端末で操作を一つだけ許可します。所有者、セッション、権限の範囲を個別に確認します。
 
 ## 信頼の連鎖を確立する {#establish-the-trust-chain}
 
@@ -44,8 +44,13 @@ tiktools api call collaboration.status '{}' --format json
 
 取り消しや本人情報の変更では購読を停止し、非公開の投影を破棄します。交渉済みドメインとカーソルの有効性に従って `collaboration.subscribe`、`snapshot`、`resume` を使います。応答が不確実なら元のコマンド ID を解決します。新しい ID で削除を再試行したり、古い受領記録から権限を復元したりしません。[認可ソース](https://github.com/RemakeLive/TikTools-app/tree/remake/crates/tiktools-collaboration/src) とレジストリ方針が境界を定めます。TLS 成功だけでは認可テストになりません。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 Teams は端末登録、招待・アクセス要求、承認、ホストによる現在のネイティブ権限版の確認の順です。`pendingHost` は最後が未完了です。新しい版は以前の確認を無効にし、古い expectedRevision では再読します。ネイティブ受入には新しい snapshot・稼働 host/端末・有効権限・confirmedRevision と revision の一致が必要です。UI は host/参加・利用可能承認を出しますが、ネイティブ確認は API 契約で全 build にボタンを約束しません。
 
 旧 role の変換は閉じた集合です。observer は live/workflow/points/competition/automation/outcome 読み取り、moderator はポイント調整・workflow/automation toggle・競技管理を追加、automationEditor は読み取りに編集を追加します。どの preset も任意 script・外部効果・再利用委任を暗黙付与しません。明示 `nativeGrant` は `custom` が必要でリソース・効果範囲・delta を限定します。種別は `desktop`・`agent` のみ。不対応 policy は拡権せず失敗します。pairing・host 確認・版・伝送を分けて診断します。
+
+</details>

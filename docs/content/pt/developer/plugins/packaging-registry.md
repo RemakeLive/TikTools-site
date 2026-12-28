@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ea16b84d37e8c2b72e9ac4bad76dc803ca7e8235e556abbfc1dd3a601c5c9226"
-translationRevision: "50b1979b16f3010698fd70d01182fdfa1426304cb95e94c1fc0aba9139cc5c03"
+sourceRevision: "fd5b9dc30b22e7e596d4295796e8e0c72cd6b8ea84a510d7dfcacfe945d4ce57"
+translationRevision: "4edcc7303a6c24e4caf27368ed7cc099c47390339bcc89a527e50f7ccd4888db"
 order: 280
 ---
 
 # Empacotamento, assinatura e registros de plugins {#plugin-packaging-signing-and-registries}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Distribua um pacote cujos bytes, autoridade do publicador e compatibilidade com o host possam ser verificados independentemente. Comece com um plugin validado e um destino compatível. A assinatura precisa de chaves privadas de autor mantidas fora do repositório; delegação da raiz do registro é responsabilidade separada do operador.
+Confira o manifesto, a plataforma e o editor. Mantenha as chaves privadas fora do repositório.
 
 ## Prepare um arquivo revisável {#prepare-a-reviewable-archive}
 
@@ -49,7 +49,10 @@ O instalador pode verificar bytes antes de aplicar um pacote revisado e manter e
 
 Use `cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plugin-package --locked` e os testes de registro para dados de teste offline. O [verificador de pacotes](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-package/src) e o [modelo de registro](https://github.com/RemakeLive/tiktools-plugin-runtime/blob/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-registry/src/model.rs) definem os formatos técnicos; a infraestrutura de publicação precisa de aceitação separada pelo operador.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Interprete o JSON da verificação, não apenas o código de saída. `verify` pode terminar com sucesso e `signature.status` igual a `unsigned` ou `untrusted`. Aceite somente `verified` com ID do pacote, editor e chave esperados e confira a política de distribuição. Uma chave local `--trust` comprova essa assinatura, não delegação do registro ou aprovação do namespace. Checksums isolados não comprovam autoridade nem confiança do updater. A automação abaixo deve falhar diante de resultado inesperado.
 
@@ -57,6 +60,8 @@ Interprete o JSON da verificação, não apenas o código de saída. `verify` po
 tiktools-plugin verify dist-plugin/acme.hello-0.1.0.plugin --trust /private/path/keys/acme-1.pub.json > verification.json
 bun -e 'const r = await Bun.file("verification.json").json(); if (r.signature?.status !== "verified" || r.id !== "acme.hello" || r.signature.publisher !== "acme" || r.signature.keyId !== "acme-1") throw new Error("Package trust did not match policy");'
 ```
+
+</details>
 
 ## Operações de linha de comando {#command-line-operations}
 

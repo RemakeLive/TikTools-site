@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
-translationRevision: "8efa4742c349d6d4bef36ceb2ba8043a50e6bb4164f4043911cd223f4ae5c52b"
+sourceRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
+translationRevision: "b6e0cfe0d44a2943103c478a0629f948f2aecebdff999cac6de4c01c368610fc"
 layout: page
 order: 0
 ---
@@ -49,7 +49,7 @@ order: 0
 
 ### [ユーザーガイド](./user/index.md) {#user-guides}
 
-LIVE に接続し、視聴者にポイントを付与して、配信中の反応を自動化。最初のクリックから結果の確認まで、操作ごとのガイドで進められます。
+チャンネルを接続し、チャット参加者に特典を渡します。
 
 - [ブラウザーで TikTools を使う](./user/web-app.md)
 - [最初の自動化を作る](./user/automations/first-rule.md)
@@ -62,7 +62,7 @@ LIVE に接続し、視聴者にポイントを付与して、配信中の反応
 
 ### [開発者ガイド](./developer/index.md) {#developer-guides}
 
-Rust ホスト、Vue フロントエンド、型付き Control API を扱います。アプリの開発や拡張はこちらから。
+Rust ホストの起動、Vue パネルの編集、プラグインのテストを行います。
 
 - [開発環境を整える](./developer/setup.md)
 - [構造と契約を調べる](./developer/architecture.md)
@@ -82,7 +82,7 @@ Rust ホスト、Vue フロントエンド、型付き Control API を扱いま�
 
 <template #footer>
 
-ブラウザーデモは、実際の TikTools の UI を架空のデータで動かします。試すためのインストールやアカウントは不要です。実際の配信に必要な準備は、各ガイドで確認できます。
+登録やインストールをせず、架空のイベントをブラウザで試せます。
 
 [GitHub のソース](https://github.com/RemakeLive/TikTools-app)
 

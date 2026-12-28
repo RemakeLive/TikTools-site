@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b90ffac20a894f3a9e83348fd146ecde7fb8a150bf9646d0fdd9d085cc89a0c4"
-translationRevision: "1a5e889a45a4e9fce68e20eca5f85b9bf0966d218ac40191fc6475806e8d6319"
+sourceRevision: "73e35835a65412974128fa2760e11e01c67a1fa4b9ba5e8749ec7b1f3045915d"
+translationRevision: "741c5e812fea44bb2b5a835f79b245bc063d579b245f4f81320a02496ba80d11"
 order: 30
 ---
 
 # 应用与服务架构 {#application-and-service-architecture}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-将改动放在拥有对应状态的服务中。先阅读[环境设置](setup.md)，并理解现有宿主与明确创建的独立宿主有何区别。桌面构建一个 `AppCore`，用一个 `ControlApi` 包装它，再向 WebView、本地 CLI 及代理公开该实例。
+跟踪来自 WebView 或 CLI 的请求，查看它如何通过 `ControlApi` 到达共享的 `AppCore`。
+
+[环境设置](setup.md)
 
 ## 跟踪一次操作 {#trace-an-operation}
+
+<DocSteps>
 
 1. 在 `crates/tiktools-control-api/src/modules/` 中找到方法注册。注册提供 schema、策略及发现元数据。
 2. 沿处理器进入 `crates/tiktools-core/src/control/` 及所属服务。领域验证和持久化修改应放在这里，不应放在传输适配器中。
 3. 在 `crates/tiktools-client` 添加类型化包装；其对等测试会比较 SDK 覆盖与注册的接口。
 4. 通过 `src/web/shared/api/control-client.ts` 使用该方法。Vue entity 管理展示状态；桌面不会把数据库或原生集成对象交给 WebView。
+
+</DocSteps>
 
 Winit 管理事件循环，Wry 管理 WebView，托盘集成管理托盘。`HostEmitter` 和领域事件将序列化值从核心传出。桌面通过事件循环代理转发工作；WebView 脚本求值仍在该线程执行。Tokio 运行异步宿主操作。
 
@@ -46,8 +52,13 @@ bun scripts/task.ts rust test -p tiktools-client --test parity --locked
 
 ![TikTools AppCore、传输、ControlClient 与真实 Vue 工作区](/architecture.svg)
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 所选二进制的 Cargo features 决定编译的路径。核心默认启用 `native-plugins` 与 `napi-vm-node-api`；`persistence` 提供 SQLite，`provider-runtime` 提供 LIVE 适配器/入口，`plugin-install`、`cloud-auth`、`app-update` 分别增加相关服务。先检查 `cargo tree -p tiktools-desktop -e features`（或实际 CLI 目标），再检查运行时 `system.info`/discovery。编译支持不等于服务已配置可用。使用[性能指南](performance.md)中的 `provider-runtime` 回归明确测试 LIVE 入口。
 
 TikTok LIVE 在默认附带的独立可执行程序中运行。即使没有该程序，主机也能启动。使用 `tiktools provider list` 查看软件包，使用 `tiktools provider link <directory>` 测试可信的本地构建。主机在通过标准输入发送请求之前会检查提供程序的身份和协议。原生提供程序拥有你的操作系统账户权限。
+
+</details>

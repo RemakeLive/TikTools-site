@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6a5fcd19211bdd279a0696cde31c26cc7444a128e50c3ca752489b25acb7cd9a"
-translationRevision: "6a5fcd19211bdd279a0696cde31c26cc7444a128e50c3ca752489b25acb7cd9a"
+sourceRevision: "adbd928beffa7b2ebbec9c084834b5f905b6cf2b20a777122f89da71591c8daa"
+translationRevision: "adbd928beffa7b2ebbec9c084834b5f905b6cf2b20a777122f89da71591c8daa"
 order: 200
 ---
 
 # Current transports and platform restrictions {#current-transports-and-platform-restrictions}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Select the transport that actually exists for the target build and platform. Read [Control API](control-api.md) and [collaboration](collaboration.md). A transport carries serialized operations; it must not introduce a second core or grant authority by itself.
+Check the platform, transport and user permissions before connecting to a host.
+
+[Control API](control-api.md) · [collaboration](collaboration.md)
 
 ## Choose the boundary {#choose-the-boundary}
 
@@ -50,6 +52,11 @@ Local IPC and desktop transport are established paths. Remote control works thro
 
 Treat disconnect as possible uncertainty for accepted operations. Reconnect must invalidate private projections, renegotiate identity and resume or snapshot bounded streams. Never downgrade certificate checks or fall back silently to a local owner after remote failure. Expired controller tickets and revoked grants must fail closed.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Keep grants least-privilege and time-bounded; re-check them after every reconnect. Diagnose identity, ticket expiry, grant scope, relay reachability and frame size separately. Large frames fail framing validation rather than becoming partial RPCs. Test changed/revoked sessions with fixtures before real two-device acceptance.
+
+</details>

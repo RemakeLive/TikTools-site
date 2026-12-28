@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f95476bce45a314c99e448b7be7aa969808f8a0d36a0c56551cdc01809316fc4"
-translationRevision: "f95476bce45a314c99e448b7be7aa969808f8a0d36a0c56551cdc01809316fc4"
+sourceRevision: "75a12b8a6975948738d5c2292b8c57fc3f626ca787a859b49c74c7c8927432ce"
+translationRevision: "75a12b8a6975948738d5c2292b8c57fc3f626ca787a859b49c74c7c8927432ce"
 order: 270
 ---
 
 # Plugin permissions and isolated UI {#plugin-permissions-and-isolated-ui}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Expose configuration and intentional host effects without importing plugin script into the main application. Use a validated manifest, the matching plugin SDK/UI package and a private test host. Read [runtime trust](runtimes.md): a manifest capability is not an OS sandbox for native libraries or process executables.
+Test the manifest and isolated UI on a private host. Native processes retain OS permissions.
+
+[runtime trust](runtimes.md)
 
 ## Declare a narrow contribution {#declare-a-narrow-contribution}
 
@@ -51,7 +53,10 @@ Declarative rendering, inline frames and native pop-outs have implemented contra
 
 For a blank frame, inspect asset paths, CSP and opaque-origin CORS before loosening policy. For `broker unavailable`, verify the hosting context. Run `bun scripts/task.ts test bun plugin-ui` and `bun scripts/task.ts test web plugin-webview-host`. The [broker package](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts) owns envelope/version behavior and teardown semantics.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Evidence processors need both `processorTypes` and the `events.enrich` capability; decision processors instead use `stage: "decision"` and the `events.decide` capability. Declarative packages are skipped because they execute no processor code. Enable/install the package and verify processor readiness before testing its event sample. Start from TextIntel’s manifest/SDK `Plugin::enrich`, not a declarative-only manifest. See [the processor operation recipe](../automations.md#operational-details).
 
@@ -70,3 +75,5 @@ await broker.getSettings();
 ```json
 {"capabilities":["events.enrich"],"processorTypes":[{"id":"acme.analyze","title":{"default":"Analyze"},"eventTypes":["live.chat"],"stage":"evidence","timeoutMs":250,"failureMode":"pass-through","inputs":[{"path":"event.data.comment","role":"message"}]}]}
 ```
+
+</details>

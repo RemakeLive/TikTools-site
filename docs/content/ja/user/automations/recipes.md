@@ -7,36 +7,47 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "22bdf3f2d4680bc8bf8b39cddb76451ffc93b60952bf9a0fe6ffa68e5f7a8325"
-translationRevision: "004afe95d6e254d701341171d5630e1df3bce3b2d5ab5e3603637a266497726b"
+sourceRevision: "620a1c965c7fb7d8ff9f085df7adae94ae8728d8c84a0254bfc25da41b180407"
+translationRevision: "b2b7b5243e391bb4699cbefa6cd07050177ff0fae2c0907936df26714446e91d"
 order: 30
 ---
 
 # 実用的な自動化レシピを応用する {#adapt-practical-automation-recipes}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+## ここで試す {#goal-and-prerequisites}
 
-正常に動く[ログ記録ルール](first-rule.md) を、条件を絞った反応へ発展させます。アクティブなプロファイルと、実際に確認したイベントのフィールドが必要です。まず `core.log` を使い、一致条件と頻度を確認してから別の処理に置き換えます。
+[ログ記録ルール](first-rule.md) → `core.log`
+
+<DemoFrame scenario="automation" locale="ja" panel="automation" title="自動化ワークスペースを試す" />
 
 ## チャットコマンドをマッチさせる {#match-a-chat-command}
 
-ホストはボット形式のコマンドを自動で解析します。コメントが `!` `/` `-` `.` `$` `>` `?` のいずれかで始まり、直後に単語が続く場合、`live.chat` イベントには3つの追加フィールドが載ります: `event.data.command`（プレフィックスを除いた単語、小文字化済み）、`event.data.args`（単語の後のすべて、トリム済み）、`event.data.prefix`（視聴者が使った文字）。通常のチャットにはこれらがなく、ホストがコメント自体から導出するため、ルール側でプレフィックスを剥がしたり大文字小文字を気にしたりする必要はありません。 トリガー選択では汎用の `live.*` 系を表示します: これらのルールは同種の TikTok イベントをすでに受け取り、プラットフォーム固有の `tiktok.*` トリガーとそれで保存済みのルールは従来通り動きます。
+<TourFrame id="automationEventChat" locale="ja" title="インタラクティブガイド: チャットイベントとコマンド" />
 
-`event.data.command` が `hello` に等しい（`eq`）`live.chat` イベントを作成します — プレフィックスなし、小文字で。ログ:
+`live.chat` → `event.data.command` → `eq` → `hello`
 
 ```text
 こんにちは {{ event.user.uniqueId }}
 ```
 
-視聴者は `!hello`、`/hello`、`-hello` をどの大文字小文字でも入力でき、コマンド語が実際の判定基準なのでルールはすべてにマッチします。`30` 秒のユーザーごとのクールダウンを使い、ある視聴者の連発を抑えつつ、別の視聴者には独立した機会を残します。
+| 項目 | `!HELLO Ana` |
+| --- | --- |
+| `event.data.prefix` | `!` |
+| `event.data.command` | `hello` |
+| `event.data.args` | `Ana` |
+
+クールダウン → 視聴者ごとに 30 秒
+
+<details>
+<summary>引数とロール</summary>
 
 引数付きコマンドには、第2条件として `event.data.args` が空値に等しくない（`neq`）を追加し、引数なしの裸のコマンドが発火しないようにします。引数はアクションテンプレートで <code v-pre>{{ event.data.args }}</code> として読めます — 楽曲リクエストのルールは、そのまま検索アクションへ渡せ、プレフィックス除去の設定が一切要りません。`event.data.comment` を starts-with でフィルタする古いルールは、これまで通り動き続けます。
 
 モデレーター限定またはサブスクライバー限定のリアクションでも同じフィールドルールを使い、`event.user.isModerator` または `event.user.isSubscriber` に `is-true` を指定します。プラットフォームがそのロールを報告しない場合はどちらのフィールドも `null` または存在しないことがあるため、確認したイベントに明示的な `false` があるのでない限り、`is-false` を「モデレーターではない」「サブスクライバーではない」ための確実な条件として使わないでください。
 
-## 比較演算子を選ぶ {#choose-a-comparison-operator}
+</details>
 
-どの演算子も、パスにあるイベント値を1つの値または値のリストと比較します。
+## 比較演算子を選ぶ {#choose-a-comparison-operator}
 
 | 演算子 | 比較 | 文字 |
 | --- | --- | --- |
@@ -49,11 +60,11 @@ order: 30
 | `gt` `gte` `lt` `lte` | 数値比較; プレーンテキストには決してマッチしない | — |
 | `is-true` `is-false` | 真偽状態; 比較値を取らない | — |
 
-コマンドレシピの空テキストのコツはこの表に依存します: 空値への `neq` はフィールドに実際のテキストがある場合だけ通ります。不在または空のフィールドは空値と等しく比較されるからです。
-
 ## 条件を満たすギフトを記録する {#record-a-qualifying-gift}
 
-`live.gift` イベントを作り、`event.data.diamondCount` が `10` 以上 (`gte`) の条件を設定します。ログは次のとおりです。
+<TourFrame id="automationEventGift" locale="ja" title="インタラクティブガイド: ギフトイベント" />
+
+`live.gift` → `event.data.diamondCount` → `gte` → `10`
 
 ```text
 {{ event.user.uniqueId }} からのギフト: {{ event.data.giftName }}
@@ -63,27 +74,30 @@ order: 30
 
 ## 共有する反応の頻度を制限する {#bound-a-shared-reaction}
 
+<TourFrame id="automationEventSocial" locale="ja" title="インタラクティブガイド: ソーシャルイベント" />
+
 `live.follow` イベントに全体のクールダウン `10` 秒を設定し、短いログアクションを関連付けます。その間に2人がフォローすると、後の反応が抑制されることがあります。視聴者ごとに機会が必要ならユーザー別の範囲を使います。
 
-複数のアクションでは一覧を順に並べ、全手順が必要なら全アクション実行モードを維持します。ランダムモードは1つを選ぶ方式で、全手順をランダム順に実行する方式ではありません。後続手順を待たせる場合だけ `core.delay` を追加します。
+## 実行を確認 {#expected-result-and-status}
 
-## 期待される結果と提供状況 {#expected-result-and-status}
+**最近の実行**
 
-これらのトリガー、フィールドフィルター、クールダウンはローカルエンジンで利用できます。有効状態とクールダウンの制約の下で、受け付けた一致イベントに対応する実行結果が得られます。プロバイダー固有の動作は実際の LIVE で確認する必要があります。
+| テスト入力 | ログ |
+| --- | --- |
+| `!hello` · `/HELLO` · `-Hello` | `hello` |
+| `diamondCount = 9` | 一致なし |
+| `diamondCount = 10` | `live.gift` |
 
-## 問題が起きたとき {#recovery}
+## うまくいかない場合 {#recovery}
 
 失敗したらログ1つに戻し、ペイロードを確認して一時的に条件を簡単にします。調査中も混雑した配信の制限を解除しないでください。音声、ポイント、HTTP、プラグインのテストでは実際の処理が動きます。追加前に[音声設定](../plugins/audio.md)、[変数](variables.md)、[実行時の診断](../preferences/troubleshooting.md) を確認します。
 
-実際の設定に触れる前にインタラクティブに試せます:
+<details>
+<summary>その他のオプション</summary>
 
-<DemoFrame scenario="automation" locale="ja" panel="automation" title="自動化ワークスペースを試す" />
+複数のアクションでは一覧を順に並べ、全手順が必要なら全アクション実行モードを維持します。ランダムモードは1つを選ぶ方式で、全手順をランダム順に実行する方式ではありません。後続手順を待たせる場合だけ `core.delay` を追加します。
 
-<TourFrame id="automationEventChat" locale="ja" title="インタラクティブガイド: チャットイベントとコマンド" />
-
-<TourFrame id="automationEventGift" locale="ja" title="インタラクティブガイド: ギフトイベント" />
-
-<TourFrame id="automationEventSocial" locale="ja" title="インタラクティブガイド: ソーシャルイベント" />
+</details>
 
 <TourFrame id="automationEventRoom" locale="ja" title="インタラクティブガイド: ルームイベント" />
 

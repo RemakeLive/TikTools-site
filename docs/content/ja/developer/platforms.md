@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1140b1d8dd6046d38dfbe820aab4e24ae93ef34655f070481759ba49c5721869"
-translationRevision: "98915a90313b19a7f9a49b5fb28aa0c7740c2055b14f431bcb21b548b7d02af4"
+sourceRevision: "19a362e07d4004742372f8ea8c504a306b25f9a91f5647f09e02ca458561617a"
+translationRevision: "17690d93652e7c1b55ff1c972889fef3cfe9790e804c310cbbff4629b3a4abb8"
 order: 20
 ---
 
 # 対応環境とネイティブ Termux ビルド {#platforms-and-native-termux-builds}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-対象 OS に合うビルドを選びます。デスクトップ開発には Bun 1.5.0、Rust 1.95 以降と[セットアップ](setup.md) の WebView 依存関係が必要です。Termux は Android 専用ホームで Rust CLI を直接ビルドします。共有ストレージは実行ファイルや Unix ソケットに不適切です。
+デスクトップ用 WebView を選択します。Termux の CLI とソケットは Android の専用ホームに置きます。
+
+[セットアップ](setup.md)
 
 ## 適切なホストをビルドする {#build-the-appropriate-host}
 
@@ -42,7 +44,10 @@ cargo build -p tiktools-cli --locked
 
 ルートから `node scripts/termux/doctor.ts`、`node scripts/termux/test.ts`、`node scripts/termux/smoke.ts` を実行します。省略したフロントエンド検査を正直に報告します。`protoc` の C++ シンボル問題はライブラリ変更前に `env -u LD_LIBRARY_PATH protoc --version` と比較します。CA バンドル不足は修復し、迂回しません。クロスコンパイルだけでは端末の受け入れを確認できません。[Termux スモークスクリプト](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/termux/smoke.ts) に対象検査と制限があります。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 ローカル browser adapter には index.html を含む assets と `local-web` CLI を作ります。継承パスを解除し使い捨て `TIKTOOLS_HOME` を指定、先に IPC host を起動します。同じ home の別端末で adapter を実行し、loopback 一クリック link または 6 桁一回限り code（5 分有効）で接続します。終了時は adapter と host を別々に止めます。loopback/pairing は遠隔・LAN access を提供しません。Termux は native Android toolchain と web assets が必要で、desktop Linux binary は Android binary ではありません。
 
@@ -57,3 +62,5 @@ target/debug/tiktools host --ipc
 export TIKTOOLS_HOME=/absolute/path/disposable-home
 target/debug/tiktools web --assets /absolute/path/to/TikTools/dist/web --port 4174
 ```
+
+</details>

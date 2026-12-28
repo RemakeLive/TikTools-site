@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19d14a5e483ba63a791e63993623bd370d97160d0cd704e6547f6c765b204df9"
-translationRevision: "cb86c228b1d4a3ac40cb54b04b0967cf8847acae24483d5cead66774ad3b2e78"
+sourceRevision: "b3f095939dedde19fae8e8563aab8e4b4df0ddf1b4eceb0b2705f54aa1bad46d"
+translationRevision: "3b00caa0de32da9a86190029227b3a48971a0d6e02b72c4e92397b1499f4152b"
 order: 20
 ---
 
 # Instale no Windows ou Linux {#install-windows-or-linux}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+## Antes de começar {#goal-and-prerequisites}
 
-Instale um pacote de desktop publicado sem configurar um compilador. Baixe das [versões no GitHub](https://github.com/RemakeLive/TikTools-app/releases) do projeto e siga as instruções do seu sistema operacional.
+[versões no GitHub](https://github.com/RemakeLive/TikTools-app/releases)
 
 <DocRequirements title="Antes de começar">
 
@@ -33,9 +33,10 @@ Instale um pacote de desktop publicado sem configurar um compilador. Baixe das [
 
 <template #windows>
 
-Escolha o **`installer.exe`** x86_64 para uma instalação NSIS por usuário. O aplicativo de desktop exige **WebView2**; instale-o se o instalador solicitar.
-
-Use o pacote **ZIP** para um diretório portátil. Extraia o arquivo inteiro e mantenha juntos o executável, `web/` e todos os outros recursos do pacote.
+| Pacote | Uso |
+| --- | --- |
+| `installer.exe` | Windows x86_64 · WebView2 |
+| `ZIP` | Pasta portátil |
 
 [Siga as instruções para Windows](#windows)
 
@@ -43,17 +44,17 @@ Use o pacote **ZIP** para um diretório portátil. Extraia o arquivo inteiro e m
 
 <template #linux>
 
-Escolha **`installer.AppImage`** para uma imagem executável portátil em um desktop Linux compatível, **`installer.deb`** para instalar por um gerenciador de pacotes Debian/Ubuntu, ou **TAR.GZ** para um diretório portátil com o executável e seus recursos.
-
-O AppImage precisa de permissão de execução. O DEB usa seu gerenciador de pacotes para resolver as dependências de execução. Extraia o diretório TAR.GZ inteiro e mantenha juntos todos os recursos do pacote.
+| Pacote | Uso |
+| --- | --- |
+| `installer.AppImage` | Linux x86_64 · `chmod +x` |
+| `installer.deb` | Debian / Ubuntu |
+| `TAR.GZ` | Pasta portátil |
 
 [Siga as instruções para Linux](#linux)
 
 </template>
 
 </DocTabs>
-
-Verifique se a versão é estável ou preliminar. Versões preliminares são candidatas para depuração, não promessas automáticas de compatibilidade em produção. Use o `SHA256SUMS.txt` da versão para conferir os bytes baixados antes de substituir uma instalação existente.
 
 ## Windows {#windows}
 
@@ -77,14 +78,14 @@ Verifique se a versão é estável ou preliminar. Versões preliminares são can
 
 </DocSteps>
 
-## Resultado esperado {#expected-result}
+## Confira o resultado {#expected-result}
 
 O TikTools abre offline. Os dados ficam separados da instalação, normalmente em `%LOCALAPPDATA%/TikTools` no Windows ou `~/.local/share/TikTools` no Linux.
 
-## Recuperação {#recovery}
+## Se algo falhar {#recovery}
 
 Se o pacote falhar antes de mostrar uma janela, verifique os diagnósticos e erros de bibliotecas ausentes antes de modificar configurações de conta ou migração. Faça backup do diretório de dados com o aplicativo parado antes de tentar outra versão. Reinstalar um executável antigo não reverte migrações do banco de dados. Continue com [sua primeira LIVE](first-live.md) ou com as [atualizações](updates.md).
 
-## Detalhes de operação {#operational-details}
+## Detalhes e limites {#operational-details}
 
 Se a janela nunca abrir, use o log nativo `tiktools.log`: Windows `%LOCALAPPDATA%/TikTools/logs`, Linux `${XDG_DATA_HOME:-~/.local/share}/TikTools/logs`, a menos que `TIKTOOLS_HOME` ou `TIKTOOLS_LOG_DIR` alterem o local. A inicialização do registro pode falhar antes de existir um arquivo. Preserve qualquer erro do terminal e confira [retenção e privacidade de diagnósticos](preferences/troubleshooting.md#operational-details) antes de compartilhar.

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "907fc340a0bd92806dddafac3067fd72f2998350fe9021b237560f45aec07749"
-translationRevision: "907fc340a0bd92806dddafac3067fd72f2998350fe9021b237560f45aec07749"
+sourceRevision: "c963c8f4ef0bc81bb2929922b819e37f7d89d4ba3533bba6d1ef2486ea2f9efa"
+translationRevision: "c963c8f4ef0bc81bb2929922b819e37f7d89d4ba3533bba6d1ef2486ea2f9efa"
 order: 80
 ---
 
 # Agents and the typed Rust SDK {#agents-and-the-typed-rust-sdk}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Build scripts or agents against the same host used by the desktop. Have a running isolated host, a matching `tiktools` CLI and access to [discovery](control-api.md). The SDK is `crates/tiktools-client`; it exposes direct, connected local and optional remote backends without introducing another business core on ordinary client paths.
+Connect `crates/tiktools-client` to a private test host. Use the matching CLI to inspect permissions first.
+
+[discovery](control-api.md)
 
 ## Start with read-only discovery {#start-with-read-only-discovery}
 
@@ -52,6 +54,11 @@ An agent receives the same validation, events and failures as other clients. Age
 
 Run `bun scripts/task.ts rust test -p tiktools-client --test parity --locked` after adding a method. The [SDK source](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-client/src/lib.rs) and canonical registry own signatures; historical agent examples can lag new owner recovery coordinators.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Before emitting an effect, discover its schema, use `--dry-run --explain`, and inspect whether the operation is CAS, additive, durable or destructive. Follow the [isolated read → CAS → original-outcome recipe](control-api.md#operational-details) and [snapshot → apply → acknowledge recovery](remote-client.md#operational-details). A tool wrapper must preserve metadata, the original payload/command ID and caller scope; changing the ID after a timeout can repeat an effect. `--confirm` acknowledges a destructive call, not broader authority.
+
+</details>

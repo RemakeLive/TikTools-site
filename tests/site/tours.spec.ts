@@ -52,6 +52,11 @@ async function selectCatalogTour(page: Page, title: string): Promise<void> {
 
 async function launchFromCatalog(page: Page, title: string): Promise<void> {
   await page.getByTestId(demoTestId.guide).click();
+  // The launcher opens the recommended lesson. Return to the catalog to choose a different one.
+  const dialog = page.locator(catalog.dialog);
+  await expect(dialog.locator(catalog.detailTitle)).toBeVisible();
+  await expect(dialog.locator(catalog.search)).toHaveCount(0);
+  await dialog.locator('.tutorial-catalog__wizard li:first-child button').click();
   await selectCatalogTour(page, title);
 }
 

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
-translationRevision: "28442237f59bac7abcbdd5e22ad4e2ec781d7f9be989f94a68d4b8f35e8a5a56"
+sourceRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
+translationRevision: "162722c0ecd09d9618b72ba9fa1a4fac7b2cb9f11c24d892a751d847e08f0772"
 order: 160
 ---
 
 # ルールテンプレート・プロファイル・所有者確認 {#rule-templates-profiles-and-owner-review}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-ローカル所有権と復旧性を維持して再利用ルールを取り込みます。非公開ホスト、必要なインストール済みアクション提供元、有効な `.tiktemplate.json` または `.tikprofile.json` を用意します。有効化前に[自動化](automations.md) を読みます。ライブラリ取り込みは設定作業であり、外部連携への到達確認ではありません。
+専用ホストで `.tiktemplate.json` または `.tikprofile.json` をプレビューし、有効化前にプロバイダーを確認します。
+
+[自動化](automations.md)
 
 ## 文書を準備する {#prepare-a-document}
 
@@ -45,7 +47,10 @@ tiktools template profile-export --out backup.tikprofile.json
 
 競合では候補を保持し、ライブラリのスナップショットを再読込して実差分を確認します。別の取り込み意図を作る前に保留ジャーナルを解決します。更新失敗を暗黙の新規作成に変えません。対象検証には `bun scripts/task.ts test web rule-templates` と `bun scripts/task.ts test web library-journal` を使います。[ネイティブサービス](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/templates.rs) と生成 RPC スキーマが、旧 `src/web/views/behavior` 参照に優先します。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 最初の JSON を `docs-log.tiktemplate.json` として保存します。2 番目は 1 項目の完全な `docs-pack.tikprofile.json` です。両方アクション・イベントを明示的に無効化します。優先順は schema 既定 → プロファイル → 項目 → CLI・ダイアログ明示値です。全体置換は型を保ち、埋め込みは文字列になります。 `cooldownMs` はミリ秒数値または単一の全体パラメータ置換を受け付け、テンプレートはインポートごとに調整できる既定の間隔を持てます。enabled 省略は true なので `--disabled` と UI 最終比較を使います。
 
@@ -64,3 +69,5 @@ tiktools template import docs-log.tiktemplate.json --dry-run
 tiktools template import docs-log.tiktemplate.json --disabled
 tiktools template profile-import docs-pack.tikprofile.json --disabled
 ```
+
+</details>

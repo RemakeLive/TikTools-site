@@ -7,14 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3a1252e21d32cb499eca1aa12fff87a77da2517b951699f29f4e540caeaa9df2"
-translationRevision: "79560143275f0fed45676a7c335794751d949d875a9fd7c4ea30b2b0768f725c"
+sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
+translationRevision: "adc80f015c91912b5860f6c6a4e7720a68764b28b5986909884f9667445d4596"
 order: 0
 ---
 
 # 开发 TikTools {#develop-tiktools}
 
-TikTools 在类型化控制操作背后维护单个原生 AppCore。Vue 渲染桌面、本地浏览器和控制端界面；Winit/Wry 管理桌面窗口。CLI 与 SDK 使用相同操作。先阅读[开发环境设置](setup.md)，再选择能够覆盖改动的最小开发循环。
+选择能验证更改的最小环境。
+
+[开发环境设置](setup.md)
 
 ## 选择入口 {#choose-an-entry-point}
 
@@ -24,7 +26,7 @@ TikTools 在类型化控制操作背后维护单个原生 AppCore。Vue 渲染�
 | 桌面集成 | `bun run start` | 开发 WebView 与 IPC 集成。 |
 | 原生服务 | 针对性 Cargo 测试 | 核心契约、持久化及服务行为。 |
 | 无界面浏览器访问 | `bun run dev` | 原生宿主、本地适配器及带配对的 Vite。 |
-| 文档 | `bun scripts/task.ts docs dev` | Markdown、VizePress 以及用于内嵌示例的 demo 开发服务器。 |
+| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | 公开演示 | 独立演示入口及模拟传输 | 虚构且确定的场景，不验证上游服务。 |
 
 ## 源码职责 {#source-ownership}
@@ -34,7 +36,7 @@ TikTools 在类型化控制操作背后维护单个原生 AppCore。Vue 渲染�
 - `crates/tiktools-desktop`：Winit/Wry、UI 线程桥接、生命周期及打包资源。
 - `src/web/app`：引导、路由及外壳。`pages` 组合 `widgets` 和 `features`；`entities` 管理领域 store/契约；`shared` 包含可复用 UI 和基础设施。
 - `src/automation/contracts/generated`：从 Rust 生成的版本化前端事件契约。不要在演示或指南中重新手写这些 schema。
-- `packages`：现有 TypeScript 插件 SDK/UI 包。插件实现位于外部插件仓库。
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
 ## 贡献边界 {#contribution-boundary}
 

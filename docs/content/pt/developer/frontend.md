@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "17f53a3adb0638cf5c9beab004f65214e0754b20af7e2e27be1190e3b2839599"
-translationRevision: "e2603c511549a89fc7d1c2cf3e574f8161769ffd7d329bfe3431c01bcfbaff1b"
+sourceRevision: "2742d92845a31468d8b3cbe09359346ae58ff2f3bbf9a36f771108554f7023e5"
+translationRevision: "dfdadacd9070a79b03bd964c595a3f3d779e840f37e1256c3aefd4baa38c7211"
 order: 40
 ---
 
 # Camadas do frontend e fluxo de dados {#frontend-layers-and-data-flow}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Amplie o aplicativo Vue sem acoplar uma página ao IPC nativo. O frontend usa Vue 3.5, Pinia 4, Vue Router 5 e vue-i18n 11 dos intervalos instalados no workspace. Use as dependências travadas e os comandos de [configuração](setup.md), em vez de um novo esqueleto de frontend.
+Crie uma tela Vue com as stores compartilhadas e `src/web/shared/api`.
+
+[configuração](setup.md)
 
 ## Encontre a camada responsável {#find-the-owning-layer}
 
@@ -35,10 +37,14 @@ Componha camadas superiores a partir das inferiores. Mantenha chamadas ao host p
 
 ## Implemente uma alteração focada {#implement-a-focused-change}
 
+<DocSteps>
+
 1. Localize a rota em `app/router/routes.ts` e siga sua página até o recurso e o store da entidade.
 2. Use um componente compartilhado existente para campos, status ou diálogos. Preserve seus rótulos, comportamento de foco e contrato de eventos.
 3. Mantenha candidatas editáveis separadas dos registros salvos no host. Use `shared/lib/request-scope.ts` para ignorar respostas assíncronas obsoletas; invalidar não cancela uma mutação aceita pelo host.
 4. Adicione chaves de idioma por `shared/i18n` e descarte assinaturas no tempo de vida responsável.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web rule-profiles
@@ -52,7 +58,10 @@ A rota renderiza os dados atuais do host e mantém edições não salvas em conf
 
 Se uma resposta obsoleta substituir uma consulta mais recente, confira sua geração antes de alterar o backend. Se uma rota perder sua página de plugin, retorne à visualização de plugins instalados, como a execução já faz. O [runtime do aplicativo](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/app/model/use-app-runtime.ts) é a referência para conexão, ressincronização e desmontagem.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Bootstrap escolhe ControlClient real/demo; `mountWorkspace({client,locale,target})` instala Pinia, i18n, router e `controlClientKey`; AppShell inicia assinaturas/resync de gaps e apresentação com `useAppRuntime`. `useControlClient` falha sem provedor mesmo com Pinia/i18n. Reuse a fábrica ou forneça cliente no teste; desmonte e detach ao terminar. Entidades não escolhem transporte.
 
@@ -81,3 +90,5 @@ const app = await mountWorkspace({ client, locale: 'en', target: '#app' });
 app.unmount();
 client.detach();
 ```
+
+</details>

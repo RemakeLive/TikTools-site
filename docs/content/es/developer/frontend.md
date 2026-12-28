@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "17f53a3adb0638cf5c9beab004f65214e0754b20af7e2e27be1190e3b2839599"
-translationRevision: "50d68be4020d1afe54a060b4b65a8aba750e107fc28a80b963e53f65e504c76d"
+sourceRevision: "2742d92845a31468d8b3cbe09359346ae58ff2f3bbf9a36f771108554f7023e5"
+translationRevision: "1d22e3e494cc56b968ae990676e3efcebb33a780101eef549b74124ea0b126e0"
 order: 40
 ---
 
 # Capas y flujo de datos del frontend {#frontend-layers-and-data-flow}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Amplía la aplicación Vue sin acoplar una página al IPC nativo. El frontend utiliza Vue 3.5, Pinia 4, Vue Router 5 y vue-i18n 11 según los rangos del workspace. Conserva las dependencias bloqueadas y utiliza las órdenes de [preparación](setup.md) en lugar de crear otro proyecto frontend.
+Crea una pantalla Vue con los almacenes compartidos y `src/web/shared/api`.
+
+[preparación](setup.md)
 
 ## Encontrar la capa propietaria {#find-the-owning-layer}
 
@@ -35,10 +37,14 @@ Compón las capas superiores con las inferiores. Las llamadas al host pasan por 
 
 ## Implementar un cambio concreto {#implement-a-focused-change}
 
+<DocSteps>
+
 1. Localiza la ruta en `app/router/routes.ts` y sigue su página hasta la funcionalidad y el almacén de entidad.
 2. Usa componentes compartidos existentes para campos, estados y diálogos. Conserva etiquetas, foco y contrato de eventos.
 3. Separa los candidatos editables de los registros guardados. `shared/lib/request-scope.ts` permite ignorar respuestas obsoletas; invalidar no cancela una mutación aceptada por el host.
 4. Añade claves de idioma mediante `shared/i18n` y libera las suscripciones al terminar su propietario.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web rule-profiles
@@ -52,7 +58,10 @@ La ruta muestra datos actuales y conserva los cambios sin guardar ante conflicto
 
 Si una respuesta antigua reemplaza una consulta reciente, revisa su generación antes de cambiar el backend. Cuando desaparece una página de plugin, vuelve a los plugins instalados, como hace el runtime. El [runtime de la aplicación](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/app/model/use-app-runtime.ts) es la referencia para conexión, resincronización y liberación.
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 Bootstrap elige ControlClient real/demo; `mountWorkspace({client,locale,target})` instala Pinia, i18n, router y `controlClientKey`; AppShell inicia suscripciones/resync de gaps y presentación con `useAppRuntime`. `useControlClient` falla sin proveedor aunque existan Pinia/i18n. Reusa la fábrica o provee cliente en test; desmonta y detach al terminar. Entidades no eligen transporte.
 
@@ -81,3 +90,5 @@ const app = await mountWorkspace({ client, locale: 'en', target: '#app' });
 app.unmount();
 client.detach();
 ```
+
+</details>

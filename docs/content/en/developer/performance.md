@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b71faae6daa95b93330d4d4fb85d09cd62635dbc8d19031701ef7ceca5076997"
-translationRevision: "b71faae6daa95b93330d4d4fb85d09cd62635dbc8d19031701ef7ceca5076997"
+sourceRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
+translationRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
 order: 110
 ---
 
 # Performance and bounded work {#performance-and-bounded-work}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Measure a concrete bottleneck while preserving event accounting and shutdown. Start with a fixed build, deterministic input and an isolated profile. Read [events](events.md) so a faster feed is not confused with more reliable persistence. Historical benchmark numbers are observations of their named build and machine, not current product guarantees.
+Replay identical events on the same build and a clean profile. Compare latency and lost events.
+
+[events](events.md)
 
 ## Measure the right boundary {#measure-the-right-boundary}
 
@@ -26,10 +28,14 @@ The frontend runtime exposes aggregate diagnostics in development or when built 
 
 ## Run a focused comparison {#run-a-focused-comparison}
 
+<DocSteps>
+
 1. Record build revision, platform, event mix, images enabled, visible tab and duration.
 2. Establish a baseline with the same fixture and sample period.
 3. Change one boundary, then compare throughput, p95/p99 latency, queue drops, gaps, retained memory and shutdown drain behavior.
 4. Include a slow plugin or consumer and a saturated queue; an idle benchmark does not test backpressure.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web live-feed-state

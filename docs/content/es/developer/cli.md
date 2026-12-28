@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2270a45c934e8cc46c100e568f5aae4891606fdc2157a59d8f152cc9d8e97592"
-translationRevision: "44581f9ddc60b48a84cf4c21b718ef8d5b874d89c0e69c834f4e39a34e470add"
+sourceRevision: "8ce3fe6539fc7c8e7aeac3c94ea575c460edca1ce2c493db7c18123625c1b449"
+translationRevision: "601484889646f6ffce71bad3aaf23ab68a10eb5de5c1e3b39ef7d52053578d20"
 order: 75
 ---
 
 # Referencia de comandos CLI {#cli-command-reference}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Descubre cada forma de comando `tiktools` sin leer el código Rust ni analizar la salida de ayuda humana. Necesitas un binario `tiktools` compilado correspondiente; la referencia es offline y nunca requiere un host activo. La fuente canónica es el registro de especificaciones en `crates/tiktools-cli/src/commands/spec.rs`; cada módulo de dominio posee las cadenas de uso que su parser reporta en errores, por lo que esta referencia no puede divergir de lo que el parser acepta.
+Consulta los comandos sin conexión con tu binario `tiktools`. Registro · `crates/tiktools-cli/src/commands/spec.rs`
 
 ## Inspeccionar la ayuda offline {#inspect-help-offline}
 
@@ -38,13 +38,24 @@ Generada desde la instantánea de ayuda CLI versionada en `docs/contracts/cli-he
 
 <!--@include: @/../.generated/cli.es.md-->
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
 
-La instantánea se regenera desde un binario compilado con `--features local-web` para que los dominios condicionados por features (cloud, publisher, web) estén completos. La verificación de procedencia en `docs check` compara hashes de cada fuente Rust, así que cualquier cambio en las especificaciones de comandos falla la compilación hasta regenerar el contrato. Las compilaciones normales de documentación nunca ejecutan Cargo.
+<details>
+<summary>Detalles de operación</summary>
+
+Regenera los contratos de la CLI y de RPC con `control-reference` en TikTools-app. Copia los archivos al repositorio vecino TikTools-site y comprueba sus hashes.
 
 ```sh
-bun scripts/build/generate-site-artifacts.ts  # in TikTools-app, then copy api/v1 into docs/contracts/
-bun docs/scripts/generate-references.ts --check
+bun scripts/build/regenerate-control.ts
+bun scripts/build/generate-site-artifacts.ts
+cd ../TikTools-site
+api=../TikTools-app/dist/api/v1
+cp "$api"/site-api.json "$api"/contracts/*.json docs/contracts/
+cp "$api"/provenance.json docs/contracts/api-provenance.json
+bun run docs:check
+git diff -- docs/contracts
 ```
 
 Ejecuta la regeneración tras cambiar cualquier parser o especificación de comando, y revisa el diff del contrato versionado y las referencias generadas. Las comprobaciones, el desarrollo y las compilaciones de documentación generan localmente los fragmentos Markdown. Los agentes que consumen `help --json` deberían tratar la versión 1 del esquema como estable de forma aditiva: pueden aparecer nuevos verbos, dominios o campos sin aviso; las claves existentes mantienen su significado.
+
+</details>

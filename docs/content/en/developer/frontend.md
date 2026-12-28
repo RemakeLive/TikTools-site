@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "17f53a3adb0638cf5c9beab004f65214e0754b20af7e2e27be1190e3b2839599"
-translationRevision: "17f53a3adb0638cf5c9beab004f65214e0754b20af7e2e27be1190e3b2839599"
+sourceRevision: "2742d92845a31468d8b3cbe09359346ae58ff2f3bbf9a36f771108554f7023e5"
+translationRevision: "2742d92845a31468d8b3cbe09359346ae58ff2f3bbf9a36f771108554f7023e5"
 order: 40
 ---
 
 # Frontend layers and data flow {#frontend-layers-and-data-flow}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Extend the Vue application without coupling a page to native IPC. The frontend uses Vue 3.5, Pinia 4, Vue Router 5 and vue-i18n 11 from the installed workspace ranges. Use the locked dependencies and [setup](setup.md) commands rather than a new frontend scaffold.
+Build a Vue screen with the shared stores and `src/web/shared/api`.
+
+[setup](setup.md)
 
 ## Find the owning layer {#find-the-owning-layer}
 
@@ -35,10 +37,14 @@ Compose higher layers from lower ones. Keep host calls behind the shared control
 
 ## Implement a focused change {#implement-a-focused-change}
 
+<DocSteps>
+
 1. Locate the route in `app/router/routes.ts`, then follow its page to the feature and entity store.
 2. Use an existing shared component for fields, status or dialogs. Preserve its labels, focus behavior and event contract.
 3. Keep editable candidates separate from saved host records. Use `shared/lib/request-scope.ts` to ignore obsolete asynchronous answers; invalidation does not cancel an accepted host mutation.
 4. Add locale keys through `shared/i18n` and dispose subscriptions at their owning lifetime.
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web rule-profiles
@@ -52,7 +58,10 @@ The route renders current host data and retains unsaved edits on conflicts. Rank
 
 If a stale reply replaces a newer query, check its generation before changing the backend. If a route loses its plugin page, return to the installed plugins view as the runtime already does. The [application runtime](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/app/model/use-app-runtime.ts) is the reference for attachment, resynchronization and teardown.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 The bootstrap chooses a real or demo ControlClient, then `mountWorkspace({client,locale,target})` installs Pinia, i18n, router and `controlClientKey`; AppShell starts `useAppRuntime` subscriptions/gap resync and presentation. `useControlClient` throws without that provider even if Pinia/i18n exist. Reuse the mount factory for an app, or provide the client explicitly in a component test; unmount and detach when finished. Do not choose transports inside entities.
 
@@ -81,3 +90,5 @@ const app = await mountWorkspace({ client, locale: 'en', target: '#app' });
 app.unmount();
 client.detach();
 ```
+
+</details>

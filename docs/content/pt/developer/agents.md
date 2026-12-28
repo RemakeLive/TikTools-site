@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "907fc340a0bd92806dddafac3067fd72f2998350fe9021b237560f45aec07749"
-translationRevision: "6cc2ba58699ea2e6aa224453d45f4c59ea083ec46551f7529559a6f7e9586043"
+sourceRevision: "c963c8f4ef0bc81bb2929922b819e37f7d89d4ba3533bba6d1ef2486ea2f9efa"
+translationRevision: "8fb01673cb4c4b1386133c9467c7bc3279fc7116b10f45d8a2e3efae2e367a51"
 order: 80
 ---
 
 # Agentes e o SDK Rust tipado {#agents-and-the-typed-rust-sdk}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Crie scripts ou agentes para o mesmo host usado pelo desktop. Tenha um host isolado em execução, uma CLI `tiktools` correspondente e acesso à [descoberta](control-api.md). O SDK fica em `crates/tiktools-client`; ele expõe backends direto, local conectado e remoto opcional sem introduzir outro núcleo de negócio nos caminhos comuns de cliente.
+Conecte `crates/tiktools-client` a um host de teste privado. Confira as permissões com a CLI da mesma versão.
+
+[descoberta](control-api.md)
 
 ## Comece pela descoberta somente de leitura {#start-with-read-only-discovery}
 
@@ -52,6 +54,11 @@ Um agente recebe a mesma validação, eventos e falhas dos outros clientes. O ac
 
 Execute `bun scripts/task.ts rust test -p tiktools-client --test parity --locked` após adicionar um método. O [código do SDK](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-client/src/lib.rs) e o registro canônico definem as assinaturas; exemplos históricos de agentes podem ficar atrás dos novos coordenadores de recuperação do proprietário.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Antes de efeitos, descubra o schema, use `--dry-run --explain` e confira CAS, aditividade, durabilidade e destruição. Siga a [receita isolada de leitura/CAS/resultado original](control-api.md#operational-details) e [captura/aplicação/acknowledge](remote-client.md#operational-details). O adaptador deve preservar metadados, payload/ID original e escopo; trocar o ID após timeout pode repetir efeitos. `--confirm` confirma uma chamada destrutiva, sem ampliar autoridade.
+
+</details>

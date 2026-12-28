@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2dfeb39be21f19baf2413acd33dea09410f9c85cd697edbbefc1588179494a16"
-translationRevision: "722d3623407cd1eae290720e6ea216ed0f32d8c2685ee4751fbe9862f2477d7b"
+sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
+translationRevision: "11a7a76c9e3641a8b8c15c4d753d903de32153cc89595ce64f6685082d39bddc"
 order: 130
 ---
 
 # 诊断与安全证据 {#diagnostics-and-safe-evidence}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-收集足够证据定位故障，同时避免保留账户秘密或将诊断误当成恢复。使用私有测试宿主，并了解选中了哪种[传输](transports.md)。应用安装一个会话收集器；状态组件导航到该收集器，不在渲染时追加条目。
+在专用主机上复现故障，记录传输方式并清除日志中的凭证。
+
+[传输](transports.md)
 
 ## 检查故障 {#inspect-a-failure}
+
+<DocSteps>
 
 1. 打开失败连接、插件、同步轮次或更新器的上下文状态操作。键盘聚焦与悬停一样，会显示桌面日志操作。
 2. 按来源、严重程度和文本筛选，再查看选中条目的上下文及重复次数。
 3. 选中或筛选的条目能说明问题时，复制它们。分享前检查导出内容。
 4. 将原生健康状态与前端观察进行比较：
+
+</DocSteps>
 
 ```sh
 target/debug/tiktools --json system info

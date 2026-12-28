@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "76c5c4c5ca352e41821046209bc53c2c4dc5b89c8a7f572470d1fe5e24f0714b"
-translationRevision: "76c5c4c5ca352e41821046209bc53c2c4dc5b89c8a7f572470d1fe5e24f0714b"
+sourceRevision: "e9278c9d04528ae8a285994a44aeaccc62c2c1d3630c59baca475e098ca23720"
+translationRevision: "e9278c9d04528ae8a285994a44aeaccc62c2c1d3630c59baca475e098ca23720"
 order: 260
 ---
 
 # Plugin runtimes and trust limits {#plugin-runtimes-and-trust-limits}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Select an executable format whose dependencies and trust match the host. Read [plugin overview](index.md), validate the manifest against the actual build and inspect target-specific restrictions before loading code. Protocol compatibility, native ABI compatibility and permission grants are independent checks.
+Validate the manifest against the target build. Check protocol, ABI and permissions separately.
+
+[plugin overview](index.md)
 
 ## Choose an implemented runtime {#choose-an-implemented-runtime}
 
@@ -49,6 +51,11 @@ Manifest parsing rejects unsupported protocol/ABI combinations before loading. A
 
 Restart a private host after replacing a native library. If startup times out and becomes uncertain, the manager can retain the worker identity and block replacement; do not bypass that state by declaring shutdown successful. Event buffers are bounded and delivery may report lag; startup emission is not a durable queue. The [loader implementation](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src) owns the current engine and lifecycle behavior.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Current loader limits are 512 MiB QuickJS memory, 2 MiB stack, per-call interruption budgets, 16 MiB protocol frames and up to 128 queued calls per instance. These are implementation limits, not an effects cancellation guarantee. A timed-out process is terminated/removed; a timed-out native call cannot be safely killed and its instance is retained. Native OS effects may already have happened. Inspect the original outcome and lifecycle before replacement/retry. Trusted `.node` addons run with host-process privileges, outside the JavaScript capability boundary.
+
+</details>

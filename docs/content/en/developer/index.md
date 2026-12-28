@@ -7,14 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3a1252e21d32cb499eca1aa12fff87a77da2517b951699f29f4e540caeaa9df2"
-translationRevision: "3a1252e21d32cb499eca1aa12fff87a77da2517b951699f29f4e540caeaa9df2"
+sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
+translationRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
 order: 0
 ---
 
 # Develop TikTools {#develop-tiktools}
 
-TikTools keeps one native AppCore behind typed control operations. Vue renders the desktop, local-browser and controller interfaces; Winit/Wry owns desktop windows. The CLI and SDK use the same operations. Start with the [development setup](setup.md), then choose the smallest loop that covers your change.
+Start the smallest environment that can verify your change.
+
+[development setup](setup.md)
 
 ## Choose an entry point {#choose-an-entry-point}
 
@@ -24,7 +26,7 @@ TikTools keeps one native AppCore behind typed control operations. Vue renders t
 | Desktop integration | `bun run start` | Development WebView and IPC integration. |
 | Native services | Targeted Cargo tests | Core contracts, persistence and service behavior. |
 | Headless browser access | `bun run dev` | A native host, local adapter and Vite with pairing. |
-| Documentation | `bun scripts/task.ts docs dev` | Markdown, VizePress and the demo dev server for embedded demos. |
+| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | Public demo | Separate demo entry and simulated transport | Fictional deterministic scenarios, not upstream services. |
 
 ## Source ownership {#source-ownership}
@@ -34,7 +36,7 @@ TikTools keeps one native AppCore behind typed control operations. Vue renders t
 - `crates/tiktools-desktop`: Winit/Wry, UI-thread bridge, lifecycle and packaged assets.
 - `src/web/app`: bootstrap, router and shell. `pages` compose `widgets` and `features`; `entities` own domain stores/contracts; `shared` holds reusable UI and infrastructure.
 - `src/automation/contracts/generated`: versioned frontend event contracts generated from Rust. Do not retype these schemas in a demo or guide.
-- `packages`: the existing TypeScript plugin SDK/UI packages. Plugin implementations live in the external plugins repository.
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
 ## Contribution boundary {#contribution-boundary}
 

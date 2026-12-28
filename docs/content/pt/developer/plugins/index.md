@@ -7,23 +7,29 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "0311ce93124f5d71a5da67da3b24a8a75806df855f03df19ded0787888544f90"
-translationRevision: "3dafc60b1e347be42749d858f125730baf73ed568f44ebc7ef7a1336ab1548ca"
+sourceRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
+translationRevision: "f14367e637d884de6107fa8bd1324cb6aed1befe3cbf2d907dea16756a3cf426"
 order: 240
 ---
 
 # Visão geral do desenvolvimento de plugins {#plugin-development-overview}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Escolha o menor limite de plugin que atenda à sua integração. O TikTools descobre pacotes de execução em raízes integradas, de usuário e de desenvolvimento; adicionar um pacote não exige recompilar um plugin pelo nome dentro do host. Use o devkit/SDK correspondente e um perfil privado de desenvolvimento antes de testar efeitos.
+Use o SDK da versão do host e um perfil de teste privado. Carregue o plugin como pacote separado.
+
+<GuideWalkthrough ids="webPlugins" />
 
 ## Siga o caminho de autoria {#follow-the-authoring-path}
+
+<DocSteps>
 
 1. Comece pelo [guia inicial](quickstart.md) para gerar a estrutura, validar e compilar um pacote isolado.
 2. Escolha um [ambiente de execução](runtimes.md) conforme dependências nativas e confiança, não apenas pela extensão do arquivo.
 3. Declare [permissões e interface](permissions-ui.md) para que o host possa revisar efeitos e renderizar a configuração.
 4. Use [empacotamento e registro](packaging-registry.md) para integridade, confiança no publicador e política de atualização.
+
+</DocSteps>
 
 A autoridade Rust de baixo nível é [`tiktools-plugin-api`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api): validação de manifestos, protocolo e contratos de interface. [`tiktools-plugin-sdk`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) oferece a superfície Rust de autoria; `@tiktools/plugin-sdk` contém auxiliares TypeScript e o [esquema do editor](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json). O carregamento do ambiente de execução pertence a [`tiktools-plugin-loader`](https://github.com/RemakeLive/tiktools-plugin-runtime), não ao frontend.
 

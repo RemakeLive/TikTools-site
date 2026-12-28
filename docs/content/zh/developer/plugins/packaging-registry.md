@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ea16b84d37e8c2b72e9ac4bad76dc803ca7e8235e556abbfc1dd3a601c5c9226"
-translationRevision: "fd9b73e6f71b948ccd316eda52a0f91e73ae5005ac15f904cce59f0bd8b989aa"
+sourceRevision: "fd5b9dc30b22e7e596d4295796e8e0c72cd6b8ea84a510d7dfcacfe945d4ce57"
+translationRevision: "a4dc2e336b552021299832696db9800dc52aaab6e3ec1a44019acc62128ccc92"
 order: 280
 ---
 
 # 插件打包、签名与注册表 {#plugin-packaging-signing-and-registries}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-分发可独立检查字节、发布者权限和宿主兼容性的包。从已验证插件和受支持目标开始。签名需要保存在仓库之外的作者私钥；注册表根委托是独立的运维职责。
+检查清单、目标平台和发布者。请将私钥保存在仓库之外。
 
 ## 准备可审查的归档 {#prepare-a-reviewable-archive}
 
@@ -49,7 +49,10 @@ tiktools-plugin verify dist-plugin/acme.hello-0.1.0.plugin --trust /private/path
 
 使用 `cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plugin-package --locked` 和注册表测试验证离线夹具。[包验证器](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-package/src)及[注册表模型](https://github.com/RemakeLive/tiktools-plugin-runtime/blob/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-registry/src/model.rs)负责技术格式；发布基础设施需要单独运维验收。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 应判断验证 JSON，而不只是进程退出码。`verify` 可在 `signature.status` 为 `unsigned` 或 `untrusted` 时成功退出。只有状态为 `verified`，且包 ID、发布者和 key ID 均符合预期时才接受，再检查分发策略。本地 `--trust` 只证明与该本地信任键的签名关系，不证明注册表委派或命名空间授权。单独的校验和不证明发布者权限或更新器信任。以下自动判断必须拒绝任何意外结果。
 
@@ -57,6 +60,8 @@ tiktools-plugin verify dist-plugin/acme.hello-0.1.0.plugin --trust /private/path
 tiktools-plugin verify dist-plugin/acme.hello-0.1.0.plugin --trust /private/path/keys/acme-1.pub.json > verification.json
 bun -e 'const r = await Bun.file("verification.json").json(); if (r.signature?.status !== "verified" || r.id !== "acme.hello" || r.signature.publisher !== "acme" || r.signature.keyId !== "acme-1") throw new Error("Package trust did not match policy");'
 ```
+
+</details>
 
 ## 命令行操作 {#command-line-operations}
 

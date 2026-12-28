@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f9f27eab2fd39a0323f5a205971574458db897f84f11095fc82dc9f4c5720a08"
-translationRevision: "edea041c5dbd19c809df76f6cd5e557b4c8177ae3e97192a249cd8287ad7eedd"
+sourceRevision: "549f3ebc6e12503490272464e17065f8437f69fa3b7e6486909e299c47d27e26"
+translationRevision: "460d842e3bd3338815591b7ecb1e147c2e7f842d8de3b6e354e0238e7f7bf404"
 order: 210
 ---
 
 # テストと証拠の範囲 {#tests-and-evidence-boundaries}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-変更した動作を確認できる検査を選びます。Bun 1.5.0、ロックファイル通りのインストール、影響するネイティブ境界にだけ Rust を使います。本番ホスト、認証情報、アカウントからテストを分離します。ブラウザーフィクスチャーの成功はその境界には有用ですが、下層の全連携の証明にはなりません。
+Bun 1.5.0 の `bun ci` で依存関係を揃え、テスト専用のホストとアカウントを使います。
 
 ## 対象を絞ったテストを選ぶ {#choose-a-focused-suite}
 
@@ -45,27 +45,43 @@ CI は push・PR の完全な範囲を比較します。確認済み文書パス
 
 Rust キャッシュは役割、OS、ツールチェーン、ロックファイル、ソースリビジョンで分かれます。CI は行テーブルのデバッグ情報を残し、増分セッションを無効化して容量を抑えます。SQLite・プロファイルの共有リソースが独立するまで直列テストを維持し、時間短縮のため保護を外しません。
 
-サイトの workflow は毎晩、関連するドキュメントやサイトテストの変更時、および手動で実行されます。サイト公開には手動実行が必要です。リリース復旧も手動で、既定は Linux 検査のみ・公開なしです。公開には両環境の条件と明示的な公開選択が必要です。Markdown 確認のためだけに有料ランナーの実行を開始・反復しないでください。
+[Site](https://github.com/RemakeLive/TikTools-site/blob/main/.github/workflows/site.yml) · 関連する PR と main の更新時、および毎週 CI が実行されます。公開には手動またはリポジトリからの実行で `publish` を有効にし、ビルドとブラウザテストに合格する必要があります。
 
 ## 期待される結果と提供状況 {#expected-result-and-status}
 
-変更報告は成功したテストと範囲を明記します。実装変更は frontend lint・型・build と必須 CI、文書は `bun scripts/task.ts docs check` と `docs test` を使います。新しいツールをダウンロードさせるためだけに依存を変えません。
+**TikTools-app** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
+
+[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `bun run docs:check` · `bun test docs/scripts`
 
 ## 問題が起きたとき {#recovery}
 
 一致ゼロなら成功報告せずフィルターを修正します。必須 RPC が足りなければ未知呼び出しを成功扱いせず、偽ホストの明示契約を拡張します。不確実・省略した手動受け入れは明示します。現行構文は[テストランナー](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/lib/test-runner.ts)、再現可能な負荷証拠は[性能](performance.md) を参照します。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
 
-Bun 依存の導入だけでは Playwright browser は入りません。以下の固定ローカルコマンドを使い、Linux の `--with-deps` は OS package と権限も必要です。主 `playwright.config.ts` は Vite と fake-host SPA で Wry ではありません。実際のプラグイン UI は任意のカタログを用意して `bun scripts/dev/test-plugin-frame.ts` で手動テストします。widget suite は独自 assets/config、site は `playwright.site.config.ts` と組立済み docs/demo が必要です。先に構築してから公式 `docs test` を行います。これは docs scripts・demo/help・production frontend build・Chromium を実行します。skip は受入ではありません。
+<details>
+<summary>運用の詳細</summary>
 
-`bun run ci` と workflow は Rust workspace を `-- --test-threads=1` で直列実行します。ローカルは MSRV/OS matrix の代わりではありません。PR はパス別に frontend/native/desktop/MSRV を選び、CodeQL は tag/manual、dependency-review workflow は未登録です。外部 policy は異なり得ます。push 前に docs/site をローカルで確認し、関連するドキュメントとサイトテストのパスでは専用 workflow も実行されます。公式 gate は安定 Bun 1.5.0 を使い、VizePress unit は限定 fixture、`docs check` は全記事を検証します。
+**TikTools-app**
 
 ```sh
 bun x --no-install playwright install chromium
-# Linux, when browser system libraries are missing:
-bun x --no-install playwright install --with-deps chromium
 bun scripts/task.ts test e2e
-TIKTOOLS_SITE_ALLOW_DIRTY=1 bun scripts/task.ts site build
-bun scripts/task.ts docs test
 ```
+
+[TikTools-site](https://github.com/RemakeLive/TikTools-site)
+
+サイトのテスト前に両方のリポジトリをビルドします。Site ワークフローは固定したリビジョンのデモとウェブアプリをドキュメントの隣に配置します。
+
+```sh
+bun run site:build
+git clone https://github.com/RemakeLive/TikTools-app.git app-src
+git -C app-src checkout --detach "$(jq -r .sourceCommit docs/contracts/api-provenance.json)"
+(cd app-src && bun ci && bun scripts/task.ts demo build && bun scripts/task.ts web-app build)
+cp -r app-src/dist/demo dist/site/demo
+cp -r app-src/dist/web-app dist/site/app
+bun x --no-install playwright install --only-shell chromium
+bun run test:site
+```
+
+</details>

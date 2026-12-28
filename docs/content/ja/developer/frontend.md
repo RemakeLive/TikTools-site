@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "17f53a3adb0638cf5c9beab004f65214e0754b20af7e2e27be1190e3b2839599"
-translationRevision: "94dbd38a3076d2965ca8655f1805614ad6edec9a71b57d3bcd9deb85799a929a"
+sourceRevision: "2742d92845a31468d8b3cbe09359346ae58ff2f3bbf9a36f771108554f7023e5"
+translationRevision: "4de40949b93e75ee537079f1d323399273a6d72a436e431f1f656836440ca789"
 order: 40
 ---
 
 # フロントエンドの層とデータの流れ {#frontend-layers-and-data-flow}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-ページをネイティブ IPC と密結合させず Vue アプリを拡張します。インストール済みワークスペースの範囲から Vue 3.5、Pinia 4、Vue Router 5、vue-i18n 11 を使います。新しいひな型を作らず、ロック済み依存関係と[セットアップ](setup.md) のコマンドを使います。
+共通ストアと `src/web/shared/api` を使って Vue の画面を作ります。
+
+[セットアップ](setup.md)
 
 ## 担当する層を見つける {#find-the-owning-layer}
 
@@ -35,10 +37,14 @@ order: 40
 
 ## 範囲を絞って変更する {#implement-a-focused-change}
 
+<DocSteps>
+
 1. `app/router/routes.ts` のルートからページ、feature、entity ストアをたどります。
 2. 入力、状態、ダイアログに既存の共有部品を使い、ラベル、フォーカス動作、イベント契約を維持します。
 3. 編集候補と保存済みホストレコードを分離します。`shared/lib/request-scope.ts` で古い非同期応答を無視します。無効化しても受け付け済みホスト変更はキャンセルされません。
 4. `shared/i18n` に翻訳キーを加え、所有側の寿命で購読を破棄します。
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web rule-profiles
@@ -52,7 +58,10 @@ bun scripts/task.ts frontend-build
 
 古い応答が新しい照会を置き換える場合は、バックエンド変更前に世代を確認します。プラグインページが失われたら、実装どおりインストール済み一覧に戻ります。接続、再同期、終了処理の根拠は[アプリケーションランタイム](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/app/model/use-app-runtime.ts) です。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 bootstrap が実・demo ControlClient を選び、`mountWorkspace({client,locale,target})` が Pinia・i18n・router・`controlClientKey` を設置します。AppShell は `useAppRuntime` で購読・gap 再同期・表示を開始します。Pinia/i18n があっても provider なしの `useControlClient` は失敗します。アプリは mount factory、component test は明示 client 提供を使い、終了時に unmount・detach します。entities で transport を選びません。
 
@@ -81,3 +90,5 @@ const app = await mountWorkspace({ client, locale: 'en', target: '#app' });
 app.unmount();
 client.detach();
 ```
+
+</details>

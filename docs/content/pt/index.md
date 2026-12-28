@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
-translationRevision: "8b9b946cb2ab264fa6a560ee8138102288d2874bacb514b6dd481f8cc41e480d"
+sourceRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
+translationRevision: "59f334f3142b2422757b32661f9708dbde1fc4ddccf1a4f86b1409160077271f"
 layout: page
 order: 0
 ---
@@ -49,7 +49,7 @@ Configure sua primeira transmissão, automatize eventos do chat ou crie um plugi
 
 ### [Guias do usuário](./user/index.md) {#user-guides}
 
-Configure sua transmissão, responda ao público e facilite as tarefas do dia a dia. Comece aqui se você usa o aplicativo.
+Conecte um canal e recompense quem participa do chat.
 
 - [Use o TikTools no navegador](./user/web-app.md)
 - [Crie sua primeira automação](./user/automations/first-rule.md)
@@ -62,7 +62,7 @@ Configure sua transmissão, responda ao público e facilite as tarefas do dia a 
 
 ### [Guias de desenvolvimento](./developer/index.md) {#developer-guides}
 
-Trabalhe com o host Rust, o frontend Vue e a API de controle tipada. Comece aqui se você desenvolve ou amplia o aplicativo.
+Execute o host Rust, edite painéis Vue ou teste um plugin.
 
 - [Configure seu ambiente de desenvolvimento](./developer/setup.md)
 - [Explore a arquitetura e os contratos](./developer/architecture.md)
@@ -82,7 +82,7 @@ Trabalhe com o host Rust, o frontend Vue e a API de controle tipada. Comece aqui
 
 <template #footer>
 
-A demonstração usa dados fictícios. Cada guia identifica os recursos experimentais e seus pré-requisitos.
+Teste eventos fictícios no navegador sem criar uma conta ou instalar o app.
 
 [Código-fonte no GitHub](https://github.com/RemakeLive/TikTools-app)
 

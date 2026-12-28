@@ -7,19 +7,19 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "497ae3fedccfed0009e5281bab3bfaa7b801fa8787fe2b5bd0394b75c313b445"
-translationRevision: "e55548c95b54e3e11377580bc47855ab14d488ed61cf6cbec6f56a3e2db4d703"
+sourceRevision: "c00aa4b56ff96f360f98645d4e8434be57d825b1e5387e0fad88ea59d21c66fe"
+translationRevision: "20abefa97851f0ae84af56a0d1746d669989b6f30677ac6b8ac30622d036c3d1"
 ---
 
 # リリースとチャンネル {#releases-and-channels}
 
-使用する OS に対応した公開済みパッケージを選び、更新前にリリースノートを確認してください。下のカードは安定版とプレリリースを区別し、リリース情報のスナップショットに記録されたダウンロードファイルを表示します。
+安定版かプレリリースを選び、ダウンロード前に OS とアーキテクチャを確認します。
 
 <ReleaseList />
 
-<DocCallout title="ソースのタグとインストーラーは別です" tone="info">
+<DocCallout title="更新の前に" tone="info">
 
-ソースのタグだけでは、インストーラーの公開を確認できません。取得する前に、利用可能なファイルと対象 OS を確認してください。スナップショットには確認日が付いています。それ以降の変更や現在のリリース一覧は GitHub で確認できます。
+データをバックアップし、表示日以降のインストーラーは GitHub で確認してください。ソースのタグだけでは公開状況を判断できません。
 
 </DocCallout>
 
@@ -27,4 +27,4 @@ translationRevision: "e55548c95b54e3e11377580bc47855ab14d488ed61cf6cbec6f56a3e2d
 - [更新とインストール](../user/updates.md)
 - [4.2.2 のソース](https://github.com/RemakeLive/TikTools-app/tree/v4.2.2)
 
-4.2.1 候補には Cloud 復旧と Linux パッケージ作成の証拠が残されています。原記録は内部アーカイブに保持されていますが、外部サービスすべての動作を証明するものでも、実際に取得したパッケージの検証の代わりでもありません。
+4.2.1 の Cloud 復元と Linux パッケージの検証記録 [RC1](4.2.1-rc.1.md) · [RC2](4.2.1-rc.2.md) · [RC3](4.2.1-rc.3.md)

@@ -7,27 +7,35 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1c9a78e9fd55f2ce0aa6e3361aa08386ac29bcb8ab3d199ea8d9b969073b845f"
-translationRevision: "f45689ab09216d0f3bb2ebdda9fc88bb17678d0d215daaef8e0b18074fe73507"
+sourceRevision: "a20f6322028e28b5fcf9ad5bccbccd8d5d79287dd627f7b9d07b4bea908e0594"
+translationRevision: "5eb98e3e64ae4dc9728abc1407c3405ef56b25f99f8948122474ba6b52fcc2d7"
 order: 150
 ---
 
 # 自動化の実行とスクリプトの契約 {#automation-execution-and-script-contracts}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-ホストの記述子と生成イベント契約を使って自動化を実装します。非公開プロファイルで作業し、意図してテストするまで外部処理を無効にします。[イベント正規化](events.md) と[制御メタデータ](control-api.md) を理解してください。Vue エディターは Rust が所有する実行を設定します。
+専用のプロファイルでチャットルールを試します。結果を確認するまで外部操作を無効にしてください。
+
+[イベント正規化](events.md) · [制御メタデータ](control-api.md)
 
 新しいルールやプロセッサでは `live.chat` などの公開済み LIVE トリガーを使います。以前の TikTok トリガーは無効です。古いルールを開いて変換内容とアクションを確認し、テストしてから有効にしてください。TikTok に限定する場合は、すべての分岐で `event.platform` が `org.remakelive.tiktok` と一致することを必須にします。
 
 ## 最小のルールを作る {#build-a-minimal-rule}
 
+<GuideWalkthrough ids="webEvents webBonus" />
+
 振る舞いアクションは設定済みアクション種別を保存し、振る舞いイベントはトリガー、フィルター、クールダウン、アクション ID を選びます。ワークフローグラフはバージョン付きノードとポートを構成します。組み込み記述子はコア、プラグイン記述子はインストール済みマニフェストから取得します。別のアクションカタログをエディターに固定しないでください。
+
+<DocSteps>
 
 1. `src/automation/contracts/generated/event-registry.generated.ts` から実際に送出するトリガーを選びます。
 2. サンプルを見て `event.user.uniqueId` や `event.data.giftName` など実在するドット区切りフィールドを選びます。
 3. ログか無効なアクションから始め、無害化したイベントでフィルターとクールダウンを試します。
 4. 担当のネイティブコーディネーターを通して保存し、必要に応じて編集候補と確認済みバージョンを保持します。
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts
@@ -75,7 +83,10 @@ target/debug/tiktools --json automation fire --trigger live.chat --event '{"type
 
 競合では候補を失わず現行レコードと比較します。リモート下書きは所有者確認と権限移譲まで無効のままです。プレビューやマニフェスト確認だけで実行許可は得られません。外部処理の結果不明時は、保持した処理の調査・復旧フローを使います。UI 履歴の再表示で自動化を再実行してはいけません。管理された取り込みは[テンプレート](templates.md)、境界ごとの証拠は[テスト](testing.md) を参照します。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 以下のグラフはカタログ v1 の trigger → transform → log ポートを使い、無効です。`docs-graph.json` として保存し `automation.nodes.list` で版・ポートを確認します。`workflow save --record` が保存し、`workflow get` とメタデータ付き有効・無効操作で保存状態を確認します。直前の読み取り版を使います。保存・有効化だけでは全 build の完全なグラフ実行器・視覚エディターを証明しません。この checkout の通常 runtime は behavior Events/Actions を実行します。無害な実行確認は[テンプレート](templates.md#operational-details)のログ規則を確認して両レコードを意図的に有効にし、匿名化 chat を試します。グラフ保存は LIVE 実行の証明ではありません。
 
@@ -95,3 +106,5 @@ tiktools api call workflows.enable '{"id":"docs-example"}' --expected-revision R
 tiktools api call automation.library.get '{}' --json
 tiktools api call automation.adoption.get '{}' --json
 ```
+
+</details>

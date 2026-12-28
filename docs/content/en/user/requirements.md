@@ -7,41 +7,51 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9462e50926697c6fd6e77845a1c6e5492294bfc9c51e4231f604093600258d0e"
-translationRevision: "9462e50926697c6fd6e77845a1c6e5492294bfc9c51e4231f604093600258d0e"
+sourceRevision: "7212d2e423f4becf14a3f8171e1b4cc32efb1c23de7ea0777423ead4e03ea0df"
+translationRevision: "7212d2e423f4becf14a3f8171e1b4cc32efb1c23de7ea0777423ead4e03ea0df"
 order: 10
 ---
 
 # Requirements {#requirements}
 
-## Goal {#goal}
+## Before you start {#goal}
 
-Choose a supported desktop package and identify the services needed for your intended workflow before installing.
+Use a graphical session on Windows or Linux. The desktop packages target x86_64.
 
 ## What you need {#what-you-need}
 
-- A Windows x86_64 or Linux x86_64 computer for the published desktop packages. The current release workflow builds these two targets. It does not publish a macOS desktop or Android APK.
-- A working graphical session. Windows needs Microsoft's WebView2 Runtime. Linux needs a compatible GTK/WebKitGTK environment; the DEB declares its runtime packages and the AppImage carries reviewed media helpers.
-- Network access to TikTok for an actual LIVE connection. An offline room, expired guest session or upstream rate limit cannot be corrected by changing an automation.
+| Platform | Runtime |
+| --- | --- |
+| Windows | Microsoft WebView2 |
+| Linux | GTK · WebKitGTK |
+| TikTok LIVE | Internet access · active room |
+
 - Storage outside the installation directory for SQLite data, plugins and logs. The app resolves a per-user data directory; moving the executable does not move that data.
+
+<details>
+<summary>More options</summary>
 
 A Cloud account is needed for account-based catalog or collaboration operations, not for every local editor. OBS is needed only if you want to display a widget in a broadcast. Audio/TTS integrations may require a separately installed plugin and its own provider or service.
 
+</details>
+
 ## Check the environment {#check-the-environment}
 
-1. Select the package matching your operating system and x86_64 architecture.
-2. On Windows, install WebView2 if the installer reports it missing. On Linux, resolve missing runtime libraries through your distribution package manager.
-3. Confirm the app can open its window before connecting to TikTok or adding plugins.
-4. Continue with [installation](installation.md) and then [your first LIVE](first-live.md).
+<DocSteps>
 
-## Expected result {#expected-result}
+1. On Windows, install WebView2 if the installer reports it missing. On Linux, resolve missing runtime libraries through your distribution package manager.
+2. Continue with [installation](installation.md) and then [your first LIVE](first-live.md).
 
-The application opens and its main navigation is usable while offline. Optional integrations may remain unavailable until their plugin or host capability is present.
+</DocSteps>
 
-## Recovery {#recovery}
+## Check the result {#expected-result}
+
+The application opens and its main navigation is usable while offline.
+
+## If it fails {#recovery}
 
 For a blank window or an early exit, collect startup diagnostics and the exact package version. The AppImage and DEB are different installation formats; neither is an Android executable. See [Termux and headless scope](termux.md) for that environment. Building from source has additional requirements in the developer guide.
 
-## Operational details {#operational-details}
+## Details and limits {#operational-details}
 
 If the window never opens, use native `tiktools.log`: Windows `%LOCALAPPDATA%/TikTools/logs`, Linux `${XDG_DATA_HOME:-~/.local/share}/TikTools/logs`, unless `TIKTOOLS_HOME` or `TIKTOOLS_LOG_DIR` changes the location. Logging initialization can fail before a file exists. Retain any terminal error and follow [diagnostic retention and privacy](preferences/troubleshooting.md#operational-details) before sharing.

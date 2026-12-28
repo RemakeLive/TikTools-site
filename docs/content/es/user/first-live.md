@@ -7,53 +7,45 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ea3d60926cc9aedcda9dddcb5f15b5ecfaac0bf2734fc95afcec4a23d4a4bc34"
-translationRevision: "02f05381dc66a8a897a5a84da3a367deac5ed33cf049228c4bb432ae64b56f62"
+sourceRevision: "65a2b36cd6d19fe68f4391e3b4fc9d6a51ab78bce04033c9ca953864df7dfae1"
+translationRevision: "a59427c2b83993d7e815ca9852eb52c12893f2fff50fa56c57dc74ec41bdcdb1"
 order: 30
 ---
 
 # Primera conexión LIVE {#first-live-connection}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+## Pruébalo aquí {#goal-and-prerequisites}
 
-Si el directo es público puedes [conectarte desde la web](web-app.md#connect) con tu cuenta de TikTools. Para los pasos de escritorio necesitas la app instalada, acceso a internet y un creador que esté en directo.
-
-<DocCallout title="Practica antes de tu transmisión" tone="tip">
-
-Los ejemplos siguientes usan los controles reales con datos ficticios. Puedes conectar `demo_creator` sin una cuenta de TikTok. Que la demo funcione no valida una sesión real de TikTok. Iniciar sesión en Cloud es una conexión distinta y no autentica TikTok.
-
-</DocCallout>
+Cada panel usa datos ficticios independientes. Para seguir un LIVE público de TikTok, [conéctate desde la web](web-app.md#connect) con tu cuenta.
 
 ## Conectar {#connect}
 
-<DocSteps>
-
-1. **Elige el creador.** Abre **Conexiones** o usa **Conectar** en la barra de estado inferior. Introduce el identificador del creador; el `@` inicial es opcional. Usa el identificador, no el nombre visible.
-2. **Elige las opciones de conexión.** Deja **Usar una cookie de sesión** apagado cuando el acceso como invitado sea posible. Si la sala requiere tu sesión autorizada, activa el control e introduce la cookie solo en su campo enmascarado. Deja **Vigilar y conectar automáticamente** desactivado en esta primera conexión directa.
-3. **Establece la conexión.** Pulsa **Conectar** y espera a que se estabilice el estado. Prueba el panel siguiente con `demo_creator` y observa el indicador de conexión.
-
-</DocSteps>
+**Conexiones** → `demo_creator` → **Conectar** → **En vivo**
 
 <DemoFrame scenario="connection" locale="es" panel="connection" title="Practica tu primera conexión LIVE" />
 
-## Resultado esperado {#expected-result}
+## Comprueba el resultado {#expected-result}
 
-El estado cambia a conectado. Abre **Feed en vivo** y espera un evento o pide un mensaje de chat inocuo. Comprueba el creador y la hora y selecciona el evento para inspeccionar sus detalles. Selecciona el nombre o el avatar de un espectador para inspeccionar su perfil registrado.
+**Feed en vivo** → Selecciona un comentario → Comprueba el espectador y la hora
 
 <DemoFrame scenario="feed" locale="es" panel="feed" title="Reconoce los primeros eventos en el feed" />
 
-Una sala inactiva puede legítimamente no producir eventos nuevos. Los puntos dependen de las reglas de puntos habilitadas y los resultados de automatización, de las acciones y eventos configurados. Recibir un evento es la primera comprobación; no activa esas funciones automáticamente.
-
 ## Monitoreo y reconexión {#monitoring-and-reconnecting}
 
-Tras una conexión directa correcta, **Vigilar y conectar automáticamente** puede esperar a que el creador inicie su LIVE. Su estado distingue espera, comprobación y actividad de conexión. Detén el monitor para editar un campo de creador bloqueado. Reconectar al mismo creador conserva el feed actual; cambiar de creador inicia otro contexto de feed.
+| Dónde | Qué hacer |
+| --- | --- |
+| **Vigilar y conectar automáticamente** | **Esperando el LIVE** → **Consultando creador** |
+| **Reconectar** | Mismo creador |
+| **Desconectar** | Cambiar de creador |
 
-## Recuperación {#recovery}
+## Si algo falla {#recovery}
 
-Si el creador está desconectado, confirma que la sala está en directo antes de reintentar. Ante errores de autenticación o de límite de solicitudes, revisa **Diagnostics** y sigue la condición de reintento indicada; repetir clics no repara una sesión caducada en el servicio.
+Si el creador está desconectado, confirma que la sala está en directo antes de reintentar. Ante errores de autenticación o de límite de solicitudes, revisa **Diagnósticos** y sigue la condición de reintento indicada; repetir clics no repara una sesión caducada en el servicio.
 
 <DocCallout title="Mantén privadas las cookies de sesión" tone="warning">
 
-Si necesitas una cookie, obtén una sesión autorizada reciente y mantén su valor fuera de capturas, registros y solicitudes de soporte. Permanece en memoria y no es una credencial reutilizable de Cloud. Desconecta antes de probar otro creador.
+Si la sala requiere una cookie de sesión, introdúcela solo en el campo oculto del escritorio. Nunca la compartas.
 
 </DocCallout>
+
+[Administrar conexiones LIVE](live/connections.md) · [Leer e inspeccionar el feed LIVE](live/feed.md)

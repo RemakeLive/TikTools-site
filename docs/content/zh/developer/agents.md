@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "907fc340a0bd92806dddafac3067fd72f2998350fe9021b237560f45aec07749"
-translationRevision: "43eab87f852807c3c58374d802e884a01f355f84f178e08036a33da71725a4b9"
+sourceRevision: "c963c8f4ef0bc81bb2929922b819e37f7d89d4ba3533bba6d1ef2486ea2f9efa"
+translationRevision: "82eb6cef36078bdb08918daddd3d315f25c70c7ece4f907bc52c0915e70746fd"
 order: 80
 ---
 
 # 代理与类型化 Rust SDK {#agents-and-the-typed-rust-sdk}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-面向桌面使用的同一宿主编写脚本或代理。你需要运行中的隔离宿主、匹配的 `tiktools` CLI，以及[发现接口](control-api.md)访问。SDK 位于 `crates/tiktools-client`，公开直接、已连接本地及可选远程后端，不会在普通客户端路径中引入另一个业务核心。
+将 `crates/tiktools-client` 连接到专用测试主机，先用同版本的 CLI 检查权限。
+
+[发现接口](control-api.md)
 
 ## 从只读发现开始 {#start-with-read-only-discovery}
 
@@ -52,6 +54,11 @@ async fn inspect() -> Result<(), tiktools_client::ClientError> {
 
 添加方法后，运行 `bun scripts/task.ts rust test -p tiktools-client --test parity --locked`。[SDK 源码](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-client/src/lib.rs)及规范注册表负责定义签名；历史代理示例可能落后于新的所有者恢复协调器。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 产生副作用前，先发现 schema，使用 `--dry-run --explain`，并确认操作属于 CAS、加法、持久或破坏性。遵循[隔离读取/CAS/原始结果流程](control-api.md#operational-details)及[快照/应用/acknowledge 恢复](remote-client.md#operational-details)。工具封装必须保留元数据、原始 payload/命令 ID 与调用者范围；超时后更换 ID 可能重复副作用。`--confirm` 只确认破坏性调用，不扩大权限。
+
+</details>

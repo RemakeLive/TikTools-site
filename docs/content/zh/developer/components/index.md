@@ -7,25 +7,51 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c6fcdddbc454441dc0a1342cf6aefc022f50a0d89cc4fade052603e3c2c3b376"
-translationRevision: "a240d91693051957805184aa218433bbddf2f3fb394b864dc6504790a5c2c808"
+sourceRevision: "330604ad9a09f2b5dff38a308d9f9c72897d19e08ff787df16aec91cc0966dd4"
+translationRevision: "3077cacbdf9fadf5fa37f77b5ca41b66a90f74a93e03303c79e912f9efe5503c"
 order: 290
 ---
 
 # 共享 UI 组件与组合方式 {#shared-ui-components-and-composition}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-使用现有 UI 工具包组合功能，并保留交互及本地化行为。使用 Vue 工作区已安装的工具链，先阅读[前端结构](../frontend.md)。本页介绍工具包；各组件的源码、props、测试及专属组件族参考，仍是其确切 API 的权威依据。
+选择组件类别，先试用控件，再复制 Vue 示例。
+
+[前端结构](../frontend.md)
+
+## 交互式组件族参考 {#families}
+
+- [按钮与操作](buttons.md)
+- [菜单](menus.md)
+- [TextField 与 SpinBox](fields.md)
+- [ComboBox 与 SearchSelect](selects.md)
+- [开关](switches.md)
+- [表单](forms.md)
+- [标签页与工具栏](tabs.md)
+- [列表与表格](collections.md)
+- [筛选与选择](filters.md)
+- [警告、空状态与状态提示](feedback.md)
+- [面板与对话框](panels.md)
+- [FloatingPanel 浮动面板](floating.md)
+- [Splitter 与 MasterDetail](layouts.md)
+- [JSON 查看与差异比较](json.md)
+- [导入与审查](import-review.md)
+- [Cloud 审查模式](cloud-patterns.md)
+- [叠加层模式](overlay-patterns.md)
 
 ## 找到合适的基础组件 {#find-the-correct-primitive}
 
 `src/web/shared/ui/` 包含按钮、文本/日期/颜色字段、文本区域、复选框、开关、组合框、标签页、表格、表单、对话框、状态、警告及结构控件。设计令牌位于 `src/web/app/styles/tokens.css`；基础与响应式样式共同组成应用。间距、颜色、字体及焦点样式请使用令牌，不要在每个功能中另建主题。
 
+<DocSteps>
+
 1. 找到已有的、具备所需交互的功能。
 2. 包装基础组件前，阅读其 `defineProps`、插槽、发出值/模型值及测试。
 3. 将领域验证、保存状态和宿主调用留在所属的 feature/entity 中。
 4. 按基础组件支持的转发契约传递无障碍标签和控件属性。
+
+</DocSteps>
 
 script-setup 组件可使用真实的按钮 API：
 
@@ -51,26 +77,11 @@ const { t } = useI18n();
 
 运行 `bun scripts/task.ts test web BaseButton`、所改组件的针对性测试，以及 `bun scripts/task.ts frontend-lint`。检查窄屏、键盘导航和翻译后的标签。属性落到包装元素而非输入框时，先查看 `shared/composables/use-split-attrs.ts` 和控件测试，再考虑绕过基础组件。调整组件族参考示例时，请查阅[无障碍指南](../i18n-accessibility.md)及 [UI 源码](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/ui)。
 
-## 交互式组件族参考 {#families}
+<span id="operational-details"></span>
 
-- [按钮与操作](buttons.md)
-- [菜单](menus.md)
-- [TextField 与 SpinBox](fields.md)
-- [ComboBox 与 SearchSelect](selects.md)
-- [开关](switches.md)
-- [表单](forms.md)
-- [标签页与工具栏](tabs.md)
-- [列表与表格](collections.md)
-- [筛选与选择](filters.md)
-- [警告、空状态与状态提示](feedback.md)
-- [面板与对话框](panels.md)
-- [FloatingPanel 浮动面板](floating.md)
-- [Splitter 与 MasterDetail](layouts.md)
-- [JSON 查看与差异比较](json.md)
-- [导入与审查](import-review.md)
-- [Cloud 审查模式](cloud-patterns.md)
-- [叠加层模式](overlay-patterns.md)
-
-## 运行细节 {#operational-details}
+<details>
+<summary>运行细节</summary>
 
 生成的组件族明确覆盖公共组合原语。[表单](forms.md)包括 SchemaForm/SettingsRow；[字段](fields.md)包括 textarea、slider、radio、tags、日期、颜色和单文件上传；[菜单](menus.md)包括 MenuBar/ContextMenu；[反馈](feedback.md)包括 Notification。图标、SchemaFieldRows 等内部渲染零件不是独立公共契约。除 props/模型外也应读取 scoped slot 绑定。生成签名不等于验证或可访问性保证。
+
+</details>

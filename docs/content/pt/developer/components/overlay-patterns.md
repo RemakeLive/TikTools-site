@@ -7,39 +7,30 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4614f9267f8d33e54ff1639ed92aed4ec9b2d7e04d957104fdfc0e4996faf3e4"
-translationRevision: "a05ae2ca95d6ce64a0c83980112c0d653717726836f342105bdf7322094d6643"
+sourceRevision: "f23fac5eec74c25fe4d521ef1975845d6795880c7659be8df07aa3ee2cf99b02"
+translationRevision: "c35ed080f23abb2aeb55ca749efd3201b7c4960463f6a6d4c77d66ef34405624"
 ---
 
 # Padrões de overlays {#overlay-patterns}
 
-## Objetivo e pré-requisitos {#purpose}
+<span id="purpose"></span>
 
-Abra a caixa de diálogo de idioma no painel e feche com Escape para verificar o retorno do foco.
+Mantenha o botão de origem para devolver o foco ao fechar a janela.
 
 ## Experimente o exemplo {#example}
 
-1. Carregue a prévia ou abra a demonstração completa.
-2. Altere o seletor de estado para inspecionar carregamento, vazio, erro, desativado, texto longo e apresentação móvel quando aplicável. Um estado sem renderização distinta não acrescenta comportamento artificial ao componente.
-3. Use Tab, Enter, Escape e as setas conforme o controle. Verifique seu nome acessível, o foco visível e o retorno do foco ao fechar uma janela flutuante.
-4. Altere um valor ou execute a ação e inspecione a seleção ou saída resultante. Recarregar ou usar Reset restaura o estado da demonstração.
+Abra a janela de idioma e pressione <kbd>Esc</kbd>. O foco deve voltar ao botão de idioma.
 
 <DemoFrame scenario="settings" locale="pt" route="/components/overlay-patterns" title="Exemplo: Padrões de overlays" />
 
-## API {#api}
+## Acessibilidade e recuperação {#accessibility}
 
-As propriedades, os valores padrão, eventos, slots e declarações de modelo a seguir são gerados a partir do código-fonte do componente. Os tipos importados continuam vinculados a esse código, em vez de serem duplicados manualmente. Os atributos não declarados seguem o contrato de encaminhamento do componente; revise seu código antes de associar um evento nativo a um elemento envolvente.
-
-<!--@include: @/../.generated/components/panels.pt.md-->
+Teste com o teclado e em uma janela estreita. Se a prévia travar, reinicie a demo. [Todos os componentes](index.md)
 
 ## Código-fonte executável {#source}
 
-Este mesmo arquivo é compilado para a prévia e incluído como trecho de código. Seu pequeno estado pertence ao exemplo. A lógica de contas, plugins e host permanece em features/entities, fora da interface compartilhada.
-
 <<< @/../examples/overlay-patterns.vue
 
-## Acessibilidade e recuperação {#accessibility}
+## API {#api}
 
-Use um rótulo visível ou aria-label, preserve a operação pelo teclado e evite depender apenas da cor. Teste em uma largura estreita e com rótulos traduzidos longos. Nos formulários, vincule controlAttrs da linha ao campo real para manter a associação dos erros e do estado obrigatório. Um controle desativado não explica uma falha sozinho; mostre um status adjacente e uma ação de recuperação.
-
-Se uma prévia falhar, feche-a e abra-a novamente, depois use Reset na própria instância da demonstração. Revise a API estática e o código mesmo quando a demonstração estiver indisponível. Diálogos nativos, serviços externos e integração com o sistema operacional exigem testes de desktop separados. [Voltar ao guia de componentes](index.md).
+<!--@include: @/../.generated/components/panels.pt.md-->

@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6a5fcd19211bdd279a0696cde31c26cc7444a128e50c3ca752489b25acb7cd9a"
-translationRevision: "19b77bfb15a322e68e2d62a2676095caff614488a78296902c86926f76d5378c"
+sourceRevision: "adbd928beffa7b2ebbec9c084834b5f905b6cf2b20a777122f89da71591c8daa"
+translationRevision: "c9df4fd340c3dc6a8e5e7a412ef031b971f86583be1ef0a92a8a2bb8e4ee6e39"
 order: 200
 ---
 
 # Transportes atuais e restrições de plataforma {#current-transports-and-platform-restrictions}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Selecione o transporte que realmente existe para a compilação e plataforma de destino. Leia [API de controle](control-api.md) e [colaboração](collaboration.md). Um transporte carrega operações serializadas; ele não deve introduzir um segundo núcleo nem conceder autoridade por si só.
+Confira a plataforma, o transporte e as permissões antes de conectar ao host.
+
+[API de controle](control-api.md) · [colaboração](collaboration.md)
 
 ## Escolha o limite {#choose-the-boundary}
 
@@ -50,6 +52,11 @@ O IPC local e o transporte desktop são caminhos estabelecidos. O controle remot
 
 Trate a desconexão como possível incerteza para operações aceitas. A reconexão deve invalidar projeções privadas, renegociar a identidade e retomar ou capturar fluxos limitados. Nunca enfraqueça a verificação de certificados nem volte silenciosamente a um proprietário local após falha remota. Tickets expirados e concessões revogadas devem falhar fechados.
 
-## Detalhes operacionais {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes operacionais</summary>
 
 Mantenha as concessões com privilégio mínimo e prazo limitado; verifique-as após cada reconexão. Diagnostique separadamente identidade, expiração do ticket, escopo da concessão, acessibilidade do relay e tamanho do quadro. Quadros grandes falham na validação de enquadramento, não geram RPCs parciais. Teste sessões alteradas/revogadas com fixtures antes da aceitação real com dois dispositivos.
+
+</details>

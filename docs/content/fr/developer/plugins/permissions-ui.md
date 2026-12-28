@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f95476bce45a314c99e448b7be7aa969808f8a0d36a0c56551cdc01809316fc4"
-translationRevision: "0f3dd3139202f806cb6cebfe4b7bb97e02da5b7ba03b9354bc1d1328664efcad"
+sourceRevision: "75a12b8a6975948738d5c2292b8c57fc3f626ca787a859b49c74c7c8927432ce"
+translationRevision: "7c9719d11bf0a627be6c4d27ec3655148e4e4643382a47463b6ec14bdc8707e0"
 order: 270
 ---
 
 # Permissions des plugins et interface isolée {#plugin-permissions-and-isolated-ui}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Exposer la configuration et des effets hôte intentionnels sans importer le script du plugin dans l’application principale. Utilisez un manifeste validé, le paquet SDK/interface du plugin correspondant et un hôte de test privé. Lisez la [confiance des environnements](runtimes.md) : une capacité de manifeste n’est pas un bac à sable système pour les bibliothèques natives ou exécutables de processus.
+Testez le manifeste et l’interface isolée sur un hôte privé. Les processus natifs gardent leurs droits système.
+
+[confiance des environnements](runtimes.md)
 
 ## Déclarer une contribution restreinte {#declare-a-narrow-contribution}
 
@@ -51,7 +53,10 @@ Le rendu déclaratif, les cadres intégrés et les fenêtres natives détachées
 
 Pour un cadre vide, examinez les chemins des ressources, la CSP et le CORS d’origine opaque avant d’assouplir la politique. Pour `broker unavailable`, vérifiez le contexte d’hébergement. Exécutez `bun scripts/task.ts test bun plugin-ui` et `bun scripts/task.ts test web plugin-webview-host`. Le [paquet du courtier](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts) définit le comportement d’enveloppe/version et la sémantique de nettoyage.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Les processeurs d’évidence exigent `processorTypes` et la capacité `events.enrich` ; les processeurs de décision utilisent `stage: "decision"` et la capacité `events.decide`. Les paquets déclaratifs sont ignorés car ils n’exécutent pas de processeur. Installez/activez le paquet et vérifiez son état avant l’échantillon. Partez du manifeste TextIntel et de `Plugin::enrich` du SDK, pas d’un manifeste seulement déclaratif. Voir [la recette opérationnelle](../automations.md#operational-details).
 
@@ -70,3 +75,5 @@ await broker.getSettings();
 ```json
 {"capabilities":["events.enrich"],"processorTypes":[{"id":"acme.analyze","title":{"default":"Analyze"},"eventTypes":["live.chat"],"stage":"evidence","timeoutMs":250,"failureMode":"pass-through","inputs":[{"path":"event.data.comment","role":"message"}]}]}
 ```
+
+</details>

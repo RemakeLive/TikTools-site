@@ -7,25 +7,31 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "993add2377a4d0998858bafc0fe34c126cd867191f638c8a69503cc5b6ac02ad"
-translationRevision: "b1498d2b12b37c3eadb1101b2fdeff197195a0d211a4e3a7dd28e8fab53d752d"
+sourceRevision: "93457297c5cccf39721464e6d62cfaa5ec6ae89ac6cbae2d9d7c386da7bc5b89"
+translationRevision: "5f23fd951d41ce4d3ee8a4e8e23b183e6a1302bd1825a547ebce08413b072b23"
 order: 120
 ---
 
 # Internacionalização e acessibilidade {#internationalization-and-accessibility}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Adicione uma tela que continue compreensível nos idiomas disponíveis e utilizável por teclado, toque e tecnologia assistiva. Leia [camadas do frontend](frontend.md) e use a interface compartilhada existente. Os idiomas do aplicativo em execução e as edições publicadas da documentação são sistemas separados.
+Teste uma tela em seis idiomas com teclado, toque e leitor de tela.
+
+[camadas do frontend](frontend.md)
 
 ## Adicione conteúdo localizado {#add-localized-content}
 
 O catálogo do aplicativo fica em `src/web/shared/i18n/`. O inglês é a alternativa tipada; os outros catálogos disponíveis carregam sob demanda. `activateLocale` carrega as mensagens escolhidas e atualiza `document.documentElement.lang`. Armazene uma preferência de idioma pelo store de idioma existente em vez de gravar outra chave no armazenamento local.
 
+<DocSteps>
+
 1. Adicione a chave semântica da mensagem ao catálogo em inglês e aos catálogos/módulos equivalentes disponíveis.
 2. Mantenha IDs de API, caminhos de eventos e identificadores de recursos armazenados estáveis; traduza seus rótulos visíveis.
 3. Use interpolação para texto variável e auxiliares compartilhados de internacionalização para valores de exibição.
 4. Para descritores de plugins, use o contrato existente de texto localizado `{default,i18key}` e os catálogos mesclados pelo host. Nunca renderize strings traduzidas ou fornecidas por plugins como HTML.
+
+</DocSteps>
 
 ## Preserve a semântica dos controles {#preserve-control-semantics}
 
@@ -48,10 +54,15 @@ Tipagem de catálogos e verificações de paridade detectam chaves ausentes; con
 
 Se aparecer texto não traduzido, confira o carregamento sob demanda dos catálogos e a grafia exata da chave antes de adicionar alternativas em inglês nos componentes. Se o foco desaparecer, inspecione o controle que recebe atributos encaminhados e o alvo de retorno do diálogo. A [implementação i18n](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/shared/i18n/i18n.ts) e os testes de componentes definem o comportamento atual; [componentes](components/index.md) explica os pontos de entrada compartilhados.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Detecção: `tiktok-live-locale` salvo → `navigator.languages` → inglês. `normalizeLocale` normaliza regiões e `jp` → `ja`. Códigos/regiões: `en/en-US`, `es/es-ES`, `pt/pt-BR`, `fr/fr-FR`, `zh/zh-CN`, `ja/ja-JP`; use formatCount/formatDate de `intl.ts`. `activateLocale` carrega mensagens/lang; `useLocaleStore().setLocale` também persiste e prepara preferências de melhor esforço. Use store nos ajustes. Inglês é fallback; zh/ja carregam mensagens host. Novo idioma exige supported-locales, loaders, catálogos/host, regiões, testes de preferências e chaves/placeholders/plurais/compilação e rotas docs/site. Preserve IDs/API e parâmetros.
 
 Use tokens de espaço/tipo/controle/foco/camadas. Ponteiro grosso ou largura menor que 700px eleva controles a 44px; navegação muda abaixo de 900px e linhas abaixo de 600px independentemente. Movimento reduzido zera durações. Teste toque também em desktop largo. O app é escuro globalmente; override claro só vale para JSON.
 
 Teclado: abas usam setas/Home/End com seleção automática; selects setas/Home/End/Enter e Escape cancela; menus devolvem foco ao acionador. Diálogos usam showModal nativo, mas `closable=false` bloqueia Escape e fechar desmonta conteúdo. Guarde rascunhos no proprietário e confira foco inicial/retorno. Botão ícone exige `label`; `hint`/tooltip explica, não nomeia. Tooltip aguarda 500ms em hover/foco, fecha com Escape e usa top layer do diálogo. Revise teclado/assistência reais; testes unitários não certificam tela inteira.
+
+</details>

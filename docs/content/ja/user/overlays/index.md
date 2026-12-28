@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2276f8e998732087c5d86455f7c9930f5e14c02cb2ea78cc8fe11d9b5e0c4eef"
-translationRevision: "5659e12308a5dafb4a5aaf9fb7fc69ae1011949d61cdcd812a0da02d94ff490b"
+sourceRevision: "6fbaa29ecb2add39690a72c0fc746138579c2a25700f02b41f96b1804c7b8cf2"
+translationRevision: "2ac68aed5d94acfa9ee49c9adda6bfb2116e36b82030280a45e6e686a7a75ec9"
 order: 10
 ---
 
@@ -16,27 +16,46 @@ order: 10
 
 ## デモでアラートを試す {#demo-alerts}
 
+[最初の LIVE 接続](../first-live.md) → **接続** → **Stage Alerts** → **インストール**
+
+<DocSteps>
+
+1. 架空の名前を入力し、**接続**を押します。**アラートを試す**で **Stage Alerts** の内容を確認してインストールします。ギフト、フォロー、チャット、ランキング優勝からイベントを選び、メッセージと再生時間を設定します。**再生**を押すとプロジェクトが作成され、Stage Engine と画面に重ねて表示するプレビューに同じ 3D カードが表示されます。
+2. シーンを選んで**テスト**を押すと、そのシーンを 1 回再生できます。デモのイベントに反応させるには**受信**をオンにします。各プロジェクトには `main` や `overlay-2` などの固有の ID があり、初期状態では受信はオフです。
+
+</DocSteps>
+
+<details>
+<summary>その他のオプション</summary>
+
 デモを表示すると、仮想カーソルが接続、ローカルパッケージのインストール、アラート再生まで進めます。操作すると一時的に止まり、数秒後に再開します。一時停止で停止できます。視差効果を減らしている場合は ▶ で開始します。
-
-架空の名前を入力し、**接続**を押します。**アラートを試す**で **Stage Alerts** の内容を確認してインストールします。ギフト、フォロー、チャット、ランキング優勝からイベントを選び、メッセージと再生時間を設定します。**再生**を押すとプロジェクトが作成され、Stage Engine と画面に重ねて表示するプレビューに同じ 3D カードが表示されます。
-
-シーンを選んで**テスト**を押すと、そのシーンを 1 回再生できます。デモのイベントに反応させるには**受信**をオンにします。各プロジェクトには `main` や `overlay-2` などの固有の ID があり、初期状態では受信はオフです。
 
 単独で開いたデモで**ローカルURLをコピー**を押し、同じブラウザープロファイルの 2 つのタブでリンクを開きます。デモを開いたまま、選択したシーンをもう一度テストすると両方のタブで再生されます。2 つ目のタブを開いても、最初のタブの再生は中断されません。デモのプレビューを 1 つのプロジェクトに絞るには、ドキュメント ID を入力します。
 
 Vue レイヤーを試すには、**コンポーネントをコピー**を押します。**オートメーション → クイックテンプレート**に信頼できるコンポーネントを貼り付け、**一度実行**を押します。プレビューはボタンを押したときだけ実行されます。
 
+</details>
+
 ## アラートをデスクトップに移す {#stage-transfer}
 
-更新前にプロファイルとプロジェクトをバックアップしてください。TikTools `4.8.0-alpha.6` は手動でインストールします。自動更新は無効です。Stage Engine のプロジェクトとデスクトップ版プラグインの設定では JSON 形式が異なるため、デスクトップ版で同じドキュメント ID を使ってアラートを作り直します。
+[ローカル作業のバックアップと復元](../preferences/backups.md) → **プラグイン** → **Stage Alerts**
 
-[Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2) から [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) をダウンロードします。デスクトップ版のプラグインは未署名です。配布元を確認し、ファイルの SHA-256 が [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) の値と一致することを確認してから、**プラグイン**でインストールします。`.tgz` はウェブ版のビルド用です。
+デスクトッププラグインの設定とエディターのプロジェクトは形式が異なります。同じ ID で通知を作り直します。
 
-**Stage Alerts** を有効にし、プラグインのタブで **New project** を押します。**Target document** に `main` または独自の ID を入力し、**Play preview** で確認してから **Save document** で保存します。別の ID で保存するとコピーが作成されます。
+<DocSteps>
 
-**オートメーション**でギフト、フォロー、チャット、ランキング優勝のいずれかのテンプレートを選びます。同じ ID を入力し、アクションでメッセージと再生時間を設定して、イベントとアクションの両方を有効にします。新しいテンプレートでは、視聴者のニックネームがあれば表示されます。アラートを受信するには、保存したプロジェクトをプラグインのタブで開いたままにしてください。
+1. [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2) から [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) をダウンロードします。デスクトップ版のプラグインは未署名です。配布元を確認し、ファイルの SHA-256 が [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) の値と一致することを確認してから、**プラグイン**でインストールします。`.tgz` はウェブ版のビルド用です。
+2. **Stage Alerts** を有効にし、プラグインのタブで **新規プロジェクト** を押します。**対象ドキュメント** に `main` または独自の ID を入力し、**プレビューを再生** で確認してから **ドキュメントを保存** で保存します。別の ID で保存するとコピーが作成されます。
+3. **オートメーション**でギフト、フォロー、チャット、ランキング優勝のいずれかのテンプレートを選びます。同じ ID を入力し、アクションでメッセージと再生時間を設定して、イベントとアクションの両方を有効にします。新しいテンプレートでは、視聴者のニックネームがあれば表示されます。アラートを受信するには、保存したプロジェクトをプラグインのタブで開いたままにしてください。
+
+</DocSteps>
 
 ## OBS {#goal-and-prerequisites}
+
+| 試す操作 | 開く画面 |
+| --- | --- |
+| ブラウザー | [ブラウザーで TikTools を使う](../web-app.md#stage) → Stage Alerts → OBS |
+| デスクトップ | Overlay SDK → OBS |
 
 OBS にブラウザソースを追加するには、ローカルのオーバーレイ SDK を使います。Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとにテスト用ギフトが表示されます。
 
@@ -59,6 +78,8 @@ tiktools api events --topics live.event | bun x --no-install tiktools-overlay --
 
 ## Cloud {#use-the-cloud-library}
 
-ローカルプロキシは読み取り専用です。SDK は履歴と重複 ID を除外します。将来の Cloud プロバイダーは独自の権限確認を行う `OverlaySource` を実装できます。現時点では Cloud 配信は利用できません。
+[ブラウザーで TikTools を使う](../web-app.md#stage) → Stage Alerts → OBS
+
+ローカルプロキシは読み取り専用です。SDK は履歴と重複 ID を除外します。
 
 [Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)

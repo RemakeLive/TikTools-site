@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
-translationRevision: "318e348a9c67c6a1a43873f85dd43c1295561089033e60682487ceaf68c44404"
+sourceRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
+translationRevision: "7a15122d7ab5f5856761100433d9b87266c231b8da6b18b4e0040f37227ecc1a"
 order: 160
 ---
 
 # Modèles de règles, profils et examen du propriétaire {#rule-templates-profiles-and-owner-review}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Importer des règles réutilisables en préservant propriété locale et récupération. Utilisez un hôte privé, les fournisseurs d’actions installés requis et un fichier `.tiktemplate.json` ou `.tikprofile.json` valide. Lisez les [automatisations](automations.md) avant d’activer une règle importée. L’importation d’une bibliothèque est un travail de configuration, pas la preuve que son intégration externe est accessible.
+Prévisualisez un `.tiktemplate.json` ou `.tikprofile.json` sur un hôte privé. Vérifiez les fournisseurs avant l’activation.
+
+[automatisations](automations.md)
 
 ## Préparer un document {#prepare-a-document}
 
@@ -45,7 +47,10 @@ Les importations de bibliothèque examinées créent des enregistrements liés c
 
 En cas de conflit de révision, préservez la proposition, rechargez l’instantané de bibliothèque et examinez la différence réelle. Résolvez un journal natif en attente avant de créer une autre intention d’importation. Ne transformez pas un échec de mise à jour en création nouvelle implicite. Exécutez `bun scripts/task.ts test web rule-templates` et `bun scripts/task.ts test web library-journal` pour une couverture ciblée de l’interface. Le [service natif de modèles](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/templates.rs) et les schémas RPC générés remplacent les anciennes références `src/web/views/behavior`.
 
-## Détails de fonctionnement {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails de fonctionnement</summary>
 
 Enregistrez le premier JSON comme `docs-log.tiktemplate.json` ; le second est un `docs-pack.tikprofile.json` complet d’une entrée. Les deux désactivent explicitement actions/événements. Priorité : défaut du schéma → profil → entrée → valeurs CLI/dialogue. Un span complet conserve le type ; un span incorporé devient texte. `cooldownMs` accepte un nombre de millisecondes ou un seul span complet de paramètre : le modèle embarque une cadence par défaut que chaque import peut ajuster. Enabled absent vaut true : utilisez `--disabled` et examinez la comparaison UI.
 
@@ -64,3 +69,5 @@ tiktools template import docs-log.tiktemplate.json --dry-run
 tiktools template import docs-log.tiktemplate.json --disabled
 tiktools template profile-import docs-pack.tikprofile.json --disabled
 ```
+
+</details>

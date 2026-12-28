@@ -7,16 +7,18 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f9197157e3e6bf1e4472a9619f73eae90d6cf0436eff3a4e3b0200db36604849"
-translationRevision: "da07e66d1e59fd0aa0201bd8ad7d2db49c4f5ed7bf0eb8b419d5bf6c7a40cd04"
+sourceRevision: "35ea1cf3808f90d4cb21f1297563d9473af54245197817a91b4e48b9948715d9"
+translationRevision: "4c47e02d68643ab1df0f0109c371b505b7bbbd821ec5e1d311c7eb386415bd73"
 order: 40
 ---
 
 # Téléchargements et mises à jour {#downloads-and-updates}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+## Avant de commencer {#goal-and-prerequisites}
 
-Choisir le bon canal de publication et effectuer une mise à jour sans confondre sa recherche avec une installation automatique. Fermez les sessions actives et sauvegardez les données locales avant de changer de version, surtout lorsqu’une migration de base de données est documentée.
+**Paramètres** → **Général** → **Mises à jour de l’application**
+
+[Sauvegarder et restaurer le travail local](preferences/backups.md)
 
 ## Choisir un canal {#select-a-channel}
 
@@ -24,13 +26,15 @@ La [liste des versions](https://github.com/RemakeLive/TikTools-app/releases) dis
 
 ## Rechercher et installer {#check-and-install}
 
-1. Ouvrez **Settings → General** et consultez l’état du système de mise à jour et la version installée.
-2. Lancez la vérification disponible. Les compilations sans clé publique ou capacité de flux configurée indiquent que la vérification est indisponible.
-3. Lisez les notes de version et choisissez le paquet de votre plateforme.
-4. Lorsque la compilation propose un téléchargement ou un transfert manuel, suivez ce parcours. Le processus active les vérifications authentifiées seulement si la variable de clé publique est configurée ; l’installation automatique a des conditions supplémentaires.
-5. Pour une mise à jour manuelle, fermez TikTools, remplacez ou installez le paquet complet vérifié, puis rouvrez-le. Conservez le répertoire de données séparément des fichiers de l’application.
+<DocSteps>
 
-## Résultat attendu {#expected-result}
+1. **Rechercher des mises à jour**
+2. Lisez les notes de version et choisissez le paquet de votre plateforme.
+3. Pour une mise à jour manuelle, fermez TikTools, remplacez ou installez le paquet complet vérifié, puis rouvrez-le. Conservez le répertoire de données séparément des fichiers de l’application.
+
+</DocSteps>
+
+## Vérifier le résultat {#expected-result}
 
 Après redémarrage, l’application indique la version choisie et peut lire le profil local attendu. Les paquets portables ZIP/TAR nécessitent un remplacement manuel. Les dispositions inconnues ou extraites peuvent aussi imposer une procédure manuelle, même lorsqu’un installateur AppImage existe.
 
@@ -40,6 +44,15 @@ Une vérification de signature échouée signifie que la mise à jour a échoué
 
 Signalez la version installée, le format du paquet et l’erreur de mise à jour issue de Diagnostics. Ne joignez pas de clés de signature, jetons d’invitation ou données de compte. Le [guide d’installation](installation.md) décrit les dispositions de paquet prises en charge.
 
-## Détails de fonctionnement {#operational-details}
+## Détails et limites {#operational-details}
+
+<details>
+<summary>Mode de fonctionnement</summary>
+
+Lancez la vérification disponible. Les compilations sans clé publique ou capacité de flux configurée indiquent que la vérification est indisponible.
+
+Lorsque la compilation propose un téléchargement ou un transfert manuel, suivez ce parcours. Le processus active les vérifications authentifiées seulement si la variable de clé publique est configurée ; l’installation automatique a des conditions supplémentaires.
 
 La capacité updater est fixée à la compilation. Les vérifications exigent feed et clé publique. AppImage automatique exige aussi la condition commune d’installation et une installation reconnue ; NSIS exige cette même condition ET sa condition spécifique. Les variables après installation n’activent pas ces options compilées. Portable/extrait/inconnu utilise le remplacement manuel. Vérifiez version, redémarrage et profil après installation ; téléchargement, checksum ou lancement ne prouvent pas son achèvement.
+
+</details>

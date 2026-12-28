@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a9fa8a5bf5697fe7ed488b48da0c7b7fd33f6e3721668d763beebda8192c68ce"
-translationRevision: "a9fa8a5bf5697fe7ed488b48da0c7b7fd33f6e3721668d763beebda8192c68ce"
+sourceRevision: "9c8e6f877a0f3b496a7ebe8c5eb48683bc051165db1004a04a7940ed517c777b"
+translationRevision: "9c8e6f877a0f3b496a7ebe8c5eb48683bc051165db1004a04a7940ed517c777b"
 order: 190
 ---
 
 # Collaboration authority and authentication {#collaboration-authority-and-authentication}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Allow an approved device to inspect or perform a narrowly scoped operation on an existing host. Use a test owner profile, a build with remote support and a configured transport. Account login, Cloud team membership, local ownership and a direct delegated session are distinct authorities.
+Grant one operation to a test device. Verify the owner, session and scope separately.
 
 ## Establish the trust chain {#establish-the-trust-chain}
 
@@ -44,8 +44,13 @@ Direct native collaboration has implemented scoped reads, selected durable mutat
 
 On revocation or identity change, stop subscriptions and discard private projections. Use `collaboration.subscribe`, `snapshot` and `resume` according to negotiated domains and cursor validity. Resolve the original command ID after an uncertain acknowledgement. Do not retry a delete with a new ID or restore authority from an old receipt. The [authorization source](https://github.com/RemakeLive/TikTools-app/tree/remake/crates/tiktools-collaboration/src) and registry policy define the boundary; passing TLS alone is not an authorization test.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Teams sequence: register the device, issue/join an invitation or access request, approve it, then have the host confirm the native permission’s current revision. `pendingHost` means this last step is outstanding. A new permission revision invalidates the previous confirmation; reload on stale expectedRevision. Native acceptance requires a fresh snapshot, active host/device, active permission and confirmedRevision equal to revision. The UI exposes host/join panels and available approvals; native confirmation is an API contract, not a promised button on every build.
 
 Legacy role conversion is closed: observer grants live/workflow/points/competition/automation/outcome reads; moderator adds points adjustment, workflow toggle, automation toggle and competition management; automationEditor adds automation editing to the reads. No preset implies arbitrary scripts, external effects or reusable automation delegation. Explicit `nativeGrant` requires role `custom`; restrict resources, effect scopes and points delta there. Native client kind is only `desktop` or `agent`. Unsupported policies fail rather than expanding rights. Diagnose pairing, host confirmation, revision freshness and transport separately.
+
+</details>

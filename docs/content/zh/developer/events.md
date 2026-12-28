@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4524b25dd780aca74ad0b37ed5066bdd468e4ae2f1e55ced070f13e4a17662a4"
-translationRevision: "42cf7edda4d31f34cd103eb320fcc9998f7a0e5df67bb09f22159cdffa665544"
+sourceRevision: "85bee1d711c1a0d50d669a70a1a1da3a02199099e1730845e6f50c6fb1e3fdde"
+translationRevision: "772047880320f2921d0cd0506f6a21ea41ccf02e9c9853df95bb59cb88b5bcaa"
 order: 100
 ---
 
 # 事件标准化、批处理与缺口 {#event-normalization-batches-and-gaps}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-消费直播事件，避免重复记账或把展示恢复误当成执行。先了解[持久化](storage.md)，使用脱敏夹具而非真实账户抓取数据。`tiktools-tiktok` 包装固定版本的签名器/解码器依赖，导出稳定的 TikTools 值；核心不会将 protobuf 对象暴露为应用 API。
+使用模拟 LIVE 事件检查顺序、重复和中断后的恢复。
+
+[持久化](storage.md)
 
 ## 理解已实现的处理链 {#follow-the-implemented-pipeline}
 
@@ -28,10 +30,14 @@ order: 100
 
 ## 实现消费者 {#implement-a-consumer}
 
+<DocSteps>
+
 1. 使用 `src/automation/contracts/generated/` 中的类型，或该边界的小组件领域封装解析器。
 2. 序列化时保留投递游标，合并实时与补发数据时去除重叠。
 3. 有序处理批次，不要每个事件都触发一次响应式渲染。
 4. 显示明确的缺口/过载信号。通过有界分页或新快照恢复展示，绝不能再次调用积分或操作来恢复。
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts contracts --check
@@ -49,7 +55,10 @@ bun scripts/task.ts test bun automation
 
 使用脱敏礼物/表情夹具，测试最终连送包、缺少 ID、跨直播间身份及重连缺口。检查当前 `Cargo.toml` 的签名器修订，不要复制旧可靠性报告中的哈希。未知上游方法应保持未知，直到标准化及生成契约有意加入支持。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 当前默认值（2026-11-13）是实现限制，不是 SLA。LIVE 入口容纳 2,048 项，副作用队列容纳 128 项；这些是项数，不是字节预算。生命周期事件等待容量。礼物/关注/分享最多等待一秒，之后丢弃并记录缺口；聊天/点赞/加入/其他数据在饱和时立即丢弃。查看 `droppedCritical`、点赞批次/单位和副作用丢失计数；被丢弃的输入可能根本未执行副作用。Backfill 只修复显示，不补发积分或动作。
 
@@ -62,3 +71,5 @@ TikTok 初始化依次处理会话、房间、礼物目录、签名 bundle 和 s
 ```sh
 tiktools api call system.health '{}' --json
 ```
+
+</details>

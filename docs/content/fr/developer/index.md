@@ -7,14 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3a1252e21d32cb499eca1aa12fff87a77da2517b951699f29f4e540caeaa9df2"
-translationRevision: "43022b9c567076ad6175473c42d1faca72de5257d8fb6c45af8bf0a97d2ae8fc"
+sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
+translationRevision: "66f2febef416a0707dc9f0603b8df379b1952dd54c1f54157dfc3fd034ae9f21"
 order: 0
 ---
 
 # Développer TikTools {#develop-tiktools}
 
-TikTools conserve un seul AppCore natif derrière des opérations de contrôle typées. Vue affiche les interfaces de bureau, de navigateur local et de contrôleur ; Winit/Wry possède les fenêtres de bureau. La CLI et le SDK utilisent les mêmes opérations. Commencez par la [configuration de développement](setup.md), puis choisissez la boucle la plus courte couvrant votre modification.
+Utilisez l’environnement le plus simple permettant de vérifier votre modification.
+
+[configuration de développement](setup.md)
 
 ## Choisir un point d’entrée {#choose-an-entry-point}
 
@@ -24,7 +26,7 @@ TikTools conserve un seul AppCore natif derrière des opérations de contrôle t
 | Intégration de bureau | `bun run start` | Intégration WebView et IPC de développement. |
 | Services natifs | Tests Cargo ciblés | Contrats du cœur, persistance et comportement des services. |
 | Accès navigateur sans interface native | `bun run dev` | Un hôte natif, un adaptateur local et Vite avec appairage. |
-| Documentation | `bun scripts/task.ts docs dev` | Markdown, VizePress et le serveur de démo pour les exemples intégrés. |
+| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | Démo publique | Entrée de démo distincte et transport simulé | Scénarios fictifs déterministes, pas les services distants. |
 
 ## Responsabilité du code source {#source-ownership}
@@ -34,7 +36,7 @@ TikTools conserve un seul AppCore natif derrière des opérations de contrôle t
 - `crates/tiktools-desktop` : Winit/Wry, pont du thread d’interface, cycle de vie et ressources empaquetées.
 - `src/web/app` : initialisation, routeur et structure de l’interface. `pages` compose `widgets` et `features` ; `entities` possède les stores/contrats métier ; `shared` contient l’interface réutilisable et l’infrastructure.
 - `src/automation/contracts/generated` : contrats d’événements versionnés de l’interface, générés depuis Rust. Ne ressaisissez pas ces schémas dans une démo ou un guide.
-- `packages` : paquets TypeScript existants du SDK et de l’interface des plugins. Les implémentations des plugins se trouvent dans le dépôt externe de plugins.
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
 
 ## Limites des contributions {#contribution-boundary}
 

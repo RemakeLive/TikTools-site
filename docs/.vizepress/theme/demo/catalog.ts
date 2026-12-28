@@ -3,6 +3,7 @@
  * (docs/contracts/site-api.json, pinned by scripts in TikTools-app).
  * Refresh by regenerating the snapshot in the app repo and copying it here.
  */
+import type { TutorialSceneRow } from '@remakelive/ui';
 import snapshot from '../../../contracts/site-api.json' with { type: 'json' };
 
 export type ShowcaseStepId = 'feed' | 'inspector' | 'automation' | 'points' | 'alerts';
@@ -25,6 +26,7 @@ export interface TourModuleSnapshot {
   scope: string;
   category: string;
   lifecycle?: string;
+  hosted?: 'only' | 'shared';
   demo?: false;
 }
 
@@ -64,6 +66,7 @@ interface SiteApiSnapshot {
     routes: Record<string, string>;
     modules: TourModuleSnapshot[];
     registry: Record<string, TourRegistrySnapshot>;
+    scenes: Record<string, Record<string, Record<string, TutorialSceneRow[]>>>;
     catalogs: Record<string, CatalogTree>;
   };
   messages: {
@@ -85,6 +88,7 @@ export const tourRoutes: Record<string, string> = siteApi.tours.routes;
 export const showcaseSteps: readonly ShowcaseStep[] = siteApi.showcaseSteps;
 export const tourModules: readonly TourModuleSnapshot[] = siteApi.tours.modules;
 export const tourRegistry: Record<string, TourRegistrySnapshot> = siteApi.tours.registry;
+export const tourScenes = siteApi.tours.scenes;
 export const tourCatalogs: Record<string, CatalogTree> = siteApi.tours.catalogs;
 export const messageCatalogs: Record<string, CatalogTree> = siteApi.messages.catalogs;
 export const hostMessages: Record<string, Record<string, string>> = siteApi.messages.host;

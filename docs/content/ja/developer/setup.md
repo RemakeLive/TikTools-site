@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fce9c48b2536cf4f4eb965f99fe52c9889e4360b9d41befbd32104131262cac2"
-translationRevision: "42bc4cc39669f9d78fc5f90fc6354eb23afdcf10dc02175d78202d319ad42f9f"
+sourceRevision: "402df3c1613615938cbc003f7c54d1ec0e7dea5406186d3b6a441ba9af5e4673"
+translationRevision: "b5aaf9818577f248ec4f0e66f5a8819f0b5419245338c07ce7c54b0f9b8fb9c4"
 order: 10
 ---
 
 # 開発環境と開発サイクル {#development-setup-and-loops}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-利用者の既存プロファイルを変えず、現在の `remake` ソースをビルドします。`package.json` の Bun 1.5.0、Rust 1.95 以降、ロック済み Vite に対応する Node `^20.19.0 || >=22.12.0` を使います。CI は現在 Rust 1.99.1 です。ソースのコンパイルと[バイナリ導入](../user/installation.md) は別です。
+対象ブランチ **remake** · Bun 1.5.0 · Rust ≥ 1.100 · Node.js `^20.19.0 || >=22.12.0`
+
+[バイナリ導入](../user/installation.md)
 
 ## 環境別の準備 {#platform-setup}
 
@@ -39,7 +41,7 @@ git switch remake
 bun ci
 ```
 
-コミット済み Bun/Cargo ロックファイルを使います。`bun install` は意図的な依存変更用です。ドキュメント用の VizePress は `docs/package.json` でバージョンを固定しています。CLI には Node.js 22.18 以降を使用してください。
+Bun と Cargo のロックファイルを維持します。ドキュメントは別の TikTools-site リポジトリで Node.js 22.18 以上を使います。 [VizePress](https://github.com/RemakeLive/TikTools-site/blob/main/docs/package.json)
 
 ## 開発サイクルを選ぶ {#choose-a-loop}
 

@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19d14a5e483ba63a791e63993623bd370d97160d0cd704e6547f6c765b204df9"
-translationRevision: "01643ff95db664cc2820fa310435501fb3e03858c56aac49e91295106dbc6e33"
+sourceRevision: "b3f095939dedde19fae8e8563aab8e4b4df0ddf1b4eceb0b2705f54aa1bad46d"
+translationRevision: "f6729b30b13e752077bb7017ce9aa4b90787a358530752502fe2dc7419761d68"
 order: 20
 ---
 
 # 在 Windows 或 Linux 上安装 {#install-windows-or-linux}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+## 准备工作 {#goal-and-prerequisites}
 
-无需配置编译器即可安装已发布的桌面包。从项目的 [GitHub 发布页](https://github.com/RemakeLive/TikTools-app/releases)下载，再按照你的操作系统完成安装。
+[GitHub 发布页](https://github.com/RemakeLive/TikTools-app/releases)
 
 <DocRequirements title="开始前的准备">
 
@@ -33,9 +33,10 @@ order: 20
 
 <template #windows>
 
-选择 x86_64 **`installer.exe`**，通过 NSIS 为当前用户安装。桌面应用需要 **WebView2**；安装器提示时请安装。
-
-**ZIP** 包用于便携式目录。请解压整个归档，并将可执行文件、`web/` 及所有其他打包资源保留在一起。
+| 包 | 用途 |
+| --- | --- |
+| `installer.exe` | Windows x86_64 · WebView2 |
+| `ZIP` | 便携目录 |
 
 [查看 Windows 安装步骤](#windows)
 
@@ -43,17 +44,17 @@ order: 20
 
 <template #linux>
 
-选择 **`installer.AppImage`**，在兼容 Linux 桌面上运行便携式可执行映像；选择 **`installer.deb`**，通过 Debian/Ubuntu 包管理器安装；或选择 **TAR.GZ**，使用包含可执行文件及其资源的便携式目录。
-
-AppImage 需要执行权限。DEB 通过包管理器解析运行时依赖。请完整解压 TAR.GZ 目录，并将所有打包资源保留在一起。
+| 包 | 用途 |
+| --- | --- |
+| `installer.AppImage` | Linux x86_64 · `chmod +x` |
+| `installer.deb` | Debian / Ubuntu |
+| `TAR.GZ` | 便携目录 |
 
 [查看 Linux 安装步骤](#linux)
 
 </template>
 
 </DocTabs>
-
-请确认发行版属于稳定版还是预发行版。预发行版是用于调试验证的候选版本，不代表已承诺兼容生产环境。替换现有安装前，使用该发行版的 `SHA256SUMS.txt` 检查下载内容。
 
 ## Windows {#windows}
 
@@ -77,14 +78,14 @@ AppImage 需要执行权限。DEB 通过包管理器解析运行时依赖。请�
 
 </DocSteps>
 
-## 预期结果 {#expected-result}
+## 检查结果 {#expected-result}
 
 TikTools 以离线状态启动。数据与安装文件分开保存，Windows 上通常位于 `%LOCALAPPDATA%/TikTools`，Linux 上通常位于 `~/.local/share/TikTools`。
 
-## 恢复方法 {#recovery}
+## 排查问题 {#recovery}
 
 如果安装包在窗口出现前就失败，请先检查诊断信息及缺失库错误，再修改账户或迁移设置。尝试其他版本前，停止应用并备份数据目录。重新安装旧版可执行文件不会撤销数据库迁移。接下来可阅读[首次直播连接](first-live.md)或[更新指南](updates.md)。
 
-## 运行细节 {#operational-details}
+## 详细信息与限制 {#operational-details}
 
 窗口始终无法打开时，查找原生日志 `tiktools.log`：Windows 为 `%LOCALAPPDATA%/TikTools/logs`，Linux 为 `${XDG_DATA_HOME:-~/.local/share}/TikTools/logs`，但 `TIKTOOLS_HOME` 或 `TIKTOOLS_LOG_DIR` 可改变位置。日志初始化可能在文件创建前失败。保留可获得的终端错误，并在分享前阅读[诊断保留与隐私](preferences/troubleshooting.md#operational-details)。

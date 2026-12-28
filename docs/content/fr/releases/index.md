@@ -7,19 +7,19 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "497ae3fedccfed0009e5281bab3bfaa7b801fa8787fe2b5bd0394b75c313b445"
-translationRevision: "086648469c2090c56ccc99e25bcf2259fe15a26eaceb2e467acf10ee739c1103"
+sourceRevision: "c00aa4b56ff96f360f98645d4e8434be57d825b1e5387e0fad88ea59d21c66fe"
+translationRevision: "bb64eb8d1c4e9765435e88d73b02909d10efcc28f8be2e031d4e2859e9d73fe1"
 ---
 
 # Versions et canaux {#releases-and-channels}
 
-Choisissez un paquet publié pour votre système d’exploitation et lisez ses notes avant la mise à jour. Les cartes ci-dessous distinguent les versions stables des préversions et présentent les fichiers téléchargeables relevés dans l’instantané des versions.
+Choisissez une version stable ou préliminaire. Vérifiez le système et l’architecture avant le téléchargement.
 
 <ReleaseList />
 
-<DocCallout title="Une étiquette de code source n’est pas un installateur" tone="info">
+<DocCallout title="Avant la mise à jour" tone="info">
 
-Une étiquette de code source ne prouve pas que ses installateurs ont déjà été publiés. Vérifiez les fichiers disponibles et leur plateforme avant de télécharger. L’instantané porte une date de vérification ; ouvrez GitHub pour consulter la liste actuelle et les changements intervenus depuis cette date.
+Sauvegardez vos données. Consultez GitHub pour les installateurs parus après la date indiquée. Une étiquette de code source ne garantit pas leur disponibilité.
 
 </DocCallout>
 
@@ -27,4 +27,4 @@ Une étiquette de code source ne prouve pas que ses installateurs ont déjà ét
 - [Mise à jour et installation](../user/updates.md)
 - [Code source de 4.2.2](https://github.com/RemakeLive/TikTools-app/tree/v4.2.2)
 
-Les versions candidates 4.2.1 conservent des preuves de récupération Cloud et d’empaquetage Linux. Leurs rapports originaux restent dans l’archive interne ; ils ne valident pas tous les services externes et ne remplacent pas la vérification du paquet que vous téléchargez.
+Consultez les tests de restauration Cloud et de paquets Linux de la version 4.2.1 dans [RC1](4.2.1-rc.1.md) · [RC2](4.2.1-rc.2.md) · [RC3](4.2.1-rc.3.md)

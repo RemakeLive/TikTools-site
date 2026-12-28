@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "17f53a3adb0638cf5c9beab004f65214e0754b20af7e2e27be1190e3b2839599"
-translationRevision: "a371c31713f88fa0b1c97564bc9dbd2eb7c389ce40bc67dcb700a190bfacb201"
+sourceRevision: "2742d92845a31468d8b3cbe09359346ae58ff2f3bbf9a36f771108554f7023e5"
+translationRevision: "1fb98ba08bd7a443c8d916d7120c046432e890e58ab3a79b21daf494e08fe2d6"
 order: 40
 ---
 
 # 前端分层与数据流 {#frontend-layers-and-data-flow}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-扩展 Vue 应用，同时避免页面耦合原生 IPC。前端根据已安装工作区的版本范围使用 Vue 3.5、Pinia 4、Vue Router 5 和 vue-i18n 11。使用锁定依赖及[环境设置](setup.md)中的命令，不要新建另一套前端脚手架。
+使用共享状态和 `src/web/shared/api` 构建 Vue 页面。
+
+[环境设置](setup.md)
 
 ## 找到所属层 {#find-the-owning-layer}
 
@@ -35,10 +37,14 @@ order: 40
 
 ## 实现范围明确的改动 {#implement-a-focused-change}
 
+<DocSteps>
+
 1. 在 `app/router/routes.ts` 找到路由，再沿页面定位 feature 和 entity store。
 2. 字段、状态或对话框使用现有共享组件，保留标签、焦点行为和事件契约。
 3. 将可编辑候选项与已保存的宿主记录分开。使用 `shared/lib/request-scope.ts` 忽略过期异步响应；使请求失效并不会取消宿主已经接受的修改。
 4. 通过 `shared/i18n` 添加语言键，并在所属生命周期结束时释放订阅。
+
+</DocSteps>
 
 ```sh
 bun scripts/task.ts test web rule-profiles
@@ -52,7 +58,10 @@ bun scripts/task.ts frontend-build
 
 过期响应覆盖较新查询时，先检查其代次，再修改后端。路由失去插件页面时，按运行时现有行为返回已安装插件视图。[应用运行时](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/app/model/use-app-runtime.ts)是附加、重新同步和释放资源的参考。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 bootstrap 选择真实/demo ControlClient，`mountWorkspace({client,locale,target})` 安装 Pinia、i18n、router 及 `controlClientKey`；AppShell 通过 `useAppRuntime` 启动订阅、gap 重同步与呈现。即使存在 Pinia/i18n，缺少 provider 的 `useControlClient` 仍会抛错。应用复用挂载工厂，组件测试明确提供客户端；结束时卸载并 detach。entities 内不选择传输。
 
@@ -81,3 +90,5 @@ const app = await mountWorkspace({ client, locale: 'en', target: '#app' });
 app.unmount();
 client.detach();
 ```
+
+</details>

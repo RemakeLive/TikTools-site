@@ -7,19 +7,19 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "497ae3fedccfed0009e5281bab3bfaa7b801fa8787fe2b5bd0394b75c313b445"
-translationRevision: "e997b43fb871f8317c4e7936ce1a47c6dd2fd53c672c4a96964569b3781e2339"
+sourceRevision: "c00aa4b56ff96f360f98645d4e8434be57d825b1e5387e0fad88ea59d21c66fe"
+translationRevision: "e11a7193c12e1b77c3a8c8de4aa9369d1cfb2ea92f4024c7109a0c1e1c94fceb"
 ---
 
 # Versiones y canales {#releases-and-channels}
 
-Consulta las notas antes de cambiar de versión. La lista de GitHub distingue las versiones publicadas, estables y preliminares. Una etiqueta de código no garantiza que sus instaladores ya estén publicados.
+Elige una versión estable o preliminar. Comprueba el sistema operativo y la arquitectura antes de descargar.
 
 <ReleaseList />
 
-<DocCallout title="Elige el paquete para tu equipo" tone="tip">
+<DocCallout title="Antes de actualizar" tone="info">
 
-Comprueba el sistema operativo, la arquitectura y el tipo de paquete antes de descargar. Las tarjetas muestran los archivos publicados cuando se consultó GitHub; abre las notas de la versión para comprobar cambios, requisitos y descargas posteriores. Conserva una copia de tus datos antes de actualizar.
+Haz una copia de tus datos. Busca en GitHub los instaladores publicados después de la fecha indicada. Una etiqueta de código por sí sola no garantiza que haya instaladores.
 
 </DocCallout>
 
@@ -27,4 +27,4 @@ Comprueba el sistema operativo, la arquitectura y el tipo de paquete antes de de
 - [Actualización e instalación](../user/updates.md)
 - [Código de 4.2.2](https://github.com/RemakeLive/TikTools-app/tree/v4.2.2)
 
-Los candidatos 4.2.1 conservaron evidencia de la recuperación de Cloud y del empaquetado Linux. Sus registros originales permanecen en el archivo interno; no prueban el funcionamiento de todos los servicios ni sustituyen una prueba del paquete que se descargue.
+Para consultar las pruebas de recuperación de Cloud y paquetes de Linux de la versión 4.2.1, abre [RC1](4.2.1-rc.1.md) · [RC2](4.2.1-rc.2.md) · [RC3](4.2.1-rc.3.md)

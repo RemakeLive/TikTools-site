@@ -7,25 +7,42 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "06ae46545d1366d4f456c78a0e6583ea0338afbd496467e4d25b3abe1a5430fb"
-translationRevision: "06ae46545d1366d4f456c78a0e6583ea0338afbd496467e4d25b3abe1a5430fb"
+sourceRevision: "e1a3319a4164212ae252b00d130a4eae810fca9593ee8b26a0df49235cfb902d"
+translationRevision: "e1a3319a4164212ae252b00d130a4eae810fca9593ee8b26a0df49235cfb902d"
 order: 180
 ---
 
 # Cloud contracts, synchronization and review {#cloud-contracts-synchronization-and-review}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Develop account configuration and catalog features against the provisioned Cloud instance. Local-only operation remains valid. For authenticated work, use a dedicated test account/backend and the native session handoff; this documentation does not establish production bearer or two-device acceptance.
+Test with a dedicated account. Check the server contract before saving changes.
 
-The verified contract owner is [nglmercer/RemakeBackend](https://github.com/nglmercer/RemakeBackend), with [v2 configuration contracts](https://github.com/nglmercer/RemakeBackend/blob/master/docs/CLOUD-API-V2.md) and additive [v3 surfaces](https://github.com/nglmercer/RemakeBackend/blob/master/docs/CLOUD-API-V3.md). Backend-owned portable types and client transport are represented locally in `crates/cloud-contracts` and `crates/cloud-client`. Desktop durability and authentication remain host responsibilities.
+Use [RemakeBackend](https://github.com/RemakeLive/RemakeBackend/tree/master/minimal) for hosted sessions and documents. Keep native sync and hosted endpoints separate.
+
+[OpenAPI](https://github.com/RemakeLive/RemakeBackend/blob/master/minimal/openapi.json) · [JSON Schema](https://github.com/RemakeLive/RemakeBackend/blob/master/minimal/schemas.json)
+
+Check a disposable account in this order.
+
+| Request | Check |
+| --- | --- |
+| `POST /v1/session` | `200` · `GET /v1/session` |
+| `GET /v1/documents/{id}` | `200` · `revision` |
+| `PUT /v1/documents/{id}` | `expected_revision` · `409` → `GET` |
+| `DELETE /v1/session` | `204` |
+
+Review the response, retry policy and secret handling in the server contract.
 
 ## Gate and stage operations {#gate-and-stage-operations}
+
+<DocSteps>
 
 1. Discover native methods with `rpc.discover`; an older host can retain legacy views.
 2. Let the host check the instance's `/api/v2/capabilities` before using its gated feature endpoint. Never hardcode an advertised server capability into a browser-only flag.
 3. Use the operator-provisioned origin. Release builds do not accept arbitrary runtime origin replacements.
 4. Preview migration and conflicts, retain frozen bases and uncertain writes, and submit only the reviewed operation.
+
+</DocSteps>
 
 ```sh
 tiktools api discover
@@ -45,8 +62,13 @@ V3 adds catalog, teams, integrations, assets, overlays and package surfaces behi
 
 Configuration changes retain identity, revision and review boundaries. Automations Changes is local-only; reviewed Variables uses real typed native methods and does not sync raw values. Overlay Changes is not merged. On conflict, compare base/local/fresh Cloud records; on unknown acknowledgement, resolve the retained intent. A retryable HTTP error never authorizes repeating a mutation. [Collaboration](collaboration.md) covers running-host authority separately.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 `TIKTOOLS_CLOUD_ORIGIN` resolution is runtime → compiled value → default in debug, but compiled value → default in release: release ignores runtime overrides. Empty, `off` or `none` disables only at the applicable configuration layer. A valid value is an HTTPS origin without credentials, path, query or fragment; HTTP is limited to explicit loopback. For isolated debug use `TIKTOOLS_CLOUD_ORIGIN=http://127.0.0.1:8787 bun run start`; compile release with `TIKTOOLS_CLOUD_ORIGIN=https://cloud.example bun scripts/task.ts rust build -p tiktools-desktop --release --locked`. A saved identity from another origin cannot be restored; inspect origin/account before authenticating again. A compiled default is not evidence of deployed service availability.
 
 Follow [migration and per-mode recovery](../user/cloud/changes.md#operational-details). Coordinate all devices before irreversible write-epoch policy, retain preview counts and original outcomes, re-read state after ambiguous barriers and never repeat a barrier to test whether the first ran. Product-conflict recovery freezes reviewed inputs and revision; stale review must be rebuilt before resume, which itself dispatches no Cloud write.
+
+</details>

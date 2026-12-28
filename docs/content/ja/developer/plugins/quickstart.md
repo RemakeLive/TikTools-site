@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "15687d225406b5fe2ce9918a010ddd3bfaf984f518805d63f5dd516ddf32ac1a"
-translationRevision: "a5eed3eca745d4d331dfb7a45fbf47c5aea3c06fa90f469881175096168ec13d"
+sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
+translationRevision: "45712d0780fcfaf6434dfe7064fb604eb642cc1d4d28c782eee7f7169665e756"
 order: 250
 ---
 
 # 最初のプラグインを作る {#build-a-first-plugin}
 
-## 目的と前提条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-無害なアクション要約を返す検証済みパッケージを作ります。リポジトリに対応する `tiktools-plugin` devkit と、TypeScript 用 Bun 1.5.0 を使います。例は別の開発ディレクトリに作成します。作成方法の例であり、アプリの依存関係変更ではありません。
+Bun 1.5.0 と対応する `tiktools-plugin` を使い、別のフォルダーでテスト用アクションを作成します。
 
 ## ひな型を作り検証する {#scaffold-and-validate}
 
@@ -66,7 +66,10 @@ export default definePlugin({
 
 入口がなければ梱包前にビルドし、マニフェストからの相対パスを確認します。process ランタイムに未コンパイル JavaScript を指定しません。ローカル配置は `tiktools-plugin dev stage --into /absolute/path/dev-plugins` と、そのルートを設定した非公開ホストを使います。開発配置とインストールは別で、署名レジストリの信頼は確認できません。配布前に[ランタイム制限](runtimes.md) と[署名](packaging-registry.md) に進みます。
 
-## 運用の詳細 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>運用の詳細</summary>
 
 `validate` 出力の `hostCompatibility`・`publishReady`・`warnings` を読みます。未ビルドの入口は警告で、`--publish` は公開上の問題で失敗しますが、全互換性警告を失敗にはしません。ビルド後に再検証し、入口・対象を確認して対象ホストで試験します。コンパイル前の成功は使用可能なパッケージの証明ではありません。
 
@@ -80,3 +83,5 @@ tiktools-plugin validate acme-process --publish
 tiktools-plugin build acme-native --release
 tiktools-plugin validate acme-native --publish
 ```
+
+</details>

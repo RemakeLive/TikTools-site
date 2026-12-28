@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6a5fcd19211bdd279a0696cde31c26cc7444a128e50c3ca752489b25acb7cd9a"
-translationRevision: "ba5fe61d36b0954d333cff3b3700fa2901de9349978c051ae84816cbfac1054c"
+sourceRevision: "adbd928beffa7b2ebbec9c084834b5f905b6cf2b20a777122f89da71591c8daa"
+translationRevision: "cb986890bfaa416eca27f09968b4ca13a75466a643d0711e994f72cf9add61b7"
 order: 200
 ---
 
 # Transports actuels et restrictions de plateforme {#current-transports-and-platform-restrictions}
 
-## Objectif et prérequis {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Choisir le transport qui existe réellement pour la compilation et la plateforme ciblées. Lisez l’[API de contrôle](control-api.md) et la [collaboration](collaboration.md). Un transport porte des opérations sérialisées ; il ne doit pas introduire un second cœur ou accorder une autorité à lui seul.
+Vérifiez la plateforme, le transport et les droits avant de vous connecter à l’hôte.
+
+[API de contrôle](control-api.md) · [collaboration](collaboration.md)
 
 ## Choisir la frontière {#choose-the-boundary}
 
@@ -50,6 +52,11 @@ L’IPC local et le transport bureau sont des chemins établis. La télécommand
 
 Considérez la déconnexion comme une incertitude possible pour les opérations acceptées. La reconnexion doit invalider les projections privées, renégocier l’identité et reprendre ou figer les flux bornés. Ne réduisez jamais les vérifications de certificat et ne revenez pas silencieusement à un propriétaire local après un échec distant. Les tickets expirés et les autorisations révoquées doivent échouer en fermeture.
 
-## Détails opérationnels {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Détails opérationnels</summary>
 
 Gardez les autorisations au minimum privilège et à durée limitée ; vérifiez-les à chaque reconnexion. Diagnostiquez séparément l’identité, l’expiration du ticket, la portée de l’autorisation, l’accessibilité du relais et la taille des trames. Les trames trop grandes échouent à la validation du cadrage plutôt que de devenir des RPC partielles. Testez les sessions modifiées ou révoquées avec des fixtures avant une acceptation réelle sur deux appareils.
+
+</details>

@@ -7,16 +7,16 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6b1bc34671a2ed2b42e65b8ab4a2efd3df7719eb9cb38551a81b6e146ec490bd"
-translationRevision: "d44e6d40ea5b8f20645978899dd1e212a8bf311735e8737057706e66fcb8d28b"
+sourceRevision: "735f69a9977930881661871527dc0671714cffeed9e2ff5ec42843273b736114"
+translationRevision: "179ca3dfa85d7409a9ab5beaeffc735d4f97798e8a2ffe5d913caf1957b1eeb7"
 order: 220
 ---
 
 # Versiones, paquetes y puertas del actualizador {#releases-packages-and-updater-gates}
 
-## Objetivo y requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Prepara artefactos revisables y distingue descargas verificadas de instalación automática. Este flujo de mantenimiento requiere herramientas de plataforma y material de firma protegido. Los colaboradores pueden inspeccionar empaquetado y versiones sin publicar ni crear etiquetas.
+Revisa los paquetes antes de crear la etiqueta. Solo los responsables con claves protegidas deben publicar compilaciones firmadas.
 
 ## Preparar artefactos coherentes {#prepare-consistent-artifacts}
 
@@ -28,17 +28,17 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-Un cambio intencional de mantenimiento utiliza `bun scripts/task.ts version bump v4.2.3` con la versión elegida. La aplicación se distribuye sin los recursos de navegador de OBS. La vista previa local sigue disponible. El empaquetado coloca el ejecutable junto a `web/index.html` y publica sumas de comprobación. Los flujos de instalación generan además NSIS, DEB y AppImage y comparan sus recursos con la preparación portable. Los plugins siguen siendo instalaciones independientes.
+Un cambio intencional de mantenimiento utiliza `bun scripts/task.ts version bump <version>` con la versión elegida. La aplicación se distribuye sin los recursos de navegador de OBS. La vista previa local sigue disponible. El empaquetado coloca el ejecutable junto a `web/index.html` y publica sumas de comprobación. Los flujos de instalación generan además NSIS, DEB y AppImage y comparan sus recursos con la preparación portable. Los plugins siguen siendo instalaciones independientes.
 
-Las tarjetas de versiones de la documentación utilizan una instantánea de las publicaciones de GitHub. Actualízala explícitamente cuando quieras incorporar publicaciones nuevas:
+[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `docs/experience/releases.json`
 
 ```sh
 bun scripts/release/refresh-docs-releases.ts
+bun scripts/release/refresh-docs-releases.ts --check
+git diff -- docs/experience/releases.json
 ```
 
-Este paso consulta GitHub y conserva únicamente publicaciones y archivos publicados cuya carga haya terminado. Revisa los datos resultantes antes de incluirlos en el sitio. La compilación consume la instantánea local y funciona sin consultar GitHub; las tarjetas muestran su fecha de consulta y enlazan las publicaciones actuales para que el lector compruebe cambios posteriores. Una etiqueta de código sin instaladores publicados no debe convertirse en un botón de descarga inventado.
-
-Actualízala como parte de cada publicación, junto a la comprobación de versión. El job `docs` de CI ejecuta `bun scripts/release/refresh-docs-releases.ts --check`, que falla cuando la publicación más reciente no está en la instantánea o cuando no se puede leer la API de GitHub.
+Contrasta canal, archivos y enlaces con los paquetes publicados. La compilación local usa la copia guardada. Una etiqueta de código por sí sola no garantiza un instalador ni una actualización firmada.
 
 Usa `RemakeLive/TikTools-app` en los enlaces de las notas de versión públicas, incluidas las antiguas, para no depender de las redirecciones de GitHub tras el cambio de propietario. Conserva las etiquetas, las rutas y los registros históricos.
 
@@ -56,7 +56,10 @@ Empaquetado portable y herramientas de instalación están implementados. Compro
 
 Ejecuta `bun scripts/task.ts rust test -p tiktools-app-update --locked` para muestras locales de protocolo/firma. La aceptación de actualización, fallos, conservación de perfil y reinicio necesita instalaciones compatibles desechables. Conserva el artefacto previo verificado; publicar parcialmente feed/firma debe fallar de forma cerrada. No actives la entrega si el cierre de plugins permanece incierto. El [flujo de versiones](https://github.com/RemakeLive/TikTools-app/blob/remake/.github/workflows/release.yml) y el código poseen las puertas actuales; los planes históricos no son instrucciones de despliegue.
 
-## Detalles de operación {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalles de operación</summary>
 
 Empaquetado portable local exige versiones coincidentes de fuente/manifiestos/binario, web construidos y ejecutable release. El ejemplo usa versión actual; cambia tag solo con cambio intencional. `package` valida binario/layout y escribe `release/TikTools-<version>-<platform>.tar.gz` (Linux) o `.zip` (Windows). `RELEASE_BINARY` elige otro binario. En Windows usa asignaciones PowerShell y `windows-x86_64`. Instaladores requieren dependencias y cargo-packager fijado del workflow; después `bun scripts/release/package-installers.ts` con mismo tag/plataforma. Portable no produce NSIS/DEB/AppImage.
 
@@ -67,11 +70,11 @@ Tests predeterminados omiten aceptación AppImage real. Dos tests ignorados nece
 ```sh
 bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
-RELEASE_TAG=v4.2.2 RELEASE_PLATFORM=linux-x86_64 bun scripts/task.ts package
+RELEASE_TAG="v$(jq -r .version package.json)" RELEASE_PLATFORM=linux-x86_64 bun scripts/task.ts package
 ```
 
 ```powershell
-$env:RELEASE_TAG = 'v4.2.2'
+$env:RELEASE_TAG = 'v' + (Get-Content package.json -Raw | ConvertFrom-Json).version
 $env:RELEASE_PLATFORM = 'windows-x86_64'
 bun scripts/task.ts package
 ```
@@ -79,3 +82,5 @@ bun scripts/task.ts package
 ```sh
 TIKTOOLS_TEST_APPIMAGE=/absolute/path/disposable-v4.0.0.AppImage bun scripts/task.ts rust test -p tiktools-app-update --locked preflight_runs_a_real_appimage -- --ignored --nocapture
 ```
+
+</details>

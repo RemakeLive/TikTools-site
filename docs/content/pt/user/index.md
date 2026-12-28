@@ -7,31 +7,38 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "da079c3428204e1632a3c703e8a3d482b714e68af73ccee390082882fe51216f"
-translationRevision: "ad6261ddcd201a1afbd4c18e187b346f733eb41ac4182171bde011866b6b9a84"
+sourceRevision: "d7a1aacecfa6d4c9d533a30582bd1d0f12454117c990b2ea1e8a75f1cca3f1d4"
+translationRevision: "3ee26f47931bbf060267cf40dd3befe6a45657ae341d81913a3909d63ce6a532"
 order: 0
 ---
 
 # Use o TikTools {#use-tiktools}
 
-Para uma LIVE pública do TikTok, [use o TikTools no navegador](web-app.md) com sua conta do TikTools. O aplicativo para Windows e Linux funciona localmente sem login e aceita plugins nativos. Os passos abaixo se referem ao desktop.
+| Onde | O que fazer |
+| --- | --- |
+| Navegador | [use o TikTools no navegador](web-app.md) · Conta TikTools |
+| Desktop | [requisitos](requirements.md) · [instale um binário publicado](installation.md) · Login opcional |
 
 ## Escolha sua primeira tarefa {#choose-your-first-task}
 
-1. Confira os [requisitos](requirements.md) e [instale um binário publicado](installation.md). Você não precisa de Rust, Cargo ou Bun para usar a versão de desktop.
-2. [Conecte-se a uma LIVE](first-live.md), começando sem cookie do TikTok quando a sala permitir acesso de visitante.
-3. Use **Live feed** para inspecionar eventos. **Points** mantém os totais dos espectadores; **Analytics** mostra estatísticas. **Automations** conecta acionadores a ações configuradas.
-4. Instale integrações opcionais em **Plugins**. Os pacotes de plugins externos são distribuídos separadamente do aplicativo.
-5. Use a URL privada do SDK de overlays local como fonte de navegador do OBS no mesmo computador. Não a compartilhe.
+| Para testar | Abra |
+| --- | --- |
+| **Conexões** | [Conecte-se a uma LIVE](first-live.md) |
+| **Atividade ao vivo** | [Leia e inspecione o feed da LIVE](live/feed.md) |
+| **Pontos** | [Configure regras de pontos](points/rules.md) · [Entenda rankings e competições](points/rankings.md) |
+| **Análises** | [Revise estatísticas entre datas](points/statistics.md) |
+| **Automações** | [Crie sua primeira regra de registro](automations/first-rule.md) · [Adapte receitas práticas de automação](automations/recipes.md) |
+| **Plugins** | [Instale e gerencie plugins](plugins/index.md) · [Prepare overlays para o OBS](overlays/index.md) |
+| **Configurações** | [Encontre preferências e controles de teclado](preferences/index.md) · [Faça backup e restaure o trabalho local](preferences/backups.md) |
 
 ## Recursos disponíveis e experimentais {#available-and-experimental-features}
 
-A navegação principal expõe Live feed, Points, Analytics, Connections, Automations, Plugins e Settings. Rankings e competições têm um mecanismo nativo e uma rota direta, mas sua página de gerenciamento ainda está oculta na navegação normal. Não presuma que todo protótipo descrito em um documento de projeto antigo seja um recurso lançado.
+Pratique com os eventos fictícios da demo. A gestão de classificações e equipes depende da versão.
 
-Alterações de plugins do Cloud e Variables revisadas usam controles explícitos por seção. Automations atualmente compara com uma cópia de referência local; esse botão não publica perfis no Cloud. Os transportes de colaboração e alguns encaminhamentos para instaladores continuam experimentais. Um controle desativado normalmente indica uma capacidade ausente no host ou um pré-requisito não atendido.
+[Revise alterações por área](cloud/changes.md) · [Prepare colaboração e acesso da equipe](cloud/collaboration.md)
 
 ## Quando algo falha {#when-something-fails}
 
-Abra **Diagnostics**, guarde a origem do erro e o identificador da solicitação e registre a versão instalada do aplicativo. Evite incluir cookies, tokens de convite ou valores de variáveis privadas. Comece pelas instruções de recuperação de cada guia e depois consulte os guias de suporte. A demonstração interativa usa dados fictícios e não pode determinar se sua conta do TikTok, o OBS ou a rede funcionam.
+**Diagnósticos** → Anote o código e a versão. Remova segredos antes de compartilhar.
 
-Para desenvolver o código-fonte, use a [documentação de desenvolvimento](../developer/index.md) separada.
+[Diagnostique uma operação com falha](preferences/troubleshooting.md) · [Perguntas frequentes](preferences/faq.md) · [documentação de desenvolvimento](../developer/index.md)

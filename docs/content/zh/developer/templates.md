@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
-translationRevision: "d308f74d8f0cd0e234569bf41ade351f4c8da03e98e58487876490f4eeca2fcd"
+sourceRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
+translationRevision: "8fbce6dfb28cb9d8510aeeae13317ea18b85c3465c2cc22673ab9eec67a32712"
 order: 160
 ---
 
 # 规则模板、配置与所有者审查 {#rule-templates-profiles-and-owner-review}
 
-## 目标与前置条件 {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-导入可复用规则，同时保留本地所有权和可恢复性。使用私有宿主、必需且已安装的操作提供者，以及有效的 `.tiktemplate.json` 或 `.tikprofile.json`。启用导入规则前，先阅读[自动化](automations.md)。规则库导入属于配置工作，不能证明外部集成可访问。
+在专用主机上预览 `.tiktemplate.json` 或 `.tikprofile.json`。启用前检查操作提供程序。
+
+[自动化](automations.md)
 
 ## 准备文档 {#prepare-a-document}
 
@@ -45,7 +47,10 @@ tiktools template profile-export --out backup.tikprofile.json
 
 修订冲突时，保留候选项、重新加载规则库快照，并审查实际差异。创建新的导入意图前，先解决待处理原生日志。不要将失败的更新隐式转为新建。运行 `bun scripts/task.ts test web rule-templates` 和 `bun scripts/task.ts test web library-journal` 获得针对性前端覆盖。[原生模板服务](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/templates.rs)及生成的 RPC schema 优先于旧 `src/web/views/behavior` 引用。
 
-## 运行细节 {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>运行细节</summary>
 
 将第一个 JSON 保存为 `docs-log.tiktemplate.json`；第二个是完整的单条目 `docs-pack.tikprofile.json`。两者都明确禁用动作/事件。参数优先级为 schema 默认值 → 配置 → 条目 → CLI/对话框显式值。完整参数占位保留类型，嵌入占位转换为字符串。 `cooldownMs` 接受毫秒数值或单个完整参数占位,模板可提供每次导入时可调整的默认节奏。省略 enabled 默认 true，应使用 `--disabled` 并检查 UI 最终比较。
 
@@ -64,3 +69,5 @@ tiktools template import docs-log.tiktemplate.json --dry-run
 tiktools template import docs-log.tiktemplate.json --disabled
 tiktools template profile-import docs-pack.tikprofile.json --disabled
 ```
+
+</details>

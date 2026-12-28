@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
-translationRevision: "e4fbd8bb4a25e0e1efc69303e11ed189c1d66b0d0e1f4af1bdc9e8a8d709bc47"
+sourceRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
+translationRevision: "a06b7bd191fe80f9c2bde42fe5f1d819eb1f3881a94145bb96a1d03a607fcfc5"
 order: 160
 ---
 
 # Modelos de regras, perfis e revisão do proprietário {#rule-templates-profiles-and-owner-review}
 
-## Objetivo e pré-requisitos {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Importe regras reutilizáveis preservando propriedade local e capacidade de recuperação. Use um host privado, os provedores de ações necessários instalados e um `.tiktemplate.json` ou `.tikprofile.json` válido. Leia [automações](automations.md) antes de ativar uma regra importada. Importar uma biblioteca é trabalho de configuração, não prova de que sua integração externa está acessível.
+Visualize um `.tiktemplate.json` ou `.tikprofile.json` em um host privado. Verifique os provedores antes de ativar as regras.
+
+[automações](automations.md)
 
 ## Prepare um documento {#prepare-a-document}
 
@@ -45,7 +47,10 @@ Importações revisadas de biblioteca criam registros vinculados coerentes e man
 
 Em conflito de revisão, preserve a candidata, recarregue o instantâneo da biblioteca e revise a diferença real. Resolva um diário nativo pendente antes de criar outra intenção de importação. Não transforme uma atualização com falha em uma nova criação implícita. Execute `bun scripts/task.ts test web rule-templates` e `bun scripts/task.ts test web library-journal` para cobertura específica do frontend. O [serviço nativo de modelos](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/templates.rs) e os esquemas RPC gerados substituem referências antigas a `src/web/views/behavior`.
 
-## Detalhes de operação {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Detalhes de operação</summary>
 
 Salve o primeiro JSON como `docs-log.tiktemplate.json`; o segundo é um `docs-pack.tikprofile.json` completo de uma entrada. Ambos desativam ações/eventos explicitamente. Precedência: padrão do schema → perfil → entrada → valores CLI/diálogo. Um span completo preserva tipo; um embutido vira texto. `cooldownMs` aceita um número em milissegundos ou um único span completo de parâmetro: o modelo traz uma cadência padrão que cada importação pode ajustar. Enabled ausente usa true: aplique `--disabled` e confira a comparação UI.
 
@@ -64,3 +69,5 @@ tiktools template import docs-log.tiktemplate.json --dry-run
 tiktools template import docs-log.tiktemplate.json --disabled
 tiktools template profile-import docs-pack.tikprofile.json --disabled
 ```
+
+</details>

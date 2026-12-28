@@ -7,16 +7,18 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
-translationRevision: "461bde0cbd70952074373bc6a2aefd28274421d869ccfdd78639ef41fa205a10"
+sourceRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
+translationRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
 order: 160
 ---
 
 # Rule templates, profiles and owner review {#rule-templates-profiles-and-owner-review}
 
-## Goal and prerequisites {#goal-and-prerequisites}
+<span id="goal-and-prerequisites"></span>
 
-Import reusable rules while preserving local ownership and recoverability. Use a private host, the required installed action providers and a valid `.tiktemplate.json` or `.tikprofile.json`. Read [automations](automations.md) before enabling an imported rule. Library import is configuration work, not evidence that its external integration is reachable.
+Preview a `.tiktemplate.json` or `.tikprofile.json` on a private host. Check action providers before enabling the import.
+
+[automations](automations.md)
 
 ## Prepare a document {#prepare-a-document}
 
@@ -45,7 +47,10 @@ Reviewed library imports create coherent linked records and retain an owner jour
 
 On revision conflict, preserve the candidate, reload the library snapshot and review the actual difference. Resolve a pending native journal before creating another import intent. Do not turn a failed update into an implicit new create. Run `bun scripts/task.ts test web rule-templates` and `bun scripts/task.ts test web library-journal` for focused frontend coverage. The [native template service](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/templates.rs) and generated RPC schemas supersede old `src/web/views/behavior` references.
 
-## Operational details {#operational-details}
+<span id="operational-details"></span>
+
+<details>
+<summary>Operational details</summary>
 
 Save the first JSON below as `docs-log.tiktemplate.json`; the second is a complete one-entry `docs-pack.tikprofile.json`. Both explicitly disable their actions/events. Parameter precedence is schema default → profile → entry → explicit CLI/dialog values; whole parameter spans retain types, embedded spans become strings. `cooldownMs` accepts a millisecond number or one whole parameter span, so a template ships a default cadence each import can tune. Omitted enabled values default true, so use `--disabled` for CLI imports and inspect the UI’s final comparison.
 
@@ -64,3 +69,5 @@ tiktools template import docs-log.tiktemplate.json --dry-run
 tiktools template import docs-log.tiktemplate.json --disabled
 tiktools template profile-import docs-pack.tikprofile.json --disabled
 ```
+
+</details>
