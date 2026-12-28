@@ -1,6 +1,6 @@
 import { createApp } from 'vue';
 import type { DocLocale } from '../../docs/locales.ts';
-import LandingPage from './LandingPage.vue';
+import LandingShell from './LandingShell.vue';
 import '../../docs/.vizepress/theme/common.css';
 import '../../docs/.vizepress/theme/app.generated.css';
 import '../../design/theme.css';
@@ -13,4 +13,4 @@ declare global {
 }
 
 const locale: DocLocale = window.__TIKTOOLS_LOCALE__ ?? 'en';
-createApp(LandingPage, { locale }).mount('#app');
+createApp(LandingShell, { locale }).mount('#app');

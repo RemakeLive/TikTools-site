@@ -27,6 +27,7 @@ import StreamAlert from './StreamAlert.vue';
 import { withBase } from './vizepress-shim.ts';
 
 const props = defineProps<{ locale: DocLocale }>();
+const emit = defineEmits<{ signIn: [] }>();
 const base = withBase('/');
 const landingBase = import.meta.env.BASE_URL;
 const content = computed(() => landingContent[props.locale]);
@@ -186,7 +187,8 @@ function onMenuFocusOut(event: FocusEvent) {
 
       <ProvidersSection :locale="props.locale" />
       <MachineStory :content="storyContent[props.locale]" :locale="props.locale" :draft="draft" :guide="(path) => docsHref(`user/${path}`)" />
-      <DemoCabinet :locale="props.locale" :content="sections.stage" :label="content.showcaseTitle" :docs="docsHref" />
+      <DemoCabinet :locale="props.locale" :content="sections.stage" :label="content.showcaseTitle" :docs="docsHref"
+        @sign-in="emit('signIn')" />
       <AlertEditor :draft="draft" :content="content" :sound-label="storyContent[props.locale].bench.sound" />
       <PointsExample :viewer="draft.name" :content="content" :sections="sections" :guide="docsHref(`user/${userGuidePath.points}`)" />
       <PluginShelf :content="sections.plugins" :docs="docsHref" />
