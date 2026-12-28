@@ -12,27 +12,27 @@ type Site = ReturnType<typeof siteConfig>;
 const searchCopy: Record<DocLocale, { title: string; summary: string }> = {
   en: {
     title: 'Alerts and chat commands for TikTok LIVE',
-    summary: 'Show gift alerts in OBS, run chat commands and reward viewers with points. Connect TikTok LIVE on the web or add Twitch and Kick on desktop.',
+    summary: 'Show gift alerts in OBS, run chat commands and reward viewers with points. Connect TikTok LIVE on the web or use TikTok LIVE and Twitch on desktop.',
   },
   es: {
     title: 'Alertas y comandos para TikTok LIVE',
-    summary: 'Muestra regalos en OBS, crea comandos de chat y premia con puntos a tus espectadores. Conecta TikTok LIVE en la web o añade Twitch y Kick en escritorio.',
+    summary: 'Muestra regalos en OBS, crea comandos de chat y premia a tus espectadores con puntos. Usa TikTok LIVE en la web y también Twitch en escritorio.',
   },
   pt: {
     title: 'Alertas e comandos para TikTok LIVE',
-    summary: 'Mostre presentes no OBS, crie comandos de chat e dê pontos ao público. Conecte o TikTok LIVE na web ou adicione Twitch e Kick no computador.',
+    summary: 'Mostre presentes no OBS, crie comandos de chat e dê pontos ao público. Use o TikTok LIVE na web ou o TikTok LIVE e a Twitch no computador.',
   },
   fr: {
     title: 'Alertes et commandes pour TikTok LIVE',
-    summary: 'Affichez les cadeaux dans OBS, créez des commandes et offrez des points. Connectez TikTok LIVE sur le web ou ajoutez Twitch et Kick sur ordinateur.',
+    summary: 'Affichez les cadeaux dans OBS, créez des commandes et offrez des points. Utilisez TikTok LIVE sur le web et retrouvez aussi Twitch sur ordinateur.',
   },
   zh: {
     title: 'TikTok LIVE 直播提醒和聊天指令',
-    summary: '在 OBS 中显示礼物提醒，设置聊天指令，用积分奖励观众。网页版可连接公开的 TikTok LIVE 直播间，桌面版还支持 Twitch 和 Kick。',
+    summary: '在 OBS 中显示礼物提醒，设置聊天指令，用积分奖励观众。网页版可连接公开的 TikTok LIVE 直播间，桌面版还支持 Twitch。',
   },
   ja: {
     title: 'TikTok LIVE のアラートとチャットコマンド',
-    summary: 'OBS でギフト通知を表示し、チャットコマンドを設定して視聴者にポイントを贈れます。ウェブ版は TikTok LIVE に、デスクトップ版は Twitch と Kick にも対応しています。',
+    summary: 'OBS でギフト通知を表示し、チャットコマンドを設定して視聴者にポイントを贈れます。ウェブ版は TikTok LIVE に、デスクトップ版は Twitch にも対応しています。',
   },
 };
 
