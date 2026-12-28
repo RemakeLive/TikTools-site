@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "620a1c965c7fb7d8ff9f085df7adae94ae8728d8c84a0254bfc25da41b180407"
-translationRevision: "620a1c965c7fb7d8ff9f085df7adae94ae8728d8c84a0254bfc25da41b180407"
+sourceRevision: "f3247a3a5a82cf8cbbde795d8e9c91bf16487b3698b10c065a75c58a45229ab7"
+translationRevision: "f3247a3a5a82cf8cbbde795d8e9c91bf16487b3698b10c065a75c58a45229ab7"
 order: 30
 ---
 
@@ -24,7 +24,17 @@ order: 30
 
 <TourFrame id="automationEventChat" locale="en" title="Guided tour: Chat events and commands" />
 
-`live.chat` → `event.data.command` → `eq` → `hello`
+**Someone comments** → **Templates…**
+
+| Template | Value | Matches | Skips |
+| --- | --- | --- | --- |
+| **Specific command** | `!hello` | `!HELLO Ana` | `/hello` |
+| **Any command** | — | `/play` · `!help` | `! help` |
+| **Command prefix** | `/` | `/play` | `!play` |
+| **Command arguments** | `Blue` | `/play Blue Moon` | `/blue` |
+| **Message starts with** | `!hel` | `!helper` | `/help` |
+
+To accept `hello` with any supported prefix, use this condition → `live.chat` → `event.data.command` → `eq` → `hello`
 
 ```text
 Hello {{ event.user.uniqueId }}

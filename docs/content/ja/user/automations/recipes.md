@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "620a1c965c7fb7d8ff9f085df7adae94ae8728d8c84a0254bfc25da41b180407"
-translationRevision: "b2b7b5243e391bb4699cbefa6cd07050177ff0fae2c0907936df26714446e91d"
+sourceRevision: "f3247a3a5a82cf8cbbde795d8e9c91bf16487b3698b10c065a75c58a45229ab7"
+translationRevision: "00bf7841fe8a586009ac0ab439c429e500d51d0fb0edea6a8c8661648dcad09a"
 order: 30
 ---
 
@@ -24,7 +24,17 @@ order: 30
 
 <TourFrame id="automationEventChat" locale="ja" title="インタラクティブガイド: チャットイベントとコマンド" />
 
-`live.chat` → `event.data.command` → `eq` → `hello`
+**コメントされたとき** → **テンプレート…**
+
+| テンプレート | 値 | 一致 | 不一致 |
+| --- | --- | --- | --- |
+| **特定のコマンド** | `!hello` | `!HELLO Ana` | `/hello` |
+| **すべてのコマンド** | — | `/play` · `!help` | `! help` |
+| **コマンドの接頭辞** | `/` | `/play` | `!play` |
+| **コマンドの引数** | `Blue` | `/play Blue Moon` | `/blue` |
+| **メッセージの前方一致** | `!hel` | `!helper` | `/help` |
+
+対応するすべての接頭辞で `hello` を受け付ける条件 → `live.chat` → `event.data.command` → `eq` → `hello`
 
 ```text
 こんにちは {{ event.user.uniqueId }}

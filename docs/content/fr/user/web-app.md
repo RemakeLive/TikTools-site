@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "50082650b432ff47882fe6fb87fe3cf87b28b1c9370a336a7968c1db27da7577"
-translationRevision: "bf105b781feaae45169fe2dc4845d93922d62cfc8ad6687c17da481573ce4158"
+sourceRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
+translationRevision: "67c3a0edb913e7fb962e3acb02e4022e3a9d736ceb9a1c8487c342fb3afbaacd"
 order: 5
 ---
 
@@ -53,7 +53,7 @@ Activez l’action. Les profils partagent les variables globales. N’y saisisse
 <DocSteps>
 
 1. **Événements → Nouvel événement** → `Accueil` → **Quelqu’un commente** → `Bienvenue`
-2. **Modèles… → Message contenant du texte** → `!hello` → Appliquer → **Enregistrer**
+2. **Modèles… → Commande précise** → `!hello` → Appliquer → **Enregistrer**
 3. **Tester l’événement → Modifier les données et exécuter** → Collez le JSON ci-dessous → **Simulation (sans exécuter)** → `Bonjour Ana`
 
 </DocSteps>
@@ -72,8 +72,10 @@ Activer → **Confirmer la modification** → **Exécutions récentes**
 
 | Test | Résultat |
 | --- | --- |
-| `!hello` | `Bonjour Ana` |
-| `bonne journée` | Aucun message |
+| `!hello` · `!HELLO Ana` | `Bonjour Ana` |
+| `/hello` · `!helloworld` | Aucun message |
+
+[Modèles de commandes](automations/recipes.md#match-a-chat-command)
 
 ## Essayer les actions web une par une {#actions}
 
@@ -98,27 +100,39 @@ Le modèle vérifie les commentaires ciblés de 220 caractères maximum. Un risq
 
 </details>
 
-## Utiliser Stage Alerts ou un bandeau de texte dans OBS {#stage}
+## Utiliser Stage Alerts dans OBS {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
 <DocSteps>
 
-1. Dans **Plugins → Plugins web**, recherchez **Stage Alerts** et choisissez **Installer** ou **Ouvrir**. Sélectionnez le premier projet, `stage-alerts`, ou créez une incrustation de test distincte.
-2. **Cadeau** → `Merci {name} pour {gift} !` → **Enregistrer**
-3. L’**Aperçu** montre vos modifications. La **Sortie OBS** attend une alerte. Cliquez sur **Tester** hors antenne. Toutes les sources connectées reçoivent le test.
-4. Cliquez sur **Créer et copier l’URL** ou **Copier l’URL de l’overlay**. Collez le lien dans une source navigateur OBS. Gardez-le privé. En cas de fuite, choisissez **Renouveler le jeton** et mettez OBS à jour, ou **Révoquer le jeton** pour couper l’accès.
+1. **Plugins → Plugins web → Stage Alerts** → **Installer** ou **Ouvrir**
+2. Choisissez un projet enregistré, **Nouvelle carte 3D** pour une carte 3D ou **Nouveau texte** pour un bandeau. Réglez la **Couleur** et la **Durée** pour les deux formats.
+3. **Cadeau** → `Merci {name} pour {gift} !` → **Enregistrer**
+4. L’**Aperçu** montre vos modifications. La **Sortie OBS** attend une alerte. Cliquez sur **Tester** hors antenne. Toutes les sources connectées reçoivent le test.
+5. Cliquez sur **Créer et copier l’URL** ou **Copier l’URL de l’overlay**. Collez le lien dans une source navigateur OBS. Gardez-le privé. En cas de fuite, choisissez **Renouveler le jeton** et mettez OBS à jour, ou **Révoquer le jeton** pour couper l’accès.
 
 </DocSteps>
 
-Pour afficher un bandeau en bas de l’écran, installez **Overlay déclaratif** dans **Plugins**. Choisissez comme déclencheur un cadeau, un nouvel abonné ou un message du chat. Saisissez le texte, réglez **Couleur** et **Durée**, puis cliquez sur **Enregistrer** avant de tester. Vérifiez la **Sortie OBS** et copiez l’URL de ce projet dans OBS.
+Les projets existants conservent leur identifiant et leur lien OBS, y compris `stage-alerts` et `overlay-caption`. Chaque nouveau projet a son propre lien.
+
+[Transférer une carte 3D avec JSON pour ordinateur](overlays/index.md#stage-transfer)
+
+<details>
+<summary>Ouvrir l’alerte actuelle dans Stage Studio</summary>
+
+Cliquez sur **Stage Studio**. Exportez le projet complet en JSON ou HTML avant de fermer l’éditeur ou d’appliquer le style.
+
+**Appliquer le style** ne copie que la couleur et la durée (2, 5 ou 10 secondes) dans le brouillon. Cliquez sur **Enregistrer** pour mettre à jour le relais OBS.
+
+</details>
 
 <details>
 <summary>Écouter ou filtrer par règle</summary>
 
 Une fois le LIVE connecté, activez **Envoyer les nouveaux événements à l’overlay** pour afficher chaque événement du type choisi. Modifier le message ou l’événement coupe l’écoute.
 
-Pour afficher uniquement les salutations liées à `!hello`, laissez l’écoute désactivée. Associez **Afficher une alerte** à `Accueil`, sélectionnez le projet Stage Alerts ou Overlay déclaratif enregistré dans la liste et utilisez le modèle à doubles accolades comme texte de l’action.
+Pour afficher uniquement les salutations, laissez l’écoute désactivée. Associez **Afficher une alerte** à `Accueil`, sélectionnez le projet enregistré et collez le modèle de salutation à doubles accolades dans le texte de l’action.
 
 </details>
 
@@ -132,6 +146,8 @@ Pour afficher uniquement les salutations liées à `!hello`, laissez l’écoute
 4. Confirmez l’enregistrement. Les préférences prennent effet immédiatement. Chaque overlay importé reçoit un nouvel identifiant et nécessite son propre lien OBS.
 
 </DocSteps>
+
+**Importer un JSON** accepte aussi les fichiers de Stage Alerts v2 pour ordinateur sans images personnalisées. Chaque fichier crée un projet 3D.
 
 Le remplacement des automatisations écrase tous les profils, règles, variables et barèmes de points. Les événements importés restent désactivés. Vérifiez les actions avant de les activer. Installez les plugins séparément.
 
