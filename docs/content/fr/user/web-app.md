@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "16934ffa4f332059aa015ed0fee1d3695c0e6eff35be691c666360483939a7db"
-translationRevision: "cb0fa9b129a7ac2dfd0aebe1a804aa8e724b0c63f9a6f1ed2a9dfb8c9fcb97be"
+sourceRevision: "50082650b432ff47882fe6fb87fe3cf87b28b1c9370a336a7968c1db27da7577"
+translationRevision: "bf105b781feaae45169fe2dc4845d93922d62cfc8ad6687c17da481573ce4158"
 order: 5
 ---
 
@@ -98,7 +98,7 @@ Le modèle vérifie les commentaires ciblés de 220 caractères maximum. Un risq
 
 </details>
 
-## Tester Stage Alerts dans OBS {#stage}
+## Utiliser Stage Alerts ou un bandeau de texte dans OBS {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
@@ -111,20 +111,25 @@ Le modèle vérifie les commentaires ciblés de 220 caractères maximum. Un risq
 
 </DocSteps>
 
+Pour afficher un bandeau en bas de l’écran, installez **Overlay déclaratif** dans **Plugins**. Choisissez comme déclencheur un cadeau, un nouvel abonné ou un message du chat. Saisissez le texte, réglez **Couleur** et **Durée**, puis cliquez sur **Enregistrer** avant de tester. Vérifiez la **Sortie OBS** et copiez l’URL de ce projet dans OBS.
+
 <details>
 <summary>Écouter ou filtrer par règle</summary>
 
-Une fois le LIVE connecté, activez **Envoyer les nouveaux événements à l’overlay** pour l’événement choisi. Modifier le message ou changer d’événement coupe l’écoute. Pour filtrer les alertes, laissez ce réglage désactivé et associez une action **Afficher une alerte** à `Accueil`. Indiquez `main` pour le premier projet ou l’identifiant de l’autre projet. Dans l’action, reprenez le modèle à doubles accolades.
+Une fois le LIVE connecté, activez **Envoyer les nouveaux événements à l’overlay** pour afficher chaque événement du type choisi. Modifier le message ou l’événement coupe l’écoute.
+
+Pour afficher uniquement les salutations liées à `!hello`, laissez l’écoute désactivée. Associez **Afficher une alerte** à `Accueil`, sélectionnez le projet Stage Alerts ou Overlay déclaratif enregistré dans la liste et utilisez le modèle à doubles accolades comme texte de l’action.
 
 </details>
 
-## Transférer un document enregistré {#documents}
+## Consulter et transférer les documents enregistrés {#documents}
 
 <DocSteps>
 
-1. Dans **Paramètres → Compte et Cloud → Mes documents**, choisissez **Télécharger** à côté de la version à conserver.
-2. Cliquez sur **Importer un JSON**, choisissez le fichier et ouvrez **Vérifier les modifications**. Avant de remplacer un document, téléchargez la version actuelle.
-3. Confirmez l’enregistrement dans le cloud. Les préférences prennent effet immédiatement. Chaque overlay importé reçoit un nouvel identifiant et nécessite son propre lien OBS.
+1. Ouvrez **Paramètres → Compte et Cloud → Mes documents**. Recherchez un nom ou un identifiant, filtrez par type et triez par nom ou taille. Sélectionnez une ligne JSON pour examiner la révision enregistrée.
+2. Utilisez l’icône de téléchargement pour un seul fichier. **Télécharger le ZIP** inclut tous les fichiers JSON téléchargeables, même si la liste est filtrée. Décompressez le ZIP avant l’importation.
+3. Cliquez sur **Importer un JSON**, choisissez un fichier et ouvrez **Vérifier les modifications**. Téléchargez la version actuelle avant de la remplacer.
+4. Confirmez l’enregistrement. Les préférences prennent effet immédiatement. Chaque overlay importé reçoit un nouvel identifiant et nécessite son propre lien OBS.
 
 </DocSteps>
 

@@ -12,6 +12,15 @@ const frameHeight = ref(440);
 const source = ref('');
 let launcher: HTMLElement | undefined;
 const workspace = ref(false);
+const checking = ref(false);
+let deadline: number | undefined;
+function settled() {
+  window.clearTimeout(deadline);
+  checking.value = false;
+}
+function cancelCheck(event: KeyboardEvent) {
+  if (checking.value && event.key === 'Escape') void close();
+}
 const marker = 'tiktools.landing.workspace';
 // A reload can restore a specific workspace entry. Fresh visits always open the site.
 let resume = history.state?.[marker] === true;
@@ -30,7 +39,7 @@ function navigate() {
   } else if ((workspace.value || resume) && !history.state?.[marker]) void close();
 }
 
-async function open() {
+function open() {
   if (source.value) return;
   launcher = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
   const url = new URL(withBase('/app/'), document.baseURI);
@@ -40,12 +49,15 @@ async function open() {
   if (resume) url.searchParams.set('resume', '1');
   source.value = url.href;
   frameHeight.value = 440;
-  await nextTick();
-  dialog.value?.showModal();
+  // Keep the landing visible while the same-origin app validates its own session.
+  // An expiry hint is enough to change the label, never to grant access.
+  checking.value = true;
+  deadline = window.setTimeout(close, 35_000);
 }
 
 async function close() {
   if (!source.value) return;
+  settled();
   const returning = !landing.value;
   remember(false);
   resume = false;
@@ -72,24 +84,36 @@ function receive(event: MessageEvent) {
   if (event.data === 'tiktools:workspace-logout') return void close();
   if (workspace.value) return;
   if (event.data === 'tiktools:login-close') return void close();
+  if (event.data === 'tiktools:login-ready') {
+    settled();
+    if (!dialog.value?.open) dialog.value?.showModal();
+    return;
+  }
   if (event.data?.type === 'tiktools:login-size' && Number.isFinite(event.data.height)) {
     frameHeight.value = Math.max(240, Math.min(1200, event.data.height));
   }
   if (event.data !== 'tiktools:workspace-ready') return;
+  settled();
   remember(true);
   // Unmount the landing, including its simulation, tour, sounds and WebGL.
   // Keep the original authenticated document in place as the dialog expands.
   workspace.value = true;
   landing.value = false;
-  void nextTick(() => access.value?.focus());
+  void nextTick(() => {
+    if (!dialog.value?.open) dialog.value?.showModal();
+    access.value?.focus();
+  });
 }
 
 onMounted(() => {
+  window.addEventListener('keydown', cancelCheck);
   window.addEventListener('message', receive);
   window.addEventListener('popstate', navigate);
   if (resume) void open();
 });
 onBeforeUnmount(() => {
+  settled();
+  window.removeEventListener('keydown', cancelCheck);
   window.removeEventListener('message', receive);
   window.removeEventListener('popstate', navigate);
 });
@@ -97,6 +121,13 @@ onBeforeUnmount(() => {
 
 <template>
   <LandingPage v-if="landing" :locale="locale" @sign-in="open" />
+  <div v-if="checking && !landing" class="web-resume">
+    <img src="../../design/signal.svg" alt="" width="32" height="32">
+    <strong>TikTools web</strong>
+    <progress aria-label="TikTools web" />
+    <button type="button" @click="close">{{ docCopy[locale].loadDemo }}</button>
+  </div>
+  <progress v-else-if="checking" class="web-access-progress" aria-label="TikTools web" />
   <dialog v-if="source" ref="dialog" class="web-access" :class="{ 'web-access--workspace': workspace }"
     aria-label="TikTools web" @cancel.prevent="!workspace && close()">
     <header v-show="!workspace">
@@ -114,6 +145,20 @@ onBeforeUnmount(() => {
 
 <style scoped>
 :global(html:has(.web-access[open])) { overflow: hidden; }
+.web-resume {
+  display: grid; min-height: 100dvh; place-content: center; justify-items: center;
+  gap: 16px; color: var(--ink); background: var(--surface);
+}
+.web-resume progress { height: 5px; accent-color: var(--ink); }
+.web-resume button {
+  min-height: 44px; padding: 0 16px; font: inherit; cursor: pointer; color: inherit;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--wash);
+}
+.web-resume button:hover { border-color: currentColor; }
+.web-access-progress {
+  position: fixed; inset: 0 0 auto; width: 100%; height: 4px; z-index: 1000;
+  border: 0; accent-color: var(--ink); pointer-events: none;
+}
 .web-access {
   box-sizing: border-box; width: 432px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px);
   margin: auto; padding: 0; background: var(--surface); color: var(--ink);

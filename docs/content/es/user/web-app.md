@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "16934ffa4f332059aa015ed0fee1d3695c0e6eff35be691c666360483939a7db"
-translationRevision: "aca20c1f72372211225938cbc23faae997816200b7ffff2b8e69a1094dad636d"
+sourceRevision: "50082650b432ff47882fe6fb87fe3cf87b28b1c9370a336a7968c1db27da7577"
+translationRevision: "c1ccf468b1dfc1b492c804ddf0e5c94cd464f296faf5d6dffb16d8b78204bfab"
 order: 5
 ---
 
@@ -98,7 +98,7 @@ El modelo revisa los comentarios que coinciden con el filtro y tienen hasta 220 
 
 </details>
 
-## Prueba Stage Alerts en OBS {#stage}
+## Usa Stage Alerts o un rótulo en OBS {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
@@ -111,20 +111,25 @@ El modelo revisa los comentarios que coinciden con el filtro y tienen hasta 220 
 
 </DocSteps>
 
+Para mostrar un rótulo en la parte inferior, instala **Overlay declarativo** desde **Plugins**. Elige un regalo, un nuevo seguidor o un mensaje de chat como disparador. Escribe el texto y ajusta **Color** y **Duración**. Pulsa **Guardar overlay** antes de probarlo. Comprueba la **Salida para OBS** y copia en OBS la URL de este proyecto.
+
 <details>
 <summary>Escuchar o filtrar por regla</summary>
 
-Con un LIVE conectado, activa **Enviar eventos nuevos al overlay** para el evento elegido. Al editar el mensaje o cambiar el evento se desactiva la escucha. Para filtrar alertas, deja el interruptor apagado y vincula una acción **Mostrar alerta** a `Saludo`. Usa `main` para el primer proyecto o escribe el identificador del otro. En la acción usa la plantilla de saludo con llaves dobles.
+Con un LIVE conectado, activa **Enviar eventos nuevos al overlay** para mostrar todos los eventos del tipo elegido. Cambiar el evento o el mensaje detiene la escucha.
+
+Para mostrar solo los saludos de `!hello`, deja la escucha desactivada. Vincula **Mostrar alerta** a `Saludo`, selecciona en la lista el proyecto guardado de Stage Alerts u Overlay declarativo y usa la plantilla con llaves dobles como texto de la acción.
 
 </details>
 
-## Traslada un documento guardado {#documents}
+## Consulta y traslada documentos guardados {#documents}
 
 <DocSteps>
 
-1. En **Ajustes → Cuenta y Cloud → Mis documentos**, pulsa **Descargar** junto a la versión que quieras conservar.
-2. Pulsa **Importar JSON**, elige el archivo y abre **Revisar cambios**. Antes de reemplazar un documento, descarga la versión actual.
-3. Confirma el guardado en la nube. Las preferencias se aplican de inmediato. Cada overlay importado recibe otro identificador y necesita su propio enlace para OBS.
+1. Abre **Ajustes → Cuenta y Cloud → Mis documentos**. Busca por nombre o identificador, filtra por tipo y ordena por nombre o tamaño. Selecciona una fila JSON para consultar la revisión guardada.
+2. Usa el icono de descarga para un archivo. **Descargar ZIP** incluye todos los JSON descargables, incluso si filtras la lista. Extrae el ZIP antes de importar.
+3. Pulsa **Importar JSON**, elige un archivo y abre **Revisar cambios**. Descarga la versión actual antes de reemplazarla.
+4. Confirma el guardado. Las preferencias se aplican al instante. Cada overlay importado recibe otro identificador y necesita su propio enlace para OBS.
 
 </DocSteps>
 
