@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
-translationRevision: "bf05c6f15dc2cf6d5c83369312c68b28308a4f39699c5648eda36cca0682a6e9"
+sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
+translationRevision: "4fe471f605a2f73d81e7674e9b8a09f40adecce7bc7a730779de969b7efedae7"
 order: 10
 ---
 
@@ -40,7 +40,7 @@ Para probar una capa de Vue, pulsa **Copiar componente**. En **Automatizaciones 
 
 [Respaldar y restaurar el trabajo local](../preferences/backups.md) → **Plugins** → **Stage Alerts**
 
-Para una tarjeta 3D, pulsa **JSON para escritorio** en [Stage Alerts en la web](../web-app.md#stage). Así exportas el borrador actual para el plugin de escritorio. Stage Studio usa otro formato.
+En [Stage Alerts en la web](../web-app.md#stage), selecciona una tarjeta 3D y pulsa el icono de descarga **JSON para escritorio** junto a **Nuevo**. Así exportas el borrador actual para el plugin de escritorio. Stage Studio usa otro formato.
 
 <DocSteps>
 

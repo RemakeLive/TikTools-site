@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
-translationRevision: "17d624f8b76d9b4d26544a1cb7b60e2bea3f926faabeab2dab1b55e21eae8573"
+sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
+translationRevision: "7d345d3213422d5c465171e5a06924fd061d282d37efdb3c9efeb570a59d8847"
 order: 10
 ---
 
@@ -40,7 +40,7 @@ Pour essayer un calque Vue, cliquez sur **Copier le composant**. Dans **Automati
 
 [Sauvegarder et restaurer le travail local](../preferences/backups.md) → **Plugins** → **Stage Alerts**
 
-Pour une carte 3D, sélectionnez **JSON pour ordinateur** dans [Stage Alerts sur le web](../web-app.md#stage). Vous exportez ainsi le brouillon actuel pour le plugin de bureau. Stage Studio utilise un autre format.
+Dans [Stage Alerts sur le web](../web-app.md#stage), sélectionnez une carte 3D et cliquez sur l’icône de téléchargement **JSON pour ordinateur** à côté de **Nouveau**. Vous exportez ainsi le brouillon actuel pour le plugin de bureau. Stage Studio utilise un autre format.
 
 <DocSteps>
 

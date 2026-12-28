@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
-translationRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
+sourceRevision: "e53490d94ec3d6ffeccf7e5fd5a4003908acc589d94e683924a80b2fae677269"
+translationRevision: "e53490d94ec3d6ffeccf7e5fd5a4003908acc589d94e683924a80b2fae677269"
 order: 5
 ---
 
@@ -94,7 +94,7 @@ Create a separate rule. Try `!hello !quiet`. **Hide message** skips the feed, po
 <details>
 <summary>When to load an ONNX model</summary>
 
-Start with the device voice and the chat filter. For a model, open the plugin in each tab and choose a download or local files. Local TTS uses about 399 MB and Neural Moderation about 411 MB.
+Start with the device voice and chat filter. To load a model, open the plugin in each tab and choose **Download** (Local TTS ≈ 399 MB, Neural Moderation ≈ 411 MB). Already have the files? Expand **Manual import → Select files**. You can add them in batches. Loading starts when every file is checked.
 
 The model checks matching comments up to 220 characters long. Low risk passes. Medium and high risk trigger the action. The original filter applies to longer comments and whenever the model is busy or unavailable.
 
@@ -107,12 +107,14 @@ The model checks matching comments up to 220 characters long. Low risk passes. M
 <DocSteps>
 
 1. **Plugins → Web plugins → Stage Alerts** → **Install** or **Open**
-2. Select a saved project, **New 3D card** for a 3D card or **New caption** for text. Set **Accent** and **Duration** for either layout.
-3. **Gift** → `Thanks {name} for {gift}!` → **Save overlay**
-4. **Preview** shows your edits. **OBS output** waits for an alert. Choose **Test** off air. All connected sources receive it.
-5. Choose **Create and copy URL** or **Copy overlay URL**. Paste the link into an OBS browser source. Keep it private. If it leaks, **Rotate token** and update OBS, or **Revoke token** to stop access.
+2. Find a saved project in the selector or open **New** and choose **New 3D card** or **New caption**.
+3. **Gift** → `Thanks {name} for {gift}!` → Adjust **Accent** and **Duration**, then check **Preview** → **Save overlay**
+4. Expand **OBS browser source**. Choose **Create and copy URL** or **Copy overlay URL**. Paste the private link into a browser source in OBS.
+5. While off air, switch to **OBS output** and choose **Test**. All connected sources receive the alert.
 
 </DocSteps>
+
+If the link leaks, choose **Rotate token** and update OBS, or **Revoke token** to stop access.
 
 Existing projects keep their IDs and OBS links, including `stage-alerts` and `overlay-caption`. Each new project has its own link.
 

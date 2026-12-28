@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
-translationRevision: "858277d4b5acd5a159e637ebe12a868b41c974e7315c51b2e205cf03d1d12837"
+sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
+translationRevision: "813eebda4e2bd1ab5163d54321b363907f5af524053f30863022e35ba784f3fb"
 order: 10
 ---
 
@@ -40,7 +40,7 @@ Vue レイヤーを試すには、**コンポーネントをコピー**を押し
 
 [ローカル作業のバックアップと復元](../preferences/backups.md) → **プラグイン** → **Stage Alerts**
 
-3D カードの場合は [ウェブ版 Stage Alerts](../web-app.md#stage) で **デスクトップ用 JSON** を選び、現在の下書きをデスクトッププラグイン用に書き出します。Stage Studio は別の形式を使います。
+[ウェブ版 Stage Alerts](../web-app.md#stage) で 3D カードを選び、**新規** の横にある **デスクトップ用 JSON** のダウンロードアイコンを押します。現在の下書きがデスクトッププラグイン用に書き出されます。Stage Studio は別の形式を使います。
 
 <DocSteps>
 

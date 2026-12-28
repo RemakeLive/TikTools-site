@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
-translationRevision: "5ed80694fc8c164777cbc2ba048d7cc25a0e1f36e87d4976bb0592c61b7d2e35"
+sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
+translationRevision: "2538f7a8f95cb3752eef8056ce78dd149bde11e992a807084f67988b71929efd"
 order: 10
 ---
 
@@ -40,7 +40,7 @@ Para testar uma camada Vue, clique em **Copiar componente**. Em **Automações �
 
 [Faça backup e restaure o trabalho local](../preferences/backups.md) → **Plugins** → **Stage Alerts**
 
-Para um cartão 3D, clique em **JSON para desktop** no [Stage Alerts na web](../web-app.md#stage). Isso exporta o rascunho atual para o plugin de desktop. O Stage Studio usa outro formato.
+No [Stage Alerts na web](../web-app.md#stage), selecione um cartão 3D e clique no ícone de download **JSON para desktop** ao lado de **Novo**. Isso exporta o rascunho atual para o plugin de desktop. O Stage Studio usa outro formato.
 
 <DocSteps>
 
