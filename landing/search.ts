@@ -1,5 +1,5 @@
 import { docCopy, docLocales, type DocLocale } from '../docs/locales.ts';
-import { product, socialMetadata } from '../docs/scripts/social.ts';
+import { product, siteIcon, socialImage, socialMetadata } from '../docs/scripts/social.ts';
 import { userGuidePath } from '../docs/experience/landing/guides.ts';
 import type { siteConfig } from '../scripts/lib/site-config.ts';
 import { landingContent } from './src/content.ts';
@@ -73,6 +73,7 @@ function initialContent(locale: DocLocale, site: Site): string {
       </main>
       <footer class="landing-footer">
         <a href="${docs}developer/">${escape(docCopy[locale].developer)}</a>
+        <a href="${site.base}docs/">${escape(docCopy[locale].language)}</a>
         <nav aria-label="${escape(docCopy[locale].language)}">${links.join(' ')}</nav>
       </footer>
     </div>`;
@@ -99,13 +100,14 @@ function head(locale: DocLocale, site: Site): string {
       {
         '@type': 'SoftwareApplication', name: product, url, description: copy.summary,
         applicationCategory: 'MultimediaApplication', operatingSystem: ['Windows', 'Linux'],
-        inLanguage: docLocales, downloadUrl: releasesUrl, image: site.url + 'social/remakelive-studio.png',
+        inLanguage: docLocales, downloadUrl: releasesUrl, image: site.url + socialImage(locale),
       },
     ],
   };
   return [
     `<title>${escape(title)}</title>`,
     `<meta name="description" content="${escape(copy.summary)}">`,
+    `<link rel="icon" type="image/svg+xml" href="${escape(site.base + siteIcon)}">`,
     `<link rel="canonical" href="${escape(url)}">`,
     ...docLocales.map(lang => `<link rel="alternate" hreflang="${lang}" href="${escape(site.url + landingPath(lang))}">`),
     `<link rel="alternate" hreflang="x-default" href="${escape(site.url)}">`,

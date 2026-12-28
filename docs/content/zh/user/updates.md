@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "81a5cee0b6c4b899b0c5178c121117efb23eddd16395ca58af31480130f488d4"
-translationRevision: "f72ed8fd873587d4256db205f3a3c7e6508915e82f73bf1a7405a643056f39df"
+sourceRevision: "653e2e0872da0cff5057702f211c236ab5fb238f7b358b0c0fbd57ecbe2db8ac"
+translationRevision: "3bf40fd9fdcf97a158ef5de0706252e4898b0905311bdcf158afc32d6a4eeb22"
 order: 40
 ---
 
@@ -23,6 +23,8 @@ order: 40
 ## 选择通道 {#select-a-channel}
 
 [发行版列表](https://github.com/RemakeLive/remakelive-studio/releases)会区分稳定版与预发行版。带有 `-rc` 等后缀的候选版用于验证。应用更新器区分 stable 与 beta 源，提供版本前会验证已签名的元数据。未经签名的 JSON 文件或被修改的安装器不会被接受为有效更新。
+
+**从 TikTools 迁移？** 旧版更新程序会检查 TikTools 的更新源。当版本列表中出现 `RemakeLive-Studio-…` 安装包时，请先备份个人配置，再手动安装一次。重启后请核对版本和个人配置。
 
 ## 检查与安装 {#check-and-install}
 

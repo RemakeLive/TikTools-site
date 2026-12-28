@@ -57,6 +57,13 @@ async function localNetworkOnly(page: Page, baseURL: string) {
 // `docs/scripts/content.test.ts`, not in the browser suite.
 
 for (const locale of docLocales) {
+  test(`the ${locale} landing footer exposes the documentation language selector before JavaScript`, async ({ request }) => {
+    const response = await request.get(locale === 'en' ? './' : `landing/${locale}/`);
+    expect(response.ok()).toBe(true);
+    const footer = (await response.text()).match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
+    expect(footer).toContain(`<a href="${site.base}docs/">${docCopy[locale].language}</a>`);
+  });
+
   test(`the ${locale} web tutorial opens the localized workspace and keeps test data copyable`, async ({ page, baseURL }) => {
     await page.setViewportSize(viewport.mobile);
     await page.goto(`${locale}/`);
@@ -483,7 +490,8 @@ test('docs directories stay readable at 360px and link back to the localized pro
     await page.goto(`${locale}/`);
     await expect(page.locator('.docs-home h1')).toHaveCount(1);
     await expect(page.locator('iframe')).toHaveCount(0);
-    await expect(page.locator('.docs-home__actions a')).toHaveAttribute('href', `${site.base}landing/${locale}/#demo`);
+    const landing = locale === 'en' ? site.base : `${site.base}landing/${locale}/`;
+    await expect(page.locator('.docs-home__actions a')).toHaveAttribute('href', `${landing}#demo`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });

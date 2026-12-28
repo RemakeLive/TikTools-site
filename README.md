@@ -87,3 +87,11 @@ bun scripts/publish-site.ts --owner site            # dry-run plan
 Publication to GitHub Pages is manual via the `Site` workflow
  cross-repo into `RemakeLive/remakelive-studio` `gh-pages` (preserving the
 `/remakelive-studio/` base), gated on `publish=true`.
+
+### Link previews
+
+The landing page and guides share one 1200 × 630 JPEG per language. Edit
+`cardCaptions` in `docs/scripts/social.ts`, then run `bun scripts/render-social.ts`
+with Playwright Chromium and Noto Sans CJK installed. Review and commit the six
+files under `docs/content/public/social/`. The earlier PNG remains available
+to cached links. The production build uses the checked-in assets directly.

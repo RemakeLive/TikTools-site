@@ -16,7 +16,8 @@ for (const [input, canonical, fallback] of [
 ] as const) {
   test(`canonical and language alternates for ${input} use published paths`, () => {
     const links = docMetadata(site, input, title, description).filter(([tag]) => tag === 'link');
-    expect(links).toHaveLength(docLocales.length + 2);
+    expect(links).toHaveLength(docLocales.length + 3);
+    expect(links).toContainEqual(['link', { rel: 'icon', type: 'image/svg+xml', href: '/subpath/social/signal.svg' }]);
     expect(links).toContainEqual(['link', { rel: 'canonical', href: site + canonical }]);
     expect(links).toContainEqual(['link', { rel: 'alternate', hreflang: 'x-default', href: site + fallback }]);
     for (const locale of docLocales) {
@@ -26,13 +27,13 @@ for (const [input, canonical, fallback] of [
   });
 }
 
-test('social cards include the article language, description and shared image', () => {
+test('social cards include the article language, description and matching image', () => {
   const tags = docMetadata(site, 'es/user/live/feed.md', title, description);
   expect(tags).toContainEqual(['meta', { property: 'og:type', content: 'article' }]);
   expect(tags).toContainEqual(['meta', { property: 'og:locale', content: 'es_ES' }]);
   expect(tags).toContainEqual(['meta', { property: 'og:title', content: title + ' | ' + product }]);
   expect(tags).toContainEqual(['meta', { name: 'twitter:description', content: description }]);
-  expect(tags).toContainEqual(['meta', { name: 'twitter:image', content: site + 'social/remakelive-studio.png' }]);
+  expect(tags).toContainEqual(['meta', { name: 'twitter:image', content: site + 'social/remakelive-studio-es.jpg' }]);
   const home = docMetadata(site, 'en/index.md', product, description);
   expect(home).toContainEqual(['meta', { property: 'og:title', content: product }]);
 });

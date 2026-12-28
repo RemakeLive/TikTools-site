@@ -1,3 +1,4 @@
+import { siteIcon } from '../docs/scripts/social.ts';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve, relative } from 'node:path';
 import { sha256File, walkFiles } from './lib/fs-artifacts.ts';
@@ -26,6 +27,7 @@ for (const file of await walkFiles(docs)) {
   if (path === 'index.html' || path.startsWith('landing/')) throw new Error(`Docs output overlaps landing: ${path}`);
 }
 await cp(docs, output, { recursive: true });
+await cp(resolve(root, 'design/signal.svg'), resolve(output, siteIcon));
 await cp(resolve(root, 'dist/landing'), resolve(output, 'landing'), { recursive: true, force: false, errorOnExist: true });
 await cp(resolve(output, 'landing/index.html'), resolve(output, 'index.html'), { force: false, errorOnExist: true });
 // Build from the published HTML. VizePress has no landing pages and a shallow

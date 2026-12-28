@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "81a5cee0b6c4b899b0c5178c121117efb23eddd16395ca58af31480130f488d4"
-translationRevision: "ed8ab39757ab686996d343f7006603d3171d54fa8be2b8cbce8600d3bec9b017"
+sourceRevision: "653e2e0872da0cff5057702f211c236ab5fb238f7b358b0c0fbd57ecbe2db8ac"
+translationRevision: "3bb78721669158b93bd9cf68cf4e012e213cdb79f93102d5812398344d794302"
 order: 40
 ---
 
@@ -23,6 +23,8 @@ order: 40
 ## チャンネルを選ぶ {#select-a-channel}
 
 [リリース一覧](https://github.com/RemakeLive/remakelive-studio/releases) は安定版とプレリリースを区別します。`-rc` などの候補は検証用です。アプリの更新機能は stable と beta のフィードを区別し、提示前に署名付きメタデータを認証します。未署名 JSON や改変インストーラーは受け付けません。
+
+**TikTools から移行する場合** 旧版は TikTools の更新情報を確認します。リリース一覧に `RemakeLive-Studio-…` が表示されたら、プロファイルをバックアップし、初回は手動でインストールしてください。再起動後にバージョンとプロファイルを確認します。
 
 ## 確認してインストールする {#check-and-install}
 
