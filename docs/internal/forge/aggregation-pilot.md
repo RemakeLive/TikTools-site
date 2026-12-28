@@ -1,6 +1,6 @@
 # Aggregation and rankings extraction pilot
 
-Keep aggregation in the TikTools workspace for now. A dependency-free score core worked as a revision-pinned dependency in two separate Cargo workspaces. The pilot has one simulated consumer, no identified external maintainer, and no measured CI savings that justify a separate release. This records the pilot for [aggregation extraction #173](https://github.com/RemakeLive/TikTools-app/issues/173) and the publishing decision for [Rust and CI audit #161](https://github.com/RemakeLive/TikTools-app/issues/161).
+Keep aggregation in the TikTools workspace for now. A dependency-free score core worked as a revision-pinned dependency in two separate Cargo workspaces. The pilot has one simulated consumer, no identified external maintainer, and no measured CI savings that justify a separate release. This records the pilot for [aggregation extraction #173](https://github.com/RemakeLive/remakelive-studio/issues/173) and the publishing decision for [Rust and CI audit #161](https://github.com/RemakeLive/remakelive-studio/issues/161).
 
 ## Library boundary
 
