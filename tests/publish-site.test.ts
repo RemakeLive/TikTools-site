@@ -5,7 +5,7 @@ import {
   type ExistingFile, type SiteArtifact, type SiteManifest,
 } from '../scripts/publish-site.ts';
 
-const base = '/TikTools-app/';
+const base = '/remakelive-studio/';
 const encoder = new TextEncoder();
 const bytes = (value: string) => encoder.encode(value);
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -33,6 +33,18 @@ const applyPlan = (current: Map<string, ExistingFile>, plan: Awaited<ReturnType<
 };
 
 describe('site owner publishing', () => {
+
+  test('migrates only the previous owner manifest from the former Pages base', async () => {
+    const owner = 'site';
+    const candidate = artifact(owner, { 'index.html': 'docs' });
+    const old = bytes(JSON.stringify({ ...candidate.manifest, base: '/TikTools-app/' }));
+    const current = new Map<string, ExistingFile>();
+    for (const [path, value] of candidate.files) current.set(path, { mode: '100644', read: async () => value });
+    current.set(ownerManifestPath(owner), { mode: '100644', read: async () => old });
+    expect(() => parseSiteManifest(old, base, source, owner)).toThrow();
+    const plan = await planSiteUpdate(current, candidate, undefined, { owner });
+    expect(plan.writes.map((item) => item.path)).toContain(ownerManifestPath(owner));
+  });
   test('manifest owner round-trips and mismatched owners are rejected', () => {
     const site = artifact('site', { 'index.html': 'docs' });
     expect(parseSiteManifest(site.manifestBytes, base, source, 'site').owner).toBe('site');

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d6dc6343bec557c65b946cc53c364638de05734163e5a58ffba9ae87b5461928"
-translationRevision: "10dcef1d7b617969acf1286ffd6c27e1893ef881be9e18f70290b1b6a907d72e"
+sourceRevision: "e01ed257a5b88f656115c9ec99baf9f39fc1bebecc5871afa6cb5294707aefb8"
+translationRevision: "4291183c2946d230cbee62b39f340b10861dadaca5c1916c7044d1436c497e13"
 order: 90
 ---
 
@@ -24,7 +24,7 @@ Os comandos `tiktools remote inspect|pair`, as opções `--remote-profile` e `--
 
 ## Inicie o gateway do plugin {#start-the-plugin-gateway}
 
-[tiktools.remote-control](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/remote-control) · `plugin.json`
+[tiktools.remote-control](https://github.com/RemakeLive/remakelive-studio-plugins/tree/main/plugins/remote-control) · `plugin.json`
 
 ```sh
 tiktools plugin start tiktools.remote-control

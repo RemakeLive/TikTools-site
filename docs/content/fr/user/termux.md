@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9150f5c2af1f7f1df6e0c6d1f1d1dcf438f7b9af5068e2fd9ec89af292d59800"
-translationRevision: "34a2d937e9240baeb2281e753e0df8f4566dc96465491c94b25e9cea03d42c1c"
+sourceRevision: "29e03824505c19c73cd1abb19fe44f75975f502c586a6476f8c97935771807a6"
+translationRevision: "4e43a6b5f555a4379f1dc53012f048279daa21900548ff7bddfbad251a04244f"
 order: 50
 ---
 
@@ -71,7 +71,7 @@ target/debug/tiktools host --ipc
 
 ```sh
 export TIKTOOLS_HOME=/absolute/path/disposable-home
-target/debug/tiktools web --assets /absolute/path/to/TikTools/dist/web --port 4174
+target/debug/tiktools web --assets /absolute/path/to/remakelive-studio/dist/web --port 4174
 ```
 
 <details>

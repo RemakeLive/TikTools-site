@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d6dc6343bec557c65b946cc53c364638de05734163e5a58ffba9ae87b5461928"
-translationRevision: "f1ec833bd2e76cbf03cb5065c754183f0a7baa7962cb17202cc14a2f3a5b204b"
+sourceRevision: "e01ed257a5b88f656115c9ec99baf9f39fc1bebecc5871afa6cb5294707aefb8"
+translationRevision: "2cc4f6150242483dca75b6cea4789366857ec49c60864ea3b133826c2b8eb4b8"
 order: 90
 ---
 
@@ -24,7 +24,7 @@ order: 90
 
 ## 启动插件网关 {#start-the-plugin-gateway}
 
-[tiktools.remote-control](https://github.com/RemakeLive/plugins-example-tiktools/tree/main/plugins/remote-control) · `plugin.json`
+[tiktools.remote-control](https://github.com/RemakeLive/remakelive-studio-plugins/tree/main/plugins/remote-control) · `plugin.json`
 
 ```sh
 tiktools plugin start tiktools.remote-control

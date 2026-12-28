@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "73e35835a65412974128fa2760e11e01c67a1fa4b9ba5e8749ec7b1f3045915d"
-translationRevision: "955300bcb32435f76d5bba29d17293d6daeb352c1fe0a1ec43aaac52a233e163"
+sourceRevision: "b065fdc88e55117aa8fb5342380870a9f3af0a5db38abbd18a33c8ffe5f101e0"
+translationRevision: "28a49c43445e17dea536d68d82b046a9f4ba4b084a0d8a8dfe759c37247362fa"
 order: 30
 ---
 
@@ -48,9 +48,9 @@ Todos los clientes observan la misma operación autoritativa y el mismo recorrid
 
 ## Recuperación {#recovery}
 
-Si dos clientes discrepan, compara identidad del host, directorio de datos, características compiladas y descubrimiento antes de añadir otro almacén. Un plugin ausente es un problema del catálogo en ejecución, no una razón para compilarlo dentro del núcleo. Los documentos históricos contienen rutas frontend retiradas; ante diferencias, consulta el [núcleo actual](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/lib.rs) y el [mapa frontend](frontend.md).
+Si dos clientes discrepan, compara identidad del host, directorio de datos, características compiladas y descubrimiento antes de añadir otro almacén. Un plugin ausente es un problema del catálogo en ejecución, no una razón para compilarlo dentro del núcleo. Los documentos históricos contienen rutas frontend retiradas; ante diferencias, consulta el [núcleo actual](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/lib.rs) y el [mapa frontend](frontend.md).
 
-![TikTools AppCore, transport, ControlClient e interfaz Vue real](/architecture.svg)
+![RemakeLive Studio AppCore, transport, ControlClient e interfaz Vue real](/architecture.svg)
 
 <span id="operational-details"></span>
 

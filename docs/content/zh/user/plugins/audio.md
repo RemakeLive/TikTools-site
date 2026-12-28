@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ac417ee1067a0bfd45923a4344c908649e6644c752a5710a4298c2057408a748"
-translationRevision: "abfe76bc7f93af079a9deaf8fa0ac8b2ea0a91cf3da9bc83a1468dd268688996"
+sourceRevision: "3c5d90feef0e789743684eb0541cfc22b343eb138cd247dfe1b74fcb8b286e9e"
+translationRevision: "d288494908495a4051031b63d1fc1e5b633085d83ef7033022825093c7f80a3b"
 order: 20
 ---
 
@@ -18,7 +18,7 @@ order: 20
 
 | 体验 | 打开 |
 | --- | --- |
-| 浏览器 · TTS | [在浏览器中使用 TikTools](../web-app.md#actions) |
+| 浏览器 · TTS | [在浏览器中使用 RemakeLive Studio](../web-app.md#actions) |
 | 桌面端 | **自动化** → **操作** → **新建操作…** |
 
 <TourFrame id="automationActionMedia" locale="zh" title="交互式指南：overlay 和声音操作" />
@@ -44,7 +44,7 @@ order: 20
 
 选择重叠策略：`allow` 允许同时播放，`restart` 重新开始播放，`drop` 在当前声音播放时忽略新的实例。
 
-该操作保留基于路径的媒体引用。TikTools 不会将音频文件复制到数据库。请将文件保留在该路径，并在迁移或备份环境时单独包含它。
+该操作保留基于路径的媒体引用。RemakeLive Studio 不会将音频文件复制到数据库。请将文件保留在该路径，并在迁移或备份环境时单独包含它。
 
 </details>
 

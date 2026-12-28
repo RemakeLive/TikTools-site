@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ac417ee1067a0bfd45923a4344c908649e6644c752a5710a4298c2057408a748"
-translationRevision: "bcd9607152d8d33cc36f7c3ae841b6128656ed777f8e813162bdaccca43c9245"
+sourceRevision: "3c5d90feef0e789743684eb0541cfc22b343eb138cd247dfe1b74fcb8b286e9e"
+translationRevision: "9a08f24ea8d5ccf1912dc78b2d94828361aa45149bfbd9600ce92cd841c48085"
 order: 20
 ---
 
@@ -18,7 +18,7 @@ order: 20
 
 | Para probar | Abre |
 | --- | --- |
-| Navegador · TTS | [TikTools en el navegador](../web-app.md#actions) |
+| Navegador · TTS | [RemakeLive Studio en el navegador](../web-app.md#actions) |
 | Escritorio | **Automatizaciones** → **Acciones** → **Nueva acción…** |
 
 <TourFrame id="automationActionMedia" locale="es" title="Guía interactiva: Acciones de overlay y sonido" />
@@ -44,7 +44,7 @@ order: 20
 
 Elige la política de solapamiento: `allow` permite reproducción simultánea, `restart` reinicia el sonido y `drop` ignora una nueva instancia mientras ya se reproduce.
 
-La acción conserva una referencia a la ruta del archivo. TikTools no copia el audio a su base de datos. Mantén el archivo en esa ubicación e inclúyelo por separado cuando traslades o respaldes la configuración.
+La acción conserva una referencia a la ruta del archivo. RemakeLive Studio no copia el audio a su base de datos. Mantén el archivo en esa ubicación e inclúyelo por separado cuando traslades o respaldes la configuración.
 
 </details>
 

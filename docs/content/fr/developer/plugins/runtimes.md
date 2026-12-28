@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e9278c9d04528ae8a285994a44aeaccc62c2c1d3630c59baca475e098ca23720"
-translationRevision: "6560a0ab1e41768dcc57bda58b103bf29537e2a911e9b74737531f499026a8c1"
+sourceRevision: "e362e81a7d4cadf6ddbe330e310f69d845b09c1dbdff498f20e5f6df8e9f613c"
+translationRevision: "443123088ef4d586770022a39f25f55610d1e39e6af8b9fd51edeeb662f972ec"
 order: 260
 ---
 
@@ -49,7 +49,7 @@ L’analyse du manifeste rejette les combinaisons protocole/ABI non prises en ch
 
 ## Récupération {#recovery}
 
-Redémarrez un hôte privé après remplacement d’une bibliothèque native. Si le démarrage dépasse le délai et devient incertain, le gestionnaire peut conserver l’identité du worker et bloquer le remplacement ; ne contournez pas cet état en déclarant l’arrêt réussi. Les tampons d’événements sont bornés et la livraison peut signaler du retard ; l’émission au démarrage n’est pas une file durable. L’[implémentation du chargeur](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src) définit le moteur actuel et le comportement du cycle de vie.
+Redémarrez un hôte privé après remplacement d’une bibliothèque native. Si le démarrage dépasse le délai et devient incertain, le gestionnaire peut conserver l’identité du worker et bloquer le remplacement ; ne contournez pas cet état en déclarant l’arrêt réussi. Les tampons d’événements sont bornés et la livraison peut signaler du retard ; l’émission au démarrage n’est pas une file durable. L’[implémentation du chargeur](https://github.com/RemakeLive/remakelive-studio-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src) définit le moteur actuel et le comportement du cycle de vie.
 
 <span id="operational-details"></span>
 

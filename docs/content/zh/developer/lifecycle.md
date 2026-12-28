@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
-translationRevision: "f22d45d4a915dd2ff65d79f1e29c441e0383b6a65cbd81f624096f1e5ca47734"
+sourceRevision: "2c2c6c544bf3a96deb31c56c8476e8e060dfafa8bbd39ef5c11264a0f4b97ec3"
+translationRevision: "f638f85ba51ebf8fdf88697cced6e5829e4186118f11a108c447badec75ba793"
 order: 50
 ---
 
@@ -49,7 +49,7 @@ onUnmounted(stop);
 
 ## 恢复与限制 {#recovery-and-limits}
 
-QuickJS 启动超时后可能仍处于不确定状态；管理器会保留工作线程身份并阻止替换，不会假装已经停止。部分同步插件生命周期控制路径仍可能阻塞调用者。这些属于实现限制，尤其需要在更新器交接时考虑。应正常停止拥有资源的宿主，不要删除运行中的锁。[关闭源码](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/shutdown.rs)及运行时测试，比历史生命周期图更有证明力。
+QuickJS 启动超时后可能仍处于不确定状态；管理器会保留工作线程身份并阻止替换，不会假装已经停止。部分同步插件生命周期控制路径仍可能阻塞调用者。这些属于实现限制，尤其需要在更新器交接时考虑。应正常停止拥有资源的宿主，不要删除运行中的锁。[关闭源码](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/shutdown.rs)及运行时测试，比历史生命周期图更有证明力。
 
 <span id="operational-details"></span>
 

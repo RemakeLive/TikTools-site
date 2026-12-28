@@ -2,12 +2,15 @@ import { basename, resolve } from 'node:path';
 import { defineConfig } from '@remakelive/vizepress';
 import { siteConfig } from '../../scripts/lib/site-config.ts';
 import { audienceSidebar } from './navigation.ts';
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { buildProvenance } from '../../scripts/lib/build-provenance.ts';
 import { renderDocSearch } from '../scripts/search-policy.ts';
 import { plainSchemaShikiSetup } from '../scripts/plain-schema-highlight.ts';
 import { tokenizeDocSearch } from '../scripts/search-tokenizer.ts';
-import { docLocales, docCopy, localizedDocumentPath, type DocLocale } from '../locales.ts';
+import { docLocales, docCopy, documentLocale, type DocLocale } from '../locales.ts';
+import { product } from '../scripts/social.ts';
+import { docMetadata, introduction } from './metadata.ts';
+import { guideDescriptions } from './guide-descriptions.ts';
 
 const site = siteConfig();
 const content = resolve(import.meta.dirname, '../content');
@@ -28,7 +31,7 @@ function theme(locale: DocLocale) {
     logoLink: `${site.base}${locale}/`,
     nav: [{ text: t.audience, items: [{ text: t.user, link: `/${locale}/user/` }, { text: t.developer, link: `/${locale}/developer/` }] }, { text: t.releases, link: `/${locale}/releases/` }, { text: t.demo, link: `/demo/?locale=${locale}`, target: '_self' }],
     sidebar: { [`/${locale}/user/`]: audienceSidebar(content, locale, 'user'), [`/${locale}/developer/`]: audienceSidebar(content, locale, 'developer') },
-    editLink: { pattern: 'https://github.com/RemakeLive/TikTools-site/edit/main/docs/content/:path', text: t.edit },
+    editLink: { pattern: 'https://github.com/RemakeLive/remakelive-studio-site/edit/main/docs/content/:path', text: t.edit },
     docFooter: { prev: t.previous, next: t.next }, outline: { label: t.outline, level: [2, 3] as [number, number] },
     sidebarMenuLabel: t.navigation, mobileMenuLabel: t.mobileMenu, returnToTopLabel: t.top, langMenuLabel: t.language,
     darkModeSwitchLabel: t.theme, darkModeSwitchTitle: t.darkTitle, lightModeSwitchTitle: t.lightTitle, skipToContentLabel: t.skip,
@@ -46,14 +49,14 @@ const searchLocales = Object.fromEntries(docLocales.map((locale) => {
 }));
 
 export default defineConfig({
-  lang: 'en', title: 'TikTools', description: 'TikTools user guides, developer documentation and an interactive Vue demo.',
+  lang: 'en', title: product, description: docCopy.en.description,
   srcDir: './content', outDir: '../dist/docs', cacheDir: '.vizepress/cache', base: site.base, cleanUrls: false,
   appearance: { storageKey: 'tiktools-theme' },
   lastUpdated: true, ignoreDeadLinks: false,
   locales: Object.fromEntries(docLocales.map((locale) => [locale, { label: docCopy[locale].label, lang: locale, link: `/${locale}/`, description: docCopy[locale].description, themeConfig: theme(locale) }])),
   themeConfig: {
-    siteTitle: 'TikTools', ...theme('en'),
-    socialLinks: [{ icon: 'github', link: 'https://github.com/RemakeLive/TikTools-app' }],
+    siteTitle: product, ...theme('en'),
+    socialLinks: [{ icon: 'github', link: 'https://github.com/RemakeLive/remakelive-studio' }],
     search: { provider: 'local', options: { _render: renderDocSearch, miniSearch: { options: { tokenize: tokenizeDocSearch } }, locales: searchLocales } },
   },
   sitemap: { hostname: site.url },
@@ -63,13 +66,24 @@ export default defineConfig({
     // This VizePress version hardcodes the default key in its pre-paint script.
     html = html.replace('vitepress-theme-appearance', 'tiktools-theme');
     if (basename(file) !== '404.html') return html;
-    return html.replace('</body>', `<noscript><main><h1>404</h1><a href="${site.base}">TikTools</a></main></noscript></body>`);
+    return html.replace('</body>', `<noscript><main><h1>404</h1><a href="${site.base}">${product}</a></main></noscript></body>`);
+  },
+  // VizePress manages frontmatter head tags in both static HTML and client-side navigation.
+  async transformPageData(page) {
+    const { relativePath, frontmatter } = page;
+    const locale = documentLocale(frontmatter.locale);
+    const description = page.description || guideDescriptions[frontmatter.docId]?.[locale]
+      || introduction(await readFile(resolve(content, relativePath), 'utf8'))
+      || docCopy[locale].description;
+    const title = relativePath === 'docs/index.md' ? product + ' documentation in six languages' : page.title;
+    const head = docMetadata(site.url, relativePath, title, description);
+    return {
+      title, titleTemplate: title.includes(product) ? false : page.titleTemplate,
+      description, frontmatter: { ...frontmatter, head: [...(frontmatter.head ?? []), ...head] },
+    };
   },
   transformHead({ pageData }) {
-    const path = pageData.relativePath.replace(/index\.md$/, '').replace(/\.md$/, '.html');
-    const url = new URL(path, site.url).href;
-    const tail = localizedDocumentPath(path)?.tail;
-    return [['link', { rel: 'canonical', href: url }], ...docLocales.map((lang): ['link', Record<string, string>] => ['link', { rel: 'alternate', hreflang: lang, href: new URL(tail === undefined ? `${lang}/` : `${lang}/${tail}`, site.url).href }]), ['link', { rel: 'alternate', hreflang: 'x-default', href: new URL(tail === undefined ? 'en/' : `en/${tail}`, site.url).href }]];
+    if (pageData.relativePath === '404.md') return [['meta', { name: 'robots', content: 'noindex' }]];
   },
   vite: {
     resolve: {

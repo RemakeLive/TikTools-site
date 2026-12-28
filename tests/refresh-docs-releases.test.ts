@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { fetchPublishedReleases, staleRelease, type Release, type Snapshot } from '../scripts/release/refresh-docs-releases.ts';
 
-const releasePage = 'https://github.com/RemakeLive/TikTools-app/releases/tag/';
+const releasePage = 'https://github.com/RemakeLive/remakelive-studio/releases/tag/';
 
 function release(tag: string, publishedAt: string | null, draft = false): Release {
   return {

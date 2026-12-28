@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c963c8f4ef0bc81bb2929922b819e37f7d89d4ba3533bba6d1ef2486ea2f9efa"
-translationRevision: "8fb01673cb4c4b1386133c9467c7bc3279fc7116b10f45d8a2e3efae2e367a51"
+sourceRevision: "8653345b7411053a9766ff1ae18333bea15736bb74aa48a52fe3feac90a0f248"
+translationRevision: "d438bab9a58db3e238e08ed0b165168238ffc3bb14ade37693c5e5605867a3f6"
 order: 80
 ---
 
@@ -52,7 +52,7 @@ Para uma operação durável, guarde método, parâmetros canônicos, ID origina
 
 Um agente recebe a mesma validação, eventos e falhas dos outros clientes. O acesso de agentes está implementado; a autoridade depende do backend selecionado e das concessões atuais. Confirmação desconhecida exige consulta do resultado original, não reenvio automático com um novo ID. Resumos remotos fechados não permitem reconstruir uma definição completa, portanto guarde a origem enviada de forma privada.
 
-Execute `bun scripts/task.ts rust test -p tiktools-client --test parity --locked` após adicionar um método. O [código do SDK](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-client/src/lib.rs) e o registro canônico definem as assinaturas; exemplos históricos de agentes podem ficar atrás dos novos coordenadores de recuperação do proprietário.
+Execute `bun scripts/task.ts rust test -p tiktools-client --test parity --locked` após adicionar um método. O [código do SDK](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-client/src/lib.rs) e o registro canônico definem as assinaturas; exemplos históricos de agentes podem ficar atrás dos novos coordenadores de recuperação do proprietário.
 
 <span id="operational-details"></span>
 

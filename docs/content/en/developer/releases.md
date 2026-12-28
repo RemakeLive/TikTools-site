@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "735f69a9977930881661871527dc0671714cffeed9e2ff5ec42843273b736114"
-translationRevision: "735f69a9977930881661871527dc0671714cffeed9e2ff5ec42843273b736114"
+sourceRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
+translationRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
 order: 220
 ---
 
@@ -30,7 +30,7 @@ bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 
 A maintainer's intentional version change uses `bun scripts/task.ts version bump <version>` with the selected next version. The desktop app ships without OBS browser assets. Local preview stays available. Release packaging places the native executable beside `web/index.html` and publishes checksums. Installer workflows additionally build NSIS, DEB and AppImage and verify their resources against portable staging. Plugin packages remain separate runtime installations.
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `docs/experience/releases.json`
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `docs/experience/releases.json`
 
 ```sh
 bun scripts/release/refresh-docs-releases.ts
@@ -40,7 +40,7 @@ git diff -- docs/experience/releases.json
 
 Check the channel, filenames and download links against the published assets. Local builds reuse the snapshot. A source tag alone provides no installer or signed update.
 
-Use `RemakeLive/TikTools-app` in public release-note links, including older notes, so they do not rely on GitHub transfer redirects. Keep tags, paths and historical records unchanged.
+Use `RemakeLive/remakelive-studio` in public release-note links, including older notes, so they do not rely on GitHub transfer redirects. Keep tags, paths and historical records unchanged.
 
 ## Review updater trust {#review-updater-trust}
 
@@ -54,14 +54,14 @@ Portable packaging and platform installer tooling are implemented. Checks/downlo
 
 ## Verify and recover {#verify-and-recover}
 
-Run `bun scripts/task.ts rust test -p tiktools-app-update --locked` for local protocol/signature fixtures. Real upgrade, failure, profile preservation and restart acceptance need disposable supported installations. Keep the previous verified artifact available; an interrupted feed/sidecar publication must fail closed. Do not re-enable handoff when plugin shutdown remains uncertain. The [release workflow](https://github.com/RemakeLive/TikTools-app/blob/remake/.github/workflows/release.yml) and updater source own current gates; historical release plans are not a deployment checklist.
+Run `bun scripts/task.ts rust test -p tiktools-app-update --locked` for local protocol/signature fixtures. Real upgrade, failure, profile preservation and restart acceptance need disposable supported installations. Keep the previous verified artifact available; an interrupted feed/sidecar publication must fail closed. Do not re-enable handoff when plugin shutdown remains uncertain. The [release workflow](https://github.com/RemakeLive/remakelive-studio/blob/remake/.github/workflows/release.yml) and updater source own current gates; historical release plans are not a deployment checklist.
 
 <span id="operational-details"></span>
 
 <details>
 <summary>Operational details</summary>
 
-Local portable packaging requires matching source/manifest/binary version, built web and the release desktop executable. The example uses the current source version; replace the tag when intentionally changing versions. `package` validates the executable and archive layout and writes `release/TikTools-<version>-<platform>.tar.gz` (Linux) or `.zip` (Windows). `RELEASE_BINARY` can select an explicit binary. On Windows use native PowerShell environment assignments and `windows-x86_64`. Installer packaging additionally needs the platform dependencies and pinned cargo-packager from the release workflow, then `bun scripts/release/package-installers.ts` with the same tag/platform. Portable packaging alone does not produce NSIS/DEB/AppImage.
+Local portable packaging requires matching source/manifest/binary version, built web and the release desktop executable. The example uses the current source version; replace the tag when intentionally changing versions. `package` validates the executable and archive layout and writes `release/RemakeLive-Studio-<version>-<platform>.tar.gz` (Linux) or `.zip` (Windows). `RELEASE_BINARY` can select an explicit binary. On Windows use native PowerShell environment assignments and `windows-x86_64`. Installer packaging additionally needs the platform dependencies and pinned cargo-packager from the release workflow, then `bun scripts/release/package-installers.ts` with the same tag/platform. Portable packaging alone does not produce NSIS/DEB/AppImage.
 
 Compiled updater conjunction: checks require `TIKTOOLS_APP_UPDATE_FEED_ENABLED=1` AND valid `TIKTOOLS_APP_UPDATE_PUBLIC_KEY`; AppImage install also requires `TIKTOOLS_APP_UPDATE_INSTALL_ENABLED=1` AND detected supported source; NSIS additionally requires `TIKTOOLS_APP_UPDATE_NSIS_ENABLED=1`. These are build-time values. The release workflow maps repository `TIKTOOLS_UPDATE_PUBLIC_KEY` to the build key/feed gate, and the repository variables `TIKTOOLS_UPDATE_INSTALL_ENABLED` and `TIKTOOLS_UPDATE_NSIS_ENABLED` (each exactly `1`) to the two install gates; both are unset by default, so installs stay disabled until a maintainer opts in after testing that platform. Without it, assets/checksums can publish without a signed updater feed. With it, feed publication requires protected signing key/password, signed exact manifest and package bytes, verified published assets and authenticated promotion. Updater signatures are distinct from OS installer signing and plugin publisher keys.
 

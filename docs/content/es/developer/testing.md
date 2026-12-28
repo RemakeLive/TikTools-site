@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "549f3ebc6e12503490272464e17065f8437f69fa3b7e6486909e299c47d27e26"
-translationRevision: "cb7184b7fa8e1ecfcf21efb6d47c00ee3f4580af921601cd375817b8f564af18"
+sourceRevision: "fb5f56913a75b04a5be755e3f5d2cd5806b338e72de0a39af147870b31d68ced"
+translationRevision: "acdf9a1a11d07174ae9208f7a48249c4dc56b5351f62bfba6a5b0ca75a6cad40"
 order: 210
 ---
 
@@ -45,37 +45,37 @@ CI compara el rango completo del push o pull request. Las rutas documentales rev
 
 Las cachés Rust se separan por función, sistema operativo, toolchain, lockfile y revisión de fuentes. CI conserva tablas de líneas para depuración y desactiva sesiones incrementales para reducir el volumen de caché. Las pruebas seriales de SQLite/perfiles siguen siendo seriales hasta aislar sus recursos compartidos. No elimines esa protección para obtener un tiempo menor.
 
-[Site](https://github.com/RemakeLive/TikTools-site/blob/main/.github/workflows/site.yml) · CI revisa los cambios pertinentes en PR y en main, además de una ejecución semanal. Para publicar, activa `publish` en una ejecución manual o de repositorio. Deben pasar la compilación y las pruebas de navegador.
+[Site](https://github.com/RemakeLive/remakelive-studio-site/blob/main/.github/workflows/site.yml) · CI revisa los cambios pertinentes en PR y en main, además de una ejecución semanal. Para publicar, activa `publish` en una ejecución manual o de repositorio. Deben pasar la compilación y las pruebas de navegador.
 
 ## Resultado esperado y estado {#expected-result-and-status}
 
-**TikTools-app** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
+**remakelive-studio** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `bun run docs:check` · `bun test docs/scripts`
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `bun run docs:check` · `bun test docs/scripts`
 
 ## Recuperación {#recovery}
 
-Si un filtro no encuentra nada, corrígelo sin declarar éxito. Si una muestra carece de un RPC nuevo, amplía su contrato explícito en lugar de aceptar cualquier llamada. Mantén visibles las verificaciones manuales inciertas u omitidas. El [ejecutor de pruebas](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/lib/test-runner.ts) define la sintaxis vigente; [rendimiento](performance.md) explica evidencia reproducible bajo carga.
+Si un filtro no encuentra nada, corrígelo sin declarar éxito. Si una muestra carece de un RPC nuevo, amplía su contrato explícito en lugar de aceptar cualquier llamada. Mantén visibles las verificaciones manuales inciertas u omitidas. El [ejecutor de pruebas](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/lib/test-runner.ts) define la sintaxis vigente; [rendimiento](performance.md) explica evidencia reproducible bajo carga.
 
 <span id="operational-details"></span>
 
 <details>
 <summary>Detalles de operación</summary>
 
-**TikTools-app**
+**remakelive-studio**
 
 ```sh
 bun x --no-install playwright install chromium
 bun scripts/task.ts test e2e
 ```
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site)
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site)
 
 Compila ambos repositorios antes de probar el sitio. El flujo Site coloca la demo y la web de la revisión fijada junto al manual.
 
 ```sh
 bun run site:build
-git clone https://github.com/RemakeLive/TikTools-app.git app-src
+git clone https://github.com/RemakeLive/remakelive-studio.git app-src
 git -C app-src checkout --detach "$(jq -r .sourceCommit docs/contracts/api-provenance.json)"
 (cd app-src && bun ci && bun scripts/task.ts demo build && bun scripts/task.ts web-app build)
 cp -r app-src/dist/demo dist/site/demo

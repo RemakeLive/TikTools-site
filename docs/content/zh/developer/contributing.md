@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "13975907c7723cf9e14ec7aae4ffda68b306d60ce4c33c9852fd455471917730"
-translationRevision: "f7f49438dcc7c60f0e47ee413611db2f63be44ce2179c10ee8c5cbe527c0ae50"
+sourceRevision: "5a149f8e7a3ad45403c04a16f1a747ed831fb6dd8828de8c7d626aca69221fd7"
+translationRevision: "cbcffef4d15e6358ac7109c898fe763ef9d205cc306c6726cb2dcb30d14a4fc5"
 order: 230
 ---
 
@@ -18,7 +18,7 @@ order: 230
 
 从目标分支创建分支，阅读 `AGENTS.md` 并保留锁文件。
 
-[CONTRIBUTING.md](https://github.com/RemakeLive/TikTools-app/blob/remake/CONTRIBUTING.md) · [环境设置](setup.md)
+[CONTRIBUTING.md](https://github.com/RemakeLive/remakelive-studio/blob/remake/CONTRIBUTING.md) · [环境设置](setup.md)
 
 ## 定义并实现改动 {#define-and-implement-the-change}
 

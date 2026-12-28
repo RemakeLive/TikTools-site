@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9c8e6f877a0f3b496a7ebe8c5eb48683bc051165db1004a04a7940ed517c777b"
-translationRevision: "204ebe5ffa4e7baa9f3fe99bd5b8affb626edbf21ada9fc8a83ae0718b6ca87f"
+sourceRevision: "29dd9dd65d745b30c6c80ea5742904f21fdbe5fd1d5c003f610f5ff4a287b917"
+translationRevision: "6a21f733338a0a0dceef1426bfdcb506a6d08149e99c8fb896deb72105e3a582"
 order: 190
 ---
 
@@ -42,7 +42,7 @@ La collaboration native directe implémente des lectures délimitées, certaines
 
 ## Récupérer et vérifier {#recover-and-verify}
 
-À la révocation ou au changement d’identité, arrêtez les abonnements et supprimez les projections privées. Utilisez `collaboration.subscribe`, `snapshot` et `resume` selon les domaines négociés et la validité du curseur. Résolvez l’identifiant de commande original après un accusé incertain. Ne réessayez pas une suppression avec un nouvel identifiant et ne restaurez pas une autorité depuis un ancien reçu. La [source d’autorisation](https://github.com/RemakeLive/TikTools-app/tree/remake/crates/tiktools-collaboration/src) et la politique du registre définissent la frontière ; réussir TLS seul n’est pas un test d’autorisation.
+À la révocation ou au changement d’identité, arrêtez les abonnements et supprimez les projections privées. Utilisez `collaboration.subscribe`, `snapshot` et `resume` selon les domaines négociés et la validité du curseur. Résolvez l’identifiant de commande original après un accusé incertain. Ne réessayez pas une suppression avec un nouvel identifiant et ne restaurez pas une autorité depuis un ancien reçu. La [source d’autorisation](https://github.com/RemakeLive/remakelive-studio/tree/remake/crates/tiktools-collaboration/src) et la politique du registre définissent la frontière ; réussir TLS seul n’est pas un test d’autorisation.
 
 <span id="operational-details"></span>
 

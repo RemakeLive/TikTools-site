@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "402df3c1613615938cbc003f7c54d1ec0e7dea5406186d3b6a441ba9af5e4673"
-translationRevision: "b5aaf9818577f248ec4f0e66f5a8819f0b5419245338c07ce7c54b0f9b8fb9c4"
+sourceRevision: "bc2fd23b1b90d0d0d476c24bf46e5bf99650b660fcd8a756dd8add754c4d1fa0"
+translationRevision: "37d15ca35aef683127ea4edd6821f7c107f7f8a154128499e55c47368641c44f"
 order: 10
 ---
 
@@ -41,7 +41,7 @@ git switch remake
 bun ci
 ```
 
-Bun と Cargo のロックファイルを維持します。ドキュメントは別の TikTools-site リポジトリで Node.js 22.18 以上を使います。 [VizePress](https://github.com/RemakeLive/TikTools-site/blob/main/docs/package.json)
+Bun と Cargo のロックファイルを維持します。ドキュメントは別の remakelive-studio-site リポジトリで Node.js 22.18 以上を使います。 [VizePress](https://github.com/RemakeLive/remakelive-studio-site/blob/main/docs/package.json)
 
 ## 開発サイクルを選ぶ {#choose-a-loop}
 
@@ -54,7 +54,7 @@ bun scripts/task.ts packaged  # 開発 URL ではなく同梱フロントエン�
 
 `start` は Vite を起動して割り当て URL を待ち、`TIKTOOLS_DEV_URL` でデスクトップを起動します。`TIKTOOLS_PLUGINS_REPO` で指定した `plugins-example-tiktools` からプラグインを準備できます。このリポジトリ内のプラグイン実装はコンパイルしません。準備を省くには `TIKTOOLS_SKIP_DEV_PLUGINS=1` を使います。既存ホストは自動置換せず、デスクトップ所有者がいれば起動エラーになります。
 
-起動前に外部プラグインリポジトリ自身の依存関係をインストールします。TikTools リポジトリで以下を実行すると、ロック済みのツールをインストールし、ホストを起動せずにパッケージを準備し、`dist/plugins/` に配布用アーカイブを作成できます。準備時は UI をソースから再ビルドし、`.dev-plugins` の生成内容を置き換えます。`TIKTOOLS_PLUGINS_REPO=off` はこのステージングディレクトリを空にし、外部の開発パッケージを読み込みません。ユーザーがインストールしたプラグインは別に管理されます。
+起動前に外部プラグインリポジトリ自身の依存関係をインストールします。RemakeLive Studio リポジトリで以下を実行すると、ロック済みのツールをインストールし、ホストを起動せずにパッケージを準備し、`dist/plugins/` に配布用アーカイブを作成できます。準備時は UI をソースから再ビルドし、`.dev-plugins` の生成内容を置き換えます。`TIKTOOLS_PLUGINS_REPO=off` はこのステージングディレクトリを空にし、外部の開発パッケージを読み込みません。ユーザーがインストールしたプラグインは別に管理されます。
 
 以下の隣接ディレクトリのパスはローカル開発の例です。CI はこのプラグインリポジトリを必要としません。配置が異なる場合は `TIKTOOLS_PLUGINS_REPO` に絶対パスを指定します。
 

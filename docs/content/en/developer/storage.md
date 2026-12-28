@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5eb7d287eda1696bca6c82ba0b8c322fd75a7fc75394035b4e1e789264fa88ba"
-translationRevision: "5eb7d287eda1696bca6c82ba0b8c322fd75a7fc75394035b4e1e789264fa88ba"
+sourceRevision: "b1fa6bae839f349bec61591b5c3c113017f0fb0121751479c37a0ff863b4f11f"
+translationRevision: "b1fa6bae839f349bec61591b5c3c113017f0fb0121751479c37a0ff863b4f11f"
 order: 60
 ---
 
@@ -52,7 +52,7 @@ Supported durable workflow, points and owner journals retain original outcomes a
 
 ## Recovery {#recovery}
 
-Keep SQLite files and any active WAL/SHM together when making an offline backup. A UI timeout does not prove rollback. On `revision_conflict`, preserve the draft and compare a fresh read. On uncertain external effects, inspect the retained effect record rather than replaying a feed. See the [path authority](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/paths.rs) and [Cloud recovery](cloud.md) for their distinct boundaries.
+Keep SQLite files and any active WAL/SHM together when making an offline backup. A UI timeout does not prove rollback. On `revision_conflict`, preserve the draft and compare a fresh read. On uncertain external effects, inspect the retained effect record rather than replaying a feed. See the [path authority](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/paths.rs) and [Cloud recovery](cloud.md) for their distinct boundaries.
 
 <span id="operational-details"></span>
 

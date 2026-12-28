@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "05ff265271303c3e955b99f54f1d999bb0667d76ebec2c120ca85322cc9341c0"
-translationRevision: "59b4adb9c96a139b640bb67af270b8e95c6f21b78fbb6fa8c918bbcff314a541"
+sourceRevision: "fdd61ff0ec05b8e7a129025689ca9d1dc95b56a8160b8fcfe2574fa28caa6603"
+translationRevision: "81c3f9f40e32ff329312462a2bbbfde98baf0ee8b51ba9322a13cf4951bcb617"
 order: 20
 ---
 
@@ -16,7 +16,7 @@ order: 20
 
 ## Antes de começar {#goal-and-prerequisites}
 
-Exporte os perfis com o app aberto. Feche o TikTools antes de copiar a pasta de dados.
+Exporte os perfis com o app aberto. Feche o RemakeLive Studio antes de copiar a pasta de dados.
 
 [backups na nuvem](../cloud/account.md#back-up-to-your-account)
 
@@ -38,7 +38,7 @@ Inspecione o arquivo exportado antes de compartilhá-lo. Modelos podem conter de
 
 <DocSteps>
 
-1. Pare a atividade da LIVE e qualquer serviço de colaboração, depois saia do TikTools normalmente. Aguarde o host parar de gravar.
+1. Pare a atividade da LIVE e qualquer serviço de colaboração, depois saia do RemakeLive Studio normalmente. Aguarde o host parar de gravar.
 2. Copie a raiz e quaisquer diretórios de dados, plugins, dados de plugins e armazenamento de plugins substituídos separadamente para uma pasta de backup datada. Copie o diretório completo do banco fechado, incluindo quaisquer arquivos auxiliares SQLite presentes, em vez de selecionar apenas um arquivo `.db`.
 3. Preserve os arquivos de áudio referenciados separadamente: ações de áudio mantêm caminhos em vez de importar os bytes dos sons. Registre a versão do aplicativo e os locais dos diretórios personalizados junto do backup.
 4. Proteja a cópia porque a configuração local pode conter valores privados. A autenticação do Cloud fica no armazenamento de credenciais do sistema operacional e não é transportada por essa cópia de pasta.
@@ -50,7 +50,7 @@ Inspecione o arquivo exportado antes de compartilhá-lo. Modelos podem conter de
 <DocSteps>
 
 1. Guarde a pasta atual separadamente para recuperação.
-2. Restaure com o TikTools fechado. Abra uma versão compatível.
+2. Restaure com o RemakeLive Studio fechado. Abra uma versão compatível.
 3. Perfil ativo → **Pontos** → **Variáveis** → [Configure sons e fala](../plugins/audio.md)
 
 </DocSteps>

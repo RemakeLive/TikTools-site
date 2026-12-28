@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
-translationRevision: "d01b64c1f2d87132622da0cbb0860500247da4dd43e994e40791543fa1a13036"
+sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
+translationRevision: "b6a8f7b4ee8d098b4035ff8e725e5c7f49f0998678ea0ea3b7c716a11fc1a1cc"
 order: 10
 ---
 
@@ -38,7 +38,7 @@ Si cette option apparaît, ouvrez-la et utilisez les identifiants de ce service.
 <DocSteps>
 
 1. **Se connecter**
-2. Terminez le parcours de connexion du service et revenez à TikTools. Si le navigateur ne s’est pas ouvert, utilisez l’URL de connexion affichée par l’application pour cette tentative. Traitez cette URL comme privée et ne la publiez pas.
+2. Terminez le parcours de connexion du service et revenez à RemakeLive Studio. Si le navigateur ne s’est pas ouvert, utilisez l’URL de connexion affichée par l’application pour cette tentative. Traitez cette URL comme privée et ne la publiez pas.
 3. Attendez que l’état du compte indique une connexion établie. Confirmez le nom ou l’adresse électronique affichés avant d’ouvrir un catalogue privé ou une équipe.
 4. Après utilisation d’un ordinateur partagé, sélectionnez **Se déconnecter** et vérifiez le changement d’état du compte.
 

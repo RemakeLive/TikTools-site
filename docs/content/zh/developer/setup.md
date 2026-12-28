@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "402df3c1613615938cbc003f7c54d1ec0e7dea5406186d3b6a441ba9af5e4673"
-translationRevision: "e7549d2115b34c65f2a9f2fded46858ceef16730288cbc9c528a7e8d9ab7e437"
+sourceRevision: "bc2fd23b1b90d0d0d476c24bf46e5bf99650b660fcd8a756dd8add754c4d1fa0"
+translationRevision: "79f2410d5ff5f97ecbb246697430cf4fef36a4243870fa980d571cca88ea7aa6"
 order: 10
 ---
 
@@ -41,7 +41,7 @@ git switch remake
 bun ci
 ```
 
-保留 Bun 和 Cargo 的锁文件。文档在独立的 TikTools-site 仓库中使用 Node.js 22.18 或更高版本。 [VizePress](https://github.com/RemakeLive/TikTools-site/blob/main/docs/package.json)
+保留 Bun 和 Cargo 的锁文件。文档在独立的 remakelive-studio-site 仓库中使用 Node.js 22.18 或更高版本。 [VizePress](https://github.com/RemakeLive/remakelive-studio-site/blob/main/docs/package.json)
 
 ## 选择开发循环 {#choose-a-loop}
 
@@ -54,7 +54,7 @@ bun scripts/task.ts packaged  # 使用打包后的前端路径，而非开发 UR
 
 `start` 启动 Vite，等待分配的 URL，再让桌面通过 `TIKTOOLS_DEV_URL` 连接。它可从 `TIKTOOLS_PLUGINS_REPO`中找到的独立 `plugins-example-tiktools` 检出准备插件，不会编译应用仓库内的插件实现。设置 `TIKTOOLS_SKIP_DEV_PLUGINS=1` 可跳过准备。不会自动替换宿主；已有桌面所有者会导致启动错误。
 
-启动前，请先安装外部插件仓库自己的依赖。在 TikTools 仓库中执行以下命令，使用锁文件安装工具链、在不启动宿主的情况下准备插件，并在 `dist/plugins/` 中生成可分发归档。准备过程会重新构建插件界面，并替换 `.dev-plugins` 中的生成内容。`TIKTOOLS_PLUGINS_REPO=off` 会清空该暂存目录，不加载外部开发插件；用户已安装的插件另行管理。
+启动前，请先安装外部插件仓库自己的依赖。在 RemakeLive Studio 仓库中执行以下命令，使用锁文件安装工具链、在不启动宿主的情况下准备插件，并在 `dist/plugins/` 中生成可分发归档。准备过程会重新构建插件界面，并替换 `.dev-plugins` 中的生成内容。`TIKTOOLS_PLUGINS_REPO=off` 会清空该暂存目录，不加载外部开发插件；用户已安装的插件另行管理。
 
 下面的相邻目录路径只是本地示例。CI 不需要该插件仓库；目录布局不同时，可将 `TIKTOOLS_PLUGINS_REPO` 设为绝对路径。
 

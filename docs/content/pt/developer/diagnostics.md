@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
-translationRevision: "9ff2092836a477105e90895f9694a0c80ac257a293405d8bf5af6596b6258e39"
+sourceRevision: "f1f9a833379862621161c1c597298c26b29e39268344aee1296460dc22f96cc6"
+translationRevision: "21de7e5f773369aa9185ba54235890edc86fcde3400cd76777046d16a10b9825"
 order: 130
 ---
 
@@ -49,4 +49,4 @@ O visualizador oferece histórico de sessão limitado e navegação de contexto,
 
 ## Verifique e recupere {#verify-and-recover}
 
-Execute `bun scripts/task.ts test web diagnostics` e inspecione o [código do coletor](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/diagnostics). Reproduza remoção de dados sensíveis, descarte e comportamento de eventos repetidos com valores sintéticos. Para conflito, comando desconhecido ou credencial expirada, volte ao fluxo de recuperação responsável. Copiar uma entrada de diagnóstico coleta evidência; nunca repete uma ação nem aprova uma nova política de confiança.
+Execute `bun scripts/task.ts test web diagnostics` e inspecione o [código do coletor](https://github.com/RemakeLive/remakelive-studio/tree/remake/src/web/shared/diagnostics). Reproduza remoção de dados sensíveis, descarte e comportamento de eventos repetidos com valores sintéticos. Para conflito, comando desconhecido ou credencial expirada, volte ao fluxo de recuperação responsável. Copiar uma entrada de diagnóstico coleta evidência; nunca repete uma ação nem aprova uma nova política de confiança.

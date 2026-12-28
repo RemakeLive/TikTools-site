@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
-translationRevision: "7a15122d7ab5f5856761100433d9b87266c231b8da6b18b4e0040f37227ecc1a"
+sourceRevision: "fccd3431aa00df6bc813e02fb2e1fe51e4d4ec896dcf7baf4597d6bded922a9b"
+translationRevision: "246f23895e07786db9ce98342809357d39606d66eca51dfee6048e7a6bb44b7e"
 order: 160
 ---
 
@@ -45,7 +45,7 @@ Les importations de bibliothèque examinées créent des enregistrements liés c
 
 ## Récupérer et vérifier {#recover-and-verify}
 
-En cas de conflit de révision, préservez la proposition, rechargez l’instantané de bibliothèque et examinez la différence réelle. Résolvez un journal natif en attente avant de créer une autre intention d’importation. Ne transformez pas un échec de mise à jour en création nouvelle implicite. Exécutez `bun scripts/task.ts test web rule-templates` et `bun scripts/task.ts test web library-journal` pour une couverture ciblée de l’interface. Le [service natif de modèles](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/templates.rs) et les schémas RPC générés remplacent les anciennes références `src/web/views/behavior`.
+En cas de conflit de révision, préservez la proposition, rechargez l’instantané de bibliothèque et examinez la différence réelle. Résolvez un journal natif en attente avant de créer une autre intention d’importation. Ne transformez pas un échec de mise à jour en création nouvelle implicite. Exécutez `bun scripts/task.ts test web rule-templates` et `bun scripts/task.ts test web library-journal` pour une couverture ciblée de l’interface. Le [service natif de modèles](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/services/templates.rs) et les schémas RPC générés remplacent les anciennes références `src/web/views/behavior`.
 
 <span id="operational-details"></span>
 

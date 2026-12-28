@@ -1,5 +1,5 @@
 ---
-title: "TikTools no navegador"
+title: "RemakeLive Studio no navegador"
 docId: "user.start.web-app"
 translationKey: "user.start.web-app"
 locale: "pt"
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
-translationRevision: "e59fe0fcfd5e9786159fcdb2192107d0fe92a19a22fa1ddf858d7bcbd6c1c3cf"
+sourceRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
+translationRevision: "3d3e007dc503283b91c262f827f2e87d7660f75c09789e9384ae18754bd15b96"
 order: 5
 ---
 
-# TikTools no navegador {#web-app}
+# RemakeLive Studio no navegador {#web-app}
 
-<a href="../../app/login.html?locale=pt" target="_blank" rel="noopener">Entrar no TikTools</a> · Você pode voltar à página inicial com a sessão ativa. Mantenha a aba do aplicativo aberta para executar as automações.
+<a href="../../app/login.html?locale=pt" target="_blank" rel="noopener">Entrar no RemakeLive Studio</a> · Você pode voltar à página inicial com a sessão ativa. Mantenha a aba do aplicativo aberta para executar as automações.
 
-[Configure uma saudação](#profile) para que `!hello` registre uma mensagem no TikTools sem enviá-la ao chat.
+[Configure uma saudação](#profile) para que `!hello` registre uma mensagem no RemakeLive Studio sem enviá-la ao chat.
 
 ## Conecte uma LIVE pública {#connect}
 
@@ -24,7 +24,7 @@ order: 5
 
 <DocSteps>
 
-1. Abra o <a href="../../app/?locale=pt" target="_blank" rel="noopener">TikTools web</a>. Entre ou use **Criar conta** com um e-mail e uma senha de 8 a 128 caracteres. A [demonstração](first-live.md#connect) usa eventos fictícios. Sua conta do TikTools dá acesso ao seu próprio espaço.
+1. Abra o <a href="../../app/?locale=pt" target="_blank" rel="noopener">RemakeLive Studio web</a>. Entre ou use **Criar conta** com um e-mail e uma senha de 8 a 128 caracteres. A [demonstração](first-live.md#connect) usa eventos fictícios. Sua conta do RemakeLive Studio dá acesso ao seu próprio espaço.
 2. **Conexões** → Busque uma LIVE pública ou digite o usuário do criador → **Conectar**
 3. **Atividade ao vivo** → Espectador → Pontos → **Análises**. A desconexão apaga os totais e as estatísticas da sessão.
 

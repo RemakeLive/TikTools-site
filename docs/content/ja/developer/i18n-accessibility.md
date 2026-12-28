@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "93457297c5cccf39721464e6d62cfaa5ec6ae89ac6cbae2d9d7c386da7bc5b89"
-translationRevision: "dbbbfdb5877e6c913ffdf6bfcaf8754339a08f49c04c0589890ea0dc6076adae"
+sourceRevision: "a00e3b5b4c0a1f64fa61b92e8d62cef6b05f4e851db90ea3557d561464a3eef2"
+translationRevision: "f0b9c73ccda4bfd8b2a8ae5af90c4cc82a6acb59c4722f1dc2a5359a197406f1"
 order: 120
 ---
 
@@ -52,7 +52,7 @@ bun scripts/task.ts frontend-lint
 
 ## 問題が起きたとき {#recovery}
 
-未翻訳が出たら、部品に英語の代替を追加する前に遅延読み込みとキーの綴りを確認します。フォーカスが消えたら転送属性の受信部品とダイアログの復帰先を確認します。現行動作は [i18n 実装](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/shared/i18n/i18n.ts) と部品テストが定義し、[コンポーネント](components/index.md) が共有入口を説明します。
+未翻訳が出たら、部品に英語の代替を追加する前に遅延読み込みとキーの綴りを確認します。フォーカスが消えたら転送属性の受信部品とダイアログの復帰先を確認します。現行動作は [i18n 実装](https://github.com/RemakeLive/remakelive-studio/blob/remake/src/web/shared/i18n/i18n.ts) と部品テストが定義し、[コンポーネント](components/index.md) が共有入口を説明します。
 
 <span id="operational-details"></span>
 

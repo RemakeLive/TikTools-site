@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "35ea1cf3808f90d4cb21f1297563d9473af54245197817a91b4e48b9948715d9"
-translationRevision: "2be9707cd853f4785962162137bfdf9c50e275585cc1ae411e3f1b4d760e34c0"
+sourceRevision: "81a5cee0b6c4b899b0c5178c121117efb23eddd16395ca58af31480130f488d4"
+translationRevision: "38225bdd8dc5b9ce5d54c97a521d70127549131b8e608f1b096c754b3baa5a73"
 order: 40
 ---
 
@@ -22,7 +22,7 @@ order: 40
 
 ## Elige un canal {#select-a-channel}
 
-La [lista de versiones](https://github.com/RemakeLive/TikTools-app/releases) distingue versiones estables y preliminares. Un candidato como `-rc` sirve para verificación. El actualizador distingue los feeds estable y beta y autentica sus metadatos firmados antes de ofrecer una versión. Un JSON sin firma o un instalador modificado no constituye una actualización válida.
+La [lista de versiones](https://github.com/RemakeLive/remakelive-studio/releases) distingue versiones estables y preliminares. Un candidato como `-rc` sirve para verificación. El actualizador distingue los feeds estable y beta y autentica sus metadatos firmados antes de ofrecer una versión. Un JSON sin firma o un instalador modificado no constituye una actualización válida.
 
 ## Buscar e instalar {#check-and-install}
 
@@ -30,7 +30,7 @@ La [lista de versiones](https://github.com/RemakeLive/TikTools-app/releases) dis
 
 1. **Buscar actualizaciones**
 2. Lee las notas y elige el paquete de tu plataforma.
-3. Para actualizar manualmente, cierra TikTools, instala o sustituye el paquete completo verificado y vuelve a abrirlo. Conserva los datos fuera de los archivos de la aplicación.
+3. Para actualizar manualmente, cierra RemakeLive Studio, instala o sustituye el paquete completo verificado y vuelve a abrirlo. Conserva los datos fuera de los archivos de la aplicación.
 
 </DocSteps>
 

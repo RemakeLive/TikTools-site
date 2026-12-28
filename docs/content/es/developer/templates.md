@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
-translationRevision: "1f1ceea2f385f2889f87bd6b6ee00348082e95c4638381fc67d4f9701484146b"
+sourceRevision: "fccd3431aa00df6bc813e02fb2e1fe51e4d4ec896dcf7baf4597d6bded922a9b"
+translationRevision: "626553b29baa51977711bf6dfe0c15964fd6c837efb2c010ed09e6cefa1ad9f6"
 order: 160
 ---
 
@@ -45,7 +45,7 @@ Las importaciones revisadas crean registros vinculados coherentes y conservan un
 
 ## Recuperación y verificación {#recover-and-verify}
 
-Ante conflictos de revisión, conserva el candidato, carga una instantánea y revisa la diferencia real. Resuelve cualquier diario pendiente antes de crear otra intención. No conviertas una actualización fallida en una creación implícita. Ejecuta `bun scripts/task.ts test web rule-templates` y `bun scripts/task.ts test web library-journal`. El [servicio nativo](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/templates.rs) y los esquemas RPC sustituyen referencias antiguas a `src/web/views/behavior`.
+Ante conflictos de revisión, conserva el candidato, carga una instantánea y revisa la diferencia real. Resuelve cualquier diario pendiente antes de crear otra intención. No conviertas una actualización fallida en una creación implícita. Ejecuta `bun scripts/task.ts test web rule-templates` y `bun scripts/task.ts test web library-journal`. El [servicio nativo](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/services/templates.rs) y los esquemas RPC sustituyen referencias antiguas a `src/web/views/behavior`.
 
 <span id="operational-details"></span>
 

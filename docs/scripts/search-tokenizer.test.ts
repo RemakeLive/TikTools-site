@@ -12,6 +12,6 @@ test('indexes Chinese and Japanese compounds without whitespace and preserves AP
 });
 
 test('normalizes full-width and half-width queries consistently and needs no browser globals', () => {
-  expect(tokenizeDocSearch('ＴｉｋＴｏｏｌｓ')).toContain('TikTools');
+  expect(tokenizeDocSearch('ＲｅｍａｋｅＬｉｖｅ')).toContain('RemakeLive');
   expect(tokenizeDocSearch('ﾌﾟﾗｸﾞｲﾝ')).toEqual(tokenizeDocSearch('プラグイン'));
 });

@@ -1,5 +1,5 @@
 ---
-title: "在浏览器中使用 TikTools"
+title: "在浏览器中使用 RemakeLive Studio"
 docId: "user.start.web-app"
 translationKey: "user.start.web-app"
 locale: "zh"
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
-translationRevision: "25fc5746b98cde36feae308f72383889f9b5b64e4b4a61638310dad39116cde6"
+sourceRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
+translationRevision: "906705f9984b60e2f9e0797245d3cfa5b585db7dd1ee46fa3131028e54eca37b"
 order: 5
 ---
 
-# 在浏览器中使用 TikTools {#web-app}
+# 在浏览器中使用 RemakeLive Studio {#web-app}
 
-<a href="../../app/login.html?locale=zh" target="_blank" rel="noopener">登录 TikTools</a> · 登录后仍可浏览首页。请保持应用标签页打开，以便运行自动化。
+<a href="../../app/login.html?locale=zh" target="_blank" rel="noopener">登录 RemakeLive Studio</a> · 登录后仍可浏览首页。请保持应用标签页打开，以便运行自动化。
 
-[设置问候语](#profile)后，`!hello` 触发的问候语只会写入 TikTools 日志。
+[设置问候语](#profile)后，`!hello` 触发的问候语只会写入 RemakeLive Studio 日志。
 
 ## 连接公开直播 {#connect}
 
@@ -24,7 +24,7 @@ order: 5
 
 <DocSteps>
 
-1. 打开 <a href="../../app/?locale=zh" target="_blank" rel="noopener">TikTools 网页版</a>。登录或选择 **创建账户**，填写邮箱和 8 至 128 个字符的密码。[演示](first-live.md#connect)使用虚构事件。登录 TikTools 账户后就能进入自己的工作区。
+1. 打开 <a href="../../app/?locale=zh" target="_blank" rel="noopener">RemakeLive Studio 网页版</a>。登录或选择 **创建账户**，填写邮箱和 8 至 128 个字符的密码。[演示](first-live.md#connect)使用虚构事件。登录 RemakeLive Studio 账户后就能进入自己的工作区。
 2. **连接** → 搜索公开直播或输入主播用户名 → **连接**
 3. **实时动态** → 观众 → 积分 → **数据分析**。断开连接会清空本次会话的总计和统计数据。
 

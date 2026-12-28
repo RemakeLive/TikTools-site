@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9024028d42c6e73e52bdb29c4f05d8507e986d21d9bbb1eacb68c342fc1c1ce6"
-translationRevision: "9d1777515aa70e56007e584ea8c50709b455de2df28af5db2abb86599a5bf4a2"
+sourceRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
+translationRevision: "858277d4b5acd5a159e637ebe12a868b41c974e7315c51b2e205cf03d1d12837"
 order: 10
 ---
 
@@ -44,7 +44,7 @@ Vue レイヤーを試すには、**コンポーネントをコピー**を押し
 
 <DocSteps>
 
-1. [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2) から [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) をダウンロードします。デスクトップ版のプラグインは未署名です。配布元を確認し、ファイルの SHA-256 が [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) の値と一致することを確認してから、**プラグイン**でインストールします。`.tgz` はウェブ版のビルド用です。
+1. [Stage Alerts 0.7.2](https://github.com/RemakeLive/remakelive-studio-plugins/releases/tag/stage-alerts-v0.7.2) から [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/remakelive-studio-plugins/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) をダウンロードします。デスクトップ版のプラグインは未署名です。配布元を確認し、ファイルの SHA-256 が [SHA256SUMS.txt](https://github.com/RemakeLive/remakelive-studio-plugins/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) の値と一致することを確認してから、**プラグイン**でインストールします。`.tgz` はウェブ版のビルド用です。
 2. **Stage Alerts** を有効にします。対応するプロジェクトを開くか、**New project** を選んで **Target document** にファイル内の ID を正確に入力します。**Move this document → Open JSON** から読み込み、**Play preview** で確認して **Save document** で保存します。
 3. **オートメーション**でギフト、フォロー、チャット、ランキング優勝のいずれかのテンプレートを選びます。同じ ID を入力し、アクションでメッセージと再生時間を設定して、イベントとアクションの両方を有効にします。新しいテンプレートでは、視聴者のニックネームがあれば表示されます。アラートを受信するには、保存したプロジェクトをプラグインのタブで開いたままにしてください。
 
@@ -54,13 +54,13 @@ Vue レイヤーを試すには、**コンポーネントをコピー**を押し
 
 | 試す操作 | 開く画面 |
 | --- | --- |
-| ブラウザー | [ブラウザーで TikTools を使う](../web-app.md#stage) → Stage Alerts → OBS |
+| ブラウザー | [ブラウザーで RemakeLive Studio を使う](../web-app.md#stage) → Stage Alerts → OBS |
 | デスクトップ | Overlay SDK → OBS |
 
 OBS にブラウザソースを追加するには、ローカルのオーバーレイ SDK を使います。Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとにテスト用ギフトが表示されます。
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
+bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -68,7 +68,7 @@ bun x --no-install tiktools-overlay --demo
 
 ## LIVE {#design-and-preview}
 
-LIVE イベントを受け取るには、Ctrl+C でテストを停止し、デスクトップ版の TikTools でチャンネルに接続します。CLI に PATH を通して次のコマンドを実行します。
+LIVE イベントを受け取るには、Ctrl+C でテストを停止し、デスクトップ版の RemakeLive Studio でチャンネルに接続します。CLI に PATH を通して次のコマンドを実行します。
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
@@ -78,9 +78,9 @@ tiktools api events --topics live.event | bun x --no-install tiktools-overlay --
 
 ローカルプロキシは読み取り専用です。SDK は履歴と重複 ID を除外します。
 
-[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
 
-クラウドを使わずに 3D カードやテロップを表示する場合は、[Stage のローカルプレーヤーの設定手順](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/dev/stage-local.md) に従います。TikTools-app のリポジトリで、ダウンロードしたオーバーレイを指定して `scripts/dev/stage-local.ts` を実行します。プレーヤーは自動化ルールとは独立して、LIVE の新着イベントを直接受信します。
+クラウドを使わずに 3D カードやテロップを表示する場合は、[Stage のローカルプレーヤーの設定手順](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/dev/stage-local.md) に従います。remakelive-studio のリポジトリで、ダウンロードしたオーバーレイを指定して `scripts/dev/stage-local.ts` を実行します。プレーヤーは自動化ルールとは独立して、LIVE の新着イベントを直接受信します。
 
 ## Cloud {#use-the-cloud-library}
 

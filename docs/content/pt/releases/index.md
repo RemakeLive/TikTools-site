@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "c00aa4b56ff96f360f98645d4e8434be57d825b1e5387e0fad88ea59d21c66fe"
-translationRevision: "f68eb0580f315c443b03910f3c06110c32a3ac52415a258df80bf2ce956ffa51"
+sourceRevision: "5cec108f6099f8bfc811c7123e0c4252682ef1455fd9e2cd4bee6e5eece4d6ed"
+translationRevision: "dc52fcc9052373c24905145bb7b3e572d325ca8b4a9ad732b3a2940c9b3ca4f8"
 ---
 
 # Versões e canais {#releases-and-channels}
@@ -23,8 +23,8 @@ Faça um backup dos dados. Consulte o GitHub para ver os instaladores publicados
 
 </DocCallout>
 
-- [Versões publicadas](https://github.com/RemakeLive/TikTools-app/releases)
+- [Versões publicadas](https://github.com/RemakeLive/remakelive-studio/releases)
 - [Atualização e instalação](../user/updates.md)
-- [Código-fonte 4.2.2](https://github.com/RemakeLive/TikTools-app/tree/v4.2.2)
+- [Código-fonte 4.2.2](https://github.com/RemakeLive/remakelive-studio/tree/v4.2.2)
 
 Para consultar os testes de recuperação do Cloud e pacotes Linux da versão 4.2.1, veja [RC1](4.2.1-rc.1.md) · [RC2](4.2.1-rc.2.md) · [RC3](4.2.1-rc.3.md)

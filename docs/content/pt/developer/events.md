@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "85bee1d711c1a0d50d669a70a1a1da3a02199099e1730845e6f50c6fb1e3fdde"
-translationRevision: "227ab374f2255741f6d01234eea96e0777217d52b138ce0b586e4e4fef28c7e3"
+sourceRevision: "68daac60d385c63703933eae88f9d4334b1606d1a8476d9718f4f6b835f89f1b"
+translationRevision: "26427bdd092cc95c419f67b76169560e8cce7a71efdf35dce37ca7490dcd51c2"
 order: 100
 ---
 
@@ -45,7 +45,7 @@ bun scripts/task.ts test web live-feed-state
 bun scripts/task.ts test bun automation
 ```
 
-A [fonte dos contratos Rust](https://github.com/RemakeLive/TikTools-app/tree/remake/crates/tiktools-contracts/src) gera o registro de eventos, esquemas e amostras; não reproduza tabelas completas de campos de eventos manualmente.
+A [fonte dos contratos Rust](https://github.com/RemakeLive/remakelive-studio/tree/remake/crates/tiktools-contracts/src) gera o registro de eventos, esquemas e amostras; não reproduza tabelas completas de campos de eventos manualmente.
 
 ## Resultado esperado e status {#expected-result-and-status}
 

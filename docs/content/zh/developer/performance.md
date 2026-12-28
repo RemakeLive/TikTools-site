@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
-translationRevision: "6db160a076c001532d1120c46de7e255297ba14f464337fcf48c414c111d9e7d"
+sourceRevision: "2c2feabbe633ae189c6cb37e11ec9958bec2e14dff82e6197dda28d5f43cbd52"
+translationRevision: "bf663e70ef884dd0cf0b3242a1f3ddcd72874a8f41e93394cb5a0cd72cfb47a2"
 order: 110
 ---
 
@@ -46,7 +46,7 @@ bun scripts/task.ts rust test -p tiktools-core --features persistence,provider-r
 
 ## 预期结果与状态 {#expected-result-and-status}
 
-有界投影与准入路径已实现，并提供计数器和缺口报告。[当前有序写入器](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/points/queue.rs)在修改内存前拒绝饱和写入，且禁止同步写入回退。旧性能报告描述的是已被替代的排序缺陷。应依据当前实现/测试评估缓存边界和故障恢复，不能从 UI 内存有界推断整体完全正确。
+有界投影与准入路径已实现，并提供计数器和缺口报告。[当前有序写入器](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/services/points/queue.rs)在修改内存前拒绝饱和写入，且禁止同步写入回退。旧性能报告描述的是已被替代的排序缺陷。应依据当前实现/测试评估缓存边界和故障恢复，不能从 UI 内存有界推断整体完全正确。
 
 ## 恢复方法 {#recover}
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "735f69a9977930881661871527dc0671714cffeed9e2ff5ec42843273b736114"
-translationRevision: "8d4898d04f136c1b94c0a7e228ca6008f651e3af6f1e535487e67f10ee5045f6"
+sourceRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
+translationRevision: "9da9bbf3643d4c021a4436910cf041a765eb8b56a02bf6ea91bd409b2b5bc941"
 order: 220
 ---
 
@@ -30,7 +30,7 @@ bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 
 意図した版変更は、選んだ次版で `bun scripts/task.ts version bump <version>` を使います。アプリには OBS ブラウザー用のファイルは含まれません。ローカルプレビューは利用できます。梱包はネイティブ実行ファイルを `web/index.html` の隣に置き、チェックサムを公開します。インストーラー処理は NSIS、DEB、AppImage も作り、可搬型の準備内容とリソースを比較します。プラグインは別途インストールします。
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `docs/experience/releases.json`
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `docs/experience/releases.json`
 
 ```sh
 bun scripts/release/refresh-docs-releases.ts
@@ -40,7 +40,7 @@ git diff -- docs/experience/releases.json
 
 公開済みファイルとチャンネル、ファイル名、リンクを照合します。ローカルビルドは保存したデータを使います。ソースタグだけではインストーラーや署名付き更新を確認できません。
 
-過去のものを含む公開リリースノートのリンクには `RemakeLive/TikTools-app` を使い、GitHub の移管時のリダイレクトに依存しないようにしてください。タグ、パス、履歴資料は変更しないでください。
+過去のものを含む公開リリースノートのリンクには `RemakeLive/remakelive-studio` を使い、GitHub の移管時のリダイレクトに依存しないようにしてください。タグ、パス、履歴資料は変更しないでください。
 
 ## 更新の信頼を確認する {#review-updater-trust}
 
@@ -54,14 +54,14 @@ git diff -- docs/experience/releases.json
 
 ## 検証と対処 {#verify-and-recover}
 
-ローカルのプロトコル・署名検証には `bun scripts/task.ts rust test -p tiktools-app-update --locked` を使います。実際の更新、失敗、プロファイル保全、再起動には対応する使い捨て環境が必要です。前の検証済み成果物を保持し、フィード・補助ファイルの公開中断は安全に拒否します。プラグイン終了が不確実な間は引き渡しを再有効化しません。[リリース処理](https://github.com/RemakeLive/TikTools-app/blob/remake/.github/workflows/release.yml) と更新ソースが条件の正本で、過去の計画は配置チェックリストではありません。
+ローカルのプロトコル・署名検証には `bun scripts/task.ts rust test -p tiktools-app-update --locked` を使います。実際の更新、失敗、プロファイル保全、再起動には対応する使い捨て環境が必要です。前の検証済み成果物を保持し、フィード・補助ファイルの公開中断は安全に拒否します。プラグイン終了が不確実な間は引き渡しを再有効化しません。[リリース処理](https://github.com/RemakeLive/remakelive-studio/blob/remake/.github/workflows/release.yml) と更新ソースが条件の正本で、過去の計画は配置チェックリストではありません。
 
 <span id="operational-details"></span>
 
 <details>
 <summary>運用の詳細</summary>
 
-ローカル portable は source/manifest/binary の版一致と web・release 実行体が必要です。例は現在版を使い、意図した版変更時だけ tag を変えます。`package` は binary/layout を検証し `release/TikTools-<version>-<platform>.tar.gz`（Linux）または `.zip`（Windows）を作ります。`RELEASE_BINARY` で実行体を指定できます。Windows は PowerShell の環境指定と `windows-x86_64` を使います。installer は release workflow の依存・固定 cargo-packager を準備し同じ tag/platform で `bun scripts/release/package-installers.ts` を実行します。portable だけでは NSIS/DEB/AppImage はできません。
+ローカル portable は source/manifest/binary の版一致と web・release 実行体が必要です。例は現在版を使い、意図した版変更時だけ tag を変えます。`package` は binary/layout を検証し `release/RemakeLive-Studio-<version>-<platform>.tar.gz`（Linux）または `.zip`（Windows）を作ります。`RELEASE_BINARY` で実行体を指定できます。Windows は PowerShell の環境指定と `windows-x86_64` を使います。installer は release workflow の依存・固定 cargo-packager を準備し同じ tag/platform で `bun scripts/release/package-installers.ts` を実行します。portable だけでは NSIS/DEB/AppImage はできません。
 
 コンパイル条件は、checks に `TIKTOOLS_APP_UPDATE_FEED_ENABLED=1` かつ有効 `TIKTOOLS_APP_UPDATE_PUBLIC_KEY`、AppImage はさらに `TIKTOOLS_APP_UPDATE_INSTALL_ENABLED=1` と対応元検出、NSIS はさらに `TIKTOOLS_APP_UPDATE_NSIS_ENABLED=1` が必要です。全てビルド時指定です。workflow は repository 変数 `TIKTOOLS_UPDATE_PUBLIC_KEY` を鍵・feed に対応させます。不在なら assets/checksums だけを公開でき、署名 feed は出しません。有る場合は保護 key/password・正確な manifest/package 署名・公開物検証・認証昇格が必要です。updater・OS installer・plugin 発行鍵の署名は別です。
 

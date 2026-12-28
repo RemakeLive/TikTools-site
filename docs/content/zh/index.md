@@ -1,5 +1,5 @@
 ---
-title: "TikTools 文档"
+title: "RemakeLive Studio 文档"
 docId: site.home
 translationKey: site.home
 locale: "zh"
@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
-translationRevision: "5d89c538da7160126a3db1a858ad1877766470e5a12f3b6a2266367d5ce6944e"
+sourceRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
+translationRevision: "cf8921d12a8bd23c6a72459987c543906e335abee20802c3b9355a4739806a5b"
 layout: page
 order: 0
 ---
@@ -17,7 +17,7 @@ order: 0
 
 <template #intro>
 
-# TikTools 文档 {#tiktools-documentation}
+# RemakeLive Studio 文档 {#tiktools-documentation}
 
 设置首次直播、自动处理聊天事件或开发插件。
 
@@ -25,7 +25,7 @@ order: 0
 
 <template #actions="{ demoHref }">
 
-<a :href="demoHref" target="_self">试用 TikTools</a>
+<a :href="demoHref" target="_self">试用 RemakeLive Studio</a>
 
 </template>
 
@@ -34,7 +34,7 @@ order: 0
 ## 快速入门 {#start-here}
 
 1. [**查看系统要求** <span>找到适合你的系统环境。</span>](./user/requirements.md)
-2. [**安装 TikTools** <span>下载并打开已发布的程序。</span>](./user/installation.md)
+2. [**安装 RemakeLive Studio** <span>下载并打开已发布的程序。</span>](./user/installation.md)
 3. [**连接直播** <span>在事件流中查看第一批事件。</span>](./user/first-live.md)
 
 </template>
@@ -51,7 +51,7 @@ order: 0
 
 连接频道，奖励参与聊天的观众。
 
-- [在浏览器中使用 TikTools](./user/web-app.md)
+- [在浏览器中使用 RemakeLive Studio](./user/web-app.md)
 - [创建第一条自动化](./user/automations/first-rule.md)
 - [设置 OBS 与叠加层](./user/overlays/index.md)
 - [了解观众积分](./user/points/rules.md)
@@ -84,7 +84,7 @@ order: 0
 
 无需注册或安装，即可在浏览器中体验模拟事件。
 
-[GitHub 源码](https://github.com/RemakeLive/TikTools-app)
+[GitHub 源码](https://github.com/RemakeLive/remakelive-studio)
 
 </template>
 

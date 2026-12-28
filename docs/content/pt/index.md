@@ -1,5 +1,5 @@
 ---
-title: "Documentação do TikTools"
+title: "Documentação do RemakeLive Studio"
 docId: site.home
 translationKey: site.home
 locale: "pt"
@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
-translationRevision: "59f334f3142b2422757b32661f9708dbde1fc4ddccf1a4f86b1409160077271f"
+sourceRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
+translationRevision: "e87ea56e8b5dd498ebddada0365279c660438ab17da4812680b90f23bf38d298"
 layout: page
 order: 0
 ---
@@ -17,7 +17,7 @@ order: 0
 
 <template #intro>
 
-# Documentação do TikTools {#tiktools-documentation}
+# Documentação do RemakeLive Studio {#tiktools-documentation}
 
 Configure sua primeira transmissão, automatize eventos do chat ou crie um plugin.
 
@@ -25,7 +25,7 @@ Configure sua primeira transmissão, automatize eventos do chat ou crie um plugi
 
 <template #actions="{ demoHref }">
 
-<a :href="demoHref" target="_self">Experimente o TikTools</a>
+<a :href="demoHref" target="_self">Experimente o RemakeLive Studio</a>
 
 </template>
 
@@ -34,7 +34,7 @@ Configure sua primeira transmissão, automatize eventos do chat ou crie um plugi
 ## Primeiros passos {#start-here}
 
 1. [**Confira os requisitos** <span>Encontre a configuração adequada para seu sistema.</span>](./user/requirements.md)
-2. [**Instale o TikTools** <span>Baixe e abra um binário publicado.</span>](./user/installation.md)
+2. [**Instale o RemakeLive Studio** <span>Baixe e abra um binário publicado.</span>](./user/installation.md)
 3. [**Conecte-se a uma LIVE** <span>Veja seus primeiros eventos no feed ao vivo.</span>](./user/first-live.md)
 
 </template>
@@ -51,7 +51,7 @@ Configure sua primeira transmissão, automatize eventos do chat ou crie um plugi
 
 Conecte um canal e recompense quem participa do chat.
 
-- [Use o TikTools no navegador](./user/web-app.md)
+- [Use o RemakeLive Studio no navegador](./user/web-app.md)
 - [Crie sua primeira automação](./user/automations/first-rule.md)
 - [Configure OBS e overlays](./user/overlays/index.md)
 - [Entenda os pontos dos espectadores](./user/points/rules.md)
@@ -84,7 +84,7 @@ Execute o host Rust, edite painéis Vue ou teste um plugin.
 
 Teste eventos fictícios no navegador sem criar uma conta ou instalar o app.
 
-[Código-fonte no GitHub](https://github.com/RemakeLive/TikTools-app)
+[Código-fonte no GitHub](https://github.com/RemakeLive/remakelive-studio)
 
 </template>
 

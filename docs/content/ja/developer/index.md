@@ -1,5 +1,5 @@
 ---
-title: "TikTools を開発する"
+title: "RemakeLive Studio を開発する"
 docId: "developer.overview"
 translationKey: "developer.overview"
 locale: "ja"
@@ -7,12 +7,12 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
-translationRevision: "634d27d18bf604aa6aab669cc7cdfed4c1deaefed9138d36976c772c0f9a91c7"
+sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
+translationRevision: "125379e1404d49afded3292fc306b9810befd4bfdc5c90ec14b216a31e7189ee"
 order: 0
 ---
 
-# TikTools を開発する {#develop-tiktools}
+# RemakeLive Studio を開発する {#develop-tiktools}
 
 変更を検証できる最小限の環境を使います。
 
@@ -26,7 +26,7 @@ order: 0
 | デスクトップ連携 | `bun run start` | 開発用 WebView と IPC の連携。 |
 | ネイティブサービス | 対象を絞った Cargo テスト | コア契約、永続化、サービス動作。 |
 | ヘッドレスのブラウザー接続 | `bun run dev` | ネイティブホスト、ローカルアダプター、ペアリング付き Vite。 |
-| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
+| [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | 公開デモ | 独立したデモ入口と模擬通信 | 配信元サービスではなく、決定的な架空シナリオ。 |
 
 ## ソースの担当範囲 {#source-ownership}
@@ -36,7 +36,7 @@ order: 0
 - `crates/tiktools-desktop`: Winit/Wry、UI スレッド橋渡し、ライフサイクル、同梱アセット。
 - `src/web/app`: 起動、ルーター、シェル。`pages` は `widgets` と `features` を構成し、`entities` はドメインストア・契約、`shared` は再利用 UI と基盤を所有します。
 - `src/automation/contracts/generated`: Rust から生成したバージョン付きイベント契約。デモやガイドで同じスキーマを再定義しません。
-- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/remakelive-studio-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/remakelive-studio-plugins)
 
 ## 貢献時の境界 {#contribution-boundary}
 

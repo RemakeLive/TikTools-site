@@ -1,5 +1,5 @@
 ---
-title: "TikTools ドキュメント"
+title: "RemakeLive Studio ドキュメント"
 docId: site.home
 translationKey: site.home
 locale: "ja"
@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
-translationRevision: "b6e0cfe0d44a2943103c478a0629f948f2aecebdff999cac6de4c01c368610fc"
+sourceRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
+translationRevision: "3f3132c921b380ed83cccba96d040c6565ba4eb098c92a0bc09a4d07f797520c"
 layout: page
 order: 0
 ---
@@ -17,7 +17,7 @@ order: 0
 
 <template #intro>
 
-# TikTools ドキュメント {#tiktools-documentation}
+# RemakeLive Studio ドキュメント {#tiktools-documentation}
 
 初めての配信設定から、チャットイベントの自動化、プラグインの開発まで。
 
@@ -25,7 +25,7 @@ order: 0
 
 <template #actions="{ demoHref }">
 
-<a :href="demoHref" target="_self">TikTools を試す</a>
+<a :href="demoHref" target="_self">RemakeLive Studio を試す</a>
 
 </template>
 
@@ -34,7 +34,7 @@ order: 0
 ## はじめに {#start-here}
 
 1. [**動作要件を確認** <span>自分の環境に合う構成を探します。</span>](./user/requirements.md)
-2. [**TikTools をインストール** <span>公開済みバイナリを取得して開きます。</span>](./user/installation.md)
+2. [**RemakeLive Studio をインストール** <span>公開済みバイナリを取得して開きます。</span>](./user/installation.md)
 3. [**LIVE に接続** <span>ライブフィードで最初のイベントを確認します。</span>](./user/first-live.md)
 
 </template>
@@ -51,7 +51,7 @@ order: 0
 
 チャンネルを接続し、チャット参加者に特典を渡します。
 
-- [ブラウザーで TikTools を使う](./user/web-app.md)
+- [ブラウザーで RemakeLive Studio を使う](./user/web-app.md)
 - [最初の自動化を作る](./user/automations/first-rule.md)
 - [OBS とオーバーレイを設定する](./user/overlays/index.md)
 - [視聴者ポイントを理解する](./user/points/rules.md)
@@ -84,7 +84,7 @@ Rust ホストの起動、Vue パネルの編集、プラグインのテスト�
 
 登録やインストールをせず、架空のイベントをブラウザで試せます。
 
-[GitHub のソース](https://github.com/RemakeLive/TikTools-app)
+[GitHub のソース](https://github.com/RemakeLive/remakelive-studio)
 
 </template>
 

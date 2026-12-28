@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "402df3c1613615938cbc003f7c54d1ec0e7dea5406186d3b6a441ba9af5e4673"
-translationRevision: "b28ddf599651f142a41049a6d62f4ea479de2830f9d95fc1678642f012712fb7"
+sourceRevision: "bc2fd23b1b90d0d0d476c24bf46e5bf99650b660fcd8a756dd8add754c4d1fa0"
+translationRevision: "0604cd186ef9f2251938ad11134aa555780bef0d9b82425ebbbc243a6a147c0d"
 order: 10
 ---
 
@@ -41,7 +41,7 @@ git switch remake
 bun ci
 ```
 
-Conservez les fichiers de verrouillage Bun et Cargo. Pour la documentation, utilisez Node.js ≥ 22.18 dans le dépôt TikTools-site. [VizePress](https://github.com/RemakeLive/TikTools-site/blob/main/docs/package.json)
+Conservez les fichiers de verrouillage Bun et Cargo. Pour la documentation, utilisez Node.js ≥ 22.18 dans le dépôt remakelive-studio-site. [VizePress](https://github.com/RemakeLive/remakelive-studio-site/blob/main/docs/package.json)
 
 ## Choisir une boucle {#choose-a-loop}
 
@@ -54,7 +54,7 @@ bun scripts/task.ts packaged  # chemin des ressources empaquetées, plutôt qu�
 
 `start` lance Vite, attend l’URL qui lui est attribuée et exécute le bureau avec `TIKTOOLS_DEV_URL`. Il peut préparer les plugins depuis le dépôt distinct `plugins-example-tiktools`, trouvé via `TIKTOOLS_PLUGINS_REPO`. Il ne compile pas d’implémentations de plugins présentes dans ce dépôt. Utilisez `TIKTOOLS_SKIP_DEV_PLUGINS=1` pour omettre cette préparation. Aucun hôte n’est remplacé automatiquement ; un propriétaire de bureau existant provoque une erreur de démarrage.
 
-Installez les dépendances du dépôt externe avant le démarrage. Depuis le dépôt TikTools, les commandes suivantes installent les outils aux versions verrouillées, préparent les paquets sans lancer d’hôte et créent les archives distribuables dans `dist/plugins/`. La préparation recompile les interfaces depuis leurs sources et remplace le contenu généré de `.dev-plugins`. `TIKTOOLS_PLUGINS_REPO=off` vide ce répertoire et ne charge aucun paquet externe de développement ; les plugins installés par l’utilisateur sont gérés séparément.
+Installez les dépendances du dépôt externe avant le démarrage. Depuis le dépôt RemakeLive Studio, les commandes suivantes installent les outils aux versions verrouillées, préparent les paquets sans lancer d’hôte et créent les archives distribuables dans `dist/plugins/`. La préparation recompile les interfaces depuis leurs sources et remplace le contenu généré de `.dev-plugins`. `TIKTOOLS_PLUGINS_REPO=off` vide ce répertoire et ne charge aucun paquet externe de développement ; les plugins installés par l’utilisateur sont gérés séparément.
 
 Le chemin voisin ci-dessous est seulement un exemple local. La CI n’exige pas ce dépôt ; utilisez un chemin absolu dans `TIKTOOLS_PLUGINS_REPO` pour une autre organisation des dossiers.
 

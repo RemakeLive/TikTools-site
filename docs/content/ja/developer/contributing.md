@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "13975907c7723cf9e14ec7aae4ffda68b306d60ce4c33c9852fd455471917730"
-translationRevision: "dc8368b3659158621274e8d2fae41fe35d8399b974883100a7897d3846dd1050"
+sourceRevision: "5a149f8e7a3ad45403c04a16f1a747ed831fb6dd8828de8c7d626aca69221fd7"
+translationRevision: "bd4b59caa9cb10deab576b548f9a7691025f723a338ea92dbf58a58b081afb5d"
 order: 230
 ---
 
@@ -18,7 +18,7 @@ order: 230
 
 対象ブランチから分岐し、`AGENTS.md` を確認します。ロックファイルを維持してください。
 
-[CONTRIBUTING.md](https://github.com/RemakeLive/TikTools-app/blob/remake/CONTRIBUTING.md) · [セットアップ](setup.md)
+[CONTRIBUTING.md](https://github.com/RemakeLive/remakelive-studio/blob/remake/CONTRIBUTING.md) · [セットアップ](setup.md)
 
 ## 変更を定めて実装する {#define-and-implement-the-change}
 

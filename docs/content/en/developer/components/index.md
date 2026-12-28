@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "330604ad9a09f2b5dff38a308d9f9c72897d19e08ff787df16aec91cc0966dd4"
-translationRevision: "330604ad9a09f2b5dff38a308d9f9c72897d19e08ff787df16aec91cc0966dd4"
+sourceRevision: "bdf9d90189a1c31fa40607bf0fdd6d23dae00aaf25aceb3831a39be431c6fa1a"
+translationRevision: "bdf9d90189a1c31fa40607bf0fdd6d23dae00aaf25aceb3831a39be431c6fa1a"
 order: 290
 ---
 
@@ -75,7 +75,7 @@ Shared primitives provide consistent implemented keyboard, focus and ARIA behavi
 
 ## Verify and recover {#verify-and-recover}
 
-Run `bun scripts/task.ts test web BaseButton`, the changed component's focused test and `bun scripts/task.ts frontend-lint`. Check narrow width, keyboard navigation and translated labels. If an attribute lands on a wrapper instead of the input, inspect `shared/composables/use-split-attrs.ts` and the control test before bypassing the primitive. Consult [accessibility](../i18n-accessibility.md) and the [UI source](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/ui) when adapting a family reference example.
+Run `bun scripts/task.ts test web BaseButton`, the changed component's focused test and `bun scripts/task.ts frontend-lint`. Check narrow width, keyboard navigation and translated labels. If an attribute lands on a wrapper instead of the input, inspect `shared/composables/use-split-attrs.ts` and the control test before bypassing the primitive. Consult [accessibility](../i18n-accessibility.md) and the [UI source](https://github.com/RemakeLive/remakelive-studio/tree/remake/src/web/shared/ui) when adapting a family reference example.
 
 <span id="operational-details"></span>
 

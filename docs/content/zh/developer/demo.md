@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4a53c85f02746cd8d61600ee71b8ba9e72ae75e2cb5ee2212f2d6b59c3bf24e7"
-translationRevision: "663c6304a07500585591217bd80e6a91066d1126b78b97973cee0e5fad3e7fe9"
+sourceRevision: "cd6540a6bdfdaff593bbb199af28eb50b6afa0cc50d7025cada2fff03cde5886"
+translationRevision: "212e3e7b65e594490abfe92f6393ba85260df7cb294f6f79c119294e5731fdf6"
 order: 140
 ---
 
@@ -36,7 +36,7 @@ order: 140
 
 ## 构建与检查 {#build-and-inspect}
 
-在 `TikTools-app` 的 `src/web/features/guided-help/tours/` 中编辑引导，构建演示并导出目录。
+在 `remakelive-studio` 的 `src/web/features/guided-help/tours/` 中编辑引导，构建演示并导出目录。
 
 ```sh
 bun ci
@@ -44,7 +44,7 @@ bun scripts/task.ts demo build
 bun scripts/build/generate-site-artifacts.ts
 ```
 
-在 `TikTools-site` 中更新 `docs/contracts/`，检查六种语言。
+在 `remakelive-studio-site` 中更新 `docs/contracts/`，检查六种语言。
 
 ```sh
 bun ci

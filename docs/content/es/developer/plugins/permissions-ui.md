@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "75a12b8a6975948738d5c2292b8c57fc3f626ca787a859b49c74c7c8927432ce"
-translationRevision: "a020004953cd221450d9a9f627658f2e91de9e7c27c4faaee1cc164c8344203f"
+sourceRevision: "5f3b467ff9806bbdd0def4e6358eac54848463d473686b42541be079bd81b8a0"
+translationRevision: "e7a6ccfec6b8eea52c17319363e63b93ec971de2a3c44a303cf190826c4b6005"
 order: 270
 ---
 
@@ -22,7 +22,7 @@ Prueba el manifiesto y la interfaz aislada en un host privado. Los procesos nati
 
 ## Declarar una contribución mínima {#declare-a-narrow-contribution}
 
-Describe campos de acciones/ajustes mediante esquemas JSON e indicaciones de interfaz. Las páginas declarativas sencillas renderizan componentes confiables del host. `events.publish` permite intenciones de evento; audio exige capacidad `audio.play` y permiso `audio.output`. Consulta el [esquema canónico](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json) y el analizador Rust, evitando copiar una lista exhaustiva de permisos.
+Describe campos de acciones/ajustes mediante esquemas JSON e indicaciones de interfaz. Las páginas declarativas sencillas renderizan componentes confiables del host. `events.publish` permite intenciones de evento; audio exige capacidad `audio.play` y permiso `audio.output`. Consulta el [esquema canónico](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json) y el analizador Rust, evitando copiar una lista exhaustiva de permisos.
 
 Las páginas declarativas pueden incluir `recipes.css`; el instalador compila esas reglas con el mismo pipeline de utilidades y limita cada selector al subárbol de la página. Los nodos son datos y no tienen atributo `class`: asigne una `key` estable al nodo y apunte al identificador renderizado `[data-plugin-node="key"]`, componiendo utilidades con `@apply`. Como esta hoja entra en el documento privilegiado del host, las cargas externas y el CSS global del documento como `@keyframes`, `@font-face`, `@property` y `@layer` se rechazan en lugar de ejecutarse.
 
@@ -51,7 +51,7 @@ Renderizado declarativo, marcos y ventanas nativas tienen contratos y pruebas im
 
 ## Recuperación y verificación {#recover-and-verify}
 
-Ante un marco vacío, revisa rutas, CSP y CORS de origen opaco antes de relajar políticas. Ante intermediario ausente, revisa el contexto anfitrión. Ejecuta `bun scripts/task.ts test bun plugin-ui` y las pruebas frontend correspondientes. El [paquete del intermediario](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts) define versiones, sobres y liberación.
+Ante un marco vacío, revisa rutas, CSP y CORS de origen opaco antes de relajar políticas. Ante intermediario ausente, revisa el contexto anfitrión. Ejecuta `bun scripts/task.ts test bun plugin-ui` y las pruebas frontend correspondientes. El [paquete del intermediario](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts) define versiones, sobres y liberación.
 
 <span id="operational-details"></span>
 

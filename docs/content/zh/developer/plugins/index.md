@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
-translationRevision: "d47c025ecc09646af2916b1054d0c7c9d223cae5ff824904fe7115bfa18969e8"
+sourceRevision: "fb4e3de83bd00fb561387b5ce4036c262ff44be16816daef66c2bf65045366be"
+translationRevision: "0842107df7ad3ef6e5fa68f30a20a3ce1e185bc91606b2a69e1f558748ed3b89"
 order: 240
 ---
 
@@ -31,7 +31,7 @@ order: 240
 
 </DocSteps>
 
-底层 Rust 权威实现是 [`tiktools-plugin-api`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api)，负责清单验证、协议和 UI 契约。[`tiktools-plugin-sdk`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) 提供 Rust 作者接口；`@tiktools/plugin-sdk` 包含 TypeScript 辅助函数及[编辑器 schema](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json)。运行时加载属于 [`tiktools-plugin-loader`](https://github.com/RemakeLive/tiktools-plugin-runtime)，不属于前端。
+底层 Rust 权威实现是 [`tiktools-plugin-api`](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api)，负责清单验证、协议和 UI 契约。[`tiktools-plugin-sdk`](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) 提供 Rust 作者接口；`@tiktools/plugin-sdk` 包含 TypeScript 辅助函数及[编辑器 schema](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json)。运行时加载属于 [`tiktools-plugin-loader`](https://github.com/RemakeLive/remakelive-studio-plugin-runtime)，不属于前端。
 
 ## 理解插件贡献类型 {#understand-contributions}
 
@@ -48,7 +48,7 @@ cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plu
 
 ## 预期结果与状态 {#expected-result-and-status}
 
-native、process、declarative 和基于 QuickJS 的 `napi-vm` 路径均已实现。WASM 是可选运行时槽位，常规构建中没有启用通用引擎。示例集成位于独立的 [plugins-example-tiktools 仓库](https://github.com/RemakeLive/plugins-example-tiktools)；旧文档中的源码名称不代表它们是随产品捆绑的功能。
+native、process、declarative 和基于 QuickJS 的 `napi-vm` 路径均已实现。WASM 是可选运行时槽位，常规构建中没有启用通用引擎。示例集成位于独立的 [plugins-example-tiktools 仓库](https://github.com/RemakeLive/remakelive-studio-plugins)；旧文档中的源码名称不代表它们是随产品捆绑的功能。
 
 ## 恢复方法 {#recovery}
 

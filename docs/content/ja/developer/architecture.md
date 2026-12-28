@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "73e35835a65412974128fa2760e11e01c67a1fa4b9ba5e8749ec7b1f3045915d"
-translationRevision: "7e35184260dfe0e239b0f652ff345d3bb9f2e09af80c9e6cb766df44852bd199"
+sourceRevision: "b065fdc88e55117aa8fb5342380870a9f3af0a5db38abbd18a33c8ffe5f101e0"
+translationRevision: "a8ce96db118378b09673d8c02d698ef11bd6d8083d5c82369d54326130ad0ca9"
 order: 30
 ---
 
@@ -48,9 +48,9 @@ bun scripts/task.ts rust test -p tiktools-client --test parity --locked
 
 ## 問題が起きたとき {#recovery}
 
-クライアント間で食い違う場合は、別ストアを追加する前にホスト ID、ホーム、ビルド機能、検出結果を比べます。プラグイン不足は実行時カタログの問題で、コアへ実装を組み込む理由にはなりません。過去の構造文書には廃止されたフロントエンドパスがあります。異なる場合は[現在のコア](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/lib.rs) と[フロントエンド構成](frontend.md) に従います。
+クライアント間で食い違う場合は、別ストアを追加する前にホスト ID、ホーム、ビルド機能、検出結果を比べます。プラグイン不足は実行時カタログの問題で、コアへ実装を組み込む理由にはなりません。過去の構造文書には廃止されたフロントエンドパスがあります。異なる場合は[現在のコア](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/lib.rs) と[フロントエンド構成](frontend.md) に従います。
 
-![TikTools の AppCore、通信層、ControlClient、実際の Vue ワークスペース](/architecture.svg)
+![RemakeLive Studio の AppCore、通信層、ControlClient、実際の Vue ワークスペース](/architecture.svg)
 
 <span id="operational-details"></span>
 

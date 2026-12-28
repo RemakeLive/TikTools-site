@@ -1,5 +1,5 @@
 ---
-title: "TikTools Overlay SDK"
+title: "RemakeLive Studio Overlay SDK"
 docId: "developer.overlays"
 translationKey: "developer.overlays"
 locale: "ja"
@@ -7,19 +7,19 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "369375bd35cc7469c651d35d0d101371f5df359b5d9edc6a86f0a11c56d1eba8"
-translationRevision: "01b7189b757174b9214aeae1fb848d1a4ea6c04c5501f8e82a7073e1377ab4fe"
+sourceRevision: "a27ea6af948709035acf68d10c502b2303d4d4bbdc5bf8328e36f0e521c59c8a"
+translationRevision: "16cf95099ba9b1485aaf5ca99dcb6e90682345de7e740a5777d29bfe5587420d"
 order: 170
 ---
 
-# TikTools Overlay SDK {#overlay-sdk}
+# RemakeLive Studio Overlay SDK {#overlay-sdk}
 
 ## OBS {#goal-and-prerequisites}
 
 Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとに模擬ギフトが表示されます。
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
+bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -31,7 +31,7 @@ bun x --no-install tiktools-overlay --demo
 
 ## LIVE {#design-and-preview}
 
-LIVE イベントを受け取るには <kbd>Ctrl</kbd> + <kbd>C</kbd> でデモを停止します。TikTools でアカウントを接続し、CLI に PATH を通して次のコマンドを実行します。
+LIVE イベントを受け取るには <kbd>Ctrl</kbd> + <kbd>C</kbd> でデモを停止します。RemakeLive Studio でアカウントを接続し、CLI に PATH を通して次のコマンドを実行します。
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
@@ -57,7 +57,7 @@ window.addEventListener('pagehide', stop, { once: true })
 UI とホストで契約を共有します。TypeScript は引数、戻り値、購読コールバックを推論します。パッケージには型宣言とソースへのマップが含まれます。無効な値にはデコーダーが undefined を返します。
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/plugin-sdk-v4.1.0/tiktools-plugin-sdk-4.1.0.tgz
+bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/plugin-sdk-v4.1.0/tiktools-plugin-sdk-4.1.0.tgz
 ```
 
 ```ts
@@ -85,4 +85,4 @@ host.dispose()
 
 ローカルプロキシは読み取り専用です。SDK は履歴と重複 ID を除外します。将来の Cloud プロバイダーは独自の権限確認を行う `OverlaySource` を実装できます。現時点では Cloud 配信は利用できません。
 
-[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)

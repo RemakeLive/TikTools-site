@@ -15,7 +15,7 @@ async function verifySiteSnapshot(): Promise<void> {
   for (const [relative, expected] of Object.entries(provenance.files)) {
     const local = relative === 'v1/site-api.json' ? 'site-api.json' : relative.replace(/^v1\/contracts\//, '');
     if (sha256(await readFile(join(contracts, local))) !== expected) {
-      throw new Error(`Pinned site snapshot is stale: ${local}. Regenerate api/v1 in TikTools-app and copy it into docs/contracts/.`);
+      throw new Error(`Pinned site snapshot is stale: ${local}. Regenerate api/v1 in remakelive-studio and copy it into docs/contracts/.`);
     }
   }
   const appProvenance = JSON.parse(await readFile(join(contracts, 'provenance.json'), 'utf8')) as { schemaSha256: string };
@@ -73,8 +73,8 @@ for (const article of articles) {
     if (/^(https?:|mailto:)/.test(link.target)) {
       externalLinks += 1;
       // All public articles, including versioned release notes, use the current owner.
-      const staleOwnerLink = /(?:github\.com\/(?:nglmercer|memelser)\/TikTools-app|(?:nglmercer|memelser)\.github\.io\/TikTools-app)/.test(link.target);
-      if (staleOwnerLink) errors.push(`${article.relativePath}: link points to a previous TikTools-app owner: ${link.target}`);
+      const staleOwnerLink = /(?:github\.com\/(?:nglmercer|memelser)\/(?:TikTools-app|remakelive-studio)|(?:nglmercer|memelser)\.github\.io\/(?:TikTools-app|remakelive-studio))/.test(link.target);
+      if (staleOwnerLink) errors.push(`${article.relativePath}: link points to a previous RemakeLive Studio owner: ${link.target}`);
       continue;
     }
     if (link.target.startsWith('/demo/')) { try { parseDemoOptions(new URL(link.target, 'https://site.invalid').search); } catch { errors.push(`${article.relativePath}: invalid demo URL`); } continue; }

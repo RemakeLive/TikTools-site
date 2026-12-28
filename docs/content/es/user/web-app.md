@@ -1,5 +1,5 @@
 ---
-title: "TikTools en el navegador"
+title: "RemakeLive Studio en el navegador"
 docId: "user.start.web-app"
 translationKey: "user.start.web-app"
 locale: "es"
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
-translationRevision: "d1ab346ec0a573dc6e8f8a6ba80f9ca677c6f23af07eb6ff9c60fe37605a1d97"
+sourceRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
+translationRevision: "f5102848af9eeb62c274df18468951d5832568e918c3be1c974b37fe9d1b1278"
 order: 5
 ---
 
-# TikTools en el navegador {#web-app}
+# RemakeLive Studio en el navegador {#web-app}
 
-<a href="../../app/login.html?locale=es" target="_blank" rel="noopener">Iniciar sesión en TikTools</a> · Puedes volver a la portada con la sesión iniciada. Mantén abierta la pestaña de la app para que funcionen las automatizaciones.
+<a href="../../app/login.html?locale=es" target="_blank" rel="noopener">Iniciar sesión en RemakeLive Studio</a> · Puedes volver a la portada con la sesión iniciada. Mantén abierta la pestaña de la app para que funcionen las automatizaciones.
 
-[Configura el saludo](#profile) para que `!hello` deje un mensaje en el registro de TikTools sin publicarlo en el chat.
+[Configura el saludo](#profile) para que `!hello` deje un mensaje en el registro de RemakeLive Studio sin publicarlo en el chat.
 
 ## Conecta un LIVE público {#connect}
 
@@ -24,7 +24,7 @@ order: 5
 
 <DocSteps>
 
-1. Abre <a href="../../app/?locale=es" target="_blank" rel="noopener">TikTools web</a>. Inicia sesión o pulsa **Crear cuenta** con un correo y una contraseña de 8 a 128 caracteres. La [demo](first-live.md#connect) usa eventos ficticios. Con tu cuenta de TikTools accedes a tu propio espacio.
+1. Abre <a href="../../app/?locale=es" target="_blank" rel="noopener">RemakeLive Studio web</a>. Inicia sesión o pulsa **Crear cuenta** con un correo y una contraseña de 8 a 128 caracteres. La [demo](first-live.md#connect) usa eventos ficticios. Con tu cuenta de RemakeLive Studio accedes a tu propio espacio.
 2. **Conexiones** → Busca un LIVE público o escribe el usuario del creador → **Conectar**
 3. **Feed en vivo** → Espectador → Puntos → **Analíticas**. Al desconectar se borran los totales y las estadísticas de la sesión.
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "330604ad9a09f2b5dff38a308d9f9c72897d19e08ff787df16aec91cc0966dd4"
-translationRevision: "5e4337a6abd44c84ba0ac2ee50187a4813839500d9c79e2b2b6fa8977b13a064"
+sourceRevision: "bdf9d90189a1c31fa40607bf0fdd6d23dae00aaf25aceb3831a39be431c6fa1a"
+translationRevision: "fad7bec8c5fad2fa84321cfd9bc9198d6a8b34432b6582c478b77ec85e0d1946"
 order: 290
 ---
 
@@ -75,7 +75,7 @@ As primitivas compartilhadas oferecem comportamento implementado e consistente d
 
 ## Verifique e recupere {#verify-and-recover}
 
-Execute `bun scripts/task.ts test web BaseButton`, o teste específico do componente alterado e `bun scripts/task.ts frontend-lint`. Verifique largura estreita, navegação pelo teclado e rótulos traduzidos. Se um atributo chegar ao elemento envolvente em vez do campo, inspecione `shared/composables/use-split-attrs.ts` e o teste do controle antes de contornar a primitiva. Consulte [acessibilidade](../i18n-accessibility.md) e o [código da interface](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/ui) ao adaptar um exemplo de referência de família.
+Execute `bun scripts/task.ts test web BaseButton`, o teste específico do componente alterado e `bun scripts/task.ts frontend-lint`. Verifique largura estreita, navegação pelo teclado e rótulos traduzidos. Se um atributo chegar ao elemento envolvente em vez do campo, inspecione `shared/composables/use-split-attrs.ts` e o teste do controle antes de contornar a primitiva. Consulte [acessibilidade](../i18n-accessibility.md) e o [código da interface](https://github.com/RemakeLive/remakelive-studio/tree/remake/src/web/shared/ui) ao adaptar um exemplo de referência de família.
 
 <span id="operational-details"></span>
 

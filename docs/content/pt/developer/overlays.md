@@ -1,5 +1,5 @@
 ---
-title: "TikTools Overlay SDK"
+title: "RemakeLive Studio Overlay SDK"
 docId: "developer.overlays"
 translationKey: "developer.overlays"
 locale: "pt"
@@ -7,19 +7,19 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "369375bd35cc7469c651d35d0d101371f5df359b5d9edc6a86f0a11c56d1eba8"
-translationRevision: "358c2fcbb0fc1fb97496fe1e652023372506a90c4db129c5d3eac0bd82cfa62b"
+sourceRevision: "a27ea6af948709035acf68d10c502b2303d4d4bbdc5bf8328e36f0e521c59c8a"
+translationRevision: "3bb0b42a6f7f35fe2f6a51f99e60e3b23c63575b3163bf9ed620f6019ac54f62"
 order: 170
 ---
 
-# TikTools Overlay SDK {#overlay-sdk}
+# RemakeLive Studio Overlay SDK {#overlay-sdk}
 
 ## OBS {#goal-and-prerequisites}
 
 Com Bun e Node.js 22 ou superior, execute estes comandos em uma pasta de projeto. Deixe o terminal aberto. Um presente simulado aparece a cada quatro segundos.
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
+bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -31,7 +31,7 @@ Use a URL privada do SDK de overlays local como fonte de navegador do OBS no mes
 
 ## LIVE {#design-and-preview}
 
-Para receber eventos LIVE, pare a simulação com <kbd>Ctrl</kbd> + <kbd>C</kbd>. Abra o TikTools com uma conta conectada e execute este comando com a CLI no PATH.
+Para receber eventos LIVE, pare a simulação com <kbd>Ctrl</kbd> + <kbd>C</kbd>. Abra o RemakeLive Studio com uma conta conectada e execute este comando com a CLI no PATH.
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
@@ -57,7 +57,7 @@ window.addEventListener('pagehide', stop, { once: true })
 Compartilhe um contrato entre a interface e o host. O TypeScript infere argumentos, resultados e callbacks de assinatura. O pacote inclui declarações e mapas para o código-fonte. O decodificador retorna undefined para rejeitar um valor.
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/plugin-sdk-v4.1.0/tiktools-plugin-sdk-4.1.0.tgz
+bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/plugin-sdk-v4.1.0/tiktools-plugin-sdk-4.1.0.tgz
 ```
 
 ```ts
@@ -85,4 +85,4 @@ Use um canal privado por instância. Verifique o pacote e o quadro antes de acei
 
 O proxy local é somente leitura. O SDK filtra o histórico e IDs duplicados. Um futuro provedor Cloud poderá implementar `OverlaySource` com suas próprias permissões. Esta versão ainda não transmite pelo Cloud.
 
-[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4a53c85f02746cd8d61600ee71b8ba9e72ae75e2cb5ee2212f2d6b59c3bf24e7"
-translationRevision: "1ec028167d240db3218ffde81f98a41ec6844cc1b768edb9b7734f428a4a0ffc"
+sourceRevision: "cd6540a6bdfdaff593bbb199af28eb50b6afa0cc50d7025cada2fff03cde5886"
+translationRevision: "09dffc3eb133b2a8a4baa8b2166cf338c489c106a5c5bfa6fbec2a85555ef42c"
 order: 140
 ---
 
@@ -36,7 +36,7 @@ Pour tester le panneau Vue avec des données fictives, ajoutez un `DemoFrame`. A
 
 ## Compiler et examiner {#build-and-inspect}
 
-Modifiez les visites dans `src/web/features/guided-help/tours/` de `TikTools-app`. Compilez la démo et exportez le catalogue.
+Modifiez les visites dans `src/web/features/guided-help/tours/` de `remakelive-studio`. Compilez la démo et exportez le catalogue.
 
 ```sh
 bun ci
@@ -44,7 +44,7 @@ bun scripts/task.ts demo build
 bun scripts/build/generate-site-artifacts.ts
 ```
 
-Dans `TikTools-site`, mettez à jour les données de `docs/contracts/` et vérifiez les six langues.
+Dans `remakelive-studio-site`, mettez à jour les données de `docs/contracts/` et vérifiez les six langues.
 
 ```sh
 bun ci

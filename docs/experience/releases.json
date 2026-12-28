@@ -1,11 +1,11 @@
 {
-  "source": "https://api.github.com/repos/RemakeLive/TikTools-app/releases?per_page=5",
+  "source": "https://api.github.com/repos/RemakeLive/remakelive-studio/releases?per_page=5",
   "checkedAt": "2026-12-27T09:02:26.821Z",
   "releases": [
     {
       "tag": "v4.8.0-alpha.5",
       "name": "v4.8.0-alpha.5",
-      "url": "https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.5",
+      "url": "https://github.com/RemakeLive/remakelive-studio/releases/tag/v4.8.0-alpha.5",
       "publishedAt": "2026-12-27T02:29:27Z",
       "prerelease": true,
       "highlights": [
@@ -17,59 +17,59 @@
         {
           "name": "SHA256SUMS.txt",
           "size": 987,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/SHA256SUMS.txt"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/SHA256SUMS.txt"
         },
         {
           "name": "TikTools-4.8.0-alpha.5-linux-x86_64-installer.deb",
           "size": 46618438,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-linux-x86_64-installer.deb"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-linux-x86_64-installer.deb"
         },
         {
           "name": "TikTools-4.8.0-alpha.5-linux-x86_64.tar.gz",
           "size": 46695358,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-linux-x86_64.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-linux-x86_64.tar.gz"
         },
         {
           "name": "TikTools-4.8.0-alpha.5-windows-x86_64-installer.exe",
           "size": 31087754,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-windows-x86_64-installer.exe"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-windows-x86_64-installer.exe"
         },
         {
           "name": "TikTools-4.8.0-alpha.5-windows-x86_64.zip",
           "size": 46105891,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-windows-x86_64.zip"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-windows-x86_64.zip"
         },
         {
           "name": "TikTools-4.8.0-alpha.5-x86_64-installer.AppImage",
           "size": 169449976,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-x86_64-installer.AppImage"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/TikTools-4.8.0-alpha.5-x86_64-installer.AppImage"
         },
         {
           "name": "tiktools-aggregation-4.8.0-alpha.5.crate",
           "size": 18063,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/tiktools-aggregation-4.8.0-alpha.5.crate"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/tiktools-aggregation-4.8.0-alpha.5.crate"
         },
         {
           "name": "tiktools-competitions-4.8.0-alpha.5.crate",
           "size": 11348,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/tiktools-competitions-4.8.0-alpha.5.crate"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/tiktools-competitions-4.8.0-alpha.5.crate"
         },
         {
           "name": "tiktools-rust-docs-4.8.0-alpha.5.tar.gz",
           "size": 5663358,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/tiktools-rust-docs-4.8.0-alpha.5.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/tiktools-rust-docs-4.8.0-alpha.5.tar.gz"
         },
         {
           "name": "tiktools-sdk-4.8.0-alpha.5.tar.gz",
           "size": 196226,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.5/tiktools-sdk-4.8.0-alpha.5.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.5/tiktools-sdk-4.8.0-alpha.5.tar.gz"
         }
       ]
     },
     {
       "tag": "v4.8.0-alpha.4",
       "name": "v4.8.0-alpha.4",
-      "url": "https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.4",
+      "url": "https://github.com/RemakeLive/remakelive-studio/releases/tag/v4.8.0-alpha.4",
       "publishedAt": "2026-12-26T18:09:12Z",
       "prerelease": true,
       "highlights": [
@@ -81,59 +81,59 @@
         {
           "name": "SHA256SUMS.txt",
           "size": 987,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/SHA256SUMS.txt"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/SHA256SUMS.txt"
         },
         {
           "name": "TikTools-4.8.0-alpha.4-linux-x86_64-installer.deb",
           "size": 46608374,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-linux-x86_64-installer.deb"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-linux-x86_64-installer.deb"
         },
         {
           "name": "TikTools-4.8.0-alpha.4-linux-x86_64.tar.gz",
           "size": 46687135,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-linux-x86_64.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-linux-x86_64.tar.gz"
         },
         {
           "name": "TikTools-4.8.0-alpha.4-windows-x86_64-installer.exe",
           "size": 31128344,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-windows-x86_64-installer.exe"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-windows-x86_64-installer.exe"
         },
         {
           "name": "TikTools-4.8.0-alpha.4-windows-x86_64.zip",
           "size": 46101170,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-windows-x86_64.zip"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-windows-x86_64.zip"
         },
         {
           "name": "TikTools-4.8.0-alpha.4-x86_64-installer.AppImage",
           "size": 169458168,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-x86_64-installer.AppImage"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/TikTools-4.8.0-alpha.4-x86_64-installer.AppImage"
         },
         {
           "name": "tiktools-aggregation-4.8.0-alpha.4.crate",
           "size": 18064,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/tiktools-aggregation-4.8.0-alpha.4.crate"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/tiktools-aggregation-4.8.0-alpha.4.crate"
         },
         {
           "name": "tiktools-competitions-4.8.0-alpha.4.crate",
           "size": 11353,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/tiktools-competitions-4.8.0-alpha.4.crate"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/tiktools-competitions-4.8.0-alpha.4.crate"
         },
         {
           "name": "tiktools-rust-docs-4.8.0-alpha.4.tar.gz",
           "size": 5668276,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/tiktools-rust-docs-4.8.0-alpha.4.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/tiktools-rust-docs-4.8.0-alpha.4.tar.gz"
         },
         {
           "name": "tiktools-sdk-4.8.0-alpha.4.tar.gz",
           "size": 189169,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.4/tiktools-sdk-4.8.0-alpha.4.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.4/tiktools-sdk-4.8.0-alpha.4.tar.gz"
         }
       ]
     },
     {
       "tag": "v4.8.0-alpha.3",
-      "name": "TikTools 4.8.0-alpha.3",
-      "url": "https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.3",
+      "name": "RemakeLive Studio 4.8.0-alpha.3",
+      "url": "https://github.com/RemakeLive/remakelive-studio/releases/tag/v4.8.0-alpha.3",
       "publishedAt": "2026-12-26T08:47:52Z",
       "prerelease": true,
       "highlights": [
@@ -145,59 +145,59 @@
         {
           "name": "SHA256SUMS.txt",
           "size": 987,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/SHA256SUMS.txt"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/SHA256SUMS.txt"
         },
         {
           "name": "TikTools-4.8.0-alpha.3-linux-x86_64-installer.deb",
           "size": 46611180,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-linux-x86_64-installer.deb"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-linux-x86_64-installer.deb"
         },
         {
           "name": "TikTools-4.8.0-alpha.3-linux-x86_64.tar.gz",
           "size": 46683175,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-linux-x86_64.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-linux-x86_64.tar.gz"
         },
         {
           "name": "TikTools-4.8.0-alpha.3-windows-x86_64-installer.exe",
           "size": 27450163,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-windows-x86_64-installer.exe"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-windows-x86_64-installer.exe"
         },
         {
           "name": "TikTools-4.8.0-alpha.3-windows-x86_64.zip",
           "size": 39179444,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-windows-x86_64.zip"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-windows-x86_64.zip"
         },
         {
           "name": "TikTools-4.8.0-alpha.3-x86_64-installer.AppImage",
           "size": 169449976,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-x86_64-installer.AppImage"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/TikTools-4.8.0-alpha.3-x86_64-installer.AppImage"
         },
         {
           "name": "tiktools-aggregation-4.8.0-alpha.3.crate",
           "size": 18067,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/tiktools-aggregation-4.8.0-alpha.3.crate"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/tiktools-aggregation-4.8.0-alpha.3.crate"
         },
         {
           "name": "tiktools-competitions-4.8.0-alpha.3.crate",
           "size": 11354,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/tiktools-competitions-4.8.0-alpha.3.crate"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/tiktools-competitions-4.8.0-alpha.3.crate"
         },
         {
           "name": "tiktools-rust-docs-4.8.0-alpha.3.tar.gz",
           "size": 5661659,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/tiktools-rust-docs-4.8.0-alpha.3.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/tiktools-rust-docs-4.8.0-alpha.3.tar.gz"
         },
         {
           "name": "tiktools-sdk-4.8.0-alpha.3.tar.gz",
           "size": 190787,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.3/tiktools-sdk-4.8.0-alpha.3.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.3/tiktools-sdk-4.8.0-alpha.3.tar.gz"
         }
       ]
     },
     {
       "tag": "v4.8.0-alpha.2",
-      "name": "TikTools 4.8.0-alpha.2",
-      "url": "https://github.com/RemakeLive/TikTools-app/releases/tag/v4.8.0-alpha.2",
+      "name": "RemakeLive Studio 4.8.0-alpha.2",
+      "url": "https://github.com/RemakeLive/remakelive-studio/releases/tag/v4.8.0-alpha.2",
       "publishedAt": "2026-12-23T04:07:46Z",
       "prerelease": true,
       "highlights": [
@@ -209,59 +209,59 @@
         {
           "name": "SHA256SUMS.txt",
           "size": 987,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/SHA256SUMS.txt"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/SHA256SUMS.txt"
         },
         {
           "name": "TikTools-4.8.0-alpha.2-linux-x86_64-installer.deb",
           "size": 45973986,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-linux-x86_64-installer.deb"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-linux-x86_64-installer.deb"
         },
         {
           "name": "TikTools-4.8.0-alpha.2-linux-x86_64.tar.gz",
           "size": 46048808,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-linux-x86_64.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-linux-x86_64.tar.gz"
         },
         {
           "name": "TikTools-4.8.0-alpha.2-windows-x86_64-installer.exe",
           "size": 27145117,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-windows-x86_64-installer.exe"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-windows-x86_64-installer.exe"
         },
         {
           "name": "TikTools-4.8.0-alpha.2-windows-x86_64.zip",
           "size": 38554072,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-windows-x86_64.zip"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-windows-x86_64.zip"
         },
         {
           "name": "TikTools-4.8.0-alpha.2-x86_64-installer.AppImage",
           "size": 168843768,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-x86_64-installer.AppImage"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/TikTools-4.8.0-alpha.2-x86_64-installer.AppImage"
         },
         {
           "name": "tiktools-aggregation-4.8.0-alpha.2.crate",
           "size": 18061,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/tiktools-aggregation-4.8.0-alpha.2.crate"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/tiktools-aggregation-4.8.0-alpha.2.crate"
         },
         {
           "name": "tiktools-competitions-4.8.0-alpha.2.crate",
           "size": 11350,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/tiktools-competitions-4.8.0-alpha.2.crate"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/tiktools-competitions-4.8.0-alpha.2.crate"
         },
         {
           "name": "tiktools-rust-docs-4.8.0-alpha.2.tar.gz",
           "size": 5638457,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/tiktools-rust-docs-4.8.0-alpha.2.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/tiktools-rust-docs-4.8.0-alpha.2.tar.gz"
         },
         {
           "name": "tiktools-sdk-4.8.0-alpha.2.tar.gz",
           "size": 184614,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.8.0-alpha.2/tiktools-sdk-4.8.0-alpha.2.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.8.0-alpha.2/tiktools-sdk-4.8.0-alpha.2.tar.gz"
         }
       ]
     },
     {
       "tag": "v4.7.0",
       "name": "v4.7.0",
-      "url": "https://github.com/RemakeLive/TikTools-app/releases/tag/v4.7.0",
+      "url": "https://github.com/RemakeLive/remakelive-studio/releases/tag/v4.7.0",
       "publishedAt": "2026-12-09T16:35:50Z",
       "prerelease": false,
       "highlights": [
@@ -273,32 +273,32 @@
         {
           "name": "SHA256SUMS.txt",
           "size": 526,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.7.0/SHA256SUMS.txt"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.7.0/SHA256SUMS.txt"
         },
         {
           "name": "TikTools-4.7.0-linux-x86_64-installer.deb",
           "size": 31568930,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.7.0/TikTools-4.7.0-linux-x86_64-installer.deb"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.7.0/TikTools-4.7.0-linux-x86_64-installer.deb"
         },
         {
           "name": "TikTools-4.7.0-linux-x86_64.tar.gz",
           "size": 31605303,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.7.0/TikTools-4.7.0-linux-x86_64.tar.gz"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.7.0/TikTools-4.7.0-linux-x86_64.tar.gz"
         },
         {
           "name": "TikTools-4.7.0-windows-x86_64-installer.exe",
           "size": 21547755,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.7.0/TikTools-4.7.0-windows-x86_64-installer.exe"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.7.0/TikTools-4.7.0-windows-x86_64-installer.exe"
         },
         {
           "name": "TikTools-4.7.0-windows-x86_64.zip",
           "size": 30206956,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.7.0/TikTools-4.7.0-windows-x86_64.zip"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.7.0/TikTools-4.7.0-windows-x86_64.zip"
         },
         {
           "name": "TikTools-4.7.0-x86_64-installer.AppImage",
           "size": 156137976,
-          "url": "https://github.com/RemakeLive/TikTools-app/releases/download/v4.7.0/TikTools-4.7.0-x86_64-installer.AppImage"
+          "url": "https://github.com/RemakeLive/remakelive-studio/releases/download/v4.7.0/TikTools-4.7.0-x86_64-installer.AppImage"
         }
       ]
     }

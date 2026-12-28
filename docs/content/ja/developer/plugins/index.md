@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
-translationRevision: "c72106a12c633a8805f5cb4462b5e2c13bd1487cd730b38f091e34cbd6dde572"
+sourceRevision: "fb4e3de83bd00fb561387b5ce4036c262ff44be16816daef66c2bf65045366be"
+translationRevision: "4537b0f8ba9805505123ae1c0d98ba5a5d19f59fc8e2de638383a110f4211fa2"
 order: 240
 ---
 
@@ -31,7 +31,7 @@ order: 240
 
 </DocSteps>
 
-低水準の Rust の正本は [`tiktools-plugin-api`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api) で、マニフェスト検証、プロトコル、UI 契約を持ちます。[`tiktools-plugin-sdk`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) は Rust 作成 API、`@tiktools/plugin-sdk` は TypeScript ヘルパーと[エディタースキーマ](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json) を提供します。読み込みはフロントエンドではなく [`tiktools-plugin-loader`](https://github.com/RemakeLive/tiktools-plugin-runtime) が担当します。
+低水準の Rust の正本は [`tiktools-plugin-api`](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api) で、マニフェスト検証、プロトコル、UI 契約を持ちます。[`tiktools-plugin-sdk`](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) は Rust 作成 API、`@tiktools/plugin-sdk` は TypeScript ヘルパーと[エディタースキーマ](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json) を提供します。読み込みはフロントエンドではなく [`tiktools-plugin-loader`](https://github.com/RemakeLive/remakelive-studio-plugin-runtime) が担当します。
 
 ## 提供できる機能 {#understand-contributions}
 
@@ -48,7 +48,7 @@ cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plu
 
 ## 期待される結果と提供状況 {#expected-result-and-status}
 
-native、process、declarative、QuickJS ベースの `napi-vm` は実装済みです。WASM は任意の枠で、通常ビルドに汎用エンジンはありません。連携例は別の [plugins-example-tiktools リポジトリ](https://github.com/RemakeLive/plugins-example-tiktools) にあります。旧文書のソース名だけで同梱製品機能とは判断できません。
+native、process、declarative、QuickJS ベースの `napi-vm` は実装済みです。WASM は任意の枠で、通常ビルドに汎用エンジンはありません。連携例は別の [plugins-example-tiktools リポジトリ](https://github.com/RemakeLive/remakelive-studio-plugins) にあります。旧文書のソース名だけで同梱製品機能とは判断できません。
 
 ## 問題が起きたとき {#recovery}
 

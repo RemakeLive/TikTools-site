@@ -1,6 +1,6 @@
 # Implementation plan review
 
-Reviewed [TikTools-app at 429e30c11](https://github.com/RemakeLive/TikTools-app/tree/429e30c11)
+Reviewed [remakelive-studio at 429e30c11](https://github.com/RemakeLive/remakelive-studio/tree/429e30c11)
 against its [pinned backend](https://github.com/RemakeLive/RemakeBackend/tree/8eacc62cce3ac7d479b8960025814122a6655682).
 Paths below refer to the app unless marked otherwise.
 

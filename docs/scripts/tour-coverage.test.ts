@@ -29,7 +29,7 @@ test('reports just the missing tour and its language', () => {
 
 function walkthroughs() {
   const step = { steps: [{ id: 'open' }] };
-  const rows = [{ kind: 'button', value: 'TikTools', active: true }];
+  const rows = [{ kind: 'button', value: 'RemakeLive Studio', active: true }];
   const articles = docLocales.map(locale => ({
     relativePath: `${locale}/user/live.md`,
     body: '<GuideWalkthrough ids="  feed \n web  " />\n\n<GuideWalkthrough ids=\'web\' />',

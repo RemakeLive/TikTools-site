@@ -1,6 +1,6 @@
-# TikTools-site
+# remakelive-studio-site
 
-Documentation, landing page and site publication for TikTools. This repo
+Documentation, landing page and site publication for RemakeLive Studio. This repo
 is independent from the app source: it consumes the versioned data
 contract the app publishes (`api/v1/site-api.json` plus the RPC/CLI/event
 contracts), pinned under `docs/contracts/`.
@@ -57,7 +57,7 @@ contracts), pinned under `docs/contracts/`.
   between the landing and docs builds.
 - `docs/contracts/` — pinned snapshot of the app `api/v1/` output.
   Refresh: run `bun scripts/build/generate-site-artifacts.ts` in
-  TikTools-app and copy `site-api.json`, `provenance.json` (as
+  remakelive-studio and copy `site-api.json`, `provenance.json` (as
   `api-provenance.json`) and `contracts/*.json` over this directory.
 - `docs/scripts/check.ts` — validates articles, links, TourFrame/DemoFrame
   parameters against the snapshot, and snapshot hashes.
@@ -71,7 +71,7 @@ compiled by this site; live component previews run in the demo
 (`/demo/` routes such as `/components/buttons`).
 
 The utility stylesheet `docs/.vizepress/theme/app.generated.css` is a
-frozen copy of the app-generated file; refresh it from TikTools-app
+frozen copy of the app-generated file; refresh it from remakelive-studio
 (`bun scripts/task.ts utility-css`) when it changes.
 
 ## Commands
@@ -85,5 +85,5 @@ bun scripts/publish-site.ts --owner site            # dry-run plan
 ```
 
 Publication to GitHub Pages is manual via the `Site` workflow
- cross-repo into `RemakeLive/TikTools-app` `gh-pages` (preserving the
-`/TikTools-app/` base), gated on `publish=true`.
+ cross-repo into `RemakeLive/remakelive-studio` `gh-pages` (preserving the
+`/remakelive-studio/` base), gated on `publish=true`.

@@ -1,5 +1,5 @@
 ---
-title: "Desarrollar TikTools"
+title: "Desarrollar RemakeLive Studio"
 docId: "developer.overview"
 translationKey: "developer.overview"
 locale: "es"
@@ -7,12 +7,12 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
-translationRevision: "c7517de69a16b0c739b5a75045c4f3cbff2d620b0d47ce338a3dbe701059a766"
+sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
+translationRevision: "fe72034197aa69b5cb78e5d79e90a66d49f6abcb2e5bbe1def57faaaca96cba0"
 order: 0
 ---
 
-# Desarrollar TikTools {#develop-tiktools}
+# Desarrollar RemakeLive Studio {#develop-tiktools}
 
 Abre el entorno más sencillo que permita comprobar tu cambio.
 
@@ -26,7 +26,7 @@ Abre el entorno más sencillo que permita comprobar tu cambio.
 | Integración de escritorio | `bun run start` | WebView de desarrollo e integración IPC. |
 | Servicios nativos | Tests Cargo enfocados | Contratos del núcleo, persistencia y servicios. |
 | Acceso en navegador local | `bun run dev` | Host nativo, adaptador local y Vite con emparejamiento. |
-| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
+| [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | Demo pública | Entrada propia y transporte simulado | Escenarios ficticios deterministas, no servicios externos. |
 
 ## Responsabilidad del código {#source-ownership}
@@ -36,7 +36,7 @@ Abre el entorno más sencillo que permita comprobar tu cambio.
 - `crates/tiktools-desktop`: Winit/Wry, puente del hilo de interfaz, ciclo de vida y recursos empaquetados.
 - `src/web/app`: arranque, router y shell. `pages` compone `widgets` y `features`; `entities` contiene stores y contratos de dominio; `shared` reúne interfaz e infraestructura reutilizables.
 - `src/automation/contracts/generated`: contratos de eventos versionados para el frontend, generados desde Rust. No vuelvas a escribir esos schemas en la demo o las guías.
-- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/remakelive-studio-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/remakelive-studio-plugins)
 
 ## Límites de contribución {#contribution-boundary}
 

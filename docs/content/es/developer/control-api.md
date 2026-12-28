@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9337e7f8f46ede1d8f7189d8c123efda91091e228d93f471299a88754c959cbf"
-translationRevision: "f49763132d5bb1b9a1825d973235bdb2366682a216ddf55cf2a55bdb426b2aed"
+sourceRevision: "a553462f92abcdde5d34a808dd89ffbbf981a655308ef0ba4ce85bff0be14044"
+translationRevision: "44dd006ff29e8e37bc5c2af339a4b21814150c4eaf8f2ded7a7abd1444c4c1c3"
 order: 70
 ---
 
@@ -18,7 +18,7 @@ order: 70
 
 Usa un host privado y su CLI para comprobar los métodos, esquemas y permisos.
 
-[registro Rust canónico](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs)
+[registro Rust canónico](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-control-api/src/registry.rs)
 
 ## Inspeccionar y llamar {#inspect-then-call}
 

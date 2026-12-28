@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19a362e07d4004742372f8ea8c504a306b25f9a91f5647f09e02ca458561617a"
-translationRevision: "17690d93652e7c1b55ff1c972889fef3cfe9790e804c310cbbff4629b3a4abb8"
+sourceRevision: "6d168a7dc382b3ba91116692db99e7fd65922acf4ac34f483ec2b45dcb849fec"
+translationRevision: "52b5e8e7221e8e245c2944a0655c9ecde6fdc42a6ac9fe2b871da6b512fa6e76"
 order: 20
 ---
 
@@ -42,7 +42,7 @@ cargo build -p tiktools-cli --locked
 
 ## 検証と対処 {#verify-and-recover}
 
-ルートから `node scripts/termux/doctor.ts`、`node scripts/termux/test.ts`、`node scripts/termux/smoke.ts` を実行します。省略したフロントエンド検査を正直に報告します。`protoc` の C++ シンボル問題はライブラリ変更前に `env -u LD_LIBRARY_PATH protoc --version` と比較します。CA バンドル不足は修復し、迂回しません。クロスコンパイルだけでは端末の受け入れを確認できません。[Termux スモークスクリプト](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/termux/smoke.ts) に対象検査と制限があります。
+ルートから `node scripts/termux/doctor.ts`、`node scripts/termux/test.ts`、`node scripts/termux/smoke.ts` を実行します。省略したフロントエンド検査を正直に報告します。`protoc` の C++ シンボル問題はライブラリ変更前に `env -u LD_LIBRARY_PATH protoc --version` と比較します。CA バンドル不足は修復し、迂回しません。クロスコンパイルだけでは端末の受け入れを確認できません。[Termux スモークスクリプト](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/termux/smoke.ts) に対象検査と制限があります。
 
 <span id="operational-details"></span>
 
@@ -60,7 +60,7 @@ target/debug/tiktools host --ipc
 
 ```sh
 export TIKTOOLS_HOME=/absolute/path/disposable-home
-target/debug/tiktools web --assets /absolute/path/to/TikTools/dist/web --port 4174
+target/debug/tiktools web --assets /absolute/path/to/remakelive-studio/dist/web --port 4174
 ```
 
 </details>

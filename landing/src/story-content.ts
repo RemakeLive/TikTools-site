@@ -31,7 +31,7 @@ const stops = (...texts: Array<[title: string, text: string, link: string]>): St
 
 const en: StoryContent = {
   title: 'Every gift moves something',
-  lead: 'This toy does what TikTools does on your computer: it takes what your viewers send and turns it into something they hear, see and earn. Scroll down and follow one rose.',
+  lead: 'This toy does what RemakeLive Studio does on your computer: it takes what your viewers send and turns it into something they hear, see and earn. Scroll down and follow one rose.',
   skip: 'Go straight to the demo',
   stops: stops(
     ['It comes in through a provider', 'Choose a live provider and connect to a channel. TikTok LIVE was the first provider; available events depend on the platform.', 'Connect your first LIVE'],
@@ -63,7 +63,7 @@ const en: StoryContent = {
 
 const es: StoryContent = {
   title: 'Cada regalo mueve algo',
-  lead: 'Este juguete hace lo mismo que TikTools en tu PC: recibe lo que manda tu público y lo convierte en algo que se oye, se ve y se gana. Baja y síguele la pista a una rosa.',
+  lead: 'Este juguete hace lo mismo que RemakeLive Studio en tu PC: recibe lo que manda tu público y lo convierte en algo que se oye, se ve y se gana. Baja y síguele la pista a una rosa.',
   skip: 'Ir directo a la demo',
   stops: stops(
     ['Entra por un proveedor', 'Elige un proveedor y conecta un canal. TikTok LIVE fue el primero; los eventos disponibles dependen de la plataforma.', 'Conectar tu primer LIVE'],
@@ -95,7 +95,7 @@ const es: StoryContent = {
 
 const pt: StoryContent = {
   title: 'Cada presente move alguma coisa',
-  lead: 'Este brinquedo faz o mesmo que o TikTools no seu computador: recebe o que o público envia e transforma em algo que se ouve, se vê e se ganha. Role a página e siga uma rosa.',
+  lead: 'Este brinquedo faz o mesmo que o RemakeLive Studio no seu computador: recebe o que o público envia e transforma em algo que se ouve, se vê e se ganha. Role a página e siga uma rosa.',
   skip: 'Ir direto para a demo',
   stops: stops(
     ['Entra por um provedor', 'Escolha um provedor e conecte um canal. O TikTok LIVE foi o primeiro; os eventos disponíveis dependem da plataforma.', 'Conectar sua primeira LIVE'],
@@ -127,7 +127,7 @@ const pt: StoryContent = {
 
 const fr: StoryContent = {
   title: 'Chaque cadeau met quelque chose en marche',
-  lead: 'Ce jouet fait ce que TikTools fait sur votre ordinateur : il prend ce que votre public envoie et le transforme en quelque chose qui s’entend, se voit et se gagne. Descendez et suivez une rose.',
+  lead: 'Ce jouet fait ce que RemakeLive Studio fait sur votre ordinateur : il prend ce que votre public envoie et le transforme en quelque chose qui s’entend, se voit et se gagne. Descendez et suivez une rose.',
   skip: 'Aller directement à la démo',
   stops: stops(
     ['Tout entre par un fournisseur', 'Choisissez un fournisseur et connectez une chaîne. TikTok LIVE a été le premier ; les événements disponibles dépendent de la plateforme.', 'Connecter votre premier LIVE'],
@@ -159,7 +159,7 @@ const fr: StoryContent = {
 
 const zh: StoryContent = {
   title: '每份礼物都会触发点什么',
-  lead: '这台玩具做的事，就是 TikTools 在你电脑上做的事：接住观众送来的东西，变成听得到、看得到、赚得到的反馈。向下滚动，跟着一朵玫瑰走。',
+  lead: '这台玩具做的事，就是 RemakeLive Studio 在你电脑上做的事：接住观众送来的东西，变成听得到、看得到、赚得到的反馈。向下滚动，跟着一朵玫瑰走。',
   skip: '直接看演示',
   stops: stops(
     ['通过直播提供方进入', '选择直播提供方并连接频道。TikTok LIVE 是首个提供方；可用事件取决于平台。', '连接你的第一场 LIVE'],
@@ -191,7 +191,7 @@ const zh: StoryContent = {
 
 const ja: StoryContent = {
   title: 'ギフトが届くたび、何かが動く',
-  lead: 'このおもちゃは、TikTools がパソコンでしていることと同じです。視聴者が送ったものを受け取り、聞こえる、見える、もらえる形に変えます。スクロールして、1本のバラを追いかけてみてください。',
+  lead: 'このおもちゃは、RemakeLive Studio がパソコンでしていることと同じです。視聴者が送ったものを受け取り、聞こえる、見える、もらえる形に変えます。スクロールして、1本のバラを追いかけてみてください。',
   skip: 'デモへ進む',
   stops: stops(
     ['プロバイダーから入ってきます', 'プロバイダーを選び、チャンネルに接続します。TikTok LIVE は最初のプロバイダーで、利用できるイベントはプラットフォームによって異なります。', '最初の LIVE に接続する'],

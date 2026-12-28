@@ -9,6 +9,7 @@ import IconRefresh from '../../docs/.vizepress/theme/components/icons/IconRefres
 import { createAlertDraft } from './alert-draft.ts';
 import AlertEditor from './AlertEditor.vue';
 import { alertKinds, landingContent } from './content.ts';
+import { landingPath, releasesUrl, repositoryUrl } from './links.ts';
 import DemoCabinet from './DemoCabinet.vue';
 import GiftPit from './GiftPit.vue';
 import MachineStory from './MachineStory.vue';
@@ -29,17 +30,15 @@ import { withBase } from './vizepress-shim.ts';
 const props = defineProps<{ locale: DocLocale }>();
 const emit = defineEmits<{ signIn: [] }>();
 const base = withBase('/');
-const landingBase = import.meta.env.BASE_URL;
 const content = computed(() => landingContent[props.locale]);
 const sections = computed(() => sectionsContent[props.locale]);
 const languageOptions = docLocales.map((value) => ({ value, label: docCopy[value].label }));
 const dark = ref(document.documentElement.classList.contains('dark'));
 
 const docsHref = (path: string): string => `${base}${props.locale}/${path}`;
-const releasesUrl = 'https://github.com/RemakeLive/TikTools-app/releases';
 
 function changeLocale(value: string): void {
-  const home = value === 'en' ? base : `${landingBase}${value}/`;
+  const home = base + landingPath(value);
   window.location.assign(home + window.location.search + window.location.hash);
 }
 
@@ -119,14 +118,14 @@ function onMenuFocusOut(event: FocusEvent) {
 <template>
   <div class="landing">
     <header id="top" class="landing-header" @keydown.esc="closeMenu">
-      <a class="landing-header__brand" href="#top" rel="home">TikTools</a>
+      <a class="landing-header__brand" href="#top" rel="home">RemakeLive Studio</a>
       <nav ref="menu" id="navigation" class="landing-header__nav landing-links" :class="{ expanded: menuOpen }"
         :aria-label="docCopy[props.locale].navigation" @focusout="onMenuFocusOut" @click="menuOpen = false">
         <a :href="docsHref('')">{{ content.docs }}</a>
         <a href="#features">{{ content.featuresNav }}</a>
         <a href="#demo">{{ docCopy[props.locale].demo }}</a>
         <a :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
-        <button type="button" class="web-entry" aria-haspopup="dialog" @click="cabinet?.signIn()">TikTools web</button>
+        <button type="button" class="web-entry" aria-haspopup="dialog" @click="cabinet?.signIn()">RemakeLive Studio web</button>
       </nav>
       <div class="landing-header__tools">
         <button v-if="sound.supported()" type="button" class="landing-sound-toggle"
@@ -209,14 +208,14 @@ function onMenuFocusOut(event: FocusEvent) {
     </main>
 
     <footer class="landing-footer">
-      <a class="landing-header__brand" href="#top">TikTools</a>
+      <a class="landing-header__brand" href="#top">RemakeLive Studio</a>
       <nav :aria-label="content.docs">
         <a :href="docsHref('')">{{ content.readDocs }}</a>
         <a :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
-        <a :href="base + 'app/login.html?locale=' + props.locale">TikTools web</a>
+        <a :href="base + 'app/login.html?locale=' + props.locale">RemakeLive Studio web</a>
         <a :href="docsHref('user/web-app.html')">{{ sections.plate.facts.account.label }}</a>
         <a :href="`${base}docs/`">{{ docCopy[props.locale].language }}</a>
-        <a href="https://github.com/RemakeLive/TikTools-app" target="_blank" rel="noreferrer">GitHub</a>
+        <a :href="repositoryUrl" target="_blank" rel="noreferrer">GitHub</a>
       </nav>
     </footer>
   </div>

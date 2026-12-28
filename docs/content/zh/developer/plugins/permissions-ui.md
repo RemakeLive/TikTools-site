@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "75a12b8a6975948738d5c2292b8c57fc3f626ca787a859b49c74c7c8927432ce"
-translationRevision: "71942611d4291010047488de747de571c041fa12ece88d117fa933971d435e84"
+sourceRevision: "5f3b467ff9806bbdd0def4e6358eac54848463d473686b42541be079bd81b8a0"
+translationRevision: "c9d1dcb16bedf411cd06a5818909d2eae510f11ff77ca75fd455a920bc26ff15"
 order: 270
 ---
 
@@ -22,7 +22,7 @@ order: 270
 
 ## 声明范围有限的贡献 {#declare-a-narrow-contribution}
 
-通过清单 JSON schema 和 UI 提示描述操作字段/设置。简单声明式页面渲染可信的宿主组件。`events.publish` 控制事件意图；宿主音频还要求 `audio.play` 能力及 `audio.output` 权限。请查阅规范的[清单 schema](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json)和 Rust 解析器，不要在文档中复制完整权限列表。
+通过清单 JSON schema 和 UI 提示描述操作字段/设置。简单声明式页面渲染可信的宿主组件。`events.publish` 控制事件意图；宿主音频还要求 `audio.play` 能力及 `audio.output` 权限。请查阅规范的[清单 schema](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json)和 Rust 解析器，不要在文档中复制完整权限列表。
 
 声明式页面可以随附 `recipes.css`；安装器会使用同一个 utility 管线编译这些规则，并将每个选择器限制在页面子树内。节点是数据，因此没有 `class` 属性：请为节点提供稳定的 `key`，并以渲染后的 `[data-plugin-node="key"]` 句柄为目标，用 `@apply` 组合 utility。由于该样式表会进入拥有特权的宿主文档，外部资源加载以及 `@keyframes`、`@font-face`、`@property`、`@layer` 等文档级全局 CSS 会被拒绝而不是执行。
 
@@ -51,7 +51,7 @@ window.addEventListener('pagehide', stop, { once: true });
 
 ## 恢复与验证 {#recover-and-verify}
 
-框架空白时，先检查资源路径、CSP 和不透明来源 CORS，再考虑放宽策略。出现 `broker unavailable` 时，验证承载上下文。运行 `bun scripts/task.ts test bun plugin-ui` 和 `bun scripts/task.ts test web plugin-webview-host`。[代理包](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts)负责封装/版本行为及释放语义。
+框架空白时，先检查资源路径、CSP 和不透明来源 CORS，再考虑放宽策略。出现 `broker unavailable` 时，验证承载上下文。运行 `bun scripts/task.ts test bun plugin-ui` 和 `bun scripts/task.ts test web plugin-webview-host`。[代理包](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-ui/src/broker.ts)负责封装/版本行为及释放语义。
 
 <span id="operational-details"></span>
 

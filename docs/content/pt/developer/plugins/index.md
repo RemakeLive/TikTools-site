@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
-translationRevision: "f14367e637d884de6107fa8bd1324cb6aed1befe3cbf2d907dea16756a3cf426"
+sourceRevision: "fb4e3de83bd00fb561387b5ce4036c262ff44be16816daef66c2bf65045366be"
+translationRevision: "08f62829b75890026c4d8b9dd5f0c8254ef146aedae622564e03d77423378f25"
 order: 240
 ---
 
@@ -31,7 +31,7 @@ Use o SDK da versão do host e um perfil de teste privado. Carregue o plugin com
 
 </DocSteps>
 
-A autoridade Rust de baixo nível é [`tiktools-plugin-api`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api): validação de manifestos, protocolo e contratos de interface. [`tiktools-plugin-sdk`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) oferece a superfície Rust de autoria; `@tiktools/plugin-sdk` contém auxiliares TypeScript e o [esquema do editor](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json). O carregamento do ambiente de execução pertence a [`tiktools-plugin-loader`](https://github.com/RemakeLive/tiktools-plugin-runtime), não ao frontend.
+A autoridade Rust de baixo nível é [`tiktools-plugin-api`](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api): validação de manifestos, protocolo e contratos de interface. [`tiktools-plugin-sdk`](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) oferece a superfície Rust de autoria; `@tiktools/plugin-sdk` contém auxiliares TypeScript e o [esquema do editor](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json). O carregamento do ambiente de execução pertence a [`tiktools-plugin-loader`](https://github.com/RemakeLive/remakelive-studio-plugin-runtime), não ao frontend.
 
 ## Entenda as contribuições {#understand-contributions}
 
@@ -48,7 +48,7 @@ Essas são verificações específicas do host/SDK, não validação de um pacot
 
 ## Resultado esperado e status {#expected-result-and-status}
 
-Caminhos nativo, de processo, declarativo e `napi-vm` baseado em QuickJS estão implementados. WASM é uma opção de runtime sem mecanismo ativo de uso geral nas compilações normais. Integrações de exemplo ficam no [repositório plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools) separado; nomes de código em documentos antigos não as tornam recursos incluídos no produto.
+Caminhos nativo, de processo, declarativo e `napi-vm` baseado em QuickJS estão implementados. WASM é uma opção de runtime sem mecanismo ativo de uso geral nas compilações normais. Integrações de exemplo ficam no [repositório plugins-example-tiktools](https://github.com/RemakeLive/remakelive-studio-plugins) separado; nomes de código em documentos antigos não as tornam recursos incluídos no produto.
 
 ## Recuperação {#recovery}
 

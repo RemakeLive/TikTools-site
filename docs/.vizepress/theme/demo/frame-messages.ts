@@ -1,6 +1,6 @@
 /**
  * Site-local copy of the demo frame wire contract (src/web/demo/frame-messages.ts
- * in TikTools-app). Frozen on purpose: the parent document validates state
+ * in remakelive-studio). Frozen on purpose: the parent document validates state
  * messages and sends commands without importing app source. The app's
  * api/v1/site-api.json records the limits this copy mirrors.
  */

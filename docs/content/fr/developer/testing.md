@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "549f3ebc6e12503490272464e17065f8437f69fa3b7e6486909e299c47d27e26"
-translationRevision: "f407aeb9c693bdfa058bbad1f72fb5782f02a58b4648f36f33da49b7b126868d"
+sourceRevision: "fb5f56913a75b04a5be755e3f5d2cd5806b338e72de0a39af147870b31d68ced"
+translationRevision: "5c03fb0a2de026ae5edb57073cb99a71c91a72537cbaa3c0fdf51db560d0b504"
 order: 210
 ---
 
@@ -45,37 +45,37 @@ La CI compare toute la plage du push ou de la pull request. Les chemins document
 
 Les caches Rust sont séparés par rôle, système, chaîne d’outils, fichier de verrouillage et révision source. La CI conserve les informations de débogage de table de lignes et désactive les sessions incrémentales pour réduire le volume du cache. Les tests SQLite/profils sériels restent sériels jusqu’à l’isolation indépendante de leurs ressources partagées. Ne retirez pas cette protection pour obtenir un meilleur temps.
 
-[Site](https://github.com/RemakeLive/TikTools-site/blob/main/.github/workflows/site.yml) · La CI vérifie les changements pertinents des PR et de main, avec un contrôle hebdomadaire. Activez `publish` lors du déclenchement manuel ou par le dépôt. La publication exige une compilation réussie et des tests navigateur validés.
+[Site](https://github.com/RemakeLive/remakelive-studio-site/blob/main/.github/workflows/site.yml) · La CI vérifie les changements pertinents des PR et de main, avec un contrôle hebdomadaire. Activez `publish` lors du déclenchement manuel ou par le dépôt. La publication exige une compilation réussie et des tests navigateur validés.
 
 ## Résultat attendu et état {#expected-result-and-status}
 
-**TikTools-app** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
+**remakelive-studio** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `bun run docs:check` · `bun test docs/scripts`
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `bun run docs:check` · `bun test docs/scripts`
 
 ## Récupération {#recovery}
 
-Si un filtre ne correspond à rien, corrigez-le plutôt que d’annoncer une réussite. Si une fixture omet une RPC nouvellement requise, étendez son contrat explicite plutôt que de faire réussir les appels inconnus. Rendez visibles les validations manuelles incertaines ou ignorées. Le [lanceur de tests](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/lib/test-runner.ts) définit la syntaxe actuelle ; la [performance](performance.md) explique les preuves de charge reproductibles.
+Si un filtre ne correspond à rien, corrigez-le plutôt que d’annoncer une réussite. Si une fixture omet une RPC nouvellement requise, étendez son contrat explicite plutôt que de faire réussir les appels inconnus. Rendez visibles les validations manuelles incertaines ou ignorées. Le [lanceur de tests](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/lib/test-runner.ts) définit la syntaxe actuelle ; la [performance](performance.md) explique les preuves de charge reproductibles.
 
 <span id="operational-details"></span>
 
 <details>
 <summary>Détails de fonctionnement</summary>
 
-**TikTools-app**
+**remakelive-studio**
 
 ```sh
 bun x --no-install playwright install chromium
 bun scripts/task.ts test e2e
 ```
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site)
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site)
 
 Compilez les deux dépôts avant les tests du site. Le workflow Site place la démo et l’application web de la révision épinglée à côté de la documentation.
 
 ```sh
 bun run site:build
-git clone https://github.com/RemakeLive/TikTools-app.git app-src
+git clone https://github.com/RemakeLive/remakelive-studio.git app-src
 git -C app-src checkout --detach "$(jq -r .sourceCommit docs/contracts/api-provenance.json)"
 (cd app-src && bun ci && bun scripts/task.ts demo build && bun scripts/task.ts web-app build)
 cp -r app-src/dist/demo dist/site/demo

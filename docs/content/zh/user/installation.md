@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b3f095939dedde19fae8e8563aab8e4b4df0ddf1b4eceb0b2705f54aa1bad46d"
-translationRevision: "f6729b30b13e752077bb7017ce9aa4b90787a358530752502fe2dc7419761d68"
+sourceRevision: "bfde662fa0d1a5901c516c3b916668fcd5d712be0b327b39f11736fa350a1b30"
+translationRevision: "fcfedd9061d7ae5f7c6b034beb9eeb5a70a7784876c7d331fb58dcf5901eb62c"
 order: 20
 ---
 
@@ -16,12 +16,12 @@ order: 20
 
 ## 准备工作 {#goal-and-prerequisites}
 
-[GitHub 发布页](https://github.com/RemakeLive/TikTools-app/releases)
+[GitHub 发布页](https://github.com/RemakeLive/remakelive-studio/releases)
 
 <DocRequirements title="开始前的准备">
 
 - 检查[系统要求](requirements.md)，选择与电脑兼容的安装包。
-- 替换应用前，关闭所有正在运行的 TikTools 实例。
+- 替换应用前，关闭所有正在运行的 RemakeLive Studio 实例。
 - 阅读发行说明，并保留该发行版的 `SHA256SUMS.txt`，用于验证下载文件。
 - 尝试其他版本前，停止应用并备份数据目录。
 
@@ -61,8 +61,8 @@ order: 20
 <DocSteps>
 
 1. 下载 x86_64 安装器并验证校验和。
-2. 使用今后运行 TikTools 的用户账户启动安装器。若提示需要 WebView2，请安装。
-3. 启动 TikTools。打开 **设置 → 常规** 选择界面语言。
+2. 使用今后运行 RemakeLive Studio 的用户账户启动安装器。若提示需要 WebView2，请安装。
+3. 启动 RemakeLive Studio。打开 **设置 → 常规** 选择界面语言。
 4. 使用便携式 ZIP 时，解压整个目录。将 `web/` 及其他打包资源保留在可执行文件旁，不要仅复制并运行 EXE。
 
 </DocSteps>
@@ -80,7 +80,7 @@ order: 20
 
 ## 检查结果 {#expected-result}
 
-TikTools 以离线状态启动。数据与安装文件分开保存，Windows 上通常位于 `%LOCALAPPDATA%/TikTools`，Linux 上通常位于 `~/.local/share/TikTools`。
+RemakeLive Studio 以离线状态启动。数据与安装文件分开保存，Windows 上通常位于 `%LOCALAPPDATA%/TikTools`，Linux 上通常位于 `~/.local/share/TikTools`。
 
 ## 排查问题 {#recovery}
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "402df3c1613615938cbc003f7c54d1ec0e7dea5406186d3b6a441ba9af5e4673"
-translationRevision: "9f8d76d8233d7c6cf525fe8e1a3f12eed3cec726ed1cfd4dc2a060769e61a6df"
+sourceRevision: "bc2fd23b1b90d0d0d476c24bf46e5bf99650b660fcd8a756dd8add754c4d1fa0"
+translationRevision: "3909d874d2eafca401a29d576294dd76af04cd4100d76f0ece17f532b73214cf"
 order: 10
 ---
 
@@ -41,7 +41,7 @@ git switch remake
 bun ci
 ```
 
-Mantenha os arquivos de lock do Bun e Cargo. Para a documentação, use Node.js ≥ 22.18 no repositório TikTools-site. [VizePress](https://github.com/RemakeLive/TikTools-site/blob/main/docs/package.json)
+Mantenha os arquivos de lock do Bun e Cargo. Para a documentação, use Node.js ≥ 22.18 no repositório remakelive-studio-site. [VizePress](https://github.com/RemakeLive/remakelive-studio-site/blob/main/docs/package.json)
 
 ## Escolha um ciclo {#choose-a-loop}
 
@@ -54,7 +54,7 @@ bun scripts/task.ts packaged  # caminho do frontend empacotado, em vez de uma UR
 
 `start` inicia o Vite, aguarda sua URL alocada e executa o desktop com `TIKTOOLS_DEV_URL`. Ele pode preparar plugins do checkout separado `plugins-example-tiktools`, encontrado por `TIKTOOLS_PLUGINS_REPO`. Ele não compila implementações de plugins versionadas neste repositório. Use `TIKTOOLS_SKIP_DEV_PLUGINS=1` para omitir essa preparação. Nenhum host é substituído automaticamente; um proprietário de desktop existente causa erro de inicialização.
 
-Instale as dependências do checkout externo antes de iniciar. No checkout do TikTools, os comandos abaixo instalam as ferramentas com versões bloqueadas, preparam pacotes sem iniciar um host e criam arquivos distribuíveis em `dist/plugins/`. A preparação recompila as interfaces a partir do código-fonte e substitui o conteúdo gerado de `.dev-plugins`. `TIKTOOLS_PLUGINS_REPO=off` esvazia esse diretório e não carrega pacotes externos de desenvolvimento; os plugins instalados pelo usuário são gerenciados separadamente.
+Instale as dependências do checkout externo antes de iniciar. No checkout do RemakeLive Studio, os comandos abaixo instalam as ferramentas com versões bloqueadas, preparam pacotes sem iniciar um host e criam arquivos distribuíveis em `dist/plugins/`. A preparação recompila as interfaces a partir do código-fonte e substitui o conteúdo gerado de `.dev-plugins`. `TIKTOOLS_PLUGINS_REPO=off` esvazia esse diretório e não carrega pacotes externos de desenvolvimento; os plugins instalados pelo usuário são gerenciados separadamente.
 
 O caminho de diretório irmão abaixo é apenas um exemplo local. O CI não exige esse checkout; use um caminho absoluto em `TIKTOOLS_PLUGINS_REPO` para outra organização de pastas.
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "35ea1cf3808f90d4cb21f1297563d9473af54245197817a91b4e48b9948715d9"
-translationRevision: "fb1ff7da5bbf017d5898a2e9d7a8fda53ca12ab6e098ddebaaf8d2421aecd8de"
+sourceRevision: "81a5cee0b6c4b899b0c5178c121117efb23eddd16395ca58af31480130f488d4"
+translationRevision: "ed8ab39757ab686996d343f7006603d3171d54fa8be2b8cbce8600d3bec9b017"
 order: 40
 ---
 
@@ -22,7 +22,7 @@ order: 40
 
 ## チャンネルを選ぶ {#select-a-channel}
 
-[リリース一覧](https://github.com/RemakeLive/TikTools-app/releases) は安定版とプレリリースを区別します。`-rc` などの候補は検証用です。アプリの更新機能は stable と beta のフィードを区別し、提示前に署名付きメタデータを認証します。未署名 JSON や改変インストーラーは受け付けません。
+[リリース一覧](https://github.com/RemakeLive/remakelive-studio/releases) は安定版とプレリリースを区別します。`-rc` などの候補は検証用です。アプリの更新機能は stable と beta のフィードを区別し、提示前に署名付きメタデータを認証します。未署名 JSON や改変インストーラーは受け付けません。
 
 ## 確認してインストールする {#check-and-install}
 
@@ -30,7 +30,7 @@ order: 40
 
 1. **アップデートを確認**
 2. リリースノートを読み、環境に合うパッケージを選びます。
-3. 手動更新では TikTools を閉じ、検証済みの完全なパッケージで置換・インストールして再起動します。データとアプリファイルは分けて保持します。
+3. 手動更新では RemakeLive Studio を閉じ、検証済みの完全なパッケージで置換・インストールして再起動します。データとアプリファイルは分けて保持します。
 
 </DocSteps>
 

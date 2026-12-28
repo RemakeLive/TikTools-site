@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e9278c9d04528ae8a285994a44aeaccc62c2c1d3630c59baca475e098ca23720"
-translationRevision: "dcb2c9e20fdb0999073f71acbaab5d032bfe261106623c996aa08b36ed09228d"
+sourceRevision: "e362e81a7d4cadf6ddbe330e310f69d845b09c1dbdff498f20e5f6df8e9f613c"
+translationRevision: "63629e4a15b2058c12faeae7543f04e6533018bcd6e6b8437be66c21e3171e57"
 order: 260
 ---
 
@@ -49,7 +49,7 @@ bun scripts/task.ts test bun packages
 
 ## 問題が起きたとき {#recovery}
 
-ネイティブライブラリ置換後は非公開ホストを再起動します。起動がタイムアウトして不明になったら、管理側がワーカー ID を保持して置換を禁止する場合があります。終了成功を宣言して迂回しません。イベントバッファーは有限で遅れが報告され、起動時の送出は永続待機列ではありません。[ローダー実装](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src) が現行エンジンとライフサイクルの正本です。
+ネイティブライブラリ置換後は非公開ホストを再起動します。起動がタイムアウトして不明になったら、管理側がワーカー ID を保持して置換を禁止する場合があります。終了成功を宣言して迂回しません。イベントバッファーは有限で遅れが報告され、起動時の送出は永続待機列ではありません。[ローダー実装](https://github.com/RemakeLive/remakelive-studio-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src) が現行エンジンとライフサイクルの正本です。
 
 <span id="operational-details"></span>
 

@@ -116,7 +116,7 @@ onBeforeUnmount(() => {
             <div :key="lightKey" class="output-socket"></div>
             <div class="output-badge">
               <img :src="signal" alt="" width="36" height="36"/>
-              <strong>TikTools</strong>
+              <strong>RemakeLive Studio</strong>
             </div>
             <div :key="routes?.direction" class="output-meter"><i v-for="n in 7" :key="n"></i></div>
             <div class="output-vents"><i v-for="n in 5" :key="n"></i></div>
@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
   background: linear-gradient(149deg, #ffffff12 36%, transparent 36.5% 42%, #ffffff08 42.5% 46%, transparent 46.5%), linear-gradient(165deg, #302c4d, #1d1a33 82%);
   box-shadow: inset 0 3px 5px #090515, inset 0 0 0 2px #151029, 0 2px 1px #fff7d7; }
 .output-badge img { width: 40px; height: 40px; }
-.output-badge strong { font-size: clamp(14px, 1.5vw, 21px); font-weight: 780; }
+.output-badge strong { font-size: clamp(14px, 1.5vw, 21px); font-weight: 780; text-align: center; line-height: 1.1; letter-spacing: -.03em; }
 .output-meter { display: flex; justify-content: center; gap: 3px; align-items: end; height: 25px; padding: 4px; border-radius: 7px; background: #2b203f; box-shadow: inset 0 2px 3px #0c0616, 0 1px #fff; }
 .output-meter i { width: 9%; height: 42%; border-radius: 2px; background: #27cebd; transform-origin: bottom; }
 .output-meter i:nth-child(2n) { height: 65%; }

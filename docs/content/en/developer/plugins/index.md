@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
-translationRevision: "fdfbcb57ca27e5142cb7afe0677c2b17fe35be0bbddbeacebfb63d4ad9428a8d"
+sourceRevision: "fb4e3de83bd00fb561387b5ce4036c262ff44be16816daef66c2bf65045366be"
+translationRevision: "fb4e3de83bd00fb561387b5ce4036c262ff44be16816daef66c2bf65045366be"
 order: 240
 ---
 
@@ -31,7 +31,7 @@ Start with the SDK for your host version and a private test profile. Load the pl
 
 </DocSteps>
 
-The low-level Rust authority is [`tiktools-plugin-api`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api): manifest validation, protocol and UI contracts. [`tiktools-plugin-sdk`](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) offers the Rust author surface; `@tiktools/plugin-sdk` contains TypeScript helpers and the [editor schema](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json). Runtime loading belongs to [`tiktools-plugin-loader`](https://github.com/RemakeLive/tiktools-plugin-runtime), not the frontend.
+The low-level Rust authority is [`tiktools-plugin-api`](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-api): manifest validation, protocol and UI contracts. [`tiktools-plugin-sdk`](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/88363b3eaad85ac45036e93b1074e9748df134b7/crates/tiktools-plugin-sdk) offers the Rust author surface; `@tiktools/plugin-sdk` contains TypeScript helpers and the [editor schema](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/plugin.schema.json). Runtime loading belongs to [`tiktools-plugin-loader`](https://github.com/RemakeLive/remakelive-studio-plugin-runtime), not the frontend.
 
 ## Understand contributions {#understand-contributions}
 
@@ -48,7 +48,7 @@ These are focused host/SDK checks, not validation of an arbitrary external packa
 
 ## Expected result and status {#expected-result-and-status}
 
-Native, process, declarative and QuickJS-backed `napi-vm` paths are implemented. WASM is an optional runtime slot without an active general-purpose engine in normal builds. Example integrations live in the separate [plugins-example-tiktools repository](https://github.com/RemakeLive/plugins-example-tiktools); source names in old documents do not make them bundled product features.
+Native, process, declarative and QuickJS-backed `napi-vm` paths are implemented. WASM is an optional runtime slot without an active general-purpose engine in normal builds. Example integrations live in the separate [plugins-example-tiktools repository](https://github.com/RemakeLive/remakelive-studio-plugins); source names in old documents do not make them bundled product features.
 
 ## Recovery {#recovery}
 

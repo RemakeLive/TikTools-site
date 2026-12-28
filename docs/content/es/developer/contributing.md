@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "13975907c7723cf9e14ec7aae4ffda68b306d60ce4c33c9852fd455471917730"
-translationRevision: "14d9807902dddd4cf4147d14fd7c26035303f920792bb1a08a70116fcf41292c"
+sourceRevision: "5a149f8e7a3ad45403c04a16f1a747ed831fb6dd8828de8c7d626aca69221fd7"
+translationRevision: "bd055b8cd4eebf8d93a2152926af80fd81862a854aa40528c786c2715ad25f7c"
 order: 230
 ---
 
@@ -18,7 +18,7 @@ order: 230
 
 Crea una rama desde el destino, revisa `AGENTS.md` y conserva los archivos de bloqueo.
 
-[CONTRIBUTING.md](https://github.com/RemakeLive/TikTools-app/blob/remake/CONTRIBUTING.md) · [preparación](setup.md)
+[CONTRIBUTING.md](https://github.com/RemakeLive/remakelive-studio/blob/remake/CONTRIBUTING.md) · [preparación](setup.md)
 
 ## Definir e implementar el cambio {#define-and-implement-the-change}
 

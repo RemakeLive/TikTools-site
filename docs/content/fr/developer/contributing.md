@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "13975907c7723cf9e14ec7aae4ffda68b306d60ce4c33c9852fd455471917730"
-translationRevision: "cf2ff6ede369dbc66cfdba2838bcf5fd98b3c55fc70682eb29f0d6f69c97a716"
+sourceRevision: "5a149f8e7a3ad45403c04a16f1a747ed831fb6dd8828de8c7d626aca69221fd7"
+translationRevision: "9e091ab61c84e1a57970530931abf67b28deeab748b62d7952918d6e189cf0ac"
 order: 230
 ---
 
@@ -18,7 +18,7 @@ order: 230
 
 Créez une branche depuis la cible, lisez `AGENTS.md` et conservez les fichiers de verrouillage.
 
-[CONTRIBUTING.md](https://github.com/RemakeLive/TikTools-app/blob/remake/CONTRIBUTING.md) · [configuration](setup.md)
+[CONTRIBUTING.md](https://github.com/RemakeLive/remakelive-studio/blob/remake/CONTRIBUTING.md) · [configuration](setup.md)
 
 ## Définir et implémenter le changement {#define-and-implement-the-change}
 

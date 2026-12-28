@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8ce3fe6539fc7c8e7aeac3c94ea575c460edca1ce2c493db7c18123625c1b449"
-translationRevision: "601484889646f6ffce71bad3aaf23ab68a10eb5de5c1e3b39ef7d52053578d20"
+sourceRevision: "a48e31d02c11da46643840159e7ec090abf8fd6c547b55eb5c4ff4122219f1ab"
+translationRevision: "16a70c29c54fdfbc0888cf4bf01e42843d4ae62a880205c4b1cb42a019b3d4eb"
 order: 75
 ---
 
@@ -43,13 +43,13 @@ Generada desde la instantánea de ayuda CLI versionada en `docs/contracts/cli-he
 <details>
 <summary>Detalles de operación</summary>
 
-Regenera los contratos de la CLI y de RPC con `control-reference` en TikTools-app. Copia los archivos al repositorio vecino TikTools-site y comprueba sus hashes.
+Regenera los contratos de la CLI y de RPC con `control-reference` en remakelive-studio. Copia los archivos al repositorio vecino remakelive-studio-site y comprueba sus hashes.
 
 ```sh
 bun scripts/build/regenerate-control.ts
 bun scripts/build/generate-site-artifacts.ts
-cd ../TikTools-site
-api=../TikTools-app/dist/api/v1
+cd ../remakelive-studio-site
+api=../remakelive-studio/dist/api/v1
 cp "$api"/site-api.json "$api"/contracts/*.json docs/contracts/
 cp "$api"/provenance.json docs/contracts/api-provenance.json
 bun run docs:check

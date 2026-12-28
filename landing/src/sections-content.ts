@@ -42,7 +42,7 @@ const facts = (...items: Copy[]): SectionsContent['plate']['facts'] =>
 export const sectionsContent: Record<DocLocale, SectionsContent> = {
   en: {
     stage: {
-      title: "Try TikTools",
+      title: "Try RemakeLive Studio",
       text: "Follow the cursor or connect a sample channel. Sign in to open your own workspace.",
     },
     level: 'Level {level}',
@@ -117,17 +117,17 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     },
     questions: questions(
       ['Do I need a TikTok account for the demo?', 'No. The browser demo uses fictional events. For a real session, connect to a LIVE you have permission to use.'],
-      ['Does TikTools ask for my TikTok password?', "No. TikTools web connects to public TikTok LIVE channels. A session cookie can only be supplied on desktop."],
-      ['Do my viewers have to install anything?', 'No. They keep using their streaming platform as usual. TikTools receives the events exposed by the provider.'],
+      ['Does RemakeLive Studio ask for my TikTok password?', "No. RemakeLive Studio web connects to public TikTok LIVE channels. A session cookie can only be supplied on desktop."],
+      ['Do my viewers have to install anything?', 'No. They keep using their streaming platform as usual. RemakeLive Studio receives the events exposed by the provider.'],
       ['What does OBS need?', "Add the private Stage Alerts URL as a browser source. Test it before going live and keep the URL private."],
       ['Where are my rules and points kept?', "Desktop stores rules and points locally. Web saves rules to your account and resets session points when you disconnect."],
       ['Is there a version for Mac or phones?', 'The desktop installers are for 64-bit Windows and Linux. Android has a native CLI through Termux, not a desktop app. There is no macOS or iPhone installer.'],
-      ['Do I need a TikTools account?', "Use the demo without an account. Sign in or register to use TikTools web. You can use the desktop app offline without signing in."],
+      ['Do I need a RemakeLive Studio account?', "Use the demo without an account. Sign in or register to use RemakeLive Studio web. You can use the desktop app offline without signing in."],
     ),
   },
   es: {
     stage: {
-      title: "Prueba TikTools",
+      title: "Prueba RemakeLive Studio",
       text: "Sigue el cursor o conecta un canal de ejemplo. Inicia sesión para abrir tu propio espacio.",
     },
     level: 'Nivel {level}',
@@ -202,17 +202,17 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     },
     questions: questions(
       ['¿Necesito una cuenta de TikTok para probar la demo?', 'No. La demo usa eventos ficticios. Para una sesión real, conéctate a un LIVE que tengas permiso de usar.'],
-      ['¿TikTools me pide la contraseña de TikTok?', "No. TikTools web conecta canales públicos de TikTok LIVE. Solo la app de escritorio permite usar una cookie de sesión."],
-      ['¿Mi público tiene que instalar algo?', 'No. Siguen usando su plataforma como siempre. TikTools recibe los eventos que expone el proveedor.'],
+      ['¿RemakeLive Studio me pide la contraseña de TikTok?', "No. RemakeLive Studio web conecta canales públicos de TikTok LIVE. Solo la app de escritorio permite usar una cookie de sesión."],
+      ['¿Mi público tiene que instalar algo?', 'No. Siguen usando su plataforma como siempre. RemakeLive Studio recibe los eventos que expone el proveedor.'],
       ['¿Qué necesita OBS?', "Añade la URL privada de Stage Alerts como fuente de navegador. Pruébala antes de emitir y mantén la URL en privado."],
       ['¿Dónde se guardan mis reglas y mis puntos?', "En escritorio, las reglas y los puntos se guardan en tu equipo. La web guarda las reglas en tu cuenta y reinicia los puntos de la sesión al desconectar."],
       ['¿Hay versión para Mac o para el móvil?', 'Los instaladores de escritorio son para Windows y Linux de 64 bits. Android tiene una CLI nativa mediante Termux, no una app de escritorio. No hay instalador para macOS ni iPhone.'],
-      ['¿Necesito una cuenta de TikTools?', "Puedes probar la demo sin cuenta. Para usar TikTools web, inicia sesión o regístrate. En escritorio puedes trabajar sin iniciar sesión."],
+      ['¿Necesito una cuenta de RemakeLive Studio?', "Puedes probar la demo sin cuenta. Para usar RemakeLive Studio web, inicia sesión o regístrate. En escritorio puedes trabajar sin iniciar sesión."],
     ),
   },
   pt: {
     stage: {
-      title: "Experimente o TikTools",
+      title: "Experimente o RemakeLive Studio",
       text: "Siga o cursor ou conecte um canal de exemplo. Entre para abrir seu próprio espaço.",
     },
     level: 'Nível {level}',
@@ -287,17 +287,17 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     },
     questions: questions(
       ['Preciso de uma conta no TikTok para testar?', 'Não. A demo usa eventos fictícios. Para uma sessão real, conecte-se a uma LIVE que você tem permissão para usar.'],
-      ['O TikTools pede a minha senha do TikTok?', "Não. O TikTools web conecta canais públicos do TikTok LIVE. Só o aplicativo de computador aceita um cookie de sessão."],
-      ['Meu público precisa instalar alguma coisa?', 'Não. As pessoas continuam usando sua plataforma normalmente. O TikTools recebe os eventos oferecidos pelo provedor.'],
+      ['O RemakeLive Studio pede a minha senha do TikTok?', "Não. O RemakeLive Studio web conecta canais públicos do TikTok LIVE. Só o aplicativo de computador aceita um cookie de sessão."],
+      ['Meu público precisa instalar alguma coisa?', 'Não. As pessoas continuam usando sua plataforma normalmente. O RemakeLive Studio recebe os eventos oferecidos pelo provedor.'],
       ['Do que o OBS precisa?', "Adicione a URL privada do Stage Alerts como fonte de navegador. Teste antes da live e mantenha a URL em segredo."],
       ['Onde ficam minhas regras e meus pontos?', "No computador, regras e pontos ficam no dispositivo. Na web, as regras ficam na conta e os pontos da sessão são zerados ao desconectar."],
       ['Existe versão para Mac ou celular?', 'Os instaladores de desktop são para Windows e Linux de 64 bits. O Android tem uma CLI nativa via Termux, não um aplicativo de desktop. Não há instalador para macOS ou iPhone.'],
-      ['Preciso de uma conta do TikTools?', "A demo dispensa conta. Entre ou crie uma conta para usar o TikTools web. No computador, o login é opcional."],
+      ['Preciso de uma conta do RemakeLive Studio?', "A demo dispensa conta. Entre ou crie uma conta para usar o RemakeLive Studio web. No computador, o login é opcional."],
     ),
   },
   fr: {
     stage: {
-      title: "Essayez TikTools",
+      title: "Essayez RemakeLive Studio",
       text: "Suivez le curseur ou connectez une chaîne fictive. Connectez-vous pour ouvrir votre espace.",
     },
     level: 'Niveau {level}',
@@ -372,17 +372,17 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     },
     questions: questions(
       ['Faut-il un compte TikTok pour la démo ?', 'Non. La démo utilise des événements fictifs. Pour une session réelle, connectez-vous à un LIVE que vous avez le droit d’utiliser.'],
-      ['TikTools demande-t-il mon mot de passe TikTok ?', "Non. TikTools web se connecte aux chaînes publiques TikTok LIVE. Seule la version de bureau accepte un cookie de session."],
-      ['Mon public doit-il installer quelque chose ?', 'Non. Il utilise sa plateforme comme d’habitude. TikTools reçoit les événements exposés par le fournisseur.'],
+      ['RemakeLive Studio demande-t-il mon mot de passe TikTok ?', "Non. RemakeLive Studio web se connecte aux chaînes publiques TikTok LIVE. Seule la version de bureau accepte un cookie de session."],
+      ['Mon public doit-il installer quelque chose ?', 'Non. Il utilise sa plateforme comme d’habitude. RemakeLive Studio reçoit les événements exposés par le fournisseur.'],
       ['De quoi OBS a-t-il besoin ?', "Ajoutez l’URL privée de Stage Alerts comme source navigateur. Testez-la avant le direct et gardez-la secrète."],
       ['Où sont conservés mes règles et mes points ?', "Sur ordinateur, les règles et les points restent en local. Sur le web, les règles sont enregistrées dans votre compte et les points de session sont remis à zéro à la déconnexion."],
       ['Existe-t-il une version pour Mac ou mobile ?', 'Les installateurs de bureau sont pour Windows et Linux 64 bits. Android dispose d’une CLI native avec Termux, pas d’application de bureau. Il n’y a pas d’installateur macOS ou iPhone.'],
-      ['Faut-il un compte TikTools ?', "La démo est accessible sans compte. Connectez-vous ou créez un compte pour TikTools web. Sur ordinateur, la connexion reste facultative."],
+      ['Faut-il un compte RemakeLive Studio ?', "La démo est accessible sans compte. Connectez-vous ou créez un compte pour RemakeLive Studio web. Sur ordinateur, la connexion reste facultative."],
     ),
   },
   zh: {
     stage: {
-      title: "体验 TikTools",
+      title: "体验 RemakeLive Studio",
       text: "跟随光标或连接示例频道。登录后即可打开自己的工作区。",
     },
     level: '等级 {level}',
@@ -457,17 +457,17 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     },
     questions: questions(
       ['演示需要 TikTok 账号吗？', '不需要。演示使用虚构事件。实际使用时，请连接你获准使用的直播。'],
-      ['TikTools 会要我的 TikTok 密码吗？', "不会。TikTools 网页版连接公开的 TikTok LIVE 频道。只有桌面版支持会话 Cookie。"],
-      ['观众需要安装什么吗？', '不需要。他们照常使用直播平台，TikTools 接收提供方开放的事件。'],
+      ['RemakeLive Studio 会要我的 TikTok 密码吗？', "不会。RemakeLive Studio 网页版连接公开的 TikTok LIVE 频道。只有桌面版支持会话 Cookie。"],
+      ['观众需要安装什么吗？', '不需要。他们照常使用直播平台，RemakeLive Studio 接收提供方开放的事件。'],
       ['使用 OBS 需要什么？', "将 Stage Alerts 的私密网址添加为浏览器源。请在开播前测试，切勿分享网址。"],
       ['我的规则和积分存在哪里？', "桌面版在本地保存规则和积分。网页版将规则保存在账号中，断开连接会重置本场积分。"],
       ['有 Mac 或手机版吗？', '桌面安装包适用于 64 位 Windows 和 Linux。Android 可通过 Termux 使用原生命令行，而非桌面应用。没有 macOS 或 iPhone 安装包。'],
-      ['需要 TikTools 账号吗？', "演示无需账号。使用 TikTools 网页版请登录或注册，桌面版可以免登录使用。"],
+      ['需要 RemakeLive Studio 账号吗？', "演示无需账号。使用 RemakeLive Studio 网页版请登录或注册，桌面版可以免登录使用。"],
     ),
   },
   ja: {
     stage: {
-      title: "TikTools を試す",
+      title: "RemakeLive Studio を試す",
       text: "カーソルに従うか、サンプルのチャンネルに接続します。ログインすると自分のワークスペースが開きます。",
     },
     level: 'レベル {level}',
@@ -543,11 +543,11 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
     questions: questions(
       ['デモに TikTok アカウントは必要ですか？', '不要です。デモは架空のイベントを使います。実際の配信では、利用許可のある LIVE に接続してください。'],
       ['TikTok のパスワードを聞かれますか？', "いいえ。ウェブ版では公開中の TikTok LIVE に接続します。セッション Cookie はデスクトップ版でのみ使えます。"],
-      ['視聴者は何かインストールする必要がありますか？', 'いいえ。いつもどおり配信プラットフォームを使うだけです。TikTools はプロバイダーが提供するイベントを受信します。'],
+      ['視聴者は何かインストールする必要がありますか？', 'いいえ。いつもどおり配信プラットフォームを使うだけです。RemakeLive Studio はプロバイダーが提供するイベントを受信します。'],
       ['OBS には何が必要ですか？', "Stage Alerts の非公開 URL をブラウザソースとして追加します。配信前にテストし、URL は共有しないでください。"],
       ['ルールやポイントはどこに保存されますか？', "デスクトップ版では端末内に保存します。ウェブ版ではルールをアカウントに保存し、接続を切ると配信のポイントはリセットされます。"],
       ['Mac 版やスマホ版はありますか？', 'デスクトップ用インストーラーは 64 ビット版の Windows と Linux 向けです。Android では Termux のネイティブ CLI が利用でき、デスクトップアプリではありません。macOS・iPhone 用インストーラーはありません。'],
-      ['TikTools のアカウントは必要ですか？', "デモはアカウント不要です。ウェブ版はログインまたは登録が必要です。デスクトップ版ではログインは任意です。"],
+      ['RemakeLive Studio のアカウントは必要ですか？', "デモはアカウント不要です。ウェブ版はログインまたは登録が必要です。デスクトップ版ではログインは任意です。"],
     ),
   },
 };

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
-translationRevision: "54d8f8742cf94530b6640e9c9012c9171f42b1cbb41304fb07b00da87030e1ff"
+sourceRevision: "f1f9a833379862621161c1c597298c26b29e39268344aee1296460dc22f96cc6"
+translationRevision: "97a5682783823427b502ec4645598bc455deb802b690f50e88e7878a3102bacd"
 order: 130
 ---
 
@@ -49,4 +49,4 @@ La visionneuse fournit un historique de session borné et une navigation context
 
 ## Vérifier et récupérer {#verify-and-recover}
 
-Exécutez `bun scripts/task.ts test web diagnostics` et examinez la [source du collecteur](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/diagnostics). Reproduisez l’expurgation, l’éviction et les répétitions avec des valeurs synthétiques. Pour un conflit, une commande inconnue ou une expiration d’identifiants, revenez au parcours de récupération propriétaire. Copier une entrée diagnostique recueille des preuves ; cela ne réessaie jamais une action et n’approuve pas une nouvelle politique de confiance.
+Exécutez `bun scripts/task.ts test web diagnostics` et examinez la [source du collecteur](https://github.com/RemakeLive/remakelive-studio/tree/remake/src/web/shared/diagnostics). Reproduisez l’expurgation, l’éviction et les répétitions avec des valeurs synthétiques. Pour un conflit, une commande inconnue ou une expiration d’identifiants, revenez au parcours de récupération propriétaire. Copier une entrée diagnostique recueille des preuves ; cela ne réessaie jamais une action et n’approuve pas une nouvelle politique de confiance.

@@ -34,7 +34,7 @@ test('mobile navigation keeps focus visible and closes when tabbing past its lin
   await expect(links.first()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(links.nth(1)).toBeFocused();
-  const entry = page.getByRole('button', { name: 'TikTools web', exact: true });
+  const entry = page.getByRole('button', { name: 'RemakeLive Studio web', exact: true });
   await links.nth(-2).press('Tab');
   await expect(entry).toBeFocused();
   await page.keyboard.press('Tab');

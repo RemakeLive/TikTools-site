@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "549f3ebc6e12503490272464e17065f8437f69fa3b7e6486909e299c47d27e26"
-translationRevision: "eb0109e3370582dd220614232bc02b239e766e2e7d4b38707abb769495f521f7"
+sourceRevision: "fb5f56913a75b04a5be755e3f5d2cd5806b338e72de0a39af147870b31d68ced"
+translationRevision: "5e5b4e198bbc9ab16cb851b9a2e23dfada51fecc14e8bae3d7beaf1b390e120c"
 order: 210
 ---
 
@@ -45,37 +45,37 @@ CI 比较完整推送或拉取请求范围。经过审查的文档路径会省�
 
 Rust 缓存按角色、操作系统、工具链、锁文件及源码修订分隔。CI 保留行表调试信息并禁用增量会话，以减少缓存体积。SQLite/配置测试在共享资源被独立隔离前，继续串行运行。不要为了获得更快计时而移除该保护。
 
-[Site](https://github.com/RemakeLive/TikTools-site/blob/main/.github/workflows/site.yml) · CI 会检查相关 PR 和 main 推送，每周另有一次检查。发布时需在手动或仓库触发的工作流中启用 `publish`，并通过构建和浏览器测试。
+[Site](https://github.com/RemakeLive/remakelive-studio-site/blob/main/.github/workflows/site.yml) · CI 会检查相关 PR 和 main 推送，每周另有一次检查。发布时需在手动或仓库触发的工作流中启用 `publish`，并通过构建和浏览器测试。
 
 ## 预期结果与状态 {#expected-result-and-status}
 
-**TikTools-app** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
+**remakelive-studio** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `bun run docs:check` · `bun test docs/scripts`
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `bun run docs:check` · `bun test docs/scripts`
 
 ## 恢复方法 {#recovery}
 
-筛选无匹配时，修正筛选，不要报告成功。夹具缺少新增必需 RPC 时，扩展其明确契约，不要让未知调用直接成功。清晰记录不确定或跳过的手动验收。[测试运行器](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/lib/test-runner.ts)定义当前命令语法；[性能](performance.md)说明可复现的负载证据。
+筛选无匹配时，修正筛选，不要报告成功。夹具缺少新增必需 RPC 时，扩展其明确契约，不要让未知调用直接成功。清晰记录不确定或跳过的手动验收。[测试运行器](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/lib/test-runner.ts)定义当前命令语法；[性能](performance.md)说明可复现的负载证据。
 
 <span id="operational-details"></span>
 
 <details>
 <summary>运行细节</summary>
 
-**TikTools-app**
+**remakelive-studio**
 
 ```sh
 bun x --no-install playwright install chromium
 bun scripts/task.ts test e2e
 ```
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site)
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site)
 
 测试网站前先构建两个仓库。Site 工作流会将指定版本的演示和网页应用放在文档旁。
 
 ```sh
 bun run site:build
-git clone https://github.com/RemakeLive/TikTools-app.git app-src
+git clone https://github.com/RemakeLive/remakelive-studio.git app-src
 git -C app-src checkout --detach "$(jq -r .sourceCommit docs/contracts/api-provenance.json)"
 (cd app-src && bun ci && bun scripts/task.ts demo build && bun scripts/task.ts web-app build)
 cp -r app-src/dist/demo dist/site/demo

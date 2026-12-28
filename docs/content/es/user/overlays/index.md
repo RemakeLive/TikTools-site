@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9024028d42c6e73e52bdb29c4f05d8507e986d21d9bbb1eacb68c342fc1c1ce6"
-translationRevision: "53bc2a5c7f9e86316de1e71264c2e1d2ba8d14bbfcd61f45e9382ea67c119432"
+sourceRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
+translationRevision: "bf05c6f15dc2cf6d5c83369312c68b28308a4f39699c5648eda36cca0682a6e9"
 order: 10
 ---
 
@@ -44,7 +44,7 @@ Para una tarjeta 3D, pulsa **JSON para escritorio** en [Stage Alerts en la web](
 
 <DocSteps>
 
-1. Descarga [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) desde [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2). El plugin de escritorio se distribuye sin firma. Verifica el editor y compara el SHA-256 del archivo con el de [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) antes de instalarlo en **Plugins**. El archivo `.tgz` se usa para compilar la versión web.
+1. Descarga [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/remakelive-studio-plugins/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) desde [Stage Alerts 0.7.2](https://github.com/RemakeLive/remakelive-studio-plugins/releases/tag/stage-alerts-v0.7.2). El plugin de escritorio se distribuye sin firma. Verifica el editor y compara el SHA-256 del archivo con el de [SHA256SUMS.txt](https://github.com/RemakeLive/remakelive-studio-plugins/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) antes de instalarlo en **Plugins**. El archivo `.tgz` se usa para compilar la versión web.
 2. Activa **Stage Alerts**. Abre el proyecto correspondiente o elige **Nuevo proyecto** y escribe el ID exacto del archivo en **ID del proyecto**. Pulsa **Importar o exportar → Abrir JSON**, revisa la alerta con **Probar** y pulsa **Guardar proyecto**.
 3. En **Automatizaciones**, elige una plantilla de regalo, seguidor, chat o ganador del ranking. Usa el mismo ID, configura el mensaje y la duración en la acción y activa tanto el evento como la acción. Las plantillas nuevas muestran el apodo del espectador cuando está disponible. Mantén el proyecto guardado abierto en la pestaña del plugin para recibir sus alertas.
 
@@ -54,13 +54,13 @@ Para una tarjeta 3D, pulsa **JSON para escritorio** en [Stage Alerts en la web](
 
 | Para probar | Abre |
 | --- | --- |
-| Navegador | [TikTools en el navegador](../web-app.md#stage) → Stage Alerts → OBS |
+| Navegador | [RemakeLive Studio en el navegador](../web-app.md#stage) → Stage Alerts → OBS |
 | Escritorio | Overlay SDK → OBS |
 
 Para añadir una fuente de navegador en OBS, usa el SDK local de overlays. Con Bun y Node.js 22 o posterior, ejecuta estos comandos en la carpeta de un proyecto y deja la terminal abierta. Aparecerá un regalo simulado cada cuatro segundos.
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
+bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -68,7 +68,7 @@ Usa la URL privada del SDK de overlays local como fuente de navegador de OBS en 
 
 ## LIVE {#design-and-preview}
 
-Para recibir eventos LIVE, detén la prueba con Ctrl+C y conecta tu canal en TikTools de escritorio. Con la CLI disponible en el PATH, ejecuta este comando.
+Para recibir eventos LIVE, detén la prueba con Ctrl+C y conecta tu canal en RemakeLive Studio de escritorio. Con la CLI disponible en el PATH, ejecuta este comando.
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
@@ -78,9 +78,9 @@ Si la fuente queda en blanco, revisa la terminal y prueba la simulación. Cada r
 
 El proxy local es de solo lectura. El SDK filtra el historial y los ID duplicados.
 
-[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
 
-Para mostrar tu tarjeta 3D o rótulo sin usar la nube, sigue la [guía del reproductor local de Stage](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/dev/stage-local.md). Ejecuta `scripts/dev/stage-local.ts` desde el repositorio TikTools-app con el overlay descargado. Recibe eventos nuevos del LIVE directamente, al margen de las reglas de automatización.
+Para mostrar tu tarjeta 3D o rótulo sin usar la nube, sigue la [guía del reproductor local de Stage](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/dev/stage-local.md). Ejecuta `scripts/dev/stage-local.ts` desde el repositorio remakelive-studio con el overlay descargado. Recibe eventos nuevos del LIVE directamente, al margen de las reglas de automatización.
 
 ## Cloud {#use-the-cloud-library}
 
