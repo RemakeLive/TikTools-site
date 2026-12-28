@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e53490d94ec3d6ffeccf7e5fd5a4003908acc589d94e683924a80b2fae677269"
-translationRevision: "017f84f678e4940794d25fd9559ee15ce64e4a1e7fc44b3954e460c859def5d3"
+sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
+translationRevision: "c175b061301d79546f7948f3d792023a934d040dba3fe05cb7d1bb77d2d7ef5f"
 order: 5
 ---
 
@@ -94,7 +94,7 @@ order: 5
 <details>
 <summary>何时加载 ONNX 模型</summary>
 
-中文朗读请使用设备语音。Local TTS 的可选模型（约 399 MB）暂不支持中文。聊天过滤可直接使用规则。如需加载 Neural Moderation 模型，请在每个标签页中打开插件，点击 **下载**（约 411 MB）。已有文件时，展开 **手动导入 → 选择文件**，可分批添加。所有文件都打勾后即开始加载。
+中文朗读请使用设备语音。Local TTS 的可选模型（约 380 MiB）暂不支持中文。聊天过滤可直接使用规则。如需加载 Neural Moderation 模型，请在每个标签页中打开插件，点击 **下载**（约 392 MiB）。已有文件时，展开 **手动导入 → 选择文件**，可分批添加。所有文件都打勾后即开始加载。
 
 模型检查符合过滤条件且不超过 220 个字符的评论。低风险评论直接通过，中高风险评论执行所选操作。对于较长的评论，或当模型忙碌、不可用时，应用原有过滤规则。
 

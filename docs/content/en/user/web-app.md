@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e53490d94ec3d6ffeccf7e5fd5a4003908acc589d94e683924a80b2fae677269"
-translationRevision: "e53490d94ec3d6ffeccf7e5fd5a4003908acc589d94e683924a80b2fae677269"
+sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
+translationRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
 order: 5
 ---
 
@@ -94,7 +94,7 @@ Create a separate rule. Try `!hello !quiet`. **Hide message** skips the feed, po
 <details>
 <summary>When to load an ONNX model</summary>
 
-Start with the device voice and chat filter. To load a model, open the plugin in each tab and choose **Download** (Local TTS ≈ 399 MB, Neural Moderation ≈ 411 MB). Already have the files? Expand **Manual import → Select files**. You can add them in batches. Loading starts when every file is checked.
+Start with the device voice and chat filter. To load a model, open the plugin in each tab and choose **Download** (Local TTS ≈ 380 MiB, Neural Moderation ≈ 392 MiB). Already have the files? Expand **Manual import → Select files**. You can add them in batches. Loading starts when every file is checked.
 
 The model checks matching comments up to 220 characters long. Low risk passes. Medium and high risk trigger the action. The original filter applies to longer comments and whenever the model is busy or unavailable.
 

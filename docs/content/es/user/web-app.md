@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e53490d94ec3d6ffeccf7e5fd5a4003908acc589d94e683924a80b2fae677269"
-translationRevision: "f9cb0f93bfb3bd79934bf981153efcd8b1d69f9a0fbf1f2ec5673e31fb40141e"
+sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
+translationRevision: "66e3d47624a747211e03b45c5c2b39656994aadd71c03419092453ab00fabd78"
 order: 5
 ---
 
@@ -94,7 +94,7 @@ Crea otra regla y prueba `!hello !quiet`. **Ocultar mensaje** excluye el mensaje
 <details>
 <summary>Cuándo cargar un modelo ONNX</summary>
 
-Empieza con la voz del dispositivo y el filtro de chat. Para cargar un modelo, abre el plugin en cada pestaña y pulsa **Descargar** (Local TTS ≈ 399 MB, Neural Moderation ≈ 411 MB). Si ya tienes los archivos, despliega **Importar manualmente → Elegir archivos**. Puedes añadirlos por partes. La carga empieza cuando todos aparecen marcados.
+Empieza con la voz del dispositivo y el filtro de chat. Para cargar un modelo, abre el plugin en cada pestaña y pulsa **Descargar** (Local TTS ≈ 380 MiB, Neural Moderation ≈ 392 MiB). Si ya tienes los archivos, despliega **Importar manualmente → Elegir archivos**. Puedes añadirlos por partes. La carga empieza cuando todos aparecen marcados.
 
 El modelo revisa los comentarios que coinciden con el filtro y tienen hasta 220 caracteres. Si el riesgo es bajo, el mensaje pasa. Si es medio o alto, se aplica la acción elegida. En comentarios más largos, o si el modelo está ocupado o falla, se aplica el filtro original.
 

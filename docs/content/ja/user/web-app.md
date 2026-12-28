@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e53490d94ec3d6ffeccf7e5fd5a4003908acc589d94e683924a80b2fae677269"
-translationRevision: "462037cbd146b19e96515f5e910fa358b5adb54418604a61acee625b1e81e9e5"
+sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
+translationRevision: "7588383905d5de9d4eb737d528395f909934a8bf7402bd36a7b065a29bc1f80b"
 order: 5
 ---
 
@@ -94,7 +94,7 @@ order: 5
 <details>
 <summary>ONNX モデルを読み込むタイミング</summary>
 
-まずは端末の音声とチャットフィルターで試せます。モデルを使うには、タブごとにプラグインを開き、**ダウンロード** を選びます（Local TTS は約 399 MB、Neural Moderation は約 411 MB）。ファイルをお持ちなら **手動で読み込む → ファイルを選択** を開きます。複数回に分けて追加できます。すべてのファイルにチェックが付くと読み込みが始まります。
+まずは端末の音声とチャットフィルターで試せます。モデルを使うには、タブごとにプラグインを開き、**ダウンロード** を選びます（Local TTS は約 380 MiB、Neural Moderation は約 392 MiB）。ファイルをお持ちなら **手動で読み込む → ファイルを選択** を開きます。複数回に分けて追加できます。すべてのファイルにチェックが付くと読み込みが始まります。
 
 フィルターに一致する 220 文字以内のコメントを判定します。低リスクは通過し、中・高リスクには指定したアクションを実行します。長いコメントやモデルが処理中または利用できない場合は元のフィルターが適用されます。
 

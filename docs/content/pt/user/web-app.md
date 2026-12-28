@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e53490d94ec3d6ffeccf7e5fd5a4003908acc589d94e683924a80b2fae677269"
-translationRevision: "9ff0fbd343c6f175729f91ece23b32328a208f42332fe8c924b5bff16cec809c"
+sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
+translationRevision: "43bbf78ff722570ee8ce79a19f72c3d7a672213a48057f34ab707d4ccc08d6b0"
 order: 5
 ---
 
@@ -94,7 +94,7 @@ Crie uma regra separada e teste `!hello !quiet`. **Ocultar mensagem** ignora fee
 <details>
 <summary>Quando carregar um modelo ONNX</summary>
 
-Comece com a voz do dispositivo e o filtro de chat. Para carregar um modelo, abra o plugin em cada aba e clique em **Baixar** (Local TTS ≈ 399 MB, Neural Moderation ≈ 411 MB). Se já tiver os arquivos, abra **Importar manualmente → Escolher arquivos**. Você pode adicioná-los em grupos. O carregamento começa quando todos estiverem marcados.
+Comece com a voz do dispositivo e o filtro de chat. Para carregar um modelo, abra o plugin em cada aba e clique em **Baixar** (Local TTS ≈ 380 MiB, Neural Moderation ≈ 392 MiB). Se já tiver os arquivos, abra **Importar manualmente → Escolher arquivos**. Você pode adicioná-los em grupos. O carregamento começa quando todos estiverem marcados.
 
 O modelo verifica comentários que correspondem ao filtro e têm até 220 caracteres. Com risco baixo, a mensagem passa. Com risco médio ou alto, a ação é executada. O filtro original é aplicado a comentários mais longos ou quando o modelo está ocupado ou indisponível.
 

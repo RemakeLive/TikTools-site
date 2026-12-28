@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e53490d94ec3d6ffeccf7e5fd5a4003908acc589d94e683924a80b2fae677269"
-translationRevision: "fd5158ddf3d5147026f42cd23a0b5099eaafdf65945047d8ed5f445a247a855a"
+sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
+translationRevision: "fa9b001b3a0e99f6ab1922255c8619334428d58902c4ef3f4188b629878d9a36"
 order: 5
 ---
 
@@ -94,7 +94,7 @@ Créez une règle distincte et testez `!hello !quiet`. **Masquer le message** ex
 <details>
 <summary>Quand charger un modèle ONNX</summary>
 
-Commencez avec la voix de l’appareil et le filtre du chat. Pour charger un modèle, ouvrez le plugin dans chaque onglet et cliquez sur **Télécharger** (Local TTS ≈ 399 Mo, Neural Moderation ≈ 411 Mo). Si vous avez déjà les fichiers, ouvrez **Import manuel → Choisir des fichiers**. Ajoutez-les en une ou plusieurs fois. Le chargement démarre dès que tous les fichiers sont cochés.
+Commencez avec la voix de l’appareil et le filtre du chat. Pour charger un modèle, ouvrez le plugin dans chaque onglet et cliquez sur **Télécharger** (Local TTS ≈ 380 Mio, Neural Moderation ≈ 392 Mio). Si vous avez déjà les fichiers, ouvrez **Import manuel → Choisir des fichiers**. Ajoutez-les en une ou plusieurs fois. Le chargement démarre dès que tous les fichiers sont cochés.
 
 Le modèle vérifie les commentaires ciblés de 220 caractères maximum. Un risque faible laisse passer le message. Un risque moyen ou élevé déclenche l’action. Le filtre initial s’applique aux messages plus longs ou si le modèle est occupé ou indisponible.
 
