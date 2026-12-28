@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "35ea1cf3808f90d4cb21f1297563d9473af54245197817a91b4e48b9948715d9"
-translationRevision: "37e69dd859f75f8f157eee3300e552b5421696a6d0354546ae258d714f075ee5"
+sourceRevision: "81a5cee0b6c4b899b0c5178c121117efb23eddd16395ca58af31480130f488d4"
+translationRevision: "f72ed8fd873587d4256db205f3a3c7e6508915e82f73bf1a7405a643056f39df"
 order: 40
 ---
 
@@ -22,7 +22,7 @@ order: 40
 
 ## 选择通道 {#select-a-channel}
 
-[发行版列表](https://github.com/RemakeLive/TikTools-app/releases)会区分稳定版与预发行版。带有 `-rc` 等后缀的候选版用于验证。应用更新器区分 stable 与 beta 源，提供版本前会验证已签名的元数据。未经签名的 JSON 文件或被修改的安装器不会被接受为有效更新。
+[发行版列表](https://github.com/RemakeLive/remakelive-studio/releases)会区分稳定版与预发行版。带有 `-rc` 等后缀的候选版用于验证。应用更新器区分 stable 与 beta 源，提供版本前会验证已签名的元数据。未经签名的 JSON 文件或被修改的安装器不会被接受为有效更新。
 
 ## 检查与安装 {#check-and-install}
 
@@ -30,7 +30,7 @@ order: 40
 
 1. **检查更新**
 2. 阅读发行说明，选择对应平台的安装包。
-3. 手动更新时，关闭 TikTools，替换或安装完整且已验证的安装包，然后重新打开。数据目录应与应用文件分开保留。
+3. 手动更新时，关闭 RemakeLive Studio，替换或安装完整且已验证的安装包，然后重新打开。数据目录应与应用文件分开保留。
 
 </DocSteps>
 

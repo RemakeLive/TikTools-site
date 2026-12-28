@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e9278c9d04528ae8a285994a44aeaccc62c2c1d3630c59baca475e098ca23720"
-translationRevision: "a56ae318ad9c0914a726977733b19f1de1b5f7e0b264008f5b303e0424d44178"
+sourceRevision: "e362e81a7d4cadf6ddbe330e310f69d845b09c1dbdff498f20e5f6df8e9f613c"
+translationRevision: "4421968a93177a8f8b839b0582fc9f19cd07d69bd2ef6a1c15622a3fc5b0d95e"
 order: 260
 ---
 
@@ -49,7 +49,7 @@ bun scripts/task.ts test bun packages
 
 ## 恢复方法 {#recovery}
 
-替换原生库后，重启私有宿主。如果启动超时并变为不确定状态，管理器可保留工作线程身份并阻止替换；不要宣称已成功关闭来绕过该状态。事件缓冲有界，投递可能报告滞后；启动时发出的事件不是持久队列。[加载器实现](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src)负责当前引擎及生命周期行为。
+替换原生库后，重启私有宿主。如果启动超时并变为不确定状态，管理器可保留工作线程身份并阻止替换；不要宣称已成功关闭来绕过该状态。事件缓冲有界，投递可能报告滞后；启动时发出的事件不是持久队列。[加载器实现](https://github.com/RemakeLive/remakelive-studio-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-loader/src)负责当前引擎及生命周期行为。
 
 <span id="operational-details"></span>
 

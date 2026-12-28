@@ -1,5 +1,5 @@
 ---
-title: "开发 TikTools"
+title: "开发 RemakeLive Studio"
 docId: "developer.overview"
 translationKey: "developer.overview"
 locale: "zh"
@@ -7,12 +7,12 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
-translationRevision: "adc80f015c91912b5860f6c6a4e7720a68764b28b5986909884f9667445d4596"
+sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
+translationRevision: "5e4b28b2e847f9974049e1e0adcabe1260965433b8909204beadb841668a43b1"
 order: 0
 ---
 
-# 开发 TikTools {#develop-tiktools}
+# 开发 RemakeLive Studio {#develop-tiktools}
 
 选择能验证更改的最小环境。
 
@@ -26,7 +26,7 @@ order: 0
 | 桌面集成 | `bun run start` | 开发 WebView 与 IPC 集成。 |
 | 原生服务 | 针对性 Cargo 测试 | 核心契约、持久化及服务行为。 |
 | 无界面浏览器访问 | `bun run dev` | 原生宿主、本地适配器及带配对的 Vite。 |
-| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
+| [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | 公开演示 | 独立演示入口及模拟传输 | 虚构且确定的场景，不验证上游服务。 |
 
 ## 源码职责 {#source-ownership}
@@ -36,7 +36,7 @@ order: 0
 - `crates/tiktools-desktop`：Winit/Wry、UI 线程桥接、生命周期及打包资源。
 - `src/web/app`：引导、路由及外壳。`pages` 组合 `widgets` 和 `features`；`entities` 管理领域 store/契约；`shared` 包含可复用 UI 和基础设施。
 - `src/automation/contracts/generated`：从 Rust 生成的版本化前端事件契约。不要在演示或指南中重新手写这些 schema。
-- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/remakelive-studio-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/remakelive-studio-plugins)
 
 ## 贡献边界 {#contribution-boundary}
 

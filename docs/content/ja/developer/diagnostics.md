@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
-translationRevision: "5f94d58bb5d4cc7a486587097f6ffbce59b1920999e2a6033ea685022dc2988c"
+sourceRevision: "f1f9a833379862621161c1c597298c26b29e39268344aee1296460dc22f96cc6"
+translationRevision: "f4a33c43945dfacea2531b033fa4b4bf786a8ed93f862c05cbab70f08f48b1f6"
 order: 130
 ---
 
@@ -49,4 +49,4 @@ target/debug/tiktools --json system doctor
 
 ## 検証と対処 {#verify-and-recover}
 
-`bun scripts/task.ts test web diagnostics` を実行し、[収集器ソース](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/diagnostics) を確認します。合成値で秘密除去、古い項目の排出、反復イベントを再現します。競合、結果不明コマンド、認証期限切れは担当の復旧フローに戻ります。診断コピーは証拠収集であり、操作の再試行や新しい信頼方針の承認ではありません。
+`bun scripts/task.ts test web diagnostics` を実行し、[収集器ソース](https://github.com/RemakeLive/remakelive-studio/tree/remake/src/web/shared/diagnostics) を確認します。合成値で秘密除去、古い項目の排出、反復イベントを再現します。競合、結果不明コマンド、認証期限切れは担当の復旧フローに戻ります。診断コピーは証拠収集であり、操作の再試行や新しい信頼方針の承認ではありません。

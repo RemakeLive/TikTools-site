@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ac417ee1067a0bfd45923a4344c908649e6644c752a5710a4298c2057408a748"
-translationRevision: "ac417ee1067a0bfd45923a4344c908649e6644c752a5710a4298c2057408a748"
+sourceRevision: "3c5d90feef0e789743684eb0541cfc22b343eb138cd247dfe1b74fcb8b286e9e"
+translationRevision: "3c5d90feef0e789743684eb0541cfc22b343eb138cd247dfe1b74fcb8b286e9e"
 order: 20
 ---
 
@@ -18,7 +18,7 @@ order: 20
 
 | To try | Open |
 | --- | --- |
-| Browser · TTS | [TikTools in the browser](../web-app.md#actions) |
+| Browser · TTS | [RemakeLive Studio in the browser](../web-app.md#actions) |
 | Desktop | **Automations** → **Actions** → **New action…** |
 
 <TourFrame id="automationActionMedia" locale="en" title="Guided tour: Overlay and sound actions" />
@@ -44,7 +44,7 @@ order: 20
 
 Choose the overlap policy: `allow` permits concurrent playback, `restart` restarts the sound, and `drop` ignores a new instance while it is already playing.
 
-The action retains a path-backed media reference. TikTools does not copy the audio file into its database. Keep the file at that path, and include it separately when moving or backing up your setup.
+The action retains a path-backed media reference. RemakeLive Studio does not copy the audio file into its database. Keep the file at that path, and include it separately when moving or backing up your setup.
 
 </details>
 

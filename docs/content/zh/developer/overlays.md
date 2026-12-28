@@ -1,5 +1,5 @@
 ---
-title: "TikTools Overlay SDK"
+title: "RemakeLive Studio Overlay SDK"
 docId: "developer.overlays"
 translationKey: "developer.overlays"
 locale: "zh"
@@ -7,19 +7,19 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "369375bd35cc7469c651d35d0d101371f5df359b5d9edc6a86f0a11c56d1eba8"
-translationRevision: "9b62490f5456449f17333716f08eb9ab2d002b3dbb7532a81412f657da4171e2"
+sourceRevision: "a27ea6af948709035acf68d10c502b2303d4d4bbdc5bf8328e36f0e521c59c8a"
+translationRevision: "b6166abcf02f366a5d9b2889c10da642ad651d67a3b2b76706fcf3bfc761f140"
 order: 170
 ---
 
-# TikTools Overlay SDK {#overlay-sdk}
+# RemakeLive Studio Overlay SDK {#overlay-sdk}
 
 ## OBS {#goal-and-prerequisites}
 
 安装 Bun 和 Node.js 22 或更高版本，在项目目录中运行以下命令。保持终端开启，每四秒会出现一个模拟礼物。
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
+bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -31,7 +31,7 @@ bun x --no-install tiktools-overlay --demo
 
 ## LIVE {#design-and-preview}
 
-要接收 LIVE 事件，请按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 停止模拟，在 TikTools 中连接账号，确保 CLI 位于 PATH 中，然后运行以下命令。
+要接收 LIVE 事件，请按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 停止模拟，在 RemakeLive Studio 中连接账号，确保 CLI 位于 PATH 中，然后运行以下命令。
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
@@ -57,7 +57,7 @@ window.addEventListener('pagehide', stop, { once: true })
 界面与宿主共用一份契约。TypeScript 会推断参数、返回值和订阅回调。安装包包含声明文件及源代码映射。解码器返回 undefined 即可拒绝无效数据。
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/plugin-sdk-v4.1.0/tiktools-plugin-sdk-4.1.0.tgz
+bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/plugin-sdk-v4.1.0/tiktools-plugin-sdk-4.1.0.tgz
 ```
 
 ```ts
@@ -85,4 +85,4 @@ host.dispose()
 
 本地代理只提供读取功能。SDK 会过滤历史记录和重复 ID。未来的 Cloud 提供方可通过 `OverlaySource` 实现自己的权限检查。当前版本尚不支持 Cloud 推送。
 
-[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)

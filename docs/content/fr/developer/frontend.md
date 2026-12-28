@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2742d92845a31468d8b3cbe09359346ae58ff2f3bbf9a36f771108554f7023e5"
-translationRevision: "046ec3da1cdf58b65ce8875a33d82b6213971d72a017a33c3e3772d03f56d566"
+sourceRevision: "8187b2ed5b52d7a868d801c730af68501deca651a0f26abc56a74de5f30e9674"
+translationRevision: "3002b33caa62ed44f6f412980f2e7a6bd1bb6c2300d1bf36d583ba6760dc33d9"
 order: 40
 ---
 
@@ -56,7 +56,7 @@ bun scripts/task.ts frontend-build
 
 La route affiche les données actuelles de l’hôte et conserve les modifications non enregistrées en cas de conflit. Rankings dispose d’un code source et d’une route mais reste masqué dans la navigation normale ; ne déduisez pas la disponibilité produit de la présence d’un composant. Les initialisations native, navigateur local et démo peuvent fournir des transports différents tout en utilisant le même code de fonctionnalité.
 
-Si une réponse obsolète remplace une requête plus récente, vérifiez sa génération avant de modifier le serveur. Si une route perd sa page de plugin, revenez à la vue des plugins installés comme le fait déjà l’exécution. Le [runtime de l’application](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/app/model/use-app-runtime.ts) est la référence pour le rattachement, la resynchronisation et le nettoyage.
+Si une réponse obsolète remplace une requête plus récente, vérifiez sa génération avant de modifier le serveur. Si une route perd sa page de plugin, revenez à la vue des plugins installés comme le fait déjà l’exécution. Le [runtime de l’application](https://github.com/RemakeLive/remakelive-studio/blob/remake/src/web/app/model/use-app-runtime.ts) est la référence pour le rattachement, la resynchronisation et le nettoyage.
 
 <span id="operational-details"></span>
 

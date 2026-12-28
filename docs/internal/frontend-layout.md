@@ -2,7 +2,7 @@
 
 ## Plugin UI ownership
 
-The standalone [TikTools plugin SDK](https://github.com/RemakeLive/tiktools-plugin-sdk) owns the plugin-facing UI kit, broker and guided-tour engine. PR [#241](https://github.com/RemakeLive/TikTools-app/pull/241) removed `packages/plugin-ui/` from the app. The app consumes the pinned archives under `vendor/tiktools-plugin-sdk/`, with provenance recorded alongside them.
+The standalone [RemakeLive Studio plugin SDK](https://github.com/RemakeLive/remakelive-studio-plugin-sdk) owns the plugin-facing UI kit, broker and guided-tour engine. PR [#241](https://github.com/RemakeLive/remakelive-studio/pull/241) removed `packages/plugin-ui/` from the app. The app consumes the pinned archives under `vendor/tiktools-plugin-sdk/`, with provenance recorded alongside them.
 
 Keep `src/plugin-ui/` as a host-side domain. Its contracts, normalization, bindings and actions feed the app renderer. `src/plugin-ui/legacy-v3-adapter.ts` converts existing schema-v3 descriptors and imports application-specific automation types and option-source normalization. `src/web/pages/plugin-page/ui/PluginPage.vue` still calls it. Moving the adapter into the standalone SDK would couple that SDK to host internals, and removing it would drop compatibility for existing plugin manifests. The app imports this domain through `@plugin-ui/*`.
 
@@ -10,7 +10,7 @@ Keep `src/plugin-ui/` as a host-side domain. Its contracts, normalization, bindi
 
 Keep the deployed browser demo under `src/web/demo/`. This is a production site entry with its own Vite configuration, application bootstrap, fictional runtime, examples and recording tools. Import demo modules from other domains through `@demo/*`, including documentation and test consumers. Pure test-only harnesses belong under `tests/`.
 
-The demo previews simulated overlay alerts locally. Standalone browser sources and WebViews use the Overlay SDK from RemakeLive/tiktools-plugin-sdk.
+The demo previews simulated overlay alerts locally. Standalone browser sources and WebViews use the Overlay SDK from RemakeLive/remakelive-studio-plugin-sdk.
 
 ## Feature slices
 

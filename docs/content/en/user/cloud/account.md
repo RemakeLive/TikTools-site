@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
-translationRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
+sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
+translationRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
 order: 10
 ---
 
@@ -38,7 +38,7 @@ Only if this option appears, open it and use the credentials for that service.
 <DocSteps>
 
 1. **Sign in**
-2. Complete the service's login flow and return to TikTools. If the browser did not open, use the login URL shown by the app for this attempt. Treat that URL as private and do not post it publicly.
+2. Complete the service's login flow and return to RemakeLive Studio. If the browser did not open, use the login URL shown by the app for this attempt. Treat that URL as private and do not post it publicly.
 3. Wait for the account state to become signed in. Confirm the displayed name or email before opening a private catalog or team.
 4. When finished on a shared computer, select **Sign out** and verify the account state changed.
 

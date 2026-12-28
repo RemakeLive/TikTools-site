@@ -1,4 +1,4 @@
-/** Minimal test-shared helpers for the site suite (moved from TikTools-app tests/shared). */
+/** Minimal test-shared helpers for the site suite (moved from remakelive-studio tests/shared). */
 
 /** The value, or a thrown error naming what was missing. Replaces `value!`. */
 export function defined<T>(value: T, what = 'value'): NonNullable<T> {
@@ -11,7 +11,7 @@ export const STORAGE_KEY = {
   viewState: 'tiktok-live-view-state',
 } as const;
 
-/** RPC method names the site specs need to know; values mirror tests/shared/rpc.ts in TikTools-app. */
+/** RPC method names the site specs need to know; values mirror tests/shared/rpc.ts in remakelive-studio. */
 export const RPC = {
   pluginsPackagesInstall: 'plugins.packages.install',
 } as const;

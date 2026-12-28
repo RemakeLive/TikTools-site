@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "05ff265271303c3e955b99f54f1d999bb0667d76ebec2c120ca85322cc9341c0"
-translationRevision: "6d8ca5230d2fab844130ac6cceb8fcd55e80a2dd1bdd28e10b160bd797451b7a"
+sourceRevision: "fdd61ff0ec05b8e7a129025689ca9d1dc95b56a8160b8fcfe2574fa28caa6603"
+translationRevision: "3b9135ee55f7ce72a21d7d6aa3966b0a61923ff32d878697357dbfb3c857c228"
 order: 20
 ---
 
@@ -16,7 +16,7 @@ order: 20
 
 ## 准备工作 {#goal-and-prerequisites}
 
-在应用中导出配置。复制数据目录前请先退出 TikTools。
+在应用中导出配置。复制数据目录前请先退出 RemakeLive Studio。
 
 [云端备份](../cloud/account.md#back-up-to-your-account)
 
@@ -38,7 +38,7 @@ order: 20
 
 <DocSteps>
 
-1. 停止直播活动和协作服务，然后正常退出 TikTools。等待宿主停止写入。
+1. 停止直播活动和协作服务，然后正常退出 RemakeLive Studio。等待宿主停止写入。
 2. 将根目录及所有单独覆盖的数据、插件、插件数据和插件存储目录复制到带日期的备份文件夹。复制已关闭数据库的完整目录，包括现存 SQLite 附属文件，不要只挑选一个 `.db` 文件。
 3. 单独保存引用的音频文件：音频操作保存路径，不导入声音字节。将应用版本和自定义目录位置与备份一同记录。
 4. 保护该副本，因为本地配置可能含有私有值。Cloud 身份验证保存在操作系统凭据存储中，不会随此文件夹复制转移。
@@ -50,7 +50,7 @@ order: 20
 <DocSteps>
 
 1. 将当前文件夹单独保留，以备恢复。
-2. 关闭 TikTools 后恢复副本，再启动兼容的版本。
+2. 关闭 RemakeLive Studio 后恢复副本，再启动兼容的版本。
 3. 当前配置 → **积分** → **变量** → [设置声音与语音](../plugins/audio.md)
 
 </DocSteps>

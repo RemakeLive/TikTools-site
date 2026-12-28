@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2742d92845a31468d8b3cbe09359346ae58ff2f3bbf9a36f771108554f7023e5"
-translationRevision: "dfdadacd9070a79b03bd964c595a3f3d779e840f37e1256c3aefd4baa38c7211"
+sourceRevision: "8187b2ed5b52d7a868d801c730af68501deca651a0f26abc56a74de5f30e9674"
+translationRevision: "2c1f90e562166d6e93fec1955426b151b01c3912645fce1c7f3190ee42b823ab"
 order: 40
 ---
 
@@ -56,7 +56,7 @@ bun scripts/task.ts frontend-build
 
 A rota renderiza os dados atuais do host e mantém edições não salvas em conflitos. Rankings tem código e rota, mas permanece oculto na navegação normal; não deduza disponibilidade do produto pela presença de um componente. Os caminhos de inicialização nativo, navegador local e demonstração podem fornecer transportes diferentes usando o mesmo código de recursos.
 
-Se uma resposta obsoleta substituir uma consulta mais recente, confira sua geração antes de alterar o backend. Se uma rota perder sua página de plugin, retorne à visualização de plugins instalados, como a execução já faz. O [runtime do aplicativo](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/app/model/use-app-runtime.ts) é a referência para conexão, ressincronização e desmontagem.
+Se uma resposta obsoleta substituir uma consulta mais recente, confira sua geração antes de alterar o backend. Se uma rota perder sua página de plugin, retorne à visualização de plugins instalados, como a execução já faz. O [runtime do aplicativo](https://github.com/RemakeLive/remakelive-studio/blob/remake/src/web/app/model/use-app-runtime.ts) é a referência para conexão, ressincronização e desmontagem.
 
 <span id="operational-details"></span>
 

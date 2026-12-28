@@ -1,5 +1,5 @@
 ---
-title: "ブラウザーで TikTools を使う"
+title: "ブラウザーで RemakeLive Studio を使う"
 docId: "user.start.web-app"
 translationKey: "user.start.web-app"
 locale: "ja"
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
-translationRevision: "a39698c28d476e286f7f98b63a71f28d1ee006c16167a333dcb854dd8c564d60"
+sourceRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
+translationRevision: "9dde6c3fb2bac86f3017c7869f2a216467dff714e2b70984a35d55df8f890f1e"
 order: 5
 ---
 
-# ブラウザーで TikTools を使う {#web-app}
+# ブラウザーで RemakeLive Studio を使う {#web-app}
 
-<a href="../../app/login.html?locale=ja" target="_blank" rel="noopener">TikTools にログイン</a> · ログインしたままトップページに戻れます。自動化を実行するにはアプリのタブを開いておきます。
+<a href="../../app/login.html?locale=ja" target="_blank" rel="noopener">RemakeLive Studio にログイン</a> · ログインしたままトップページに戻れます。自動化を実行するにはアプリのタブを開いておきます。
 
-[挨拶を設定](#profile)すると、`!hello` に対する挨拶が TikTools のログにだけ記録されます。
+[挨拶を設定](#profile)すると、`!hello` に対する挨拶が RemakeLive Studio のログにだけ記録されます。
 
 ## 公開 LIVE に接続する {#connect}
 
@@ -24,7 +24,7 @@ order: 5
 
 <DocSteps>
 
-1. <a href="../../app/?locale=ja" target="_blank" rel="noopener">TikTools ウェブ版</a> を開きます。ログインするか、**アカウントを作成** からメールアドレスと 8～128 文字のパスワードを登録します。[デモ](first-live.md#connect) では架空のイベントを使います。TikTools アカウントで自分のワークスペースを開けます。
+1. <a href="../../app/?locale=ja" target="_blank" rel="noopener">RemakeLive Studio ウェブ版</a> を開きます。ログインするか、**アカウントを作成** からメールアドレスと 8～128 文字のパスワードを登録します。[デモ](first-live.md#connect) では架空のイベントを使います。RemakeLive Studio アカウントで自分のワークスペースを開けます。
 2. **接続** → 公開 LIVE を検索するか配信者のユーザー名を入力 → **接続**
 3. **ライブフィード** → 視聴者 → ポイント → **分析**。切断するとセッションの合計と統計が消えます。
 

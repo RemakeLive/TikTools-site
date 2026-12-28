@@ -1,5 +1,5 @@
-import { docLocales as locales, documentLocale } from '../docs/locales.ts';
-import { landingContent } from './src/content.ts';
+import { docLocales as locales } from '../docs/locales.ts';
+import { renderLandingHtml } from './search.ts';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
@@ -35,14 +35,7 @@ export default defineConfig({
     },
   }, {
     name: 'landing-meta',
-    transformIndexHtml(html) {
-      const locale = documentLocale(html.match(/<html lang="([^"]+)"/)?.[1] ?? 'en');
-      const copy = landingContent[locale];
-      const escape = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
-      return html.replace('__SITE_URL__', siteConfig().url)
-        .replace('__TITLE__', escape(`${copy.title} ${copy.accent}`))
-        .replace('__SUMMARY__', escape(copy.subtitle));
-    },
+    transformIndexHtml(html) { return renderLandingHtml(html, siteConfig()); },
   }],
   resolve: {
     alias: [{ find: /^@remakelive\/vizepress$/, replacement: resolve(root, 'src/vizepress-shim.ts') }],

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "c963c8f4ef0bc81bb2929922b819e37f7d89d4ba3533bba6d1ef2486ea2f9efa"
-translationRevision: "82eb6cef36078bdb08918daddd3d315f25c70c7ece4f907bc52c0915e70746fd"
+sourceRevision: "8653345b7411053a9766ff1ae18333bea15736bb74aa48a52fe3feac90a0f248"
+translationRevision: "71cc4bb896f6b307e5a71cfdddc78167b3f2da8fea5a071eb9357788200d3b98"
 order: 80
 ---
 
@@ -52,7 +52,7 @@ async fn inspect() -> Result<(), tiktools_client::ClientError> {
 
 代理获得与其他客户端相同的验证、事件和失败结果。代理访问已实现；权限取决于选定后端和当前授权。确认结果未知时，应查询原始结果，不能自动换新 ID 重新提交。封闭式远程摘要无法重建完整定义，因此需私下保留提交的源码。
 
-添加方法后，运行 `bun scripts/task.ts rust test -p tiktools-client --test parity --locked`。[SDK 源码](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-client/src/lib.rs)及规范注册表负责定义签名；历史代理示例可能落后于新的所有者恢复协调器。
+添加方法后，运行 `bun scripts/task.ts rust test -p tiktools-client --test parity --locked`。[SDK 源码](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-client/src/lib.rs)及规范注册表负责定义签名；历史代理示例可能落后于新的所有者恢复协调器。
 
 <span id="operational-details"></span>
 

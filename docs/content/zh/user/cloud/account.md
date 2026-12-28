@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
-translationRevision: "3899c256841925c8a76712051306bda28c7324c9713583cb8b3370ac769597ef"
+sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
+translationRevision: "079444a90ed98b5dd2623022f8261fb481759b56b6be62d0844523ce10ba5daf"
 order: 10
 ---
 
@@ -38,7 +38,7 @@ order: 10
 <DocSteps>
 
 1. **登录**
-2. 完成服务的登录流程，然后返回 TikTools。如果浏览器未打开，请使用应用为本次尝试显示的登录 URL。该 URL 应保密，不要公开发布。
+2. 完成服务的登录流程，然后返回 RemakeLive Studio。如果浏览器未打开，请使用应用为本次尝试显示的登录 URL。该 URL 应保密，不要公开发布。
 3. 等待账户状态变为已登录。打开私有目录或团队前，确认显示的名称或邮箱。
 4. 在共用电脑上使用完毕后，选择 **退出登录**，并验证账户状态已改变。
 

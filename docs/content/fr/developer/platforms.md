@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19a362e07d4004742372f8ea8c504a306b25f9a91f5647f09e02ca458561617a"
-translationRevision: "b6b0c0478bf25b14e84a2dd7c927213c90df7eed540288136151482dfc3c50fb"
+sourceRevision: "6d168a7dc382b3ba91116692db99e7fd65922acf4ac34f483ec2b45dcb849fec"
+translationRevision: "f28600c09d7b4c60e94c1fc384e67468fd3c1c5f76ea17d35bfda9e6d3f1be12"
 order: 20
 ---
 
@@ -42,7 +42,7 @@ L’IPC local, SQLite et les plugins portables processus/QuickJS disposent de pa
 
 ## Vérifier et récupérer {#verify-and-recover}
 
-Exécutez `node scripts/termux/doctor.ts`, `node scripts/termux/test.ts` et `node scripts/termux/smoke.ts` depuis la racine du dépôt. Signalez honnêtement les vérifications d’interface ignorées. Pour des symboles C++ `protoc` défaillants, comparez `env -u LD_LIBRARY_PATH protoc --version` avant de modifier les bibliothèques. Un ensemble de certificats CA manquant doit être réparé, jamais contourné. La compilation croisée seule ne démontre pas la validation sur téléphone. Le [script de vérification Termux](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/termux/smoke.ts) consigne les sondes ciblées et les restrictions restantes.
+Exécutez `node scripts/termux/doctor.ts`, `node scripts/termux/test.ts` et `node scripts/termux/smoke.ts` depuis la racine du dépôt. Signalez honnêtement les vérifications d’interface ignorées. Pour des symboles C++ `protoc` défaillants, comparez `env -u LD_LIBRARY_PATH protoc --version` avant de modifier les bibliothèques. Un ensemble de certificats CA manquant doit être réparé, jamais contourné. La compilation croisée seule ne démontre pas la validation sur téléphone. Le [script de vérification Termux](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/termux/smoke.ts) consigne les sondes ciblées et les restrictions restantes.
 
 <span id="operational-details"></span>
 
@@ -60,7 +60,7 @@ target/debug/tiktools host --ipc
 
 ```sh
 export TIKTOOLS_HOME=/absolute/path/disposable-home
-target/debug/tiktools web --assets /absolute/path/to/TikTools/dist/web --port 4174
+target/debug/tiktools web --assets /absolute/path/to/remakelive-studio/dist/web --port 4174
 ```
 
 </details>

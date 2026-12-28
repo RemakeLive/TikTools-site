@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5eb7d287eda1696bca6c82ba0b8c322fd75a7fc75394035b4e1e789264fa88ba"
-translationRevision: "5ddcdea88917db57278f80bdce3bdeb2f01e1161352fefa0c4020dc8ae89f6a7"
+sourceRevision: "b1fa6bae839f349bec61591b5c3c113017f0fb0121751479c37a0ff863b4f11f"
+translationRevision: "7e547cbfcc19cd294698cd9662c28121deedf4000386165502534e505e869ba7"
 order: 60
 ---
 
@@ -52,7 +52,7 @@ Les journaux durables pris en charge des workflows, points et propriétaires con
 
 ## Récupération {#recovery}
 
-Conservez ensemble les fichiers SQLite et tout WAL/SHM actif lors d’une sauvegarde hors ligne. Un délai d’interface dépassé ne prouve pas une annulation. Pour `revision_conflict`, préservez le brouillon et comparez une nouvelle lecture. Pour des effets externes incertains, examinez l’enregistrement d’effet conservé plutôt que de rejouer un flux. Consultez la [référence des chemins](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/paths.rs) et la [récupération Cloud](cloud.md) pour leurs frontières distinctes.
+Conservez ensemble les fichiers SQLite et tout WAL/SHM actif lors d’une sauvegarde hors ligne. Un délai d’interface dépassé ne prouve pas une annulation. Pour `revision_conflict`, préservez le brouillon et comparez une nouvelle lecture. Pour des effets externes incertains, examinez l’enregistrement d’effet conservé plutôt que de rejouer un flux. Consultez la [référence des chemins](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/paths.rs) et la [récupération Cloud](cloud.md) pour leurs frontières distinctes.
 
 <span id="operational-details"></span>
 

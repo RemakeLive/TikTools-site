@@ -1,5 +1,5 @@
 ---
-title: "TikTools dans le navigateur"
+title: "RemakeLive Studio dans le navigateur"
 docId: "user.start.web-app"
 translationKey: "user.start.web-app"
 locale: "fr"
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
-translationRevision: "67c3a0edb913e7fb962e3acb02e4022e3a9d736ceb9a1c8487c342fb3afbaacd"
+sourceRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
+translationRevision: "89f8e54d2431bd1e2980960daafd58f1d98cd3de084b1a4b368c9fb66c60f1fd"
 order: 5
 ---
 
-# TikTools dans le navigateur {#web-app}
+# RemakeLive Studio dans le navigateur {#web-app}
 
-<a href="../../app/login.html?locale=fr" target="_blank" rel="noopener">Se connecter à TikTools</a> · Vous pouvez revenir à l’accueil en restant connecté. Gardez l’onglet de l’application ouvert pour exécuter les automatisations.
+<a href="../../app/login.html?locale=fr" target="_blank" rel="noopener">Se connecter à RemakeLive Studio</a> · Vous pouvez revenir à l’accueil en restant connecté. Gardez l’onglet de l’application ouvert pour exécuter les automatisations.
 
-[Préparez un message d’accueil](#profile) pour que `!hello` ajoute une ligne au journal TikTools sans la publier dans le chat.
+[Préparez un message d’accueil](#profile) pour que `!hello` ajoute une ligne au journal RemakeLive Studio sans la publier dans le chat.
 
 ## Connecter un LIVE public {#connect}
 
@@ -24,7 +24,7 @@ order: 5
 
 <DocSteps>
 
-1. Ouvrez <a href="../../app/?locale=fr" target="_blank" rel="noopener">TikTools web</a>. Connectez-vous ou sélectionnez **Créer un compte** avec une adresse e-mail et un mot de passe de 8 à 128 caractères. La [démo](first-live.md#connect) utilise des événements fictifs. Votre compte TikTools ouvre votre propre espace.
+1. Ouvrez <a href="../../app/?locale=fr" target="_blank" rel="noopener">RemakeLive Studio web</a>. Connectez-vous ou sélectionnez **Créer un compte** avec une adresse e-mail et un mot de passe de 8 à 128 caractères. La [démo](first-live.md#connect) utilise des événements fictifs. Votre compte RemakeLive Studio ouvre votre propre espace.
 2. **Connexions** → Trouvez un LIVE public ou saisissez l’identifiant du créateur → **Se connecter**
 3. **Activité en direct** → Spectateur → Points → **Statistiques**. La déconnexion efface les totaux et les statistiques de la session.
 

@@ -1,5 +1,5 @@
 ---
-title: "TikTools in the browser"
+title: "RemakeLive Studio in the browser"
 docId: "user.start.web-app"
 translationKey: "user.start.web-app"
 locale: "en"
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
-translationRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
+sourceRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
+translationRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
 order: 5
 ---
 
-# TikTools in the browser {#web-app}
+# RemakeLive Studio in the browser {#web-app}
 
-<a href="../../app/login.html?locale=en" target="_blank" rel="noopener">Sign in to TikTools</a> · You can still visit the homepage while signed in. Keep the workspace tab open for automations.
+<a href="../../app/login.html?locale=en" target="_blank" rel="noopener">Sign in to RemakeLive Studio</a> · You can still visit the homepage while signed in. Keep the workspace tab open for automations.
 
-[Set up a greeting](#profile) to log `!hello` in TikTools without posting to chat.
+[Set up a greeting](#profile) to log `!hello` in RemakeLive Studio without posting to chat.
 
 ## Connect a public LIVE {#connect}
 
@@ -24,7 +24,7 @@ order: 5
 
 <DocSteps>
 
-1. Open <a href="../../app/?locale=en" target="_blank" rel="noopener">TikTools web</a>. Sign in or use **Create account** with an email address and a password of 8 to 128 characters. The [demo](first-live.md#connect) uses fictional events. Your TikTools account opens your own workspace.
+1. Open <a href="../../app/?locale=en" target="_blank" rel="noopener">RemakeLive Studio web</a>. Sign in or use **Create account** with an email address and a password of 8 to 128 characters. The [demo](first-live.md#connect) uses fictional events. Your RemakeLive Studio account opens your own workspace.
 2. **Connections** → Find a public LIVE or enter the creator’s handle → **Connect**
 3. **Live feed** → Viewer → Points → **Analytics**. Disconnecting clears session totals and statistics.
 

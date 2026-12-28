@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
-translationRevision: "d9a93f4cb9132ff83b1da049c95afe82e689cf759ec822b261305f0942f78b3f"
+sourceRevision: "2c2feabbe633ae189c6cb37e11ec9958bec2e14dff82e6197dda28d5f43cbd52"
+translationRevision: "8b9e17c4d657755518bf3a540ea41c8d6b527da9c7a1da4cb57066c4cde62a8d"
 order: 110
 ---
 
@@ -46,7 +46,7 @@ Revisa las características requeridas antes de activar una prueba nativa de ren
 
 ## Resultado esperado y estado {#expected-result-and-status}
 
-Las rutas acotadas implementan contadores y avisos de huecos. El [escritor ordenado actual](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/points/queue.rs) rechaza escrituras saturadas antes de modificar memoria y prohíbe escribir síncronamente como alternativa. Los informes antiguos describen defectos de orden ya superados. Evalúa caché y recuperación con código/pruebas actuales; memoria visual acotada no demuestra corrección completa.
+Las rutas acotadas implementan contadores y avisos de huecos. El [escritor ordenado actual](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/services/points/queue.rs) rechaza escrituras saturadas antes de modificar memoria y prohíbe escribir síncronamente como alternativa. Los informes antiguos describen defectos de orden ya superados. Evalúa caché y recuperación con código/pruebas actuales; memoria visual acotada no demuestra corrección completa.
 
 ## Recuperación {#recover}
 

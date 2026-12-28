@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { repositoryUrl } from './links.ts';
 import { plateFacts, type SectionsContent } from './sections-content.ts';
 
 defineProps<{ content: SectionsContent['plate']; docs: (path: string) => string }>();
-const license = 'https://github.com/RemakeLive/TikTools-app/blob/remake/LICENSE';
+const license = `${repositoryUrl}/blob/remake/LICENSE`;
 </script>
 
 <template>
@@ -13,7 +14,7 @@ const license = 'https://github.com/RemakeLive/TikTools-app/blob/remake/LICENSE'
     </div>
     <div class="back-panel">
       <div class="plate">
-        <p class="plate-maker">TikTools</p>
+        <p class="plate-maker">RemakeLive Studio</p>
         <dl>
           <div v-for="fact in plateFacts" :key="fact" :data-fact="fact">
             <dt>{{ content.facts[fact].label }}</dt>

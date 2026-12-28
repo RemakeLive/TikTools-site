@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
-translationRevision: "55f5b3675664f1bd15088408cd368b7816ccc5af1b91d6129e6e7a0ab419177d"
+sourceRevision: "ac7b47dc7c86ee5a7e5363d4bd8af41136dda46442158aeb189ee54581d1e554"
+translationRevision: "a4899d36983aee4c7fbd29fef17a077764f1eba6cc2bdf81571a853aab344283"
 order: 250
 ---
 
@@ -23,7 +23,7 @@ Crie uma ação de teste em uma pasta separada com Bun 1.5.0 e a versão compat�
 Compile a CLI de autoria a partir do repositório de ferramentas.
 
 ```sh
-git clone --branch tools-v0.1.1 --depth 1 https://github.com/RemakeLive/tiktools-toolchain.git
+git clone --branch tools-v0.1.1 --depth 1 https://github.com/RemakeLive/remakelive-studio-toolchain.git
 cd tiktools-toolchain
 cargo build -p tiktools-plugin-devkit --locked
 ```
@@ -56,7 +56,7 @@ export default definePlugin({
 });
 ```
 
-Instale as dependências declaradas do pacote gerado nesse pacote separado e execute `tiktools-plugin build --release`. Ele compila JavaScript antecipadamente e empacota um arquivo. Não existe transpilador TypeScript em tempo de execução nem processo Node. O [SDK TypeScript](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/src/plugin.ts) define as assinaturas dos auxiliares; o esquema do manifesto auxilia o editor enquanto o analisador do host continua autoritativo.
+Instale as dependências declaradas do pacote gerado nesse pacote separado e execute `tiktools-plugin build --release`. Ele compila JavaScript antecipadamente e empacota um arquivo. Não existe transpilador TypeScript em tempo de execução nem processo Node. O [SDK TypeScript](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/src/plugin.ts) define as assinaturas dos auxiliares; o esquema do manifesto auxilia o editor enquanto o analisador do host continua autoritativo.
 
 ## Resultado esperado e status {#expected-result-and-status}
 

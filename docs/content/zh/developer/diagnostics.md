@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
-translationRevision: "11a7a76c9e3641a8b8c15c4d753d903de32153cc89595ce64f6685082d39bddc"
+sourceRevision: "f1f9a833379862621161c1c597298c26b29e39268344aee1296460dc22f96cc6"
+translationRevision: "1989571757cbee6cc6b144b2d3d4a5a8313f4c68bca06c10853f2344c54e2ef2"
 order: 130
 ---
 
@@ -49,4 +49,4 @@ target/debug/tiktools --json system doctor
 
 ## 验证与恢复 {#verify-and-recover}
 
-运行 `bun scripts/task.ts test web diagnostics`，并查看[收集器源码](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/diagnostics)。使用合成值复现脱敏、淘汰及重复事件行为。遇到冲突、未知命令或凭据过期时，返回所属恢复流程。复制诊断条目只是收集证据，绝不会重试操作或批准新信任策略。
+运行 `bun scripts/task.ts test web diagnostics`，并查看[收集器源码](https://github.com/RemakeLive/remakelive-studio/tree/remake/src/web/shared/diagnostics)。使用合成值复现脱敏、淘汰及重复事件行为。遇到冲突、未知命令或凭据过期时，返回所属恢复流程。复制诊断条目只是收集证据，绝不会重试操作或批准新信任策略。

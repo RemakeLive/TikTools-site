@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "93457297c5cccf39721464e6d62cfaa5ec6ae89ac6cbae2d9d7c386da7bc5b89"
-translationRevision: "93457297c5cccf39721464e6d62cfaa5ec6ae89ac6cbae2d9d7c386da7bc5b89"
+sourceRevision: "a00e3b5b4c0a1f64fa61b92e8d62cef6b05f4e851db90ea3557d561464a3eef2"
+translationRevision: "a00e3b5b4c0a1f64fa61b92e8d62cef6b05f4e851db90ea3557d561464a3eef2"
 order: 120
 ---
 
@@ -52,7 +52,7 @@ Catalog typing and parity checks catch missing keys; shared controls provide imp
 
 ## Recovery {#recovery}
 
-If untranslated text appears, check lazy catalog loading and exact key spelling before adding English fallbacks in components. If focus disappears, inspect the control receiving forwarded attributes and the dialog's return target. The [i18n implementation](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/shared/i18n/i18n.ts) and component tests define the current behavior; [components](components/index.md) explains the shared entry points.
+If untranslated text appears, check lazy catalog loading and exact key spelling before adding English fallbacks in components. If focus disappears, inspect the control receiving forwarded attributes and the dialog's return target. The [i18n implementation](https://github.com/RemakeLive/remakelive-studio/blob/remake/src/web/shared/i18n/i18n.ts) and component tests define the current behavior; [components](components/index.md) explains the shared entry points.
 
 <span id="operational-details"></span>
 

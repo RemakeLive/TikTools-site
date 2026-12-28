@@ -1,8 +1,8 @@
 # Cargo unit overlap and matched timing protocol
 
-Refs [#232](https://github.com/RemakeLive/TikTools-app/issues/232),
-[#234](https://github.com/RemakeLive/TikTools-app/issues/234) and
-[PR #242](https://github.com/RemakeLive/TikTools-app/pull/242).
+Refs [#232](https://github.com/RemakeLive/remakelive-studio/issues/232),
+[#234](https://github.com/RemakeLive/remakelive-studio/issues/234) and
+[PR #242](https://github.com/RemakeLive/remakelive-studio/pull/242).
 This local diagnostic adds no CI jobs. Use
 [the saved-log observer](workflows.md#compare-existing-rust-and-msrv-jobs-locally)
 for hosted step timings and cache conditions.
@@ -85,7 +85,7 @@ stable and minimum-Rust lanes on the same planning compiler.
   plan, including six custom-build runs. The CLI executable still has a
   different dependency graph. Its four test-profile native dependency
   overrides can make stand-alone cold builds more expensive. The
-  [#242 timings](https://github.com/RemakeLive/TikTools-app/pull/242) did not
+  [#242 timings](https://github.com/RemakeLive/remakelive-studio/pull/242) did not
   control for revision or prior target contents, so keep it out of the default
   workflow pending a matched trial.
 - **#234:** the 97 structural matches comprise 76 build units and 21

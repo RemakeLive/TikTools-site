@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
-translationRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
+sourceRevision: "2c2c6c544bf3a96deb31c56c8476e8e060dfafa8bbd39ef5c11264a0f4b97ec3"
+translationRevision: "2c2c6c544bf3a96deb31c56c8476e8e060dfafa8bbd39ef5c11264a0f4b97ec3"
 order: 50
 ---
 
@@ -49,7 +49,7 @@ Navigating away and back does not multiply callbacks. Hidden presentation stops 
 
 ## Recovery and limits {#recovery-and-limits}
 
-A timed-out QuickJS startup can remain uncertain; the manager retains its worker identity and blocks replacement instead of pretending stop succeeded. Some synchronous plugin lifecycle control paths can still block their caller. Treat these as implementation limits, especially during updater handoff. Stop the owning host cleanly rather than deleting its live lock. The [shutdown source](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/shutdown.rs) and runtime tests are stronger evidence than a historical lifecycle diagram.
+A timed-out QuickJS startup can remain uncertain; the manager retains its worker identity and blocks replacement instead of pretending stop succeeded. Some synchronous plugin lifecycle control paths can still block their caller. Treat these as implementation limits, especially during updater handoff. Stop the owning host cleanly rather than deleting its live lock. The [shutdown source](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/shutdown.rs) and runtime tests are stronger evidence than a historical lifecycle diagram.
 
 <span id="operational-details"></span>
 

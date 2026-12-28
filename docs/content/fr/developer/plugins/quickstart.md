@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
-translationRevision: "8149a15b994d18bb361a121029930eff665f1229466e54b2dc947a183e7ea8f5"
+sourceRevision: "ac7b47dc7c86ee5a7e5363d4bd8af41136dda46442158aeb189ee54581d1e554"
+translationRevision: "c7c3f4e977ba49d0ce23b9e6900c6f7653a9d04999c61faae103ac940b7bd441"
 order: 250
 ---
 
@@ -23,7 +23,7 @@ Créez une action de test dans un dossier séparé avec Bun 1.5.0 et le kit `tik
 Compilez la CLI de création depuis le dépôt des outils.
 
 ```sh
-git clone --branch tools-v0.1.1 --depth 1 https://github.com/RemakeLive/tiktools-toolchain.git
+git clone --branch tools-v0.1.1 --depth 1 https://github.com/RemakeLive/remakelive-studio-toolchain.git
 cd tiktools-toolchain
 cargo build -p tiktools-plugin-devkit --locked
 ```
@@ -56,7 +56,7 @@ export default definePlugin({
 });
 ```
 
-Installez les dépendances déclarées du paquet généré dans ce paquet distinct, puis lancez `tiktools-plugin build --release`. Il compile JavaScript à l’avance et crée une archive. Il n’y a ni transpileur TypeScript à l’exécution ni processus Node. Le [SDK TypeScript](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/src/plugin.ts) définit les signatures des utilitaires ; le schéma du manifeste assiste l’éditeur tandis que l’analyseur de l’hôte reste l’autorité.
+Installez les dépendances déclarées du paquet généré dans ce paquet distinct, puis lancez `tiktools-plugin build --release`. Il compile JavaScript à l’avance et crée une archive. Il n’y a ni transpileur TypeScript à l’exécution ni processus Node. Le [SDK TypeScript](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/src/plugin.ts) définit les signatures des utilitaires ; le schéma du manifeste assiste l’éditeur tandis que l’analyseur de l’hôte reste l’autorité.
 
 ## Résultat attendu et état {#expected-result-and-status}
 

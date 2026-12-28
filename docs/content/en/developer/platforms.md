@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19a362e07d4004742372f8ea8c504a306b25f9a91f5647f09e02ca458561617a"
-translationRevision: "19a362e07d4004742372f8ea8c504a306b25f9a91f5647f09e02ca458561617a"
+sourceRevision: "6d168a7dc382b3ba91116692db99e7fd65922acf4ac34f483ec2b45dcb849fec"
+translationRevision: "6d168a7dc382b3ba91116692db99e7fd65922acf4ac34f483ec2b45dcb849fec"
 order: 20
 ---
 
@@ -42,7 +42,7 @@ Local IPC, SQLite and portable process/QuickJS plugins have implemented Android 
 
 ## Verify and recover {#verify-and-recover}
 
-Run `node scripts/termux/doctor.ts`, `node scripts/termux/test.ts` and `node scripts/termux/smoke.ts` from the checkout root. Report skipped frontend checks honestly. For broken `protoc` C++ symbols, compare `env -u LD_LIBRARY_PATH protoc --version` before changing libraries. A missing CA bundle must be repaired, never bypassed. Cross-compilation alone does not establish phone acceptance. The [Termux smoke script](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/termux/smoke.ts) records the targeted probes and remaining restrictions.
+Run `node scripts/termux/doctor.ts`, `node scripts/termux/test.ts` and `node scripts/termux/smoke.ts` from the checkout root. Report skipped frontend checks honestly. For broken `protoc` C++ symbols, compare `env -u LD_LIBRARY_PATH protoc --version` before changing libraries. A missing CA bundle must be repaired, never bypassed. Cross-compilation alone does not establish phone acceptance. The [Termux smoke script](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/termux/smoke.ts) records the targeted probes and remaining restrictions.
 
 <span id="operational-details"></span>
 
@@ -60,7 +60,7 @@ target/debug/tiktools host --ipc
 
 ```sh
 export TIKTOOLS_HOME=/absolute/path/disposable-home
-target/debug/tiktools web --assets /absolute/path/to/TikTools/dist/web --port 4174
+target/debug/tiktools web --assets /absolute/path/to/remakelive-studio/dist/web --port 4174
 ```
 
 </details>

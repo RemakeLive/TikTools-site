@@ -13,4 +13,4 @@ const server = await serveStaticFiles({
   // have an opaque origin and require anonymous CORS even on loopback.
   headers: { 'access-control-allow-origin': '*' },
 });
-console.log(`TikTools site preview: http://${server.hostname}:${server.port}${base}`);
+console.log(`RemakeLive Studio site preview: http://${server.hostname}:${server.port}${base}`);

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
-translationRevision: "d0afab9194261789110d781d8fa9669483119d5879dea304c38f2c01c77f2509"
+sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
+translationRevision: "4149003176eff9cc03ceca3377d2e1b11bbcc4e692407cbee977062f8ce1da6a"
 order: 10
 ---
 
@@ -38,7 +38,7 @@ Si ves esta opción, ábrela y usa las credenciales de ese servicio.
 <DocSteps>
 
 1. **Iniciar sesión**
-2. Completa el acceso del servicio y vuelve a TikTools. Si no se abrió el navegador, utiliza la URL mostrada para ese intento. Trátala como privada y no la publiques.
+2. Completa el acceso del servicio y vuelve a RemakeLive Studio. Si no se abrió el navegador, utiliza la URL mostrada para ese intento. Trátala como privada y no la publiques.
 3. Espera a que el estado indique sesión iniciada. Confirma nombre o correo antes de abrir un catálogo privado o equipo.
 4. Al terminar en un equipo compartido, pulsa **Cerrar sesión** y verifica el cambio de estado.
 

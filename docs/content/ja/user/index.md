@@ -1,5 +1,5 @@
 ---
-title: "TikTools を使う"
+title: "RemakeLive Studio を使う"
 docId: "user.overview"
 translationKey: "user.overview"
 locale: "ja"
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d7a1aacecfa6d4c9d533a30582bd1d0f12454117c990b2ea1e8a75f1cca3f1d4"
-translationRevision: "9ac68fb9d79f4ba284991c03229e7c831383e909984dfd432bffcb34c67f8a1f"
+sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
+translationRevision: "6f1f685815a592a3d3a72d6f8a3a82164e51d74b82b302cd703f91f1cfdbe908"
 order: 0
 ---
 
-# TikTools を使う {#use-tiktools}
+# RemakeLive Studio を使う {#use-tiktools}
 
 | 場所 | 操作 |
 | --- | --- |
-| ブラウザー | [ブラウザーから公開 LIVE に接続](web-app.md) · TikTools アカウント |
+| ブラウザー | [ブラウザーから公開 LIVE に接続](web-app.md) · RemakeLive Studio アカウント |
 | デスクトップ | [動作要件](requirements.md) · [公開済みバイナリをインストール](installation.md) · ログインは任意 |
 
 ## 最初の作業を選ぶ {#choose-your-first-task}

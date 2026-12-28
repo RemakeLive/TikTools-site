@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
-translationRevision: "981b4349fa8b6ce1bd4223ca46695f95078505804b184f013463460c39596529"
+sourceRevision: "ac7b47dc7c86ee5a7e5363d4bd8af41136dda46442158aeb189ee54581d1e554"
+translationRevision: "076e35ffdeb11d7f4add4956154adc3ee532f53fb45dbfa8bee975f1cdb6e44d"
 order: 250
 ---
 
@@ -23,7 +23,7 @@ order: 250
 从独立工具仓库构建作者 CLI。
 
 ```sh
-git clone --branch tools-v0.1.1 --depth 1 https://github.com/RemakeLive/tiktools-toolchain.git
+git clone --branch tools-v0.1.1 --depth 1 https://github.com/RemakeLive/remakelive-studio-toolchain.git
 cd tiktools-toolchain
 cargo build -p tiktools-plugin-devkit --locked
 ```
@@ -56,7 +56,7 @@ export default definePlugin({
 });
 ```
 
-在该独立包中安装其声明的依赖，再运行 `tiktools-plugin build --release`。它提前编译 JavaScript 并打包归档，不存在运行时 TypeScript 转译器或 Node 进程。[TypeScript SDK](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/src/plugin.ts)负责辅助函数签名；清单 schema 提供编辑器辅助，宿主解析器仍是权威。
+在该独立包中安装其声明的依赖，再运行 `tiktools-plugin build --release`。它提前编译 JavaScript 并打包归档，不存在运行时 TypeScript 转译器或 Node 进程。[TypeScript SDK](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/src/plugin.ts)负责辅助函数签名；清单 schema 提供编辑器辅助，宿主解析器仍是权威。
 
 ## 预期结果与状态 {#expected-result-and-status}
 

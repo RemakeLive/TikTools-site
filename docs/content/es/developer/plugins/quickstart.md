@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "67c1a29a2d13a78b42f8b6849536d10a9b51f5fdcfb68fd4ba848c3be5284168"
-translationRevision: "55e14e94c5925e1844e0dbc353551dfe2610bd7b81c9b4453a1d3d2bdae2f2f4"
+sourceRevision: "ac7b47dc7c86ee5a7e5363d4bd8af41136dda46442158aeb189ee54581d1e554"
+translationRevision: "4c3a56ba9d93115bad39fcd26139af481f7efd8cb0f47623ddcb0645fc80d145"
 order: 250
 ---
 
@@ -23,7 +23,7 @@ Crea una acción de prueba en una carpeta aparte con Bun 1.5.0 y la versión com
 Compila la CLI de autor desde el repositorio de herramientas.
 
 ```sh
-git clone --branch tools-v0.1.1 --depth 1 https://github.com/RemakeLive/tiktools-toolchain.git
+git clone --branch tools-v0.1.1 --depth 1 https://github.com/RemakeLive/remakelive-studio-toolchain.git
 cd tiktools-toolchain
 cargo build -p tiktools-plugin-devkit --locked
 ```
@@ -56,7 +56,7 @@ export default definePlugin({
 });
 ```
 
-Instala las dependencias declaradas por el paquete generado dentro de ese paquete y ejecuta `tiktools-plugin build --release`. Compila JavaScript anticipadamente y crea el archivo. No hay transpilación TypeScript ni proceso Node durante ejecución. El [SDK TypeScript](https://github.com/RemakeLive/tiktools-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/src/plugin.ts) define las utilidades; el esquema ayuda al editor, pero el analizador del host mantiene autoridad.
+Instala las dependencias declaradas por el paquete generado dentro de ese paquete y ejecuta `tiktools-plugin build --release`. Compila JavaScript anticipadamente y crea el archivo. No hay transpilación TypeScript ni proceso Node durante ejecución. El [SDK TypeScript](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/blob/a659dc0d1e70cba6a7cb26edf0c5b89b111cb580/packages/plugin-sdk/src/plugin.ts) define las utilidades; el esquema ayuda al editor, pero el analizador del host mantiene autoridad.
 
 ## Resultado esperado y estado {#expected-result-and-status}
 

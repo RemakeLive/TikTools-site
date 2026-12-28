@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9c8e6f877a0f3b496a7ebe8c5eb48683bc051165db1004a04a7940ed517c777b"
-translationRevision: "90ad96ecfc7ff196615f2d01b086ff3c84948c6f7c7939593ba88ec733edfa4e"
+sourceRevision: "29dd9dd65d745b30c6c80ea5742904f21fdbe5fd1d5c003f610f5ff4a287b917"
+translationRevision: "4e16ae3dc6d04c0e25493d8f99fc338ecb1e42ea654f8391189ea308f7da3b3f"
 order: 190
 ---
 
@@ -42,7 +42,7 @@ tiktools api call collaboration.status '{}' --format json
 
 ## 恢复与验证 {#recover-and-verify}
 
-撤销或身份改变时，停止订阅并丢弃私有投影。按协商领域和游标有效性使用 `collaboration.subscribe`、`snapshot` 和 `resume`。确认不确定时，查询原始命令 ID。不要换新 ID 重试删除，也不要根据旧回执恢复权限。[授权源码](https://github.com/RemakeLive/TikTools-app/tree/remake/crates/tiktools-collaboration/src)和注册表策略定义边界；仅通过 TLS 不是授权测试。
+撤销或身份改变时，停止订阅并丢弃私有投影。按协商领域和游标有效性使用 `collaboration.subscribe`、`snapshot` 和 `resume`。确认不确定时，查询原始命令 ID。不要换新 ID 重试删除，也不要根据旧回执恢复权限。[授权源码](https://github.com/RemakeLive/remakelive-studio/tree/remake/crates/tiktools-collaboration/src)和注册表策略定义边界；仅通过 TLS 不是授权测试。
 
 <span id="operational-details"></span>
 

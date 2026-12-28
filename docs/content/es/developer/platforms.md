@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19a362e07d4004742372f8ea8c504a306b25f9a91f5647f09e02ca458561617a"
-translationRevision: "b6667cd7622de9934b8e6536e0d3af50d0f80f18132799d0b18bd1fc4b170800"
+sourceRevision: "6d168a7dc382b3ba91116692db99e7fd65922acf4ac34f483ec2b45dcb849fec"
+translationRevision: "c7b833bc7ad7a0cd3e927f0bdb4bb5010343605b50ca56835da3fdc9899a5628"
 order: 20
 ---
 
@@ -42,7 +42,7 @@ IPC local, SQLite y los plugins portables de proceso/QuickJS tienen rutas Androi
 
 ## Verificación y recuperación {#verify-and-recover}
 
-Ejecuta `node scripts/termux/doctor.ts`, `node scripts/termux/test.ts` y `node scripts/termux/smoke.ts` desde la raíz del checkout. Indica las comprobaciones de frontend omitidas. Ante símbolos C++ ausentes en `protoc`, compara `env -u LD_LIBRARY_PATH protoc --version` antes de cambiar bibliotecas. Repara un almacén CA ausente sin desactivar su validación. La compilación cruzada no demuestra aceptación en el teléfono. La [script de validación de Termux](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/termux/smoke.ts) detalla las pruebas y restricciones.
+Ejecuta `node scripts/termux/doctor.ts`, `node scripts/termux/test.ts` y `node scripts/termux/smoke.ts` desde la raíz del checkout. Indica las comprobaciones de frontend omitidas. Ante símbolos C++ ausentes en `protoc`, compara `env -u LD_LIBRARY_PATH protoc --version` antes de cambiar bibliotecas. Repara un almacén CA ausente sin desactivar su validación. La compilación cruzada no demuestra aceptación en el teléfono. La [script de validación de Termux](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/termux/smoke.ts) detalla las pruebas y restricciones.
 
 <span id="operational-details"></span>
 
@@ -60,7 +60,7 @@ target/debug/tiktools host --ipc
 
 ```sh
 export TIKTOOLS_HOME=/absolute/path/disposable-home
-target/debug/tiktools web --assets /absolute/path/to/TikTools/dist/web --port 4174
+target/debug/tiktools web --assets /absolute/path/to/remakelive-studio/dist/web --port 4174
 ```
 
 </details>

@@ -1,5 +1,5 @@
 ---
-title: "TikTools documentation"
+title: "RemakeLive Studio documentation"
 docId: site.home
 translationKey: site.home
 locale: en
@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
-translationRevision: "05fd4bc3270ff7a22426a05afb68889328e6e07e84447f0fe182ad2cc0a4bfcd"
+sourceRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
+translationRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
 layout: page
 order: 0
 ---
@@ -17,7 +17,7 @@ order: 0
 
 <template #intro>
 
-# TikTools documentation {#tiktools-documentation}
+# RemakeLive Studio documentation {#tiktools-documentation}
 
 Set up your first stream, automate chat events or build a plugin.
 
@@ -25,7 +25,7 @@ Set up your first stream, automate chat events or build a plugin.
 
 <template #actions="{ demoHref }">
 
-<a :href="demoHref" target="_self">Try TikTools</a>
+<a :href="demoHref" target="_self">Try RemakeLive Studio</a>
 
 </template>
 
@@ -34,7 +34,7 @@ Set up your first stream, automate chat events or build a plugin.
 ## Get started {#start-here}
 
 1. [**Check the requirements** <span>Find the right setup for your system.</span>](./user/requirements.md)
-2. [**Install TikTools** <span>Download and open a released binary.</span>](./user/installation.md)
+2. [**Install RemakeLive Studio** <span>Download and open a released binary.</span>](./user/installation.md)
 3. [**Connect to a LIVE** <span>See your first events in the live feed.</span>](./user/first-live.md)
 
 </template>
@@ -51,7 +51,7 @@ Set up your first stream, automate chat events or build a plugin.
 
 Connect a channel and turn chat messages into rewards.
 
-- [Use TikTools in your browser](./user/web-app.md)
+- [Use RemakeLive Studio in your browser](./user/web-app.md)
 - [Create your first automation](./user/automations/first-rule.md)
 - [Set up OBS and overlays](./user/overlays/index.md)
 - [Understand viewer points](./user/points/rules.md)
@@ -84,7 +84,7 @@ Run the Rust host, edit Vue panels or test a plugin.
 
 Try fictional events in the browser without an account or installation.
 
-[Source on GitHub](https://github.com/RemakeLive/TikTools-app)
+[Source on GitHub](https://github.com/RemakeLive/remakelive-studio)
 
 </template>
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b3f095939dedde19fae8e8563aab8e4b4df0ddf1b4eceb0b2705f54aa1bad46d"
-translationRevision: "b91fb77f6dee10900595ddf5bdc5859f40295f4d72bdef04980b9c54ea1e99c0"
+sourceRevision: "bfde662fa0d1a5901c516c3b916668fcd5d712be0b327b39f11736fa350a1b30"
+translationRevision: "8b3521fb2f06d51c83d91352da750592e8c18943b9b101ed7b9d9822bb0aebd0"
 order: 20
 ---
 
@@ -16,12 +16,12 @@ order: 20
 
 ## 準備 {#goal-and-prerequisites}
 
-[GitHub リリース](https://github.com/RemakeLive/TikTools-app/releases)
+[GitHub リリース](https://github.com/RemakeLive/remakelive-studio/releases)
 
 <DocRequirements title="始める前に">
 
 - [動作要件](requirements.md) を確認し、使用する PC に対応したパッケージを選びます。
-- アプリを置き換える前に、起動中の TikTools を終了します。
+- アプリを置き換える前に、起動中の RemakeLive Studio を終了します。
 - リリースノートを読み、ダウンロードの検証に使う `SHA256SUMS.txt` を用意します。
 - 別のバージョンを試す前に、アプリを停止してデータディレクトリをバックアップします。
 
@@ -61,8 +61,8 @@ order: 20
 <DocSteps>
 
 1. x86_64 インストーラーを取得し、チェックサムを確認します。
-2. TikTools を使うユーザーで実行し、求められたら WebView2 をインストールします。
-3. TikTools を起動し、**設定 → 一般** で表示言語を選びます。
+2. RemakeLive Studio を使うユーザーで実行し、求められたら WebView2 をインストールします。
+3. RemakeLive Studio を起動し、**設定 → 一般** で表示言語を選びます。
 4. 可搬型 ZIP はディレクトリ全体を展開します。`web/` などの同梱リソースを実行ファイルの隣に保ち、コピーした EXE だけを実行しないでください。
 
 </DocSteps>
@@ -80,7 +80,7 @@ order: 20
 
 ## 結果を確認 {#expected-result}
 
-TikTools がオフライン状態で開きます。データはインストール先とは別で、通常 Windows では `%LOCALAPPDATA%/TikTools`、Linux では `~/.local/share/TikTools` に保存されます。
+RemakeLive Studio がオフライン状態で開きます。データはインストール先とは別で、通常 Windows では `%LOCALAPPDATA%/TikTools`、Linux では `~/.local/share/TikTools` に保存されます。
 
 ## うまくいかない場合 {#recovery}
 

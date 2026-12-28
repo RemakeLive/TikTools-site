@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "73e35835a65412974128fa2760e11e01c67a1fa4b9ba5e8749ec7b1f3045915d"
-translationRevision: "11eea3942749adeda3b6da62c8c60ef4fffa7be4c7294e467df33c7d8a101a03"
+sourceRevision: "b065fdc88e55117aa8fb5342380870a9f3af0a5db38abbd18a33c8ffe5f101e0"
+translationRevision: "805d76c7906a6f3dd1a023cbd35bcfe7e894fd5f05751c0fdc39cc2a4321b47a"
 order: 30
 ---
 
@@ -48,9 +48,9 @@ Todos os clientes observam a mesma operação autoritativa e o mesmo caminho de 
 
 ## Recuperação {#recovery}
 
-Se dois clientes divergirem, compare identidade do host, diretório de dados, recursos de compilação e descoberta antes de adicionar outro store. Um plugin ausente é um problema de catálogo de execução, não um motivo para compilar sua implementação no núcleo. Documentos históricos de arquitetura contêm caminhos de frontend aposentados; siga o [núcleo atual](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/lib.rs) e o [mapa do frontend](frontend.md) quando divergirem.
+Se dois clientes divergirem, compare identidade do host, diretório de dados, recursos de compilação e descoberta antes de adicionar outro store. Um plugin ausente é um problema de catálogo de execução, não um motivo para compilar sua implementação no núcleo. Documentos históricos de arquitetura contêm caminhos de frontend aposentados; siga o [núcleo atual](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/lib.rs) e o [mapa do frontend](frontend.md) quando divergirem.
 
-![AppCore do TikTools, transporte, ControlClient e workspace Vue real](/architecture.svg)
+![AppCore do RemakeLive Studio, transporte, ControlClient e workspace Vue real](/architecture.svg)
 
 <span id="operational-details"></span>
 

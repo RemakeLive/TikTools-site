@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4a53c85f02746cd8d61600ee71b8ba9e72ae75e2cb5ee2212f2d6b59c3bf24e7"
-translationRevision: "9452b28de9eff9ba218cb4bb2165aa0c879ca7e33c5249b6bc6114d1feb14f77"
+sourceRevision: "cd6540a6bdfdaff593bbb199af28eb50b6afa0cc50d7025cada2fff03cde5886"
+translationRevision: "99f016c838eb264da516a46b126f5873a4e93f1623c8232720ee881afbce5e76"
 order: 140
 ---
 
@@ -36,7 +36,7 @@ Markdown に貼り付けます。ガイドはページと同じ言語になり�
 
 ## ビルドと調査 {#build-and-inspect}
 
-アプリの `TikTools-app` で `src/web/features/guided-help/tours/` を編集し、デモをビルドしてカタログを書き出します。
+アプリの `remakelive-studio` で `src/web/features/guided-help/tours/` を編集し、デモをビルドしてカタログを書き出します。
 
 ```sh
 bun ci
@@ -44,7 +44,7 @@ bun scripts/task.ts demo build
 bun scripts/build/generate-site-artifacts.ts
 ```
 
-次に `TikTools-site` の `docs/contracts/` を更新し、6 言語を確認します。
+次に `remakelive-studio-site` の `docs/contracts/` を更新し、6 言語を確認します。
 
 ```sh
 bun ci

@@ -1,6 +1,6 @@
 /**
  * Site-local view of the app-published api/v1/site-api.json snapshot
- * (docs/contracts/site-api.json, pinned by scripts in TikTools-app).
+ * (docs/contracts/site-api.json, pinned by scripts in remakelive-studio).
  * Refresh by regenerating the snapshot in the app repo and copying it here.
  */
 import type { TutorialSceneRow } from '@remakelive/ui';

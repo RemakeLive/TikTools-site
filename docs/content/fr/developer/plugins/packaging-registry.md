@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fd5b9dc30b22e7e596d4295796e8e0c72cd6b8ea84a510d7dfcacfe945d4ce57"
-translationRevision: "860d24ec1957e3a96363b0d4f71dc5501076ffa50f455ef460fe270acd3fa6c8"
+sourceRevision: "f677c1a6ca0551c48494ae206ad7e43e9ecf2e28b4b35564b0c416eb6b564008"
+translationRevision: "1c0c1c6381d447a2bdfabfa85f5997aead14c96b9c9717b8ff6c761e8a1bddec"
 order: 280
 ---
 
@@ -47,7 +47,7 @@ L’installation par l’hôte présente d’abord un examen. Les mises à jour 
 
 L’installateur peut vérifier les octets avant d’appliquer un paquet examiné et conserver un état de retour arrière/récupération. La préparation de développement échappe à la gestion de l’installateur. En cas d’échec de confiance, réparez la délégation ou les métadonnées de l’éditeur plutôt que d’utiliser normalement des options de contournement non signé. En cas de démarrage incertain, arrêtez le remplacement et résolvez le résultat conservé.
 
-Utilisez `cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plugin-package --locked` et les tests du registre pour les fixtures hors ligne. Le [vérificateur de paquets](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-package/src) et le [modèle du registre](https://github.com/RemakeLive/tiktools-plugin-runtime/blob/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-registry/src/model.rs) définissent les formats techniques ; l’infrastructure de publication nécessite une validation distincte de l’opérateur.
+Utilisez `cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plugin-package --locked` et les tests du registre pour les fixtures hors ligne. Le [vérificateur de paquets](https://github.com/RemakeLive/remakelive-studio-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-package/src) et le [modèle du registre](https://github.com/RemakeLive/remakelive-studio-plugin-runtime/blob/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-registry/src/model.rs) définissent les formats techniques ; l’infrastructure de publication nécessite une validation distincte de l’opérateur.
 
 <span id="operational-details"></span>
 

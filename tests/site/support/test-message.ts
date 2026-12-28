@@ -1,6 +1,6 @@
 /**
  * Resolve a UI string from the pinned api/v1 message catalogs in tests.
- * Mirrors src/web/shared/i18n/test-message.ts in TikTools-app.
+ * Mirrors src/web/shared/i18n/test-message.ts in remakelive-studio.
  */
 import { hostMessages, messageCatalogs, type CatalogTree } from '../../../docs/.vizepress/theme/demo/catalog.ts';
 

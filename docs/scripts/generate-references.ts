@@ -37,7 +37,7 @@ export async function generateReferences({
       const t = docCopy[locale].reference;
       let fragment = '';
       for (const api of apis) {
-        fragment += `\n### ${api.path.split('/').at(-1)}\n\n[${t.source}](https://github.com/RemakeLive/TikTools-app/blob/remake/${api.path})\n\n`;
+        fragment += `\n### ${api.path.split('/').at(-1)}\n\n[${t.source}](https://github.com/RemakeLive/remakelive-studio/blob/remake/${api.path})\n\n`;
         fragment += `| ${t.property} | ${t.type} | ${t.presence} | ${t.default} |\n| --- | --- | --- | --- |\n`;
         fragment += api.props.length ? api.props.map((p) => `| ${cell(p[0]!)} | ${cell(p[1]!)} | ${p[2] === 'required' ? (t.required) : (t.optional)} | ${cell(p[3]!)} |`).join('\n') + '\n' : `| — | — | — | — |\n`;
         fragment += `\n${t.events}:\n\n`;

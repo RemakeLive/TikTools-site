@@ -1,5 +1,5 @@
 ---
-title: "Desenvolva o TikTools"
+title: "Desenvolva o RemakeLive Studio"
 docId: "developer.overview"
 translationKey: "developer.overview"
 locale: "pt"
@@ -7,12 +7,12 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
-translationRevision: "92815c7cb5db063c78833db70036c049a354f72165e6e4bbe097d58a3b50e1e6"
+sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
+translationRevision: "24bc96594397d6350756ffb027f6957d8b5953969bb1d23b0e84f03d67fcec3b"
 order: 0
 ---
 
-# Desenvolva o TikTools {#develop-tiktools}
+# Desenvolva o RemakeLive Studio {#develop-tiktools}
 
 Use o ambiente mais simples que permita verificar a mudança.
 
@@ -26,7 +26,7 @@ Use o ambiente mais simples que permita verificar a mudança.
 | Integração de desktop | `bun run start` | Integração de WebView e IPC de desenvolvimento. |
 | Serviços nativos | Testes Cargo específicos | Contratos do núcleo, persistência e comportamento de serviços. |
 | Acesso por navegador sem interface gráfica no host | `bun run dev` | Um host nativo, adaptador local e Vite com pareamento. |
-| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
+| [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | Demonstração pública | Entrada de demonstração separada e transporte simulado | Cenários determinísticos fictícios, não os serviços externos. |
 
 ## Responsabilidade pelo código-fonte {#source-ownership}
@@ -36,7 +36,7 @@ Use o ambiente mais simples que permita verificar a mudança.
 - `crates/tiktools-desktop`: Winit/Wry, ponte com a thread de interface, ciclo de vida e recursos empacotados.
 - `src/web/app`: inicialização, roteador e estrutura da interface. `pages` compõe `widgets` e `features`; `entities` é responsável por stores/contratos de domínio; `shared` contém interface e infraestrutura reutilizáveis.
 - `src/automation/contracts/generated`: contratos de eventos do frontend versionados e gerados a partir de Rust. Não redigite esses esquemas em uma demonstração ou guia.
-- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/remakelive-studio-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/remakelive-studio-plugins)
 
 ## Limites de contribuição {#contribution-boundary}
 

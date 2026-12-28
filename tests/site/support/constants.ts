@@ -17,4 +17,4 @@ export const timeout = {
 } as const;
 
 /** The first scripted chat event of every demo feed. */
-export const FIRST_CHAT_MESSAGE = 'Hello TikTools!';
+export const FIRST_CHAT_MESSAGE = 'Hello RemakeLive Studio!';

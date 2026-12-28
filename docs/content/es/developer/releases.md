@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "735f69a9977930881661871527dc0671714cffeed9e2ff5ec42843273b736114"
-translationRevision: "179ca3dfa85d7409a9ab5beaeffc735d4f97798e8a2ffe5d913caf1957b1eeb7"
+sourceRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
+translationRevision: "be35b6615d9ee492fb55534107dc25f590c10d4b0153788c17458d77711d38a4"
 order: 220
 ---
 
@@ -30,7 +30,7 @@ bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 
 Un cambio intencional de mantenimiento utiliza `bun scripts/task.ts version bump <version>` con la versión elegida. La aplicación se distribuye sin los recursos de navegador de OBS. La vista previa local sigue disponible. El empaquetado coloca el ejecutable junto a `web/index.html` y publica sumas de comprobación. Los flujos de instalación generan además NSIS, DEB y AppImage y comparan sus recursos con la preparación portable. Los plugins siguen siendo instalaciones independientes.
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `docs/experience/releases.json`
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `docs/experience/releases.json`
 
 ```sh
 bun scripts/release/refresh-docs-releases.ts
@@ -40,7 +40,7 @@ git diff -- docs/experience/releases.json
 
 Contrasta canal, archivos y enlaces con los paquetes publicados. La compilación local usa la copia guardada. Una etiqueta de código por sí sola no garantiza un instalador ni una actualización firmada.
 
-Usa `RemakeLive/TikTools-app` en los enlaces de las notas de versión públicas, incluidas las antiguas, para no depender de las redirecciones de GitHub tras el cambio de propietario. Conserva las etiquetas, las rutas y los registros históricos.
+Usa `RemakeLive/remakelive-studio` en los enlaces de las notas de versión públicas, incluidas las antiguas, para no depender de las redirecciones de GitHub tras el cambio de propietario. Conserva las etiquetas, las rutas y los registros históricos.
 
 ## Revisar la confianza del actualizador {#review-updater-trust}
 
@@ -54,14 +54,14 @@ Empaquetado portable y herramientas de instalación están implementados. Compro
 
 ## Verificación y recuperación {#verify-and-recover}
 
-Ejecuta `bun scripts/task.ts rust test -p tiktools-app-update --locked` para muestras locales de protocolo/firma. La aceptación de actualización, fallos, conservación de perfil y reinicio necesita instalaciones compatibles desechables. Conserva el artefacto previo verificado; publicar parcialmente feed/firma debe fallar de forma cerrada. No actives la entrega si el cierre de plugins permanece incierto. El [flujo de versiones](https://github.com/RemakeLive/TikTools-app/blob/remake/.github/workflows/release.yml) y el código poseen las puertas actuales; los planes históricos no son instrucciones de despliegue.
+Ejecuta `bun scripts/task.ts rust test -p tiktools-app-update --locked` para muestras locales de protocolo/firma. La aceptación de actualización, fallos, conservación de perfil y reinicio necesita instalaciones compatibles desechables. Conserva el artefacto previo verificado; publicar parcialmente feed/firma debe fallar de forma cerrada. No actives la entrega si el cierre de plugins permanece incierto. El [flujo de versiones](https://github.com/RemakeLive/remakelive-studio/blob/remake/.github/workflows/release.yml) y el código poseen las puertas actuales; los planes históricos no son instrucciones de despliegue.
 
 <span id="operational-details"></span>
 
 <details>
 <summary>Detalles de operación</summary>
 
-Empaquetado portable local exige versiones coincidentes de fuente/manifiestos/binario, web construidos y ejecutable release. El ejemplo usa versión actual; cambia tag solo con cambio intencional. `package` valida binario/layout y escribe `release/TikTools-<version>-<platform>.tar.gz` (Linux) o `.zip` (Windows). `RELEASE_BINARY` elige otro binario. En Windows usa asignaciones PowerShell y `windows-x86_64`. Instaladores requieren dependencias y cargo-packager fijado del workflow; después `bun scripts/release/package-installers.ts` con mismo tag/plataforma. Portable no produce NSIS/DEB/AppImage.
+Empaquetado portable local exige versiones coincidentes de fuente/manifiestos/binario, web construidos y ejecutable release. El ejemplo usa versión actual; cambia tag solo con cambio intencional. `package` valida binario/layout y escribe `release/RemakeLive-Studio-<version>-<platform>.tar.gz` (Linux) o `.zip` (Windows). `RELEASE_BINARY` elige otro binario. En Windows usa asignaciones PowerShell y `windows-x86_64`. Instaladores requieren dependencias y cargo-packager fijado del workflow; después `bun scripts/release/package-installers.ts` con mismo tag/plataforma. Portable no produce NSIS/DEB/AppImage.
 
 Conjunción compilada: checks exigen `TIKTOOLS_APP_UPDATE_FEED_ENABLED=1` Y `TIKTOOLS_APP_UPDATE_PUBLIC_KEY` válida; AppImage también `TIKTOOLS_APP_UPDATE_INSTALL_ENABLED=1` Y origen compatible detectado; NSIS además `TIKTOOLS_APP_UPDATE_NSIS_ENABLED=1`. Son valores de compilación. El workflow transforma variable de repositorio `TIKTOOLS_UPDATE_PUBLIC_KEY` en clave/feed. Sin ella puede publicar assets/checksums sin feed firmado. Con ella exige clave/password protegidas, firma de manifiesto exacto y paquete, assets publicados verificados y promoción autenticada. Firma updater es distinta de firma OS y editor de plugins.
 

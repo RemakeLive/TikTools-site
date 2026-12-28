@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { demoInView } from './demo-visibility.ts';
 import * as sound from './stage/sounds.ts';
 import { paused } from './stage/motion.ts';
 import type { WebAlert } from '@tiktools/overlay-sdk';
@@ -113,9 +114,8 @@ onMounted(() => {
   window.addEventListener('storage', refreshSessionHint);
   window.addEventListener('focus', refreshSessionHint);
   document.addEventListener('visibilitychange', visibility);
-  observer = new IntersectionObserver(([entry]) => {
-    const available = Math.min(innerHeight, entry?.boundingClientRect.height ?? 0);
-    visible.value = !!entry && available > 0 && entry.intersectionRect.height >= .85 * available;
+  observer = new IntersectionObserver(entries => {
+    visible.value = demoInView(entries, innerHeight);
   }, { threshold: Array.from({ length: 21 }, (_, i) => i / 20) });
   if (windowElement.value) observer.observe(windowElement.value);
 });

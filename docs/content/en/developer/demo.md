@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "4a53c85f02746cd8d61600ee71b8ba9e72ae75e2cb5ee2212f2d6b59c3bf24e7"
-translationRevision: "4a53c85f02746cd8d61600ee71b8ba9e72ae75e2cb5ee2212f2d6b59c3bf24e7"
+sourceRevision: "cd6540a6bdfdaff593bbb199af28eb50b6afa0cc50d7025cada2fff03cde5886"
+translationRevision: "cd6540a6bdfdaff593bbb199af28eb50b6afa0cc50d7025cada2fff03cde5886"
 order: 140
 ---
 
@@ -36,7 +36,7 @@ To test the actual Vue panel with fictional data, embed a `DemoFrame`. Match the
 
 ## Build and inspect {#build-and-inspect}
 
-Edit tours in `TikTools-app` under `src/web/features/guided-help/tours/`. Build the demo and export the catalog.
+Edit tours in `remakelive-studio` under `src/web/features/guided-help/tours/`. Build the demo and export the catalog.
 
 ```sh
 bun ci
@@ -44,7 +44,7 @@ bun scripts/task.ts demo build
 bun scripts/build/generate-site-artifacts.ts
 ```
 
-In `TikTools-site`, refresh the snapshot in `docs/contracts/` and check all six languages.
+In `remakelive-studio-site`, refresh the snapshot in `docs/contracts/` and check all six languages.
 
 ```sh
 bun ci

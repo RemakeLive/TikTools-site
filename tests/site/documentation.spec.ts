@@ -81,7 +81,7 @@ for (const locale of docLocales) {
     const sitemap = await request.get('sitemap.xml');
     expect(sitemap.ok()).toBe(true);
     const xml = await sitemap.text();
-    const locations = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => defined(match[1]).replace(/\/index\.html$/, '/')));
+    const locations = new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => defined(match[1])));
     const localized = (await articles).filter((entry) =>
       String(entry.frontmatter.locale) === locale
       && localizedDocumentPath(entry.relativePath) !== undefined);
@@ -96,12 +96,32 @@ for (const locale of docLocales) {
       for (const language of docLocales) {
         expect(html).toContain(`<link rel="alternate" hreflang="${language}" href="${new URL(`${language}/${tail}`, site.url).href}">`);
       }
-      expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${new URL(`en/${tail}`, site.url).href}">`);
+      expect(html).toContain(`<link rel="alternate" hreflang="x-default" href="${new URL(tail ? `en/${tail}` : 'docs/', site.url).href}">`);
       expect(locations.has(new URL(canonicalPath(article.relativePath), site.url).href), article.relativePath).toBe(true);
       expect(html).not.toContain('tests/e2e');
     }
   });
 }
+
+test('sitemap indexes the six landing pages once and keeps English aliases out', async ({ request }) => {
+  const response = await request.get('sitemap.xml');
+  expect(response.ok()).toBe(true);
+  const xml = await response.text();
+  expect(xml).not.toContain('<lastmod>');
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => defined(match[1]));
+  expect(new Set(urls).size).toBe(urls.length);
+  expect(urls).not.toContain(site.url + 'landing/');
+  expect(urls).not.toContain(site.url + 'landing/en/');
+  expect(urls).not.toContain(site.url + '404.html');
+  expect(urls).toContain(site.url + 'docs/');
+  for (const lang of docLocales) {
+    const url = lang === 'en' ? site.url : site.url + `landing/${lang}/`;
+    expect(urls).toContain(url);
+    const entry = xml.split('<url>').find(item => item.includes(`<loc>${url}</loc>`));
+    expect(entry).toContain(`<xhtml:link rel="alternate" hreflang="en" href="${site.url}"/>`);
+    expect(entry).toContain(`<xhtml:link rel="alternate" hreflang="x-default" href="${site.url}"/>`);
+  }
+});
 
 test('locale switching preserves the equivalent article and stable heading in all six languages', async ({ page }) => {
   await page.setViewportSize(viewport.desktop);
@@ -111,6 +131,9 @@ test('locale switching preserves the equivalent article and stable heading in al
     await switchSiteLocale(page, current, locale);
     await expect(page).toHaveURL(new RegExp(`/${locale}/user/preferences/backups\\.html#restore-and-verify$`));
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    const canonical = new URL(`${locale}/user/preferences/backups.html`, site.url).href;
+    await expect(page.locator('head link[rel="canonical"]')).toHaveAttribute('href', canonical);
+    await expect(page.locator('head meta[property="og:url"]')).toHaveAttribute('content', canonical);
     await expect(page.locator('#restore-and-verify')).toBeVisible();
     current = locale;
   }
@@ -417,7 +440,7 @@ test('standalone demo remains usable at desktop and mobile sizes', async ({ page
   expect(network.sockets).toEqual([]);
 });
 
-// The native-entry fallback test lives in TikTools-app tests/e2e (it serves the real frontend bundle).
+// The native-entry fallback test lives in remakelive-studio tests/e2e (it serves the real frontend bundle).
 
 test('public JavaScript bundles contain no E2E fixture host or mutable test-state global', async () => {
   async function scripts(directory: string): Promise<string[]> {

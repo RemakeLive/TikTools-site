@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e9340df8e128bc5c4f3531a6fd3a275f633023f0d32967ece10630db9033b9f8"
-translationRevision: "2e1f26d170e6b3b9907d4218951e4f5010c9839fe5cd8f7fcf031c1493e3a3b6"
+sourceRevision: "2c2c6c544bf3a96deb31c56c8476e8e060dfafa8bbd39ef5c11264a0f4b97ec3"
+translationRevision: "6fc89eff5848c4de663ae327f1c739de4caa39d12d530f13a5f64c6f8ea1be45"
 order: 50
 ---
 
@@ -49,7 +49,7 @@ Sair de uma página e voltar não multiplica callbacks. Quando oculta, a apresen
 
 ## Recuperação e limites {#recovery-and-limits}
 
-Uma inicialização QuickJS que excedeu o tempo limite pode permanecer incerta; o gerenciador mantém a identidade do worker e bloqueia a substituição em vez de fingir que a parada funcionou. Alguns caminhos síncronos de controle do ciclo de vida de plugins ainda podem bloquear o chamador. Trate-os como limites de implementação, especialmente durante encaminhamento ao atualizador. Pare corretamente o host proprietário em vez de excluir seu bloqueio ativo. O [código de encerramento](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/shutdown.rs) e os testes de execução são evidências mais fortes que um diagrama histórico de ciclo de vida.
+Uma inicialização QuickJS que excedeu o tempo limite pode permanecer incerta; o gerenciador mantém a identidade do worker e bloqueia a substituição em vez de fingir que a parada funcionou. Alguns caminhos síncronos de controle do ciclo de vida de plugins ainda podem bloquear o chamador. Trate-os como limites de implementação, especialmente durante encaminhamento ao atualizador. Pare corretamente o host proprietário em vez de excluir seu bloqueio ativo. O [código de encerramento](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/shutdown.rs) e os testes de execução são evidências mais fortes que um diagrama histórico de ciclo de vida.
 
 <span id="operational-details"></span>
 

@@ -68,7 +68,7 @@ const { flat: unavailable } = useStage(canvas, ['machine', 'gifts'], async ({ st
   const [{ Machine }, pictures] = await prepareMachine();
   if (signal.aborted) return;
   const toy = new Machine(packs[0]!, packs[1]!);
-  toy.label = { texture: studio.renderer.picture(pictures.cartridgeLabel('brand', '#ffbf3a', 'TikTools')), ...Machine.labelMap };
+  toy.label = { texture: studio.renderer.picture(pictures.cartridgeLabel('brand', '#ffbf3a', 'RemakeLive Studio')), ...Machine.labelMap };
   let screen: WebGLTexture | undefined;
   let repaintVersion = 0;
   let submittedScreen: WebGLTexture | undefined;

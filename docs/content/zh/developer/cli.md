@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8ce3fe6539fc7c8e7aeac3c94ea575c460edca1ce2c493db7c18123625c1b449"
-translationRevision: "c9844d4d451587e8a54a859b848ac36bb5a6ab498c36ffbfe2d91779fb018117"
+sourceRevision: "a48e31d02c11da46643840159e7ec090abf8fd6c547b55eb5c4ff4122219f1ab"
+translationRevision: "07e75df06bd39ab98dded68937acff77f2499e621175569cae17782988cd0095"
 order: 75
 ---
 
@@ -43,13 +43,13 @@ tiktools help --json
 <details>
 <summary>操作细节</summary>
 
-在 TikTools-app 中用 `control-reference` 重新生成 CLI 和 RPC 契约。复制到同级 TikTools-site 仓库，检查快照哈希。
+在 remakelive-studio 中用 `control-reference` 重新生成 CLI 和 RPC 契约。复制到同级 remakelive-studio-site 仓库，检查快照哈希。
 
 ```sh
 bun scripts/build/regenerate-control.ts
 bun scripts/build/generate-site-artifacts.ts
-cd ../TikTools-site
-api=../TikTools-app/dist/api/v1
+cd ../remakelive-studio-site
+api=../remakelive-studio/dist/api/v1
 cp "$api"/site-api.json "$api"/contracts/*.json docs/contracts/
 cp "$api"/provenance.json docs/contracts/api-provenance.json
 bun run docs:check

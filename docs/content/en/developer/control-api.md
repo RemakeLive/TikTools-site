@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9337e7f8f46ede1d8f7189d8c123efda91091e228d93f471299a88754c959cbf"
-translationRevision: "9337e7f8f46ede1d8f7189d8c123efda91091e228d93f471299a88754c959cbf"
+sourceRevision: "a553462f92abcdde5d34a808dd89ffbbf981a655308ef0ba4ce85bff0be14044"
+translationRevision: "a553462f92abcdde5d34a808dd89ffbbf981a655308ef0ba4ce85bff0be14044"
 order: 70
 ---
 
@@ -18,7 +18,7 @@ order: 70
 
 Use a private host and its matching CLI to check method names, schemas and permissions.
 
-[Rust registry](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs)
+[Rust registry](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-control-api/src/registry.rs)
 
 ## Inspect, then call {#inspect-then-call}
 

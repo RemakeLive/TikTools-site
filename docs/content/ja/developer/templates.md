@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1f2bf0d957fecdb955d541ac8abc319d181fd9cbffc9940fd2d3afdbfeea179b"
-translationRevision: "162722c0ecd09d9618b72ba9fa1a4fac7b2cb9f11c24d892a751d847e08f0772"
+sourceRevision: "fccd3431aa00df6bc813e02fb2e1fe51e4d4ec896dcf7baf4597d6bded922a9b"
+translationRevision: "b2bf6fcf144b07c99ee77b2835e404f6a6158fb058ea369a7f551b1e9f618cb6"
 order: 160
 ---
 
@@ -45,7 +45,7 @@ tiktools template profile-export --out backup.tikprofile.json
 
 ## 復旧と検証 {#recover-and-verify}
 
-競合では候補を保持し、ライブラリのスナップショットを再読込して実差分を確認します。別の取り込み意図を作る前に保留ジャーナルを解決します。更新失敗を暗黙の新規作成に変えません。対象検証には `bun scripts/task.ts test web rule-templates` と `bun scripts/task.ts test web library-journal` を使います。[ネイティブサービス](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/templates.rs) と生成 RPC スキーマが、旧 `src/web/views/behavior` 参照に優先します。
+競合では候補を保持し、ライブラリのスナップショットを再読込して実差分を確認します。別の取り込み意図を作る前に保留ジャーナルを解決します。更新失敗を暗黙の新規作成に変えません。対象検証には `bun scripts/task.ts test web rule-templates` と `bun scripts/task.ts test web library-journal` を使います。[ネイティブサービス](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/services/templates.rs) と生成 RPC スキーマが、旧 `src/web/views/behavior` 参照に優先します。
 
 <span id="operational-details"></span>
 

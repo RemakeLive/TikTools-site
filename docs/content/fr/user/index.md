@@ -1,5 +1,5 @@
 ---
-title: "Utiliser TikTools"
+title: "Utiliser RemakeLive Studio"
 docId: "user.overview"
 translationKey: "user.overview"
 locale: fr
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d7a1aacecfa6d4c9d533a30582bd1d0f12454117c990b2ea1e8a75f1cca3f1d4"
-translationRevision: "4599c226a08e9942fcae5f11d16db4fcef08655985ab93d8cc949215a5a9c0b1"
+sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
+translationRevision: "17ea6dd01e7c555ef8b80769b248c9ae1991d3ef1237a00e75604d7aebe52462"
 order: 0
 ---
 
-# Utiliser TikTools {#use-tiktools}
+# Utiliser RemakeLive Studio {#use-tiktools}
 
 | Où | Action |
 | --- | --- |
-| Navigateur | [utilisez TikTools dans votre navigateur](web-app.md) · Compte TikTools |
+| Navigateur | [utilisez RemakeLive Studio dans votre navigateur](web-app.md) · Compte RemakeLive Studio |
 | Bureau | [prérequis](requirements.md) · [installez un binaire publié](installation.md) · Connexion facultative |
 
 ## Choisir votre première tâche {#choose-your-first-task}

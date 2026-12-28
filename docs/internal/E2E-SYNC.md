@@ -21,7 +21,7 @@ keeps the scratch directories.
 
 1. Backend: `cd RemakeBackend && cargo remake db up && cargo remake dev --no-watch`.
    It listens on `http://127.0.0.1:3000`, and its `APP_ORIGIN` must be that origin.
-2. CLI: `cargo build -p tiktools-cli` in TikTools (`target/debug/tiktools` or `tiktools.exe`).
+2. CLI: `cargo build -p tiktools-cli` in RemakeLive Studio (`target/debug/tiktools` or `tiktools.exe`).
 3. Development plugins: run `bun run start` once so `.dev-plugins/` exists, or set
    `TT_DEV_PLUGINS` to another plugins directory.
 

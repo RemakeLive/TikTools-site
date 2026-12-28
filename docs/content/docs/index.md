@@ -1,5 +1,5 @@
 ---
-title: TikTools documentation
+title: RemakeLive Studio documentation
 docId: site.selector
 translationKey: site.selector
 locale: en
@@ -18,7 +18,7 @@ order: 0
 
 <template #intro>
 
-# TikTools documentation {#tiktools}
+# RemakeLive Studio documentation {#tiktools}
 
 Choose a language to practice a LIVE connection, set up a chat command or build a plugin.
 
@@ -32,7 +32,7 @@ Choose a language to practice a LIVE connection, set up a chat command or build 
 
 <template #user>
 
-### [Use TikTools](../en/user/index.md) {#user-guides}
+### [Use RemakeLive Studio](../en/user/index.md) {#user-guides}
 
 Follow the highlighted control to practice each step.
 
@@ -45,7 +45,7 @@ Follow the highlighted control to practice each step.
 
 <template #developer>
 
-### [Build with TikTools](../en/developer/index.md) {#developer-guides}
+### [Build with RemakeLive Studio](../en/developer/index.md) {#developer-guides}
 
 Run the Rust host and Vue panels, then test a plugin.
 
@@ -67,9 +67,9 @@ Run the Rust host and Vue panels, then test a plugin.
 
 <template #footer>
 
-The demo uses fictional events. Try it without installing TikTools or creating an account.
+The demo uses fictional events. Try it without installing RemakeLive Studio or creating an account.
 
-[Source on GitHub](https://github.com/RemakeLive/TikTools-app)
+[Source on GitHub](https://github.com/RemakeLive/remakelive-studio)
 
 </template>
 

@@ -1,5 +1,5 @@
 ---
-title: "使用 TikTools"
+title: "使用 RemakeLive Studio"
 docId: "user.overview"
 translationKey: "user.overview"
 locale: "zh"
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d7a1aacecfa6d4c9d533a30582bd1d0f12454117c990b2ea1e8a75f1cca3f1d4"
-translationRevision: "8e8d1f18b0d99d00d9f33b11ed64d4083067bbaa99a0e742ac5f981caa4aee19"
+sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
+translationRevision: "bd9cc22a1359ed922dd709278043cc1b3d865fd07537f6aa3731de6e73e5460a"
 order: 0
 ---
 
-# 使用 TikTools {#use-tiktools}
+# 使用 RemakeLive Studio {#use-tiktools}
 
 | 位置 | 操作 |
 | --- | --- |
-| 浏览器 | [在浏览器中连接公开直播](web-app.md) · TikTools 账户 |
+| 浏览器 | [在浏览器中连接公开直播](web-app.md) · RemakeLive Studio 账户 |
 | 桌面端 | [系统要求](requirements.md) · [安装已发布的程序包](installation.md) · 可选登录 |
 
 ## 选择你的第一项任务 {#choose-your-first-task}

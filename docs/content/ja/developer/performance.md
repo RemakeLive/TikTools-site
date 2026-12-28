@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "30159437b3d4b586df7eb3f1585ced78942e9825ee5a09182ebf137e23b6d9d2"
-translationRevision: "7595d3bd3dcfbde469c2d449142f16fe2f6b2bbadcd9bbbd6bf4dc8058426bdb"
+sourceRevision: "2c2feabbe633ae189c6cb37e11ec9958bec2e14dff82e6197dda28d5f43cbd52"
+translationRevision: "ae5afad772e01cb6fdd448c264dbb6396bf787bd6f93be2a03c5d33a77c5071b"
 order: 110
 ---
 
@@ -46,7 +46,7 @@ bun scripts/task.ts rust test -p tiktools-core --features persistence,provider-r
 
 ## 期待される結果と提供状況 {#expected-result-and-status}
 
-上限付きの投影と受付経路、カウンター、欠落報告は実装されています。[現在の順序付き書き込み器](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/services/points/queue.rs) はメモリー変更前に飽和書き込みを拒否し、同期書き込みへの代替を禁止します。過去の性能報告は既に置き換わった順序不具合を記述します。UI メモリーの上限だけから完全な正しさを推測せず、現行実装・テストでキャッシュ上限と復旧を評価します。
+上限付きの投影と受付経路、カウンター、欠落報告は実装されています。[現在の順序付き書き込み器](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/services/points/queue.rs) はメモリー変更前に飽和書き込みを拒否し、同期書き込みへの代替を禁止します。過去の性能報告は既に置き換わった順序不具合を記述します。UI メモリーの上限だけから完全な正しさを推測せず、現行実装・テストでキャッシュ上限と復旧を評価します。
 
 ## 問題が起きたとき {#recover}
 

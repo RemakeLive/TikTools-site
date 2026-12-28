@@ -73,7 +73,7 @@ export default {
     gift: 'Presente',
     connected: 'Conectado',
     disconnected: 'Desconectado',
-    message: 'Olá, TikTools!',
+    message: 'Olá, RemakeLive Studio!',
   },
   connectionStates: {
     label: 'Estado da conexão',

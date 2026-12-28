@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
-translationRevision: "19df5495ada161d6e7291177c3b65089043bb17d3bcf33deaf263418988b15a0"
+sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
+translationRevision: "bf09fe25130f093e4c1da6b379e7b26f08cef91bdd19746b6c736bfafd72d47e"
 order: 10
 ---
 
@@ -38,7 +38,7 @@ Se esta opção aparecer, abra-a e use as credenciais desse serviço.
 <DocSteps>
 
 1. **Entrar**
-2. Conclua o fluxo de login do serviço e retorne ao TikTools. Se o navegador não abrir, use a URL de login mostrada pelo aplicativo para esta tentativa. Trate essa URL como privada e não a publique.
+2. Conclua o fluxo de login do serviço e retorne ao RemakeLive Studio. Se o navegador não abrir, use a URL de login mostrada pelo aplicativo para esta tentativa. Trate essa URL como privada e não a publique.
 3. Aguarde o estado da conta indicar que a sessão está iniciada. Confirme o nome ou e-mail exibido antes de abrir um catálogo privado ou equipe.
 4. Ao terminar em um computador compartilhado, selecione **Sair** e verifique se o estado da conta mudou.
 

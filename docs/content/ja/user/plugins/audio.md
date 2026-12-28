@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ac417ee1067a0bfd45923a4344c908649e6644c752a5710a4298c2057408a748"
-translationRevision: "b911d1ab1c754a2bd7a1152371c94600b316bd3e8a35fb623a547e5ab2cf44a4"
+sourceRevision: "3c5d90feef0e789743684eb0541cfc22b343eb138cd247dfe1b74fcb8b286e9e"
+translationRevision: "78e21c98ed870820ac03b6ee0f75e575c19a87ea3d11ea7459f3f54cf2359ae1"
 order: 20
 ---
 
@@ -18,7 +18,7 @@ order: 20
 
 | 試す操作 | 開く画面 |
 | --- | --- |
-| ブラウザー · TTS | [ブラウザーで TikTools を使う](../web-app.md#actions) |
+| ブラウザー · TTS | [ブラウザーで RemakeLive Studio を使う](../web-app.md#actions) |
 | デスクトップ | **自動化** → **アクション** → **新規アクション…** |
 
 <TourFrame id="automationActionMedia" locale="ja" title="インタラクティブガイド: オーバーレイと音声アクション" />

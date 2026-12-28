@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fd5b9dc30b22e7e596d4295796e8e0c72cd6b8ea84a510d7dfcacfe945d4ce57"
-translationRevision: "49622d93d79772ca54eb695279a33f9819852cfa357879236b6f6c4f7c189851"
+sourceRevision: "f677c1a6ca0551c48494ae206ad7e43e9ecf2e28b4b35564b0c416eb6b564008"
+translationRevision: "3f572e7600dcd7b0de335e4189f878886effe38c6e1fd12316209d4d26f61cdd"
 order: 280
 ---
 
@@ -47,7 +47,7 @@ La instalación muestra primero una revisión. Actualizar automáticamente exige
 
 El instalador verifica bytes antes de aplicar el paquete revisado y conserva estado de reversión/recuperación. La preparación de desarrollo queda fuera de su gestión. Ante fallos de confianza, corrige delegación o metadatos sin adoptar anulaciones de firma como política habitual. Si el inicio queda incierto, detén sustituciones y reconcilia el resultado.
 
-Usa `cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plugin-package --locked` y pruebas de registro con muestras locales. El [verificador](https://github.com/RemakeLive/tiktools-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-package/src) y [modelo de registro](https://github.com/RemakeLive/tiktools-plugin-runtime/blob/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-registry/src/model.rs) poseen los formatos; la infraestructura de publicación necesita aceptación separada.
+Usa `cargo test --manifest-path ../tiktools-plugin-runtime/Cargo.toml -p tiktools-plugin-package --locked` y pruebas de registro con muestras locales. El [verificador](https://github.com/RemakeLive/remakelive-studio-plugin-runtime/tree/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-package/src) y [modelo de registro](https://github.com/RemakeLive/remakelive-studio-plugin-runtime/blob/7347b0e4da01941cee7edad8bff621767e1932eb/crates/tiktools-plugin-registry/src/model.rs) poseen los formatos; la infraestructura de publicación necesita aceptación separada.
 
 <span id="operational-details"></span>
 

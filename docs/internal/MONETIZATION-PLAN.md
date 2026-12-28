@@ -1,4 +1,4 @@
-# Monetization plan - TikTools Cloud
+# Monetization plan - RemakeLive Studio Cloud
 
 Status: proposal (billing not implemented). Date: 2026-11-21.
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "5eb7d287eda1696bca6c82ba0b8c322fd75a7fc75394035b4e1e789264fa88ba"
-translationRevision: "1cba0c48d3bfcf040cf34e4163842e5a445e5cffcf6f4e6e3e5e53ed26eddb25"
+sourceRevision: "b1fa6bae839f349bec61591b5c3c113017f0fb0121751479c37a0ff863b4f11f"
+translationRevision: "71e708c44492fbb15167e99ea5bd57e0d217157e19d00836b21ab2f3635ca791"
 order: 60
 ---
 
@@ -52,7 +52,7 @@ target/debug/tiktools api discover
 
 ## 問題が起きたとき {#recovery}
 
-オフラインバックアップでは SQLite と存在する WAL/SHM をまとめて保管します。UI タイムアウトはロールバックの証拠ではありません。`revision_conflict` は下書きを保持して新しい読み取りと比較します。外部処理が不確実ならフィードを再実行せず保持した処理記録を調べます。[パスの正本](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-core/src/paths.rs) と [Cloud 復旧](cloud.md) で別々の境界を確認します。
+オフラインバックアップでは SQLite と存在する WAL/SHM をまとめて保管します。UI タイムアウトはロールバックの証拠ではありません。`revision_conflict` は下書きを保持して新しい読み取りと比較します。外部処理が不確実ならフィードを再実行せず保持した処理記録を調べます。[パスの正本](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-core/src/paths.rs) と [Cloud 復旧](cloud.md) で別々の境界を確認します。
 
 <span id="operational-details"></span>
 

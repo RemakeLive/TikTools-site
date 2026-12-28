@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "93457297c5cccf39721464e6d62cfaa5ec6ae89ac6cbae2d9d7c386da7bc5b89"
-translationRevision: "5338619d37b1f80f5a92b74a592e0249c1da45b9496e4bcf9b53ee060d702411"
+sourceRevision: "a00e3b5b4c0a1f64fa61b92e8d62cef6b05f4e851db90ea3557d561464a3eef2"
+translationRevision: "c64d37a2b448043ec659f5d9e33d83a312049c8f49bb8212312e058ab0e7561d"
 order: 120
 ---
 
@@ -52,7 +52,7 @@ Le typage des catalogues et les contrôles de parité détectent les clés manqu
 
 ## Récupération {#recovery}
 
-Si du texte non traduit apparaît, vérifiez le chargement différé des catalogues et l’orthographe exacte des clés avant d’ajouter des replis anglais dans les composants. Si le focus disparaît, examinez la commande recevant les attributs transférés et la cible de retour de la boîte de dialogue. L’[implémentation i18n](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/shared/i18n/i18n.ts) et les tests de composants définissent le comportement actuel ; les [composants](components/index.md) expliquent les points d’entrée partagés.
+Si du texte non traduit apparaît, vérifiez le chargement différé des catalogues et l’orthographe exacte des clés avant d’ajouter des replis anglais dans les composants. Si le focus disparaît, examinez la commande recevant les attributs transférés et la cible de retour de la boîte de dialogue. L’[implémentation i18n](https://github.com/RemakeLive/remakelive-studio/blob/remake/src/web/shared/i18n/i18n.ts) et les tests de composants définissent le comportement actuel ; les [composants](components/index.md) expliquent les points d’entrée partagés.
 
 <span id="operational-details"></span>
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "93457297c5cccf39721464e6d62cfaa5ec6ae89ac6cbae2d9d7c386da7bc5b89"
-translationRevision: "5f23fd951d41ce4d3ee8a4e8e23b183e6a1302bd1825a547ebce08413b072b23"
+sourceRevision: "a00e3b5b4c0a1f64fa61b92e8d62cef6b05f4e851db90ea3557d561464a3eef2"
+translationRevision: "87fd1cb3615d7f2daab96415862294c41e48e4bc1b85c4ce2a919e443b2aa500"
 order: 120
 ---
 
@@ -52,7 +52,7 @@ Tipagem de catálogos e verificações de paridade detectam chaves ausentes; con
 
 ## Recuperação {#recovery}
 
-Se aparecer texto não traduzido, confira o carregamento sob demanda dos catálogos e a grafia exata da chave antes de adicionar alternativas em inglês nos componentes. Se o foco desaparecer, inspecione o controle que recebe atributos encaminhados e o alvo de retorno do diálogo. A [implementação i18n](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/shared/i18n/i18n.ts) e os testes de componentes definem o comportamento atual; [componentes](components/index.md) explica os pontos de entrada compartilhados.
+Se aparecer texto não traduzido, confira o carregamento sob demanda dos catálogos e a grafia exata da chave antes de adicionar alternativas em inglês nos componentes. Se o foco desaparecer, inspecione o controle que recebe atributos encaminhados e o alvo de retorno do diálogo. A [implementação i18n](https://github.com/RemakeLive/remakelive-studio/blob/remake/src/web/shared/i18n/i18n.ts) e os testes de componentes definem o comportamento atual; [componentes](components/index.md) explica os pontos de entrada compartilhados.
 
 <span id="operational-details"></span>
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "93457297c5cccf39721464e6d62cfaa5ec6ae89ac6cbae2d9d7c386da7bc5b89"
-translationRevision: "31d757fe4886c2f2080ce58268ca56728034c343ebba15c70b068bd0c3c4a890"
+sourceRevision: "a00e3b5b4c0a1f64fa61b92e8d62cef6b05f4e851db90ea3557d561464a3eef2"
+translationRevision: "339162c1291bb1be758f7654f5a2d3e4bbaa515ee99f1eed0b7b27eabc907077"
 order: 120
 ---
 
@@ -52,7 +52,7 @@ bun scripts/task.ts frontend-lint
 
 ## 恢复方法 {#recovery}
 
-出现未翻译文本时，先检查延迟目录加载及精确键名，再考虑在组件中添加英语回退。焦点消失时，检查接收转发属性的控件及对话框返回目标。[i18n 实现](https://github.com/RemakeLive/TikTools-app/blob/remake/src/web/shared/i18n/i18n.ts)及组件测试定义当前行为；[组件指南](components/index.md)说明共享入口。
+出现未翻译文本时，先检查延迟目录加载及精确键名，再考虑在组件中添加英语回退。焦点消失时，检查接收转发属性的控件及对话框返回目标。[i18n 实现](https://github.com/RemakeLive/remakelive-studio/blob/remake/src/web/shared/i18n/i18n.ts)及组件测试定义当前行为；[组件指南](components/index.md)说明共享入口。
 
 <span id="operational-details"></span>
 

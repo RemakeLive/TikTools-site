@@ -1,5 +1,5 @@
 ---
-title: "Use TikTools"
+title: "Use RemakeLive Studio"
 docId: "user.overview"
 translationKey: "user.overview"
 locale: "en"
@@ -7,16 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d7a1aacecfa6d4c9d533a30582bd1d0f12454117c990b2ea1e8a75f1cca3f1d4"
-translationRevision: "d7a1aacecfa6d4c9d533a30582bd1d0f12454117c990b2ea1e8a75f1cca3f1d4"
+sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
+translationRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
 order: 0
 ---
 
-# Use TikTools {#use-tiktools}
+# Use RemakeLive Studio {#use-tiktools}
 
 | Where | What to do |
 | --- | --- |
-| Browser | [use TikTools in your browser](web-app.md) · TikTools account |
+| Browser | [use RemakeLive Studio in your browser](web-app.md) · RemakeLive Studio account |
 | Desktop | [requirements](requirements.md) · [install a released binary](installation.md) · Optional sign-in |
 
 ## Choose your first task {#choose-your-first-task}

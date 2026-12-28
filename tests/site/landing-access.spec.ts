@@ -117,7 +117,7 @@ test('manual navigation updates the highlighted tool, guide and full demo link',
 test('the top web entry opens access in place and restores focus on dismissal', async ({ page }) => {
   await stubClient(page);
   await page.goto('landing/es/');
-  const entry = page.getByRole('button', { name: 'TikTools web', exact: true });
+  const entry = page.getByRole('button', { name: 'RemakeLive Studio web', exact: true });
   await entry.click();
   await expect(page.locator('.web-access iframe')).toHaveAttribute('src', /\/app\/\?locale=es&entry=login/);
   await page.getByRole('button', { name: 'cerrar', exact: true }).click();

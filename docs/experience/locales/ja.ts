@@ -18,7 +18,7 @@ const copy: ExperienceCopy = {
     settings: { task: 'ローカル設定を変更して表示への影響を確認し、デモをリセットしてください。', result: '設定はこのデモのインスタンスだけに適用されます。リセットすると初期状態に戻ります。' },
     diagnostics: { task: '失敗した項目を選んで詳細を確認し、模擬アクションを再試行してください。', result: '外部サービスに接続せずに、サンプルの失敗と再試行の結果を追跡できます。' },
   },
-  previewLabels: { creator: 'クリエイター', event: '視聴者のイベント', action: '自動化', output: '配信', chat: 'チャットメッセージ', gift: 'ギフトを受信', connected: '接続済み', disconnected: '未接続', message: 'こんにちは、TikTools！' },
+  previewLabels: { creator: 'クリエイター', event: '視聴者のイベント', action: '自動化', output: '配信', chat: 'チャットメッセージ', gift: 'ギフトを受信', connected: '接続済み', disconnected: '未接続', message: 'こんにちは、RemakeLive Studio！' },
   connectionStates: { label: '接続のサンプル', normal: '接続に成功', offline: '配信者がオフライン', auth: 'セッションが必要', offlineHelp: '配信者は現在 LIVE を行っていません。配信が始まったことを確認してから再試行してください。', authHelp: 'このルームには、許可された TikTok セッションが必要です。デスクトップアプリのマスクされた入力欄で、新しいセッション Cookie を使ってください。このデモに実際の認証情報を貼り付けないでください。' },
   releases: { stable: '安定版', prerelease: 'プレリリース', notes: 'リリースノート', source: 'ソースコード', downloads: 'ダウンロード', noDownloads: 'このスナップショットには、対応するインストーラーがありません。', checksums: 'SHA-256 チェックサム', published: '公開済みリリース', snapshot: 'リリース情報の確認日', refresh: 'GitHub で最新情報を確認', all: 'すべて', highlights: '主な変更点', unavailable: 'リリース情報を表示できません。GitHub の公開済みリリースを確認してください。' },
 };

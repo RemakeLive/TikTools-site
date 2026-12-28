@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8ce3fe6539fc7c8e7aeac3c94ea575c460edca1ce2c493db7c18123625c1b449"
-translationRevision: "35a67f3703fb3eac5c26ceff53db34c7af7960ecccd69f68891d9cb98df6aa38"
+sourceRevision: "a48e31d02c11da46643840159e7ec090abf8fd6c547b55eb5c4ff4122219f1ab"
+translationRevision: "78f6c82b2a7e7fd86d7dcce32210717feaec5e5be3f2a7fc276527a210b7de54"
 order: 75
 ---
 
@@ -43,13 +43,13 @@ tiktools help --json
 <details>
 <summary>運用上の詳細</summary>
 
-TikTools-app で `control-reference` を使い CLI と RPC の契約を再生成します。隣の TikTools-site にコピーしてハッシュを確認します。
+remakelive-studio で `control-reference` を使い CLI と RPC の契約を再生成します。隣の remakelive-studio-site にコピーしてハッシュを確認します。
 
 ```sh
 bun scripts/build/regenerate-control.ts
 bun scripts/build/generate-site-artifacts.ts
-cd ../TikTools-site
-api=../TikTools-app/dist/api/v1
+cd ../remakelive-studio-site
+api=../remakelive-studio/dist/api/v1
 cp "$api"/site-api.json "$api"/contracts/*.json docs/contracts/
 cp "$api"/provenance.json docs/contracts/api-provenance.json
 bun run docs:check

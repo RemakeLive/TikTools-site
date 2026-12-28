@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "c00aa4b56ff96f360f98645d4e8434be57d825b1e5387e0fad88ea59d21c66fe"
-translationRevision: "20abefa97851f0ae84af56a0d1746d669989b6f30677ac6b8ac30622d036c3d1"
+sourceRevision: "5cec108f6099f8bfc811c7123e0c4252682ef1455fd9e2cd4bee6e5eece4d6ed"
+translationRevision: "c27ee96202e9851beb59a73d7c96ceca1b1cff184c604bb95a0f78efd1265968"
 ---
 
 # リリースとチャンネル {#releases-and-channels}
@@ -23,8 +23,8 @@ translationRevision: "20abefa97851f0ae84af56a0d1746d669989b6f30677ac6b8ac30622d0
 
 </DocCallout>
 
-- [公開済みリリース](https://github.com/RemakeLive/TikTools-app/releases)
+- [公開済みリリース](https://github.com/RemakeLive/remakelive-studio/releases)
 - [更新とインストール](../user/updates.md)
-- [4.2.2 のソース](https://github.com/RemakeLive/TikTools-app/tree/v4.2.2)
+- [4.2.2 のソース](https://github.com/RemakeLive/remakelive-studio/tree/v4.2.2)
 
 4.2.1 の Cloud 復元と Linux パッケージの検証記録 [RC1](4.2.1-rc.1.md) · [RC2](4.2.1-rc.2.md) · [RC3](4.2.1-rc.3.md)

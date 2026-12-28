@@ -30,7 +30,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish the verified site to the TikTools-app gh-pages branch'
+        description: 'Publish the verified site to the remakelive-studio gh-pages branch'
         type: boolean
         default: false
 
@@ -39,8 +39,8 @@ permissions:
 
 env:
   BUN_VERSION: 1.5.0
-  TIKTOOLS_SITE_BASE: /TikTools-app/
-  TIKTOOLS_SITE_ORIGIN: https://remakelive.github.io
+  TIKTOOLS_SITE_BASE: /remakelive-studio/
+  TIKTOOLS_SITE_ORIGIN: https://remakelive.stream
 
 jobs:
   build:
@@ -138,7 +138,7 @@ jobs:
           name: tiktools-release-snapshot-${{ github.sha }}
           path: docs/experience
 
-      # The demo bundle is owned by TikTools-app. Tests build it from the
+      # The demo bundle is owned by remakelive-studio. Tests build it from the
       # app commit pinned in docs/contracts/api-provenance.json so the
       # suite matches the snapshot even before that demo is published.
       - name: Resolve the pinned app source commit
@@ -148,10 +148,10 @@ jobs:
           test -n "$sha" && test "$sha" != "null"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
-      - name: Check out the pinned TikTools-app source
+      - name: Check out the pinned remakelive-studio source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: RemakeLive/TikTools-app
+          repository: RemakeLive/remakelive-studio
           ref: ${{ steps.appref.outputs.sha }}
           path: app-src
           persist-credentials: false
@@ -186,10 +186,10 @@ jobs:
       contents: write
       pages: write
     concurrency:
-      group: gh-pages-${{ vars.RELEASE_REPO || 'RemakeLive/TikTools-app' }}
+      group: gh-pages-${{ vars.RELEASE_REPO || 'RemakeLive/remakelive-studio' }}
       cancel-in-progress: false
     env:
-      RELEASE_REPO: ${{ vars.RELEASE_REPO || 'RemakeLive/TikTools-app' }}
+      RELEASE_REPO: ${{ vars.RELEASE_REPO || 'RemakeLive/remakelive-studio' }}
       GH_TOKEN: ${{ secrets.RELEASE_REPO_TOKEN || github.token }}
       HAS_RELEASE_TOKEN: ${{ secrets.RELEASE_REPO_TOKEN != '' }}
     steps:
@@ -223,7 +223,7 @@ jobs:
         id: pages
         run: |
           set -euo pipefail
-          expected_url="$(bun -e 'import { siteConfig } from "./scripts/lib/site-config.ts"; console.log(siteConfig().url)')"
+          expected_url="$(bun -e 'import { siteConfig } from "./scripts/lib/site-config.ts"; console.log(siteConfig().pagesUrl)')"
           gh api "repos/$RELEASE_REPO/pages" > "$RUNNER_TEMP/tiktools-pages-settings.json"
           if ! jq -e --arg expected "$expected_url" '
             .build_type == "legacy"
@@ -253,7 +253,9 @@ jobs:
             echo "No legacy manifest found; publishing without a seed."
             exit 0
           fi
-          jq '{version, owner: "site", sourceCommit, dirty, base,
+          jq '{version, owner: "site", sourceCommit, dirty,
+            base: (if .base == "/TikTools-app/" and env.TIKTOOLS_SITE_BASE == "/remakelive-studio/"
+              then env.TIKTOOLS_SITE_BASE else .base end),
             files: (.files | with_entries(select((.key | test("^(app/|demo/|api/|updates/)") | not) and (.key | test("^site-manifest") | not))))}' \
             "$RUNNER_TEMP/legacy-manifest.json" > "$RUNNER_TEMP/ownership-seed.json"
           echo "seed=$RUNNER_TEMP/ownership-seed.json" >> "$GITHUB_OUTPUT"

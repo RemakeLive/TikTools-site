@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b3f095939dedde19fae8e8563aab8e4b4df0ddf1b4eceb0b2705f54aa1bad46d"
-translationRevision: "b3f095939dedde19fae8e8563aab8e4b4df0ddf1b4eceb0b2705f54aa1bad46d"
+sourceRevision: "bfde662fa0d1a5901c516c3b916668fcd5d712be0b327b39f11736fa350a1b30"
+translationRevision: "bfde662fa0d1a5901c516c3b916668fcd5d712be0b327b39f11736fa350a1b30"
 order: 20
 ---
 
@@ -16,12 +16,12 @@ order: 20
 
 ## Before you start {#goal-and-prerequisites}
 
-[GitHub releases](https://github.com/RemakeLive/TikTools-app/releases)
+[GitHub releases](https://github.com/RemakeLive/remakelive-studio/releases)
 
 <DocRequirements title="Before you start">
 
 - Check the [system requirements](requirements.md) and choose a compatible package for your computer.
-- Close any running TikTools instance before replacing the application.
+- Close any running RemakeLive Studio instance before replacing the application.
 - Read the release notes and keep the release's `SHA256SUMS.txt` available to verify your download.
 - Before trying another version, back up the data directory with the app stopped.
 
@@ -61,8 +61,8 @@ order: 20
 <DocSteps>
 
 1. Download the x86_64 installer and verify its checksum.
-2. Run the installer under the user account that will run TikTools. Install WebView2 if requested.
-3. Launch TikTools. Open **Settings → General** to select the interface language.
+2. Run the installer under the user account that will run RemakeLive Studio. Install WebView2 if requested.
+3. Launch RemakeLive Studio. Open **Settings → General** to select the interface language.
 4. For a portable ZIP, extract the whole directory. Keep `web/` and other packaged resources beside the executable; do not run only a copied EXE.
 
 </DocSteps>
@@ -80,7 +80,7 @@ order: 20
 
 ## Check the result {#expected-result}
 
-TikTools opens in an offline state. Data is stored separately from the installation, normally under `%LOCALAPPDATA%/TikTools` on Windows or `~/.local/share/TikTools` on Linux.
+RemakeLive Studio opens in an offline state. Data is stored separately from the installation, normally under `%LOCALAPPDATA%/TikTools` on Windows or `~/.local/share/TikTools` on Linux.
 
 ## If it fails {#recovery}
 

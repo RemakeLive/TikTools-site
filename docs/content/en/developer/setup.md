@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "402df3c1613615938cbc003f7c54d1ec0e7dea5406186d3b6a441ba9af5e4673"
-translationRevision: "402df3c1613615938cbc003f7c54d1ec0e7dea5406186d3b6a441ba9af5e4673"
+sourceRevision: "bc2fd23b1b90d0d0d476c24bf46e5bf99650b660fcd8a756dd8add754c4d1fa0"
+translationRevision: "bc2fd23b1b90d0d0d476c24bf46e5bf99650b660fcd8a756dd8add754c4d1fa0"
 order: 10
 ---
 
@@ -41,7 +41,7 @@ git switch remake
 bun ci
 ```
 
-Keep the Bun and Cargo lockfiles. For docs, install Node.js ≥ 22.18 in the separate TikTools-site workspace. [VizePress](https://github.com/RemakeLive/TikTools-site/blob/main/docs/package.json)
+Keep the Bun and Cargo lockfiles. For docs, install Node.js ≥ 22.18 in the separate remakelive-studio-site workspace. [VizePress](https://github.com/RemakeLive/remakelive-studio-site/blob/main/docs/package.json)
 
 ## Choose a loop {#choose-a-loop}
 
@@ -54,7 +54,7 @@ bun scripts/task.ts packaged  # packaged frontend path, rather than a developmen
 
 `start` launches Vite, waits for its allocated URL and runs the desktop against `TIKTOOLS_DEV_URL`. It can prepare plugins from the separate `plugins-example-tiktools` checkout found through `TIKTOOLS_PLUGINS_REPO`. It does not compile checked-in plugin implementations. Use `TIKTOOLS_SKIP_DEV_PLUGINS=1` to omit that preparation. No host is replaced automatically; an existing desktop owner causes a startup error.
 
-Install the external checkout's own dependencies before starting. From the TikTools checkout, the commands below install its locked toolchain, stage packages without launching a host, and create distributable archives in `dist/plugins/`. Preparation rebuilds source UIs and replaces the generated `.dev-plugins` contents. `TIKTOOLS_PLUGINS_REPO=off` clears that staging root and loads no external development packages; installed user plugins are managed separately.
+Install the external checkout's own dependencies before starting. From the RemakeLive Studio checkout, the commands below install its locked toolchain, stage packages without launching a host, and create distributable archives in `dist/plugins/`. Preparation rebuilds source UIs and replaces the generated `.dev-plugins` contents. `TIKTOOLS_PLUGINS_REPO=off` clears that staging root and loads no external development packages; installed user plugins are managed separately.
 
 The sibling path below is only a local example. CI does not require this checkout; use an absolute `TIKTOOLS_PLUGINS_REPO` path for a different layout.
 

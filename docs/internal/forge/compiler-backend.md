@@ -2,8 +2,8 @@
 
 [0xtlt/forge](https://github.com/0xtlt/forge) is a Rust code-generation backend.
 It is separate from this repository's CI maintenance initiative (formerly called Forge)
-([#159](https://github.com/RemakeLive/TikTools-app/issues/159),
-[#161](https://github.com/RemakeLive/TikTools-app/issues/161)).
+([#159](https://github.com/RemakeLive/remakelive-studio/issues/159),
+[#161](https://github.com/RemakeLive/remakelive-studio/issues/161)).
 
 ## Run it locally
 
@@ -73,7 +73,7 @@ Forge mode starts one job with `timeout-minutes: 10`, including provisioning;
 it never builds or deploys the site, substitutes for regular merge checks, or
 starts additional automatic checks. Combining it with publishing is an error.
 The regular site mode remains the default, including for release dispatches.
-The [hosted aggregation run](https://github.com/RemakeLive/TikTools-app/actions/runs/49009227871)
+The [hosted aggregation run](https://github.com/RemakeLive/remakelive-studio/actions/runs/49009227871)
 passed 16 tests in 1m18s of command time with both site jobs skipped.
 
 The required Linux x86-64 CI job uses one runner, Cargo output tree and Forge
@@ -118,9 +118,9 @@ previous fast-test-only policy at **31.98 s** and the unified warm store at
 The initial unified cold pass took 36.45 s. The warm pass restored all 56
 units across build, fast tests, check and Clippy, compiled zero additional
 units and passed all 17 tests. The doctest command reused the build outputs
-within each pass. In the first hosted [unified Linux run](https://github.com/RemakeLive/TikTools-app/actions/runs/50699986615/job/156446516920),
+within each pass. In the first hosted [unified Linux run](https://github.com/RemakeLive/remakelive-studio/actions/runs/50699986615/job/156446516920),
 all 2,220 Rust tests passed and the job took 8m00s. The previous [fast-test-only
-run](https://github.com/RemakeLive/TikTools-app/actions/runs/50697726392/job/156439609242)
+run](https://github.com/RemakeLive/remakelive-studio/actions/runs/50697726392/job/156439609242)
 took 10m23s. Both restored the same snapshot and had 458 workspace store hits;
 runner variation contributes to the observed difference. The newly generated
 units become available across runs after the first trusted save.
@@ -154,7 +154,7 @@ units become available across runs after the first trusted save.
 The **Forge Windows pilot (non-gating)** workflow runs independent stock Cargo
 controls for Cloud Sync lock contention and discovery. Tests owned by extracted
 dependencies run in their respective repositories; see
-[#322](https://github.com/RemakeLive/TikTools-app/issues/322) for Windows CI coverage.
+[#322](https://github.com/RemakeLive/remakelive-studio/issues/322) for Windows CI coverage.
 Use `parity` to compare the Windows desktop test inventory and outcomes against
 stock Cargo, or run `workspace` and `workspace-llvm` to compare the same Forge
 runner with strict Forge codegen and with LLVM as a separate diagnostic.
@@ -194,9 +194,9 @@ On the no-mold Linux worktree at `b412b5c8f`, strict Forge plus the toolchain's
 **2,590 passed, 17 skipped**. The first cold run reached the local nine-minute
 limit compiling; the incremental run finished in 253 seconds total. The prior
 hosted Rust job took **13m13s** on
-[run 49024297595](https://github.com/RemakeLive/TikTools-app/actions/runs/49024297595),
+[run 49024297595](https://github.com/RemakeLive/remakelive-studio/actions/runs/49024297595),
 including a **2m13s** Cargo archive restore. The first strict hosted workspace
-run ([49042363845](https://github.com/RemakeLive/TikTools-app/actions/runs/49042363845))
+run ([49042363845](https://github.com/RemakeLive/remakelive-studio/actions/runs/49042363845))
 took **20m10s** in the Rust job: Clippy passed, then Nextest hit the ten-minute
 limit while compiling with a single Cargo build slot and did not start the
 tests. That is the baseline for the parallel jobs, not a passing result. Compare

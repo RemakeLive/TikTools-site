@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "05ff265271303c3e955b99f54f1d999bb0667d76ebec2c120ca85322cc9341c0"
-translationRevision: "96c1b4a189ad495edc8a2271b2fcf14e03e0b2e43aa299b4f025ae2268f37b99"
+sourceRevision: "fdd61ff0ec05b8e7a129025689ca9d1dc95b56a8160b8fcfe2574fa28caa6603"
+translationRevision: "b018de13dd1c1ca7f19a86b8b010ab749a24bc287810d63b1ccf8018715da099"
 order: 20
 ---
 
@@ -16,7 +16,7 @@ order: 20
 
 ## Avant de commencer {#goal-and-prerequisites}
 
-Exportez les profils dans l’application, puis fermez TikTools avant de copier son dossier de données.
+Exportez les profils dans l’application, puis fermez RemakeLive Studio avant de copier son dossier de données.
 
 [sauvegardes cloud](../cloud/account.md#back-up-to-your-account)
 
@@ -38,7 +38,7 @@ Examinez le fichier exporté avant de le partager. Les modèles peuvent contenir
 
 <DocSteps>
 
-1. Arrêtez l’activité LIVE et tout service de collaboration, puis quittez TikTools normalement. Attendez que l’hôte ait cessé d’écrire.
+1. Arrêtez l’activité LIVE et tout service de collaboration, puis quittez RemakeLive Studio normalement. Attendez que l’hôte ait cessé d’écrire.
 2. Copiez la racine et les répertoires de données, plugins, plugin-data et plugin-store redéfinis séparément dans un dossier de sauvegarde daté. Copiez tout le répertoire de base de données fermée, y compris les fichiers annexes SQLite présents, plutôt que de sélectionner un seul fichier `.db`.
 3. Conservez séparément les fichiers audio référencés : les actions audio gardent des chemins plutôt que d’importer les octets des sons. Notez la version de l’application et les emplacements personnalisés avec la sauvegarde.
 4. Protégez la copie car la configuration locale peut contenir des valeurs privées. L’authentification Cloud réside dans le coffre d’identifiants du système d’exploitation et n’est pas transportée par cette copie de dossier.
@@ -50,7 +50,7 @@ Examinez le fichier exporté avant de le partager. Les modèles peuvent contenir
 <DocSteps>
 
 1. Conservez le dossier actuel à part pour pouvoir le restaurer.
-2. Restaurez la copie avec TikTools fermé. Ouvrez une version compatible.
+2. Restaurez la copie avec RemakeLive Studio fermé. Ouvrez une version compatible.
 3. Profil actif → **Points** → **Variables** → [Configurer les sons et la synthèse vocale](../plugins/audio.md)
 
 </DocSteps>

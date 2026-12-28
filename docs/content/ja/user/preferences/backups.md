@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "05ff265271303c3e955b99f54f1d999bb0667d76ebec2c120ca85322cc9341c0"
-translationRevision: "68bb5dc2723595186cd1d566cd0af00bb2aa791dfb97acee968ea2c8d3a71e4f"
+sourceRevision: "fdd61ff0ec05b8e7a129025689ca9d1dc95b56a8160b8fcfe2574fa28caa6603"
+translationRevision: "3d591086b045d2632e652aa9c1d5d0825f31d815b2b6742699bcf2de99ea054c"
 order: 20
 ---
 
@@ -16,7 +16,7 @@ order: 20
 
 ## 準備 {#goal-and-prerequisites}
 
-アプリでプロファイルをエクスポートし、TikTools を終了してからデータフォルダーをコピーします。
+アプリでプロファイルをエクスポートし、RemakeLive Studio を終了してからデータフォルダーをコピーします。
 
 [クラウドバックアップ](../cloud/account.md#back-up-to-your-account)
 
@@ -38,7 +38,7 @@ order: 20
 
 <DocSteps>
 
-1. LIVE と共同操作の提供を止め、通常の方法で TikTools を終了します。ホストの書き込み停止を待ちます。
+1. LIVE と共同操作の提供を止め、通常の方法で RemakeLive Studio を終了します。ホストの書き込み停止を待ちます。
 2. ルートと、別途上書きしたデータ、プラグイン、プラグインデータ、プラグインストアのディレクトリを日付付き保存先にコピーします。`.db` 1つだけを選ばず、残っている SQLite 補助ファイルも含め、閉じた DB ディレクトリ全体をコピーします。
 3. 参照する音声ファイルは別途保管します。音声アクションは音そのものではなくパスを保持します。アプリのバージョンと独自ディレクトリの場所も記録します。
 4. ローカル設定には非公開値が含まれ得るためコピーを保護します。Cloud 認証は OS の認証情報ストアにあり、このフォルダーコピーでは移りません。
@@ -50,7 +50,7 @@ order: 20
 <DocSteps>
 
 1. 現在のフォルダーは復旧用に別に保管します。
-2. TikTools を閉じた状態で復元し、互換性のあるバージョンを起動します。
+2. RemakeLive Studio を閉じた状態で復元し、互換性のあるバージョンを起動します。
 3. 現在のプロファイル → **ポイント** → **変数** → [効果音と読み上げを設定する](../plugins/audio.md)
 
 </DocSteps>

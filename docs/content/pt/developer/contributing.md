@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "13975907c7723cf9e14ec7aae4ffda68b306d60ce4c33c9852fd455471917730"
-translationRevision: "c7b417b1c8ae30e436c2f5d1653cfb7a4fd004a9f70895d3c5fa452b1977e137"
+sourceRevision: "5a149f8e7a3ad45403c04a16f1a747ed831fb6dd8828de8c7d626aca69221fd7"
+translationRevision: "32e49426430b48c4c1773fc3a0043f67a0d583551b835d21c46a73c61fb8b8dd"
 order: 230
 ---
 
@@ -18,7 +18,7 @@ order: 230
 
 Crie uma branch a partir do destino, leia `AGENTS.md` e preserve os arquivos de bloqueio.
 
-[CONTRIBUTING.md](https://github.com/RemakeLive/TikTools-app/blob/remake/CONTRIBUTING.md) · [configuração](setup.md)
+[CONTRIBUTING.md](https://github.com/RemakeLive/remakelive-studio/blob/remake/CONTRIBUTING.md) · [configuração](setup.md)
 
 ## Defina e implemente a alteração {#define-and-implement-the-change}
 

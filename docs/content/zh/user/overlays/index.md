@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9024028d42c6e73e52bdb29c4f05d8507e986d21d9bbb1eacb68c342fc1c1ce6"
-translationRevision: "f454f2f2854e330682fbbfab2557e6a24a495b3c1cdaff587e7daa8f13dd81a2"
+sourceRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
+translationRevision: "66b967ee9b08cf11671f4e5c11d2ca4be769dbcea9dd38086f697c8705dc8f5a"
 order: 10
 ---
 
@@ -44,7 +44,7 @@ order: 10
 
 <DocSteps>
 
-1. 从 [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2) 下载 [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin)。桌面插件未经签名。请先核实发布者，并确认文件的 SHA-256 与 [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) 中的值一致，再到**插件**中安装。`.tgz` 用于构建网页版。
+1. 从 [Stage Alerts 0.7.2](https://github.com/RemakeLive/remakelive-studio-plugins/releases/tag/stage-alerts-v0.7.2) 下载 [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/remakelive-studio-plugins/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin)。桌面插件未经签名。请先核实发布者，并确认文件的 SHA-256 与 [SHA256SUMS.txt](https://github.com/RemakeLive/remakelive-studio-plugins/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) 中的值一致，再到**插件**中安装。`.tgz` 用于构建网页版。
 2. 启用 **Stage Alerts**。打开相应项目，或选择 **New project** 并在 **Target document** 中准确填写文件内的 ID。点击 **Move this document → Open JSON** 导入，使用 **Play preview** 检查效果，然后点击 **Save document** 保存。
 3. 在**自动化**中选择礼物、关注、聊天或排行榜获胜模板。填写相同的 ID，在操作中设置消息和持续时间，然后启用事件和操作。新模板会在有观众昵称时显示昵称。请在插件标签页中保持已保存的项目打开，以便接收对应的提醒。
 
@@ -54,13 +54,13 @@ order: 10
 
 | 体验 | 打开 |
 | --- | --- |
-| 浏览器 | [在浏览器中使用 TikTools](../web-app.md#stage) → Stage Alerts → OBS |
+| 浏览器 | [在浏览器中使用 RemakeLive Studio](../web-app.md#stage) → Stage Alerts → OBS |
 | 桌面端 | Overlay SDK → OBS |
 
 要在 OBS 中添加浏览器源，请使用本地叠加层 SDK。安装 Bun 和 Node.js 22 或更高版本后，在项目目录中运行以下命令，并保持终端开启。每四秒会出现一份模拟礼物。
 
 ```sh
-bun add https://github.com/RemakeLive/tiktools-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
+bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
@@ -68,7 +68,7 @@ bun x --no-install tiktools-overlay --demo
 
 ## LIVE {#design-and-preview}
 
-要接收 LIVE 事件，请按 Ctrl+C 停止模拟，并在 TikTools 桌面应用中连接频道。确保 CLI 位于 PATH 中，然后运行以下命令。
+要接收 LIVE 事件，请按 Ctrl+C 停止模拟，并在 RemakeLive Studio 桌面应用中连接频道。确保 CLI 位于 PATH 中，然后运行以下命令。
 
 ```sh
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
@@ -78,9 +78,9 @@ tiktools api events --topics live.event | bun x --no-install tiktools-overlay --
 
 本地代理只提供读取功能。SDK 会过滤历史记录和重复 ID。
 
-[Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
+[Overlay SDK 0.2.0](https://github.com/RemakeLive/remakelive-studio-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
 
-要在本机显示 3D 卡片或字幕而无需使用云服务，请参阅 [Stage 本地播放器设置指南](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/dev/stage-local.md)。在 TikTools-app 仓库中运行 `scripts/dev/stage-local.ts`，指定下载的叠加层文件。播放器直接接收新的直播事件，独立于自动化规则运行。
+要在本机显示 3D 卡片或字幕而无需使用云服务，请参阅 [Stage 本地播放器设置指南](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/dev/stage-local.md)。在 remakelive-studio 仓库中运行 `scripts/dev/stage-local.ts`，指定下载的叠加层文件。播放器直接接收新的直播事件，独立于自动化规则运行。
 
 ## Cloud {#use-the-cloud-library}
 

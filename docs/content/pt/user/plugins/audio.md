@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ac417ee1067a0bfd45923a4344c908649e6644c752a5710a4298c2057408a748"
-translationRevision: "33b5fa6cb44ccbfeb258bf901d2825d60a4a190e6456c016850ab086b43457df"
+sourceRevision: "3c5d90feef0e789743684eb0541cfc22b343eb138cd247dfe1b74fcb8b286e9e"
+translationRevision: "43971410f69b77aaefc6b2f8b3f451fbea4ca96cc9ebcc3dc962354f93e50f7c"
 order: 20
 ---
 
@@ -18,7 +18,7 @@ order: 20
 
 | Para testar | Abra |
 | --- | --- |
-| Navegador · TTS | [TikTools no navegador](../web-app.md#actions) |
+| Navegador · TTS | [RemakeLive Studio no navegador](../web-app.md#actions) |
 | Desktop | **Automações** → **Ações** → **Nova ação…** |
 
 <TourFrame id="automationActionMedia" locale="pt" title="Guia interativo: Ações de overlay e som" />
@@ -44,7 +44,7 @@ order: 20
 
 Escolha a política de sobreposição: `allow` permite reprodução simultânea, `restart` reinicia o som e `drop` ignora uma nova instância enquanto ele já toca.
 
-A ação mantém uma referência de mídia baseada em caminho. O TikTools não copia o arquivo de áudio para o banco de dados. Mantenha o arquivo nesse caminho e inclua-o separadamente ao mover ou fazer backup da configuração.
+A ação mantém uma referência de mídia baseada em caminho. O RemakeLive Studio não copia o arquivo de áudio para o banco de dados. Mantenha o arquivo nesse caminho e inclua-o separadamente ao mover ou fazer backup da configuração.
 
 </details>
 

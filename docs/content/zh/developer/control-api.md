@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9337e7f8f46ede1d8f7189d8c123efda91091e228d93f471299a88754c959cbf"
-translationRevision: "f2dbb7c9aca5f2a0947512f61e92a500197847f44e35530beb83057383aebce0"
+sourceRevision: "a553462f92abcdde5d34a808dd89ffbbf981a655308ef0ba4ce85bff0be14044"
+translationRevision: "f959b506a1deb7246faf2d1410f5939877e91f07f14839cfc3908073421eb279"
 order: 70
 ---
 
@@ -18,7 +18,7 @@ order: 70
 
 使用专用主机及配套 CLI 检查方法、架构和权限。
 
-[Rust 注册表](https://github.com/RemakeLive/TikTools-app/blob/remake/crates/tiktools-control-api/src/registry.rs)
+[Rust 注册表](https://github.com/RemakeLive/remakelive-studio/blob/remake/crates/tiktools-control-api/src/registry.rs)
 
 ## 先检查，再调用 {#inspect-then-call}
 

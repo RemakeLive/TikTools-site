@@ -1,5 +1,5 @@
 ---
-title: "Develop TikTools"
+title: "Develop RemakeLive Studio"
 docId: "developer.overview"
 translationKey: "developer.overview"
 locale: "en"
@@ -7,12 +7,12 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
-translationRevision: "3aca8ab5cd308855f57e5e9e8ff6b81bb3b3ff37253c545b75271ffd5aa2533e"
+sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
+translationRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
 order: 0
 ---
 
-# Develop TikTools {#develop-tiktools}
+# Develop RemakeLive Studio {#develop-tiktools}
 
 Start the smallest environment that can verify your change.
 
@@ -26,7 +26,7 @@ Start the smallest environment that can verify your change.
 | Desktop integration | `bun run start` | Development WebView and IPC integration. |
 | Native services | Targeted Cargo tests | Core contracts, persistence and service behavior. |
 | Headless browser access | `bun run dev` | A native host, local adapter and Vite with pairing. |
-| [TikTools-site](https://github.com/RemakeLive/TikTools-site) | `bun run docs:dev` | VizePress · `docs/content` |
+| [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) | `bun run docs:dev` | VizePress · `docs/content` |
 | Public demo | Separate demo entry and simulated transport | Fictional deterministic scenarios, not upstream services. |
 
 ## Source ownership {#source-ownership}
@@ -36,7 +36,7 @@ Start the smallest environment that can verify your change.
 - `crates/tiktools-desktop`: Winit/Wry, UI-thread bridge, lifecycle and packaged assets.
 - `src/web/app`: bootstrap, router and shell. `pages` compose `widgets` and `features`; `entities` own domain stores/contracts; `shared` holds reusable UI and infrastructure.
 - `src/automation/contracts/generated`: versioned frontend event contracts generated from Rust. Do not retype these schemas in a demo or guide.
-- [tiktools-plugin-sdk](https://github.com/RemakeLive/tiktools-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/plugins-example-tiktools)
+- [tiktools-plugin-sdk](https://github.com/RemakeLive/remakelive-studio-plugin-sdk) · [plugins-example-tiktools](https://github.com/RemakeLive/remakelive-studio-plugins)
 
 ## Contribution boundary {#contribution-boundary}
 

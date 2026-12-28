@@ -218,7 +218,7 @@ for (const locale of docLocales) {
       await expect(card.getByRole('heading', { level: 2 })).toHaveText(release.name);
       await expect(card.locator('footer a').first()).toHaveAttribute('href', release.url);
       await expect(card.locator('footer a').nth(1)).toHaveAttribute('href',
-        `https://github.com/RemakeLive/TikTools-app/tree/${encodeURIComponent(release.tag)}`);
+        `https://github.com/RemakeLive/remakelive-studio/tree/${encodeURIComponent(release.tag)}`);
     }
     for (const system of ['Windows', 'Linux']) {
       await page.getByRole('button', { name: system, exact: true }).click();

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
-translationRevision: "2e3ecc443a7575455d7e3e948a7f0255cfbc2f1b3af0ccb005fcfdf3784e38ae"
+sourceRevision: "f1f9a833379862621161c1c597298c26b29e39268344aee1296460dc22f96cc6"
+translationRevision: "f1f9a833379862621161c1c597298c26b29e39268344aee1296460dc22f96cc6"
 order: 130
 ---
 
@@ -49,4 +49,4 @@ The viewer provides bounded session history and context navigation, not a durabl
 
 ## Verify and recover {#verify-and-recover}
 
-Run `bun scripts/task.ts test web diagnostics` and inspect the [collector source](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/diagnostics). Reproduce redaction, eviction and repeated-event behavior with synthetic values. For a conflict, unknown command or credential expiry, return to the owning recovery flow. Copying a diagnostic entry is evidence gathering; it never retries an action or approves a new trust policy.
+Run `bun scripts/task.ts test web diagnostics` and inspect the [collector source](https://github.com/RemakeLive/remakelive-studio/tree/remake/src/web/shared/diagnostics). Reproduce redaction, eviction and repeated-event behavior with synthetic values. For a conflict, unknown command or credential expiry, return to the owning recovery flow. Copying a diagnostic entry is evidence gathering; it never retries an action or approves a new trust policy.

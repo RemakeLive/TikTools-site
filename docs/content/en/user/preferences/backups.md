@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "05ff265271303c3e955b99f54f1d999bb0667d76ebec2c120ca85322cc9341c0"
-translationRevision: "05ff265271303c3e955b99f54f1d999bb0667d76ebec2c120ca85322cc9341c0"
+sourceRevision: "fdd61ff0ec05b8e7a129025689ca9d1dc95b56a8160b8fcfe2574fa28caa6603"
+translationRevision: "fdd61ff0ec05b8e7a129025689ca9d1dc95b56a8160b8fcfe2574fa28caa6603"
 order: 20
 ---
 
@@ -16,7 +16,7 @@ order: 20
 
 ## Before you start {#goal-and-prerequisites}
 
-Export profiles while the app is open. Close TikTools before copying its data folder.
+Export profiles while the app is open. Close RemakeLive Studio before copying its data folder.
 
 [cloud backups](../cloud/account.md#back-up-to-your-account)
 
@@ -38,7 +38,7 @@ Inspect the exported file before sharing it. Templates can contain destinations 
 
 <DocSteps>
 
-1. Stop LIVE activity and any collaboration serving, then exit TikTools normally. Wait until the host has stopped writing.
+1. Stop LIVE activity and any collaboration serving, then exit RemakeLive Studio normally. Wait until the host has stopped writing.
 2. Copy the root and any separately overridden data, plugin, plugin-data and plugin-store directories to a dated backup folder. Copy the complete closed database directory, including any SQLite sidecar files present, rather than selecting only one `.db` file.
 3. Preserve the referenced audio files separately: audio actions keep paths instead of importing sound bytes. Record the app version and custom directory locations with the backup.
 4. Protect the copy because local configuration can contain private values. Cloud authentication lives in the operating system credential store and is not transported by this folder copy.
@@ -50,7 +50,7 @@ Inspect the exported file before sharing it. Templates can contain destinations 
 <DocSteps>
 
 1. Keep the current directory as a separate fallback.
-2. Restore the copy with TikTools closed. Start a compatible build.
+2. Restore the copy with RemakeLive Studio closed. Start a compatible build.
 3. Active profile → **Points** → **Variables** → [Set up sounds and speech](../plugins/audio.md)
 
 </DocSteps>

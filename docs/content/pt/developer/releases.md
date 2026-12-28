@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "735f69a9977930881661871527dc0671714cffeed9e2ff5ec42843273b736114"
-translationRevision: "a87942655efcaab1b3c5bc62aab9ba4aa958fb0d595559de90d9350cba9d2804"
+sourceRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
+translationRevision: "f52d633520e586b7c69bf540a00d329c6794a992bb6017f6e4490a39a746d7ef"
 order: 220
 ---
 
@@ -30,7 +30,7 @@ bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 
 Uma mudança intencional de versão por um mantenedor usa `bun scripts/task.ts version bump <version>` com a próxima versão selecionada. O aplicativo é distribuído sem os recursos de navegador do OBS. A prévia local continua disponível. O empacotamento de lançamento coloca o executável nativo ao lado de `web/index.html` e publica somas de verificação. Os fluxos de instaladores também compilam NSIS, DEB e AppImage e verificam seus recursos contra a preparação portátil. Pacotes de plugins continuam sendo instalações de runtime separadas.
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `docs/experience/releases.json`
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `docs/experience/releases.json`
 
 ```sh
 bun scripts/release/refresh-docs-releases.ts
@@ -40,7 +40,7 @@ git diff -- docs/experience/releases.json
 
 Confira o canal, os arquivos e os links com os pacotes publicados. A compilação local usa a cópia salva. Uma tag de código por si só não garante instaladores ou atualizações assinadas.
 
-Use `RemakeLive/TikTools-app` nos links das notas públicas de lançamentos, inclusive das mais antigas, para não depender dos redirecionamentos do GitHub após uma transferência. Preserve as tags, os caminhos e os registros históricos.
+Use `RemakeLive/remakelive-studio` nos links das notas públicas de lançamentos, inclusive das mais antigas, para não depender dos redirecionamentos do GitHub após uma transferência. Preserve as tags, os caminhos e os registros históricos.
 
 ## Revise a confiança do atualizador {#review-updater-trust}
 
@@ -54,14 +54,14 @@ Empacotamento portátil e ferramentas de instaladores de plataforma estão imple
 
 ## Verifique e recupere {#verify-and-recover}
 
-Execute `bun scripts/task.ts rust test -p tiktools-app-update --locked` para os dados locais de teste de protocolo/assinatura. A aceitação real de atualização, falha, preservação de perfil e reinício precisa de instalações compatíveis descartáveis. Mantenha o artefato verificado anterior disponível; uma publicação interrompida de feed/arquivo auxiliar deve falhar de forma segura. Não reative o encaminhamento enquanto o encerramento de plugins permanecer incerto. O [fluxo de lançamento](https://github.com/RemakeLive/TikTools-app/blob/remake/.github/workflows/release.yml) e o código do atualizador definem os controles atuais; planos históricos de lançamento não são uma lista de implantação.
+Execute `bun scripts/task.ts rust test -p tiktools-app-update --locked` para os dados locais de teste de protocolo/assinatura. A aceitação real de atualização, falha, preservação de perfil e reinício precisa de instalações compatíveis descartáveis. Mantenha o artefato verificado anterior disponível; uma publicação interrompida de feed/arquivo auxiliar deve falhar de forma segura. Não reative o encaminhamento enquanto o encerramento de plugins permanecer incerto. O [fluxo de lançamento](https://github.com/RemakeLive/remakelive-studio/blob/remake/.github/workflows/release.yml) e o código do atualizador definem os controles atuais; planos históricos de lançamento não são uma lista de implantação.
 
 <span id="operational-details"></span>
 
 <details>
 <summary>Detalhes de operação</summary>
 
-O empacotamento portátil local exige versões coincidentes de fonte/manifestos/binário, web construídos e o executável desktop release. O exemplo usa a versão atual do código-fonte; troque a tag ao mudar de versão intencionalmente. `package` valida o executável e o layout do arquivo e grava `release/TikTools-<version>-<platform>.tar.gz` (Linux) ou `.zip` (Windows). `RELEASE_BINARY` pode selecionar um binário explícito. No Windows, use atribuições de ambiente nativas do PowerShell e `windows-x86_64`. O empacotamento de instaladores exige, além disso, as dependências da plataforma e o cargo-packager fixado do fluxo de lançamento, e depois `bun scripts/release/package-installers.ts` com a mesma tag/plataforma. O empacotamento portátil sozinho não produz NSIS/DEB/AppImage.
+O empacotamento portátil local exige versões coincidentes de fonte/manifestos/binário, web construídos e o executável desktop release. O exemplo usa a versão atual do código-fonte; troque a tag ao mudar de versão intencionalmente. `package` valida o executável e o layout do arquivo e grava `release/RemakeLive-Studio-<version>-<platform>.tar.gz` (Linux) ou `.zip` (Windows). `RELEASE_BINARY` pode selecionar um binário explícito. No Windows, use atribuições de ambiente nativas do PowerShell e `windows-x86_64`. O empacotamento de instaladores exige, além disso, as dependências da plataforma e o cargo-packager fixado do fluxo de lançamento, e depois `bun scripts/release/package-installers.ts` com a mesma tag/plataforma. O empacotamento portátil sozinho não produz NSIS/DEB/AppImage.
 
 Conjunção compilada do atualizador: as verificações exigem `TIKTOOLS_APP_UPDATE_FEED_ENABLED=1` E uma `TIKTOOLS_APP_UPDATE_PUBLIC_KEY` válida; a instalação AppImage também exige `TIKTOOLS_APP_UPDATE_INSTALL_ENABLED=1` E uma origem suportada detectada; NSIS exige ainda `TIKTOOLS_APP_UPDATE_NSIS_ENABLED=1`. Esses são valores de compilação. O fluxo de lançamento converte a variável de repositório `TIKTOOLS_UPDATE_PUBLIC_KEY` na chave de compilação/controle do feed, e as variáveis de repositório `TIKTOOLS_UPDATE_INSTALL_ENABLED` e `TIKTOOLS_UPDATE_NSIS_ENABLED` (cada uma exatamente `1`) nos dois controles de instalação; ambas ficam desdefinidas por padrão, então as instalações permanecem desativadas até um mantenedor optar por elas após testar essa plataforma. Sem isso, recursos/somas de verificação podem ser publicados sem um feed assinado do atualizador. Com isso, a publicação do feed exige chave/senha de assinatura protegidas, manifesto exato e bytes de pacote assinados, recursos publicados verificados e promoção autenticada. As assinaturas do atualizador são distintas da assinatura de instaladores do SO e das chaves de publicadores de plugins.
 

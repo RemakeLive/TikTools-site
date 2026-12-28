@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "330604ad9a09f2b5dff38a308d9f9c72897d19e08ff787df16aec91cc0966dd4"
-translationRevision: "3077cacbdf9fadf5fa37f77b5ca41b66a90f74a93e03303c79e912f9efe5503c"
+sourceRevision: "bdf9d90189a1c31fa40607bf0fdd6d23dae00aaf25aceb3831a39be431c6fa1a"
+translationRevision: "f22d0ca8e62109924731a92d7e7c95793fcc2d258278276607171f4ae7fa9bbb"
 order: 290
 ---
 
@@ -75,7 +75,7 @@ const { t } = useI18n();
 
 ## 验证与恢复 {#verify-and-recover}
 
-运行 `bun scripts/task.ts test web BaseButton`、所改组件的针对性测试，以及 `bun scripts/task.ts frontend-lint`。检查窄屏、键盘导航和翻译后的标签。属性落到包装元素而非输入框时，先查看 `shared/composables/use-split-attrs.ts` 和控件测试，再考虑绕过基础组件。调整组件族参考示例时，请查阅[无障碍指南](../i18n-accessibility.md)及 [UI 源码](https://github.com/RemakeLive/TikTools-app/tree/remake/src/web/shared/ui)。
+运行 `bun scripts/task.ts test web BaseButton`、所改组件的针对性测试，以及 `bun scripts/task.ts frontend-lint`。检查窄屏、键盘导航和翻译后的标签。属性落到包装元素而非输入框时，先查看 `shared/composables/use-split-attrs.ts` 和控件测试，再考虑绕过基础组件。调整组件族参考示例时，请查阅[无障碍指南](../i18n-accessibility.md)及 [UI 源码](https://github.com/RemakeLive/remakelive-studio/tree/remake/src/web/shared/ui)。
 
 <span id="operational-details"></span>
 

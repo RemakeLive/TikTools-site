@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
-translationRevision: "f835b01f798def23333b155a4df7be12728c8de1d835a4b4278af654c98b0f1e"
+sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
+translationRevision: "c09ce17cc0d709e0161f17a23600f7d8fdc3b245c2c6509e7ec644b2cf46eb4e"
 order: 10
 ---
 
@@ -38,7 +38,7 @@ order: 10
 <DocSteps>
 
 1. **ログイン**
-2. サービスのログインを完了して TikTools に戻ります。ブラウザーが開かない場合は、その試行用に表示されたログイン URL を使います。この URL は非公開にし、公に投稿しないでください。
+2. サービスのログインを完了して RemakeLive Studio に戻ります。ブラウザーが開かない場合は、その試行用に表示されたログイン URL を使います。この URL は非公開にし、公に投稿しないでください。
 3. サインイン済みになるまで待ち、非公開カタログやチームを開く前に表示名かメールアドレスを確認します。
 4. 共有 PC で使い終えたら **ログアウト** を選び、アカウント状態が変わったことを確認します。
 

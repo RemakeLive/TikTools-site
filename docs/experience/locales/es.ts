@@ -67,7 +67,7 @@ export default {
   previewLabels: {
     creator: 'Creador', event: 'Evento', action: 'Acción', output: 'Resultado',
     chat: 'Mensaje de chat', gift: 'Regalo', connected: 'Conectado', disconnected: 'Desconectado',
-    message: '¡Hola, TikTools!',
+    message: '¡Hola, RemakeLive Studio!',
   },
   connectionStates: {
     label: 'Situación de práctica', normal: 'Conexión correcta', offline: 'Creador sin LIVE', auth: 'Sesión no válida',

@@ -1,6 +1,6 @@
 /**
  * Site-local mirror of the app demo URL parser (src/web/demo/scenarios.ts
- * in TikTools-app), driven by the pinned api/v1 snapshot instead of app
+ * in remakelive-studio), driven by the pinned api/v1 snapshot instead of app
  * source imports. Keep the rules in sync when the snapshot version bumps.
  */
 import { demoParam, FLAG_ON } from './contract.ts';

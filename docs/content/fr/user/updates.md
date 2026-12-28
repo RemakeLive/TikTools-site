@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "35ea1cf3808f90d4cb21f1297563d9473af54245197817a91b4e48b9948715d9"
-translationRevision: "4c47e02d68643ab1df0f0109c371b505b7bbbd821ec5e1d311c7eb386415bd73"
+sourceRevision: "81a5cee0b6c4b899b0c5178c121117efb23eddd16395ca58af31480130f488d4"
+translationRevision: "e1904e561dbe91b0cf79e285de8a1f249006a0029abf6502553ba9de7bc0684d"
 order: 40
 ---
 
@@ -22,7 +22,7 @@ order: 40
 
 ## Choisir un canal {#select-a-channel}
 
-La [liste des versions](https://github.com/RemakeLive/TikTools-app/releases) distingue les versions stables des préversions. Une version candidate telle que `-rc` est destinée aux vérifications. Le système de mise à jour distingue les flux stable et bêta ; il authentifie les métadonnées signées avant de proposer une version. Un fichier JSON non signé ou un installateur modifié ne constitue pas une mise à jour acceptée.
+La [liste des versions](https://github.com/RemakeLive/remakelive-studio/releases) distingue les versions stables des préversions. Une version candidate telle que `-rc` est destinée aux vérifications. Le système de mise à jour distingue les flux stable et bêta ; il authentifie les métadonnées signées avant de proposer une version. Un fichier JSON non signé ou un installateur modifié ne constitue pas une mise à jour acceptée.
 
 ## Rechercher et installer {#check-and-install}
 
@@ -30,7 +30,7 @@ La [liste des versions](https://github.com/RemakeLive/TikTools-app/releases) dis
 
 1. **Rechercher des mises à jour**
 2. Lisez les notes de version et choisissez le paquet de votre plateforme.
-3. Pour une mise à jour manuelle, fermez TikTools, remplacez ou installez le paquet complet vérifié, puis rouvrez-le. Conservez le répertoire de données séparément des fichiers de l’application.
+3. Pour une mise à jour manuelle, fermez RemakeLive Studio, remplacez ou installez le paquet complet vérifié, puis rouvrez-le. Conservez le répertoire de données séparément des fichiers de l’application.
 
 </DocSteps>
 

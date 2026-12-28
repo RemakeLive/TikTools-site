@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "549f3ebc6e12503490272464e17065f8437f69fa3b7e6486909e299c47d27e26"
-translationRevision: "460d842e3bd3338815591b7ecb1e147c2e7f842d8de3b6e354e0238e7f7bf404"
+sourceRevision: "fb5f56913a75b04a5be755e3f5d2cd5806b338e72de0a39af147870b31d68ced"
+translationRevision: "974a206b37ee2151285eb02c324100448dec327423f79afb1852c68c6a71f5fa"
 order: 210
 ---
 
@@ -45,37 +45,37 @@ CI は push・PR の完全な範囲を比較します。確認済み文書パス
 
 Rust キャッシュは役割、OS、ツールチェーン、ロックファイル、ソースリビジョンで分かれます。CI は行テーブルのデバッグ情報を残し、増分セッションを無効化して容量を抑えます。SQLite・プロファイルの共有リソースが独立するまで直列テストを維持し、時間短縮のため保護を外しません。
 
-[Site](https://github.com/RemakeLive/TikTools-site/blob/main/.github/workflows/site.yml) · 関連する PR と main の更新時、および毎週 CI が実行されます。公開には手動またはリポジトリからの実行で `publish` を有効にし、ビルドとブラウザテストに合格する必要があります。
+[Site](https://github.com/RemakeLive/remakelive-studio-site/blob/main/.github/workflows/site.yml) · 関連する PR と main の更新時、および毎週 CI が実行されます。公開には手動またはリポジトリからの実行で `publish` を有効にし、ビルドとブラウザテストに合格する必要があります。
 
 ## 期待される結果と提供状況 {#expected-result-and-status}
 
-**TikTools-app** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
+**remakelive-studio** · `bun scripts/task.ts frontend-lint` · `bun scripts/task.ts frontend-build`
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site) · `bun run docs:check` · `bun test docs/scripts`
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `bun run docs:check` · `bun test docs/scripts`
 
 ## 問題が起きたとき {#recovery}
 
-一致ゼロなら成功報告せずフィルターを修正します。必須 RPC が足りなければ未知呼び出しを成功扱いせず、偽ホストの明示契約を拡張します。不確実・省略した手動受け入れは明示します。現行構文は[テストランナー](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/lib/test-runner.ts)、再現可能な負荷証拠は[性能](performance.md) を参照します。
+一致ゼロなら成功報告せずフィルターを修正します。必須 RPC が足りなければ未知呼び出しを成功扱いせず、偽ホストの明示契約を拡張します。不確実・省略した手動受け入れは明示します。現行構文は[テストランナー](https://github.com/RemakeLive/remakelive-studio/blob/remake/scripts/lib/test-runner.ts)、再現可能な負荷証拠は[性能](performance.md) を参照します。
 
 <span id="operational-details"></span>
 
 <details>
 <summary>運用の詳細</summary>
 
-**TikTools-app**
+**remakelive-studio**
 
 ```sh
 bun x --no-install playwright install chromium
 bun scripts/task.ts test e2e
 ```
 
-[TikTools-site](https://github.com/RemakeLive/TikTools-site)
+[remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site)
 
 サイトのテスト前に両方のリポジトリをビルドします。Site ワークフローは固定したリビジョンのデモとウェブアプリをドキュメントの隣に配置します。
 
 ```sh
 bun run site:build
-git clone https://github.com/RemakeLive/TikTools-app.git app-src
+git clone https://github.com/RemakeLive/remakelive-studio.git app-src
 git -C app-src checkout --detach "$(jq -r .sourceCommit docs/contracts/api-provenance.json)"
 (cd app-src && bun ci && bun scripts/task.ts demo build && bun scripts/task.ts web-app build)
 cp -r app-src/dist/demo dist/site/demo

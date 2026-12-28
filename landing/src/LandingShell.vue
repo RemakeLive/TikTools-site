@@ -123,23 +123,23 @@ onBeforeUnmount(() => {
   <LandingPage v-if="landing" :locale="locale" @sign-in="open" />
   <div v-if="checking && !landing" class="web-resume">
     <img src="../../design/signal.svg" alt="" width="32" height="32">
-    <strong>TikTools web</strong>
-    <progress aria-label="TikTools web" />
+    <strong>RemakeLive Studio web</strong>
+    <progress aria-label="RemakeLive Studio web" />
     <button type="button" @click="close">{{ docCopy[locale].loadDemo }}</button>
   </div>
-  <progress v-else-if="checking" class="web-access-progress" aria-label="TikTools web" />
+  <progress v-else-if="checking" class="web-access-progress" aria-label="RemakeLive Studio web" />
   <dialog v-if="source" ref="dialog" class="web-access" :class="{ 'web-access--workspace': workspace }"
-    aria-label="TikTools web" @cancel.prevent="!workspace && close()">
+    aria-label="RemakeLive Studio web" @cancel.prevent="!workspace && close()">
     <header v-show="!workspace">
       <img src="../../design/signal.svg" alt="" width="22" height="22">
-      <strong>TikTools web</strong>
+      <strong>RemakeLive Studio web</strong>
       <button type="button" :aria-label="docCopy[locale].close" @click="close">
         <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
           <path d="m5 5 10 10M15 5 5 15" />
         </svg>
       </button>
     </header>
-    <iframe ref="access" :src="source" :height="frameHeight" title="TikTools web" referrerpolicy="no-referrer" />
+    <iframe ref="access" :src="source" :height="frameHeight" title="RemakeLive Studio web" referrerpolicy="no-referrer" />
   </dialog>
 </template>
 
