@@ -9,7 +9,14 @@ const locale = computed(() => documentLocale(lang.value));
 const t = computed(() => experienceCopy[locale.value].releases);
 const system = ref('all');
 const date = (value: string) => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value));
-const assets = (release: typeof snapshot.releases[number]) => release.assets.filter((asset) => !/SHA256|\.json$|\.sig$|\.txt$/i.test(asset.name) && (system.value === 'all' || asset.name.toLowerCase().includes(system.value)));
+function assets(release: typeof snapshot.releases[number]) {
+  return release.assets.filter(({ name }) => {
+    if (/SHA256|\.json$|\.sig$|\.txt$/i.test(name)) return false;
+    // The packager names AppImages by architecture and omits the OS.
+    if (system.value === 'linux') return /linux|\.AppImage$/i.test(name);
+    return system.value === 'all' || name.toLowerCase().includes(system.value);
+  });
+}
 </script>
 <template>
   <section class="release-list" :aria-label="t.published">

@@ -223,11 +223,13 @@ for (const locale of docLocales) {
     for (const system of ['Windows', 'Linux']) {
       await page.getByRole('button', { name: system, exact: true }).click();
       const links = page.locator('.release-card__assets a');
-      expect(await links.count()).toBeGreaterThan(0);
-      for (const href of await links.evaluateAll((nodes) => nodes.map((node) => (node instanceof HTMLAnchorElement ? node.href : '')))) {
-        expect(href.toLowerCase()).toContain(system.toLowerCase());
-        expect(snapshot.releases.flatMap((release) => release.assets).some((asset) => asset.url === href)).toBe(true);
-      }
+      const platform = system === 'Linux' ? /linux|\.appimage$/i : /windows/i;
+      const expected = snapshot.releases.flatMap(release => release.assets)
+        .filter(asset => platform.test(asset.name) && !/SHA256|\.(json|sig|txt)$/i.test(asset.name))
+        .map(asset => asset.url);
+      expect(expected.length).toBeGreaterThan(0);
+      await expect(links).toHaveCount(expected.length);
+      expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(expected);
     }
     await page.setViewportSize(viewport.mobile);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
