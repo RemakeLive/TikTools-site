@@ -39,7 +39,7 @@ permissions:
 
 env:
   BUN_VERSION: 1.5.0
-  TIKTOOLS_SITE_BASE: /remakelive-studio/
+  TIKTOOLS_SITE_BASE: /studio/
   TIKTOOLS_SITE_ORIGIN: https://remakelive.stream
 
 jobs:
@@ -254,7 +254,8 @@ jobs:
             exit 0
           fi
           jq '{version, owner: "site", sourceCommit, dirty,
-            base: (if .base == "/TikTools-app/" and env.TIKTOOLS_SITE_BASE == "/remakelive-studio/"
+            base: (if (.base == "/TikTools-app/" or .base == "/remakelive-studio/")
+              and env.TIKTOOLS_SITE_BASE == "/studio/"
               then env.TIKTOOLS_SITE_BASE else .base end),
             files: (.files | with_entries(select((.key | test("^(app/|demo/|api/|updates/)") | not) and (.key | test("^site-manifest") | not))))}' \
             "$RUNNER_TEMP/legacy-manifest.json" > "$RUNNER_TEMP/ownership-seed.json"

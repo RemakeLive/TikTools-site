@@ -3,7 +3,7 @@ import { lstat, mkdtemp, readFile, readdir, rm, mkdir, writeFile } from 'node:fs
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { sha256Bytes } from './lib/fs-artifacts.ts';
-import { normalizeSiteBase, siteConfig } from './lib/site-config.ts';
+import { normalizeSiteBase, pagesUrl, publicBase, siteConfig } from './lib/site-config.ts';
 
 export const SITE_MANIFEST = 'site-manifest.json';
 const PAGES_BRANCH = 'gh-pages';
@@ -95,7 +95,8 @@ export function parseSiteManifest(bytes: Uint8Array, expectedBase: string, expec
       || !/^[a-f0-9]{40}$/.test(data.sourceCommit) || typeof data.base !== 'string'
       || normalizeSiteBase(data.base) !== data.base || (data.base !== expectedBase
         // Incoming artifacts and seeds must match exactly. Only migrate a previous owner manifest.
-        && !(previous && expectedOwner && expectedBase === '/remakelive-studio/' && data.base === '/TikTools-app/'))
+        && !(previous && expectedOwner && expectedBase === publicBase
+          && (data.base === new URL(pagesUrl).pathname || data.base === '/TikTools-app/')))
       || !data.files || typeof data.files !== 'object' || Array.isArray(data.files)
       || Object.values(data.files).some((digest) => typeof digest !== 'string')) {
     throw new Error('Expected a clean version-1 site manifest with the configured base and SHA-256 file hashes.');

@@ -84,9 +84,14 @@ bun run site:build        # check + docs build + landing build + assemble + veri
 bun scripts/publish-site.ts --owner site            # dry-run plan
 ```
 
-Publication to GitHub Pages is manual via the `Site` workflow
- cross-repo into `RemakeLive/remakelive-studio` `gh-pages` (preserving the
-`/remakelive-studio/` base), gated on `publish=true`.
+The public site, its assets and local previews use `/studio/`. Build the demo
+and web app with the same `TIKTOOLS_SITE_BASE` when staging them locally.
+The `Site` workflow publishes to the `gh-pages` branch of
+`RemakeLive/remakelive-studio` when dispatched with `publish=true`.
+GitHub Pages still serves the repository at `/remakelive-studio/`.
+The public domain proxies [`/studio/`](https://remakelive.stream/studio/)
+to that path. Direct visits to landing pages and guides on the GitHub host
+return to the public domain with the original query and fragment.
 
 ### Link previews
 
