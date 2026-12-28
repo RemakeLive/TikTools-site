@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useData } from '@remakelive/vizepress';
 import { TutorialScene } from '@remakelive/ui';
 import '@remakelive/ui/tutorials.css';
@@ -10,6 +10,9 @@ import IconRefresh from './icons/IconRefresh.vue';
 
 const props = defineProps<{ ids: string; locale?: string }>();
 const { lang } = useData();
+// The server renders the example before VizePress loads the article module.
+const ready = ref(false);
+onMounted(() => { ready.value = true; });
 const locale = computed(() => documentLocale(props.locale ?? lang.value));
 const ids = computed(() => props.ids.trim().split(/\s+/));
 const selected = ref(0);
@@ -44,7 +47,7 @@ function advance() {
 </script>
 
 <template>
-  <section v-if="current" class="doc-guide" :aria-label="title(guide)" :data-guide="guide" :data-step="current.id">
+  <fieldset v-if="current" :disabled="!ready" class="doc-guide" :aria-label="title(guide)" :data-guide="guide" :data-step="current.id">
     <div class="doc-guide__bar">
       <select v-if="ids.length > 1" v-model="selected" :aria-label="catalog('title')">
         <option v-for="(id, position) in ids" :key="id" :value="position">{{ title(id) }}</option>
@@ -76,7 +79,7 @@ function advance() {
       </div>
     </div>
     <slot />
-  </section>
+  </fieldset>
 </template>
 
 <style>
@@ -87,6 +90,8 @@ function advance() {
   --color-bg-control: var(--vp-c-bg-soft);
   --radius-md: var(--site-radius);
   container-type: inline-size;
+  min-width: 0;
+  padding: 0;
   margin: 20px 0;
   border: 1px solid var(--site-border);
   border-radius: 10px;
@@ -95,6 +100,8 @@ function advance() {
   font: 500 14px/1.45 var(--font-family);
   overflow-wrap: anywhere;
 }
+.doc-guide:disabled { cursor: progress; opacity: .7; }
+.doc-guide:disabled :is(button, select) { cursor: progress; }
 .doc-guide__bar, .doc-guide__controls {
   display: flex;
   align-items: center;
