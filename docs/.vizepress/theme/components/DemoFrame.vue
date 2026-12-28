@@ -5,6 +5,7 @@ import { useData, withBase } from '@remakelive/vizepress';
 import { docCopy, documentLocale } from '../../../locales.ts';
 import { experienceCopy } from '../../../experience/copy.ts';
 import type { Topic } from '../../../experience/types.ts';
+import { standalonePanel, workspaceNotice, type WorkspacePanel } from '../demo/workspace.ts';
 import { parseDemoOptions } from '../demo/scenarios.ts';
 import { frameCopy } from '../../../experience/frame/index.ts';
 import { toolbarCopy } from '../demo/toolbar-copy.ts';
@@ -18,7 +19,7 @@ import IconChevronRight from './icons/IconChevronRight.vue';
 import IconPopout from './icons/IconPopout.vue';
 
 const props = defineProps<{ scenario: string; locale?: string; route?: string; tour?: string; title: string; panel?: 'connection' | 'feed' | 'automation' | 'points'; autoload?: boolean; minimal?: boolean; showcase?: boolean; initialEvents?: number; scale?: 0.25 | 0.5 | 0.75 | 1; viewportHeight?: number }>();
-const emit = defineEmits<{ state: [DemoFrameState]; display: [alert: WebAlert] }>();
+const emit = defineEmits<{ state: [DemoFrameState]; display: [alert: WebAlert]; access: []; panelChange: [panel: WorkspacePanel] }>();
 /** Logical width of the demo document; the CSS below mirrors it with literal px. */
 const FRAME_WIDTH = 1280;
 /** Logical frame heights in px; measured content is clamped to min..max. */
@@ -36,6 +37,7 @@ const measuredWidth = ref(0);
 const measuredHeight = ref(0);
 const zoom = ref(props.scale ? String(props.scale) : FIT_ZOOM);
 const zoomLevels = [0.25, 0.5, 0.75, 1];
+const visiblePanel = ref<WorkspacePanel>();
 const runtime = ref<DemoFrameState | null>(null);
 const logicalHeight = computed(() => {
   if (props.viewportHeight) return props.viewportHeight;
@@ -61,6 +63,12 @@ function receiveState(event: MessageEvent) {
   const source = iframe.value?.contentWindow;
   if (!source || event.source !== source || event.origin !== 'null') return;
   if (props.showcase) {
+    const notice = workspaceNotice(event.data, instance.value);
+    if (notice === 'access') return emit('access');
+    if (notice) {
+      visiblePanel.value = notice;
+      return emit('panelChange', notice);
+    }
     receiveDisplay ??= displayReceiver(source, 'null', instance.value);
     const alert = receiveDisplay(event);
     if (alert) return emit('display', alert);
@@ -128,6 +136,12 @@ const fullUrl = computed(() => {
   const [head = '', hash] = url.value.split('#');
   const clean = new URLSearchParams(head.split('?')[1]);
   for (const key of frameOnlyParams) clean.delete(key);
+  if (props.showcase && visiblePanel.value) {
+    const { scenario, route } = standalonePanel(visiblePanel.value);
+    clean.set(demoParam.scenario, scenario);
+    clean.set(demoParam.route, route);
+    return withBase('/demo/') + '?' + clean + '#' + route;
+  }
   return `${withBase('/demo/')}?${clean}${hash ? `#${hash}` : ''}`;
 });
 /** A step chosen before the demo is ready would be ignored by it; keep the latest and send it on ready. */
@@ -193,7 +207,7 @@ watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDar
               rel="noopener"
               :aria-label="t.fullDemo"
               :title="t.fullDemo"
-            ><IconPopout /><span class="demo-frame__overlay-label">demo</span></a>
+            ><IconPopout /><span class="demo-frame__overlay-label">{{ t.fullDemo }}</span></a>
             <select
               v-model="zoom"
               class="demo-frame__overlay-zoom"
@@ -217,7 +231,7 @@ watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDar
 .demo-frame__bar { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; padding:12px 18px; font-size:13px; }
 .demo-frame__dot { width:7px; height:7px; border-radius:50%; background:var(--vp-c-brand-1); flex-shrink:0; }
 .demo-frame__title { display:inline-flex; align-items:baseline; gap:8px; font-weight:600; }
-.demo-frame__demo-tag { color:var(--vp-c-text-3); font:10px var(--vp-font-family-mono); font-weight:400; opacity:0; transition:opacity .15s; }
+.demo-frame__demo-tag { color:inherit; font-size:12px; font-weight:400; opacity:0; transition:opacity .15s; }
 .demo-frame__bar:hover .demo-frame__demo-tag,
 .demo-frame__title:focus-visible .demo-frame__demo-tag { opacity:1; }
 .demo-frame__tools { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; flex:1 1 auto; min-width:0; margin-left:auto; }

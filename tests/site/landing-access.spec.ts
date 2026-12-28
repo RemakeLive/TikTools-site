@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { selector, stageFrame, trackPageErrors } from './support/index.ts';
+import { selector, stageTestId, openStage, stageFrame, trackPageErrors } from './support/index.ts';
 
 // Test the frame contract without credentials or a backend. The app repository
 // exercises the actual sign-in form, session expiry and authenticated workspace.
@@ -76,4 +76,41 @@ test('an expired session on reload returns directly to the demo', async ({ page 
   await expect(frame).toHaveCount(0);
   await expect(stageFrame(page).locator('#live-handle')).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('tiktools.landing.workspace'))).toBeNull();
+});
+
+test('manual navigation updates the highlighted tool, guide and full demo link', async ({ page }) => {
+  await stubClient(page);
+  await page.goto('landing/#demo');
+  const demo = await openStage(page);
+  const points = page.getByTestId(stageTestId.step('points'));
+  await points.click();
+  await expect(demo.locator('.points-leaderboard')).toBeVisible();
+  await expect(points).toHaveAttribute('aria-current', 'step');
+
+  await demo.getByRole('link', { name: 'Automations', exact: true }).click();
+  await expect(page.getByTestId(stageTestId.step('automation'))).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', /\/automations\/first-rule.html$/);
+  await expect(page.locator('.demo-frame__overlay a')).toHaveAttribute('href', /scenario=automation.*#\/automations$/);
+
+  await demo.getByRole('link', { name: 'Settings', exact: true }).click();
+  await expect(page.locator(selector.stageStep + '[aria-current]')).toHaveCount(0);
+  await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', /\/user\/preferences\/$/);
+  await demo.getByRole('tab', { name: 'Account & Cloud' }).click();
+  await expect(demo.getByText('Practice workspace')).toBeVisible();
+  await demo.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.frameLocator('.web-access iframe').locator('body')).toContainText('Web client');
+  await expect(demo.locator('input[type=email]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.web-access')).toHaveCount(0);
+  await expect(demo.getByText('Practice workspace')).toBeVisible();
+});
+
+test('the top web entry opens access in place and restores focus on dismissal', async ({ page }) => {
+  await stubClient(page);
+  await page.goto('landing/es/');
+  const entry = page.getByRole('button', { name: 'TikTools web', exact: true });
+  await entry.click();
+  await expect(page.locator('.web-access iframe')).toHaveAttribute('src', /\/app\/\?locale=es&entry=login/);
+  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await expect(entry).toBeFocused();
 });

@@ -281,8 +281,9 @@ for (const locale of docLocales) {
     await expect(provider.getByRole('link', { name: /TikTok LIVE/ })).toHaveAttribute('href', providers.tiktok);
     await expect(provider.getByRole('link', { name: /Twitch/ })).toHaveAttribute('href', providers.twitch);
     await expect(provider.getByRole('link', { name: new RegExp(providerContent[locale].sdk) })).toHaveAttribute('href', providers.sdk);
+    await expect(provider.getByRole('link', { name: 'Kick' })).toHaveAttribute('href', providers.kick);
     const keys = provider.getByRole('link');
-    await expect(keys).toHaveCount(3);
+    await expect(keys).toHaveCount(4);
     await expect(provider.getByRole('button')).toHaveCount(0);
     for (const key of await keys.all()) {
       const box = await key.boundingBox();
@@ -294,15 +295,19 @@ for (const locale of docLocales) {
     await expect(keys.nth(1)).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(keys.nth(2)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(keys.nth(3)).toBeFocused();
     await expect(page.locator('[data-fact="missing"] dd')).toContainText('Termux');
     await expect(page.locator('.provider-key.expansion')).toContainText('Provider SDK');
     const origin = new URL(page.url()).origin;
     const links = await page.locator('main a').evaluateAll((nodes) => nodes.map((node) => (node as HTMLAnchorElement).href));
-    const guides = [...new Set(links.filter((link) => link.startsWith(origin) && !link.includes('#')))];
+    const guides = [...new Set(links.filter((link) => link.startsWith(origin) && new URL(link).pathname.includes('/user/')))];
     expect(guides.length).toBeGreaterThan(10);
     for (const guide of guides) {
       const response = await page.request.get(guide);
       expect(response.status(), guide).toBe(200);
+      const anchor = new URL(guide).hash.slice(1);
+      if (anchor) expect(await response.text(), guide).toContain('id="' + anchor + '"');
     }
     const wide = await page.evaluate(() => [...document.querySelectorAll('main *')]
       .filter((node) => node.getBoundingClientRect().right > innerWidth + 1 && !node.closest('[aria-hidden="true"], .heap'))

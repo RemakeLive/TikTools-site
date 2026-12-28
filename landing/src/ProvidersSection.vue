@@ -6,7 +6,8 @@ import * as sound from './stage/sounds.ts';
 import signal from '../../design/signal.svg';
 import type { DocLocale } from '../../docs/locales.ts';
 import { providerContent, providers } from './providers-content.ts';
-defineProps<{ locale: DocLocale }>();
+const props = defineProps<{ locale: DocLocale }>();
+const note = computed(() => providerContent[props.locale].note.split('{kick}'));
 
 const deck = useTemplateRef('deck');
 const routes = ref<ReturnType<typeof providerRoutes>>();
@@ -58,7 +59,7 @@ onBeforeUnmount(() => {
       <div class="provider-copy">
         <h2 id="providers-title">{{ providerContent[locale].title }}</h2>
         <p>{{ providerContent[locale].lead }}</p>
-        <p class="providers-note">{{ providerContent[locale].note }}</p>
+        <p class="providers-note">{{ note[0] }}<a :href="providers.kick">Kick</a>{{ note[1] }}</p>
       </div>
       <div ref="panel" class="provider-console" :data-running="(visible && !hidden && !paused) || undefined"
         :data-lane="lane || undefined">
@@ -139,6 +140,7 @@ onBeforeUnmount(() => {
 .provider-copy { min-width: 0; }
 .provider-copy h2 { font-size: clamp(38px, 4.8vw, 70px); }
 .provider-copy p { margin-top: 16px; max-width: 38ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.5; color: var(--print-soft); text-wrap: pretty; }
+.providers-note a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .provider-copy .providers-note { margin-top: 20px; font-size: 14px; }
 .provider-console {
   position: relative; --ink-dark: #1d1a33; --cream: #fff1d8;

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { plateFacts, type SectionsContent } from './sections-content.ts';
 
-defineProps<{ content: SectionsContent['plate'] }>();
-const repository = 'https://github.com/RemakeLive/TikTools-app';
+defineProps<{ content: SectionsContent['plate']; docs: (path: string) => string }>();
+const license = 'https://github.com/RemakeLive/TikTools-app/blob/remake/LICENSE';
 </script>
 
 <template>
@@ -18,7 +18,8 @@ const repository = 'https://github.com/RemakeLive/TikTools-app';
           <div v-for="fact in plateFacts" :key="fact" :data-fact="fact">
             <dt>{{ content.facts[fact].label }}</dt>
             <dd>
-              <a v-if="fact === 'license'" :href="repository" target="_blank" rel="noreferrer">{{ content.facts[fact].value }}</a>
+              <a v-if="fact === 'license'" :href="license" target="_blank" rel="noreferrer">{{ content.facts[fact].value }}</a>
+              <a v-else-if="fact === 'account'" :href="docs('user/web-app.html#connect')">{{ content.facts[fact].value }}</a>
               <template v-else>{{ content.facts[fact].value }}</template>
             </dd>
           </div>
