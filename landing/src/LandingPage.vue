@@ -213,7 +213,8 @@ function onMenuFocusOut(event: FocusEvent) {
       <nav :aria-label="content.docs">
         <a :href="docsHref('')">{{ content.readDocs }}</a>
         <a :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
-        <a :href="docsHref('user/web-app.html')">TikTools web</a>
+        <a :href="base + 'app/login.html?locale=' + props.locale">TikTools web</a>
+        <a :href="docsHref('user/web-app.html')">{{ sections.plate.facts.account.label }}</a>
         <a :href="`${base}docs/`">{{ docCopy[props.locale].language }}</a>
         <a href="https://github.com/RemakeLive/TikTools-app" target="_blank" rel="noreferrer">GitHub</a>
       </nav>

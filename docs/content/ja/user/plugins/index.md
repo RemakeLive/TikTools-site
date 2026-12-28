@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9fc508c3caa3cb2210a56d5b83c080cfc4b841347abbdbd54937c7bb405d52ea"
-translationRevision: "1e3c0ac0012c3d8129b8f0a03e5c3fc1712354eb3b1919be62891f217ccccbde"
+sourceRevision: "41c4fc9116e2cb89faad394c5ec1bf43e808e07ee91d10fc09327ff90100e6a7"
+translationRevision: "ed0a456a6d6ba32279957e27fbd5e5ac8249680a93cd25d5071ff883d1de1046"
 order: 10
 ---
 
@@ -18,7 +18,7 @@ order: 10
 
 | 試す操作 | 開く画面 |
 | --- | --- |
-| ブラウザー | [組み込みアクション](../web-app.md#actions) · [OBS 用の Stage Alerts をインストール](../web-app.md#stage) |
+| ブラウザー | [音声とチャット管理のプラグイン](../web-app.md#actions) · [OBS 用の Stage Alerts をインストール](../web-app.md#stage) |
 | デスクトップ | **プラグイン** → **探す** |
 | **自動化** | [自動化](../automations/templates.md) |
 

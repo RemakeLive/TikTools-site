@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9fc508c3caa3cb2210a56d5b83c080cfc4b841347abbdbd54937c7bb405d52ea"
-translationRevision: "9fc508c3caa3cb2210a56d5b83c080cfc4b841347abbdbd54937c7bb405d52ea"
+sourceRevision: "41c4fc9116e2cb89faad394c5ec1bf43e808e07ee91d10fc09327ff90100e6a7"
+translationRevision: "41c4fc9116e2cb89faad394c5ec1bf43e808e07ee91d10fc09327ff90100e6a7"
 order: 10
 ---
 
@@ -18,7 +18,7 @@ order: 10
 
 | To try | Open |
 | --- | --- |
-| Browser | [built-in actions](../web-app.md#actions) · [install Stage Alerts for OBS](../web-app.md#stage) |
+| Browser | [Speech and moderation plugins](../web-app.md#actions) · [install Stage Alerts for OBS](../web-app.md#stage) |
 | Desktop | **Plugins** → **Explore** |
 | **Automations** | [Automations](../automations/templates.md) |
 

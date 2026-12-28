@@ -65,7 +65,7 @@ for (const width of [390, 1280]) {
 test('an expired session on reload returns directly to the demo', async ({ page }) => {
   await stubClient(page);
   await page.addInitScript(() => {
-    if (window === window.top) sessionStorage.setItem('tiktools.landing.workspace', '1');
+    if (window === window.top) history.replaceState({ 'tiktools.landing.workspace': true }, '');
   });
   await page.goto('landing/#demo');
   const frame = page.locator('.web-access iframe');
@@ -75,7 +75,7 @@ test('an expired session on reload returns directly to the demo', async ({ page 
   await app.evaluate(() => parent.postMessage('tiktools:workspace-logout', location.origin));
   await expect(frame).toHaveCount(0);
   await expect(stageFrame(page).locator('#live-handle')).toBeVisible();
-  expect(await page.evaluate(() => sessionStorage.getItem('tiktools.landing.workspace'))).toBeNull();
+  expect(await page.evaluate(() => history.state?.['tiktools.landing.workspace'])).toBe(false);
 });
 
 test('manual navigation updates the highlighted tool, guide and full demo link', async ({ page }) => {
@@ -114,4 +114,36 @@ test('the top web entry opens access in place and restores focus on dismissal', 
   await expect(page.locator('.web-access iframe')).toHaveAttribute('src', /\/app\/\?locale=es&entry=login/);
   await page.getByRole('button', { name: 'cerrar', exact: true }).click();
   await expect(entry).toBeFocused();
+});
+
+test('a signed-in tab can revisit the landing page and use Back without signing out', async ({ page }) => {
+  await stubClient(page);
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    sessionStorage.setItem('tiktools.landing.workspace', '1');
+    sessionStorage.setItem('tiktools-web-session-expiry', String(Math.floor(Date.now() / 1000) + 3600));
+  });
+  await page.goto('landing/es/#demo');
+  const frame = page.locator('.web-access iframe');
+  const entry = page.getByRole('button', { name: 'Abrir la app', exact: true });
+  await expect(entry).toBeVisible();
+  await expect(frame).toHaveCount(0);
+  await expect(page.locator('footer a[href*="app/login.html"]')).toHaveAttribute('href', /app\/login\.html\?locale=es$/);
+  await entry.click();
+  const app = page.frameLocator('.web-access iframe').locator('body');
+  await expect(app).toContainText('Web client');
+  await app.evaluate(() => parent.postMessage('tiktools:workspace-ready', location.origin));
+  await expect(page.locator('.web-access--workspace')).toBeVisible();
+  await page.goBack();
+  await expect(entry).toBeVisible();
+  await expect(frame).toHaveCount(0);
+  await page.goForward();
+  await expect(frame).toHaveAttribute('src', /&resume=1$/);
+  // Back during a pending session restore must also dismiss the access frame.
+  await page.goBack();
+  await expect(entry).toBeVisible();
+  await expect(frame).toHaveCount(0);
+  await page.goto('landing/es/');
+  await expect(page.locator('.landing-header')).toBeVisible();
+  await expect(frame).toHaveCount(0);
 });

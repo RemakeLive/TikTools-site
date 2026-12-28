@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19651538bc94e870c52527fa2823087f42686dc3a7baedfb1de1f1a243ad62eb"
-translationRevision: "19651538bc94e870c52527fa2823087f42686dc3a7baedfb1de1f1a243ad62eb"
+sourceRevision: "16934ffa4f332059aa015ed0fee1d3695c0e6eff35be691c666360483939a7db"
+translationRevision: "16934ffa4f332059aa015ed0fee1d3695c0e6eff35be691c666360483939a7db"
 order: 5
 ---
 
 # TikTools in the browser {#web-app}
 
-Keep the tab open. `!hello` logs a greeting in TikTools only. [prepare the rule](#profile)
+<a href="../../app/login.html?locale=en" target="_blank" rel="noopener">Sign in to TikTools</a> · You can still visit the homepage while signed in. Keep the workspace tab open for automations.
+
+[Set up a greeting](#profile) to log `!hello` in TikTools without posting to chat.
 
 ## Connect a public LIVE {#connect}
 
@@ -77,7 +79,7 @@ Enable → **Confirm change** → **Recent runs**
 
 <GuideWalkthrough ids="webBonus webEvents webSpeak webModerate webPoints webAnalytics" />
 
-Link each action separately. Keep random selection off.
+In **Plugins**, install **Local TTS** for speech or **Neural Moderation** for chat filters. Return to **Automations** and link one action at a time. Leave random selection off.
 
 | Setting | Example |
 | --- | --- |
@@ -87,6 +89,15 @@ Link each action separately. Keep random selection off.
 
 Create a separate rule. Try `!hello !quiet`. **Hide message** skips the feed, points and actions. **Mute speech** skips speech only. The message stays on TikTok.
 
+<details>
+<summary>When to load an ONNX model</summary>
+
+Start with the device voice and the chat filter. For a model, open the plugin in each tab and choose a download or local files. Local TTS uses about 399 MB and Neural Moderation about 411 MB.
+
+The model checks matching comments up to 220 characters long. Low risk passes. Medium and high risk trigger the action. The original filter applies to longer comments and whenever the model is busy or unavailable.
+
+</details>
+
 ## Test Stage Alerts in OBS {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
@@ -95,8 +106,8 @@ Create a separate rule. Try `!hello !quiet`. **Hide message** skips the feed, po
 
 1. In **Plugins**, search under **Web plugins** for **Stage Alerts** and choose **Install** or **Open**. Select the first project, `stage-alerts`, or create a separate overlay for testing.
 2. **Gift** → `Thanks {name} for {gift}!` → **Save overlay**
-3. **OBS output** → **Test** → Test off air. All connected sources receive it.
-4. Select **Copy overlay URL** and paste it into an OBS browser source. Test again with that scene visible. Keep the URL private. If it leaks, use **Rotate token** and update the source, or **Revoke token** to stop access.
+3. **Preview** shows your edits. **OBS output** waits for an alert. Choose **Test** off air. All connected sources receive it.
+4. Choose **Create and copy URL** or **Copy overlay URL**. Paste the link into an OBS browser source. Keep it private. If it leaks, **Rotate token** and update OBS, or **Revoke token** to stop access.
 
 </DocSteps>
 
@@ -107,10 +118,22 @@ With a LIVE connected, turn on **Send new events to the overlay** for the select
 
 </details>
 
+## Move a saved document {#documents}
+
+<DocSteps>
+
+1. Go to **Settings → Account & Cloud → My documents**. Select **Download** beside the version you want to keep.
+2. Choose **Import JSON**, select the file and expand **Review changes**. If replacing a document, download the current version before confirming.
+3. Confirm the cloud save. Preferences apply immediately. An overlay gets a new ID and needs its own OBS link.
+
+</DocSteps>
+
+Replacing automations replaces every profile, rule, variable and point rate. Imported events start disabled. Review the actions before enabling them. Install plugins separately.
+
 ## Troubleshooting {#troubleshooting}
 
 <GuideWalkthrough ids="webAccount webSettings" />
 
 - **No channel.** Confirm the handle and that the creator is live. Disconnect an existing stream on the account. If you hit a connection limit, wait a minute before retrying. Rooms requiring a TikTok session need the [desktop app](installation.md).
 - **Missing changes.** Reopen the saved profile on the same account. If another tab changed the cloud copy, keep your draft text before reloading the newer version.
-- **Disabled installation.** Native plugins, global hotkeys, local files and outgoing HTTP requests need desktop support. From **Plugins**, clear the search to see desktop options and the download link. The **Automations** shortcut opens the built-in browser actions without a native plugin.
+- **Desktop only.** Native plugins, global hotkeys and outgoing HTTP actions require desktop. Clear the search in **Plugins** to find the download link.

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f070dee4f4b87935cf148893f18df93fd288c29a7e12ccd8a4dfdd89fa238f20"
-translationRevision: "a34ef079ef719ad3766200514fcc68e6741877e677c9113baf0ce48ddac71282"
+sourceRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
+translationRevision: "d01b64c1f2d87132622da0cbb0860500247da4dd43e994e40791543fa1a13036"
 order: 10
 ---
 
@@ -18,7 +18,7 @@ order: 10
 
 | À essayer | Ouvrir |
 | --- | --- |
-| Navigateur | [TikTools dans le navigateur](../web-app.md) |
+| Navigateur | [Télécharger ou importer des documents web](../web-app.md#documents) |
 | Bureau | **Paramètres** → **Compte et Cloud** |
 | TikTok LIVE | [Gérer les connexions LIVE](../live/connections.md) |
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "9fc508c3caa3cb2210a56d5b83c080cfc4b841347abbdbd54937c7bb405d52ea"
-translationRevision: "3322629efac0f47ea39335b11e61c17d6fe0ad2f705c0026c1ae5cb2e57a83fb"
+sourceRevision: "41c4fc9116e2cb89faad394c5ec1bf43e808e07ee91d10fc09327ff90100e6a7"
+translationRevision: "a06f1922aa56bf25880b7be787aaf1eb5e756fa8ae5be338f0bf5fc998741efa"
 order: 10
 ---
 
@@ -18,7 +18,7 @@ order: 10
 
 | À essayer | Ouvrir |
 | --- | --- |
-| Navigateur | [actions intégrées](../web-app.md#actions) · [installez Stage Alerts pour OBS](../web-app.md#stage) |
+| Navigateur | [Plugins de voix et de modération](../web-app.md#actions) · [installez Stage Alerts pour OBS](../web-app.md#stage) |
 | Bureau | **Plugins** → **Explorer** |
 | **Automatisations** | [Modèles et profils](../automations/templates.md) |
 
