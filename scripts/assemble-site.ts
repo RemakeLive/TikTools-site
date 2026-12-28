@@ -3,7 +3,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve, relative } from 'node:path';
 import { sha256File, walkFiles } from './lib/fs-artifacts.ts';
 import { sourceCommit as gitSourceCommit, workingTreeDirty } from './lib/git-tools.ts';
-import { siteConfig } from './lib/site-config.ts';
+import { pagesRedirect, siteConfig } from './lib/site-config.ts';
 import { ownerManifestPath } from './publish-site.ts';
 
 const root = resolve(import.meta.dirname, '..');
@@ -33,6 +33,7 @@ await cp(resolve(output, 'landing/index.html'), resolve(output, 'index.html'), {
 // Build from the published HTML. VizePress has no landing pages and a shallow
 // checkout cannot supply reliable per-page modification dates.
 const entries: string[] = [];
+const redirect = pagesRedirect(config);
 for (const file of (await walkFiles(output)).sort()) {
   const path = relative(output, file).replaceAll('\\', '/');
   if (!path.endsWith('.html') || path === '404.html') continue;
@@ -40,6 +41,10 @@ for (const file of (await walkFiles(output)).sort()) {
   const head = html.slice(0, html.indexOf('</head>'));
   const canonical = head.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
   if (!canonical) throw new Error(`Missing canonical URL in ${path}`);
+  if (redirect) {
+    if (!head.includes('<head>')) throw new Error(`Missing head in ${path}`);
+    await writeFile(file, html.replace('<head>', '<head>' + redirect));
+  }
   if (canonical !== new URL(path.replace(/(^|\/)index\.html$/, '$1'), config.url).href) {
     // /landing/ and /landing/en/ remain usable, but only the root is indexed.
     if (path === 'landing/index.html' || path === 'landing/en/index.html') continue;

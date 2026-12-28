@@ -3,7 +3,7 @@ import { docLocales, localizedDocumentPath } from '../docs/locales.ts';
 import { landingPath } from '../landing/src/links.ts';
 import { resolve } from 'node:path';
 import { sourceCommit } from './lib/git-tools.ts';
-import { siteConfig } from './lib/site-config.ts';
+import { pagesRedirect, siteConfig } from './lib/site-config.ts';
 import { loadSiteArtifact, ownerManifestPath } from './publish-site.ts';
 
 const root = resolve(import.meta.dirname, '..');
@@ -36,6 +36,7 @@ for (const [entry, url] of xml.matchAll(/<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/u
 }
 
 const descriptions = new Set<string>();
+const redirect = pagesRedirect(site);
 for (const path of artifact.files.keys()) {
   if (!path.endsWith('.html')) continue;
   const html = decode(path);
@@ -44,6 +45,7 @@ for (const path of artifact.files.keys()) {
     if (!head.includes('<meta name="robots" content="noindex">')) throw new Error('404 must be excluded from indexing.');
     continue;
   }
+  if (redirect && !head.includes('<head>' + redirect)) throw new Error(`Missing Pages redirect in ${path}`);
   const route = path.replace(/(^|\/)index\.html$/, '$1');
   const alias = route === 'landing/' || route === 'landing/en/';
   const canonical = new URL(alias ? '' : route, site.url).href;
