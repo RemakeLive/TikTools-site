@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { withBase } from './vizepress-shim.ts';
 import * as sound from './stage/sounds.ts';
 import { paused } from './stage/motion.ts';
 import type { WebAlert } from '@tiktools/overlay-sdk';
@@ -24,6 +23,7 @@ import IconPlay from '../../docs/.vizepress/theme/components/icons/IconPlay.vue'
 import type { SectionsContent } from './sections-content.ts';
 
 const props = defineProps<{ locale: DocLocale; content: SectionsContent['stage']; label: string; docs: (path: string) => string }>();
+const emit = defineEmits<{ signIn: [] }>();
 
 const accountLink = {
   en: 'Sign in', es: 'Iniciar sesión', pt: 'Entrar', fr: 'Connexion', zh: '登录', ja: 'ログイン',
@@ -133,6 +133,12 @@ function toggle(): void {
   automatic.value = false;
   setPlaying(!playing.value);
 }
+function signIn(): void {
+  automatic.value = false;
+  setPlaying(false);
+  sound.stop();
+  emit('signIn');
+}
 function setPlaying(start: boolean): void {
   if (intro.value) guided.value = start;
   frame.value?.command({ action: start ? 'showcase-play' : 'showcase-pause' });
@@ -163,9 +169,9 @@ function setPlaying(start: boolean): void {
       </div>
       <div ref="windowElement" class="landing-stage__window">
         <div class="landing-stage__bar">
-          <a class="landing-stage__account" :href="withBase('/app/?locale=' + locale)">
+          <button class="landing-stage__account" type="button" aria-haspopup="dialog" @click="signIn">
             {{ accountLink[locale] }}
-          </a>
+          </button>
           <button v-if="active === 'alerts' && sound.supported()" type="button" class="stage-audio"
             :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
             <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
