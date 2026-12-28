@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f070dee4f4b87935cf148893f18df93fd288c29a7e12ccd8a4dfdd89fa238f20"
-translationRevision: "996538a5442fc6c90f19f4aba6f5d8d5bd62c376707d9a3fe4cbf1b696b148f5"
+sourceRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
+translationRevision: "f835b01f798def23333b155a4df7be12728c8de1d835a4b4278af654c98b0f1e"
 order: 10
 ---
 
@@ -18,7 +18,7 @@ order: 10
 
 | 試す操作 | 開く画面 |
 | --- | --- |
-| ブラウザー | [ブラウザーで TikTools を使う](../web-app.md) |
+| ブラウザー | [ウェブ版ドキュメントのダウンロードと読み込み](../web-app.md#documents) |
 | デスクトップ | **設定** → **アカウントとクラウド** |
 | TikTok LIVE | [LIVE 接続を管理する](../live/connections.md) |
 

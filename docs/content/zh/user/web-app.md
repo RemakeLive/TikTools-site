@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19651538bc94e870c52527fa2823087f42686dc3a7baedfb1de1f1a243ad62eb"
-translationRevision: "d8011fd0f0ca5ab420f42c202d0246b390fd3743f8f5014fcf795a46f1c07fc5"
+sourceRevision: "16934ffa4f332059aa015ed0fee1d3695c0e6eff35be691c666360483939a7db"
+translationRevision: "4a387a94042e0b7ee4f83d437fed89dbe4d7382f379845afff1b722d3b27558f"
 order: 5
 ---
 
 # 在浏览器中使用 TikTools {#web-app}
 
-保持标签页打开并[设置规则](#profile)。`!hello` 只会在 TikTools 日志中记录问候语，不会将其发送到聊天区。
+<a href="../../app/login.html?locale=zh" target="_blank" rel="noopener">登录 TikTools</a> · 登录后仍可浏览首页。请保持应用标签页打开，以便运行自动化。
+
+[设置问候语](#profile)后，`!hello` 触发的问候语只会写入 TikTools 日志。
 
 ## 连接公开直播 {#connect}
 
@@ -77,7 +79,7 @@ order: 5
 
 <GuideWalkthrough ids="webBonus webEvents webSpeak webModerate webPoints webAnalytics" />
 
-关闭随机选择，每次关联一个操作。
+在 **插件** 中安装 **Local TTS** 来朗读消息，或安装 **Neural Moderation** 来过滤聊天。返回 **自动化**，关闭随机选择，每次关联一个操作。
 
 | 设置 | 示例 |
 | --- | --- |
@@ -87,6 +89,15 @@ order: 5
 
 新建一条单独的规则并测试 `!hello !quiet`。**隐藏消息** 会跳过动态、积分和操作。**停止朗读** 只会静音。TikTok 上的消息仍会保留。
 
+<details>
+<summary>何时加载 ONNX 模型</summary>
+
+可以先用设备语音和聊天过滤器。若要启用模型，请在每个标签页中打开插件，选择下载或加载本地文件。Local TTS 约占 399 MB，Neural Moderation 约占 411 MB。
+
+模型检查符合过滤条件且不超过 220 个字符的评论。低风险评论直接通过，中高风险评论执行所选操作。对于较长的评论，或当模型忙碌、不可用时，应用原有过滤规则。
+
+</details>
+
 ## 在 OBS 中测试 Stage Alerts {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
@@ -95,8 +106,8 @@ order: 5
 
 1. 在 **插件 → 网页插件** 中找到 **Stage Alerts**，选择 **安装** 或 **打开**。选择首个项目 `stage-alerts` 或新建一个独立的叠加层用于测试。
 2. **礼物** → `谢谢 {name} 送的 {gift}！` → **保存叠加层**
-3. **OBS 输出** → **测试** → 请在开播前测试，所有已连接的源都会收到提醒。
-4. 点击 **复制叠加层网址** 并粘贴到 OBS 浏览器源中。显示该场景后再次测试。请妥善保管网址。如果泄露，请点击 **轮换令牌** 并更新来源，或点击 **撤销令牌** 终止访问。
+3. **预览** 显示编辑结果，**OBS 输出** 等待提醒。请在开播前点击 **测试**。所有已连接的源都会收到提醒。
+4. 点击 **创建并复制网址** 或 **复制叠加层网址**，将链接粘贴到 OBS 浏览器源。请妥善保管链接。如果泄露，请点击 **轮换令牌** 并更新 OBS 中的链接，或点击 **撤销令牌** 终止访问。
 
 </DocSteps>
 
@@ -107,10 +118,22 @@ order: 5
 
 </details>
 
+## 转移已保存的文档 {#documents}
+
+<DocSteps>
+
+1. 在 **设置 → 账户与云端 → 我的文档** 中，点击要保留的版本旁的 **下载**。
+2. 点击 **导入 JSON**，选择文件并展开 **检查更改**。替换文档前请先下载当前版本。
+3. 确认保存到云端。偏好设置立即生效。导入的叠加层会获得新 ID，需要单独创建 OBS 链接。
+
+</DocSteps>
+
+替换自动化文档会覆盖所有配置、规则、变量和积分设置。导入的事件默认禁用，请先检查操作再启用。插件需单独安装。
+
 ## 排查问题 {#troubleshooting}
 
 <GuideWalkthrough ids="webAccount webSettings" />
 
 - **找不到频道。** 确认用户名和开播状态。先断开账户中已有的直播连接。达到连接上限时，等待一分钟后重试。需要 TikTok 会话的直播间请使用[桌面版](installation.md)。
 - **更改未显示。** 用同一账户重新打开保存的配置方案。如果其他标签页修改了云端版本，请先保留草稿文本，再重新加载新版本。
-- **无法安装。** 原生插件、全局快捷键、本地文件和传出 HTTP 请求需要桌面版支持。在 **插件** 中清空搜索框即可查看桌面版功能和下载链接。通过 **自动化** 快捷入口即可使用网页内置操作，无需安装原生插件。
+- **仅限桌面版。** 原生插件、全局快捷键和传出 HTTP 请求需要桌面版支持。在 **插件** 中清空搜索框即可查看下载链接。

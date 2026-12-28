@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "f070dee4f4b87935cf148893f18df93fd288c29a7e12ccd8a4dfdd89fa238f20"
-translationRevision: "491f3c3e04e2db50952bcbeeb760ce73699201e9e3f80cc220e17985c508b239"
+sourceRevision: "b6510da2ef53b0450c3f3d911e92d99125a0268d257233917e00da88fb97f2d3"
+translationRevision: "3899c256841925c8a76712051306bda28c7324c9713583cb8b3370ac769597ef"
 order: 10
 ---
 
@@ -18,7 +18,7 @@ order: 10
 
 | 体验 | 打开 |
 | --- | --- |
-| 浏览器 | [在浏览器中使用 TikTools](../web-app.md) |
+| 浏览器 | [下载或导入网页版文档](../web-app.md#documents) |
 | 桌面端 | **设置** → **账户与云端** |
 | TikTok LIVE | [管理直播连接](../live/connections.md) |
 

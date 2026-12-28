@@ -26,6 +26,15 @@ import type { SectionsContent } from './sections-content.ts';
 const props = defineProps<{ locale: DocLocale; content: SectionsContent['stage']; label: string; docs: (path: string) => string }>();
 const emit = defineEmits<{ signIn: [] }>();
 
+const returnLink = {
+  en: 'Open app', es: 'Abrir la app', pt: 'Abrir o app', fr: 'Ouvrir l’appli', zh: '打开应用', ja: 'アプリを開く',
+} as const;
+// This hint affects only the label. The app validates the session on entry.
+function hasSessionHint() {
+  try { return Number(sessionStorage.getItem('tiktools-web-session-expiry')) * 1000 > Date.now(); }
+  catch { return false; }
+}
+const returning = hasSessionHint();
 const accountLink = {
   en: 'Sign in', es: 'Iniciar sesión', pt: 'Entrar', fr: 'Connexion', zh: '登录', ja: 'ログイン',
 } as const;
@@ -212,7 +221,7 @@ function setPlaying(start: boolean): void {
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <circle cx="10" cy="6" r="3.25"/><path d="M3.5 18v-1a6.5 5 0 0 1 13 0v1"/>
             </svg>
-            {{ accountLink[locale] }}
+            {{ returning ? returnLink[locale] : accountLink[locale] }}
           </button>
         </div>
         <DemoFrame :key="locale" ref="frame" scenario="feed" route="/connections" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" @access="signIn" @panel-change="panelChange" />

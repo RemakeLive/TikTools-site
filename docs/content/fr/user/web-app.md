@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "19651538bc94e870c52527fa2823087f42686dc3a7baedfb1de1f1a243ad62eb"
-translationRevision: "ca70d9eb54e5d42bc936161f5117200f1404b43274664e26ab98aa26b11eda70"
+sourceRevision: "16934ffa4f332059aa015ed0fee1d3695c0e6eff35be691c666360483939a7db"
+translationRevision: "cb0fa9b129a7ac2dfd0aebe1a804aa8e724b0c63f9a6f1ed2a9dfb8c9fcb97be"
 order: 5
 ---
 
 # TikTools dans le navigateur {#web-app}
 
-Gardez cet onglet ouvert. [Configurez la règle](#profile) pour que `!hello` inscrive une salutation dans le journal TikTools sans la publier dans le chat.
+<a href="../../app/login.html?locale=fr" target="_blank" rel="noopener">Se connecter à TikTools</a> · Vous pouvez revenir à l’accueil en restant connecté. Gardez l’onglet de l’application ouvert pour exécuter les automatisations.
+
+[Préparez un message d’accueil](#profile) pour que `!hello` ajoute une ligne au journal TikTools sans la publier dans le chat.
 
 ## Connecter un LIVE public {#connect}
 
@@ -77,7 +79,7 @@ Activer → **Confirmer la modification** → **Exécutions récentes**
 
 <GuideWalkthrough ids="webBonus webEvents webSpeak webModerate webPoints webAnalytics" />
 
-Associez une action à la fois. Désactivez le choix aléatoire.
+Dans **Plugins**, installez **Local TTS** pour la lecture à voix haute ou **Neural Moderation** pour filtrer le chat. Revenez dans **Automatisations** et associez une action à la fois. Désactivez la sélection aléatoire.
 
 | Réglage | Exemple |
 | --- | --- |
@@ -87,6 +89,15 @@ Associez une action à la fois. Désactivez le choix aléatoire.
 
 Créez une règle distincte et testez `!hello !quiet`. **Masquer le message** exclut le message du fil, des points et des actions. **Couper la voix** bloque uniquement la lecture. Le message reste sur TikTok.
 
+<details>
+<summary>Quand charger un modèle ONNX</summary>
+
+Commencez avec la voix de l’appareil et le filtre du chat. Pour utiliser un modèle, ouvrez le plugin dans chaque onglet et choisissez le téléchargement ou les fichiers locaux. Prévoyez environ 399 Mo pour Local TTS et 411 Mo pour Neural Moderation.
+
+Le modèle vérifie les commentaires ciblés de 220 caractères maximum. Un risque faible laisse passer le message. Un risque moyen ou élevé déclenche l’action. Le filtre initial s’applique aux messages plus longs ou si le modèle est occupé ou indisponible.
+
+</details>
+
 ## Tester Stage Alerts dans OBS {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
@@ -95,8 +106,8 @@ Créez une règle distincte et testez `!hello !quiet`. **Masquer le message** ex
 
 1. Dans **Plugins → Plugins web**, recherchez **Stage Alerts** et choisissez **Installer** ou **Ouvrir**. Sélectionnez le premier projet, `stage-alerts`, ou créez une incrustation de test distincte.
 2. **Cadeau** → `Merci {name} pour {gift} !` → **Enregistrer**
-3. **Sortie OBS** → **Tester** → Testez hors antenne. Toutes les sources connectées reçoivent l’alerte.
-4. Cliquez sur **Copier l’URL de l’overlay** et collez-la dans une source navigateur d’OBS. Répétez le test avec cette scène visible. Gardez cette URL privée. En cas de fuite, choisissez **Renouveler le jeton** et actualisez la source, ou **Révoquer le jeton** pour couper l’accès.
+3. L’**Aperçu** montre vos modifications. La **Sortie OBS** attend une alerte. Cliquez sur **Tester** hors antenne. Toutes les sources connectées reçoivent le test.
+4. Cliquez sur **Créer et copier l’URL** ou **Copier l’URL de l’overlay**. Collez le lien dans une source navigateur OBS. Gardez-le privé. En cas de fuite, choisissez **Renouveler le jeton** et mettez OBS à jour, ou **Révoquer le jeton** pour couper l’accès.
 
 </DocSteps>
 
@@ -107,10 +118,22 @@ Une fois le LIVE connecté, activez **Envoyer les nouveaux événements à l’o
 
 </details>
 
+## Transférer un document enregistré {#documents}
+
+<DocSteps>
+
+1. Dans **Paramètres → Compte et Cloud → Mes documents**, choisissez **Télécharger** à côté de la version à conserver.
+2. Cliquez sur **Importer un JSON**, choisissez le fichier et ouvrez **Vérifier les modifications**. Avant de remplacer un document, téléchargez la version actuelle.
+3. Confirmez l’enregistrement dans le cloud. Les préférences prennent effet immédiatement. Chaque overlay importé reçoit un nouvel identifiant et nécessite son propre lien OBS.
+
+</DocSteps>
+
+Le remplacement des automatisations écrase tous les profils, règles, variables et barèmes de points. Les événements importés restent désactivés. Vérifiez les actions avant de les activer. Installez les plugins séparément.
+
 ## En cas de problème {#troubleshooting}
 
 <GuideWalkthrough ids="webAccount webSettings" />
 
 - **Chaîne absente.** Vérifiez l’identifiant et si le créateur est en direct. Déconnectez toute diffusion active sur le compte. Si vous atteignez la limite de connexions, attendez une minute avant de réessayer. Les salons qui exigent une session TikTok nécessitent [l’application de bureau](installation.md).
 - **Modifications absentes.** Rouvrez le profil enregistré avec le même compte. Si un autre onglet a modifié la copie en ligne, conservez le texte du brouillon avant de recharger la nouvelle version.
-- **Installation désactivée.** Les plugins natifs, raccourcis globaux, fichiers locaux et requêtes HTTP sortantes exigent une prise en charge sur ordinateur. Dans **Plugins**, effacez la recherche pour voir les options de bureau et le lien de téléchargement. Le raccourci **Automatisations** donne accès aux actions web intégrées sans installer de plugin natif.
+- **Sur ordinateur uniquement.** Les plugins natifs, raccourcis globaux et requêtes HTTP sortantes nécessitent l’application de bureau. Effacez la recherche dans **Plugins** pour afficher le lien de téléchargement.

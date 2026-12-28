@@ -13,16 +13,21 @@ const source = ref('');
 let launcher: HTMLElement | undefined;
 const workspace = ref(false);
 const marker = 'tiktools.landing.workspace';
-let resume = false;
-try { resume = sessionStorage.getItem(marker) === '1'; } catch { /* Storage may be disabled. */ }
+// A reload can restore a specific workspace entry. Fresh visits always open the site.
+let resume = history.state?.[marker] === true;
 const landing = ref(!resume);
-
 function remember(active: boolean) {
-  // The app owns the session. This only tells the tab which view to request.
   try {
-    if (active) sessionStorage.setItem(marker, '1');
-    else sessionStorage.removeItem(marker);
-  } catch { /* Inline access works without a reload preference. */ }
+    const state = { ...history.state, [marker]: active };
+    if (active && !resume) history.pushState(state, '');
+    else history.replaceState(state, '');
+  } catch { /* The current view still works when history is unavailable. */ }
+}
+function navigate() {
+  if (history.state?.[marker] === true && !source.value) {
+    resume = true;
+    void open();
+  } else if (workspace.value && !history.state?.[marker]) void close();
 }
 
 async function open() {
@@ -81,9 +86,13 @@ function receive(event: MessageEvent) {
 
 onMounted(() => {
   window.addEventListener('message', receive);
+  window.addEventListener('popstate', navigate);
   if (resume) void open();
 });
-onBeforeUnmount(() => window.removeEventListener('message', receive));
+onBeforeUnmount(() => {
+  window.removeEventListener('message', receive);
+  window.removeEventListener('popstate', navigate);
+});
 </script>
 
 <template>
