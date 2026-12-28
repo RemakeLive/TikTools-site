@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6fbaa29ecb2add39690a72c0fc746138579c2a25700f02b41f96b1804c7b8cf2"
-translationRevision: "82f529e41c11d892165f55771a2f3d91a398722682964419a3cc5021ee2b3bbb"
+sourceRevision: "9024028d42c6e73e52bdb29c4f05d8507e986d21d9bbb1eacb68c342fc1c1ce6"
+translationRevision: "53bc2a5c7f9e86316de1e71264c2e1d2ba8d14bbfcd61f45e9382ea67c119432"
 order: 10
 ---
 
@@ -40,12 +40,12 @@ Para probar una capa de Vue, pulsa **Copiar componente**. En **Automatizaciones 
 
 [Respaldar y restaurar el trabajo local](../preferences/backups.md) → **Plugins** → **Stage Alerts**
 
-Los ajustes del plugin de escritorio y los proyectos del editor usan archivos distintos. Recrea la alerta con el mismo ID.
+Para una tarjeta 3D, pulsa **JSON para escritorio** en [Stage Alerts en la web](../web-app.md#stage). Así exportas el borrador actual para el plugin de escritorio. Stage Studio usa otro formato.
 
 <DocSteps>
 
 1. Descarga [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) desde [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2). El plugin de escritorio se distribuye sin firma. Verifica el editor y compara el SHA-256 del archivo con el de [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) antes de instalarlo en **Plugins**. El archivo `.tgz` se usa para compilar la versión web.
-2. Activa **Stage Alerts**, abre su pestaña y pulsa **Nuevo proyecto**. Escribe `main` o tu propio identificador en **ID del proyecto**, pulsa **Probar** y luego **Guardar proyecto**. Si guardas con otro ID, se crea una copia.
+2. Activa **Stage Alerts**. Abre el proyecto correspondiente o elige **Nuevo proyecto** y escribe el ID exacto del archivo en **ID del proyecto**. Pulsa **Importar o exportar → Abrir JSON**, revisa la alerta con **Probar** y pulsa **Guardar proyecto**.
 3. En **Automatizaciones**, elige una plantilla de regalo, seguidor, chat o ganador del ranking. Usa el mismo ID, configura el mensaje y la duración en la acción y activa tanto el evento como la acción. Las plantillas nuevas muestran el apodo del espectador cuando está disponible. Mantén el proyecto guardado abierto en la pestaña del plugin para recibir sus alertas.
 
 </DocSteps>
@@ -76,10 +76,12 @@ tiktools api events --topics live.event | bun x --no-install tiktools-overlay --
 
 Si la fuente queda en blanco, revisa la terminal y prueba la simulación. Cada reinicio genera una URL privada nueva. Actualízala en OBS. Guarda una copia aparte de tus plantillas.
 
-## Cloud {#use-the-cloud-library}
-
-[TikTools en el navegador](../web-app.md#stage) → Stage Alerts → OBS
-
 El proxy local es de solo lectura. El SDK filtra el historial y los ID duplicados.
 
 [Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
+
+Para mostrar tu tarjeta 3D o rótulo sin usar la nube, sigue la [guía del reproductor local de Stage](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/dev/stage-local.md). Ejecuta `scripts/dev/stage-local.ts` desde el repositorio TikTools-app con el overlay descargado. Recibe eventos nuevos del LIVE directamente, al margen de las reglas de automatización.
+
+## Cloud {#use-the-cloud-library}
+
+Abre [Stage Alerts en el navegador](../web-app.md#stage), elige la tarjeta 3D o el rótulo y copia su URL privada en una fuente de navegador de OBS. Haz una prueba fuera de emisión con la app web abierta.

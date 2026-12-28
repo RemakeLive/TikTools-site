@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "50082650b432ff47882fe6fb87fe3cf87b28b1c9370a336a7968c1db27da7577"
-translationRevision: "50082650b432ff47882fe6fb87fe3cf87b28b1c9370a336a7968c1db27da7577"
+sourceRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
+translationRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
 order: 5
 ---
 
@@ -53,7 +53,7 @@ Enable the action. Globals are shared across profiles. Keep secrets out of them.
 <DocSteps>
 
 1. **Events → New event** → `Greeting` → **Someone comments** → `Welcome`
-2. **Templates… → Message contains text** → `!hello` → Apply → **Save**
+2. **Templates… → Specific command** → `!hello` → Apply → **Save**
 3. **Test event → Edit data and fire** → Paste the JSON below → **Dry run** → `Hello Ana`
 
 </DocSteps>
@@ -72,8 +72,10 @@ Enable → **Confirm change** → **Recent runs**
 
 | Try | Look for |
 | --- | --- |
-| `!hello` | `Hello Ana` |
-| `good morning` | No greeting |
+| `!hello` · `!HELLO Ana` | `Hello Ana` |
+| `/hello` · `!helloworld` | No greeting |
+
+[Command templates](automations/recipes.md#match-a-chat-command)
 
 ## Try one browser action at a time {#actions}
 
@@ -98,27 +100,39 @@ The model checks matching comments up to 220 characters long. Low risk passes. M
 
 </details>
 
-## Use Stage Alerts or a text overlay in OBS {#stage}
+## Use Stage Alerts in OBS {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
 <DocSteps>
 
-1. In **Plugins**, search under **Web plugins** for **Stage Alerts** and choose **Install** or **Open**. Select the first project, `stage-alerts`, or create a separate overlay for testing.
-2. **Gift** → `Thanks {name} for {gift}!` → **Save overlay**
-3. **Preview** shows your edits. **OBS output** waits for an alert. Choose **Test** off air. All connected sources receive it.
-4. Choose **Create and copy URL** or **Copy overlay URL**. Paste the link into an OBS browser source. Keep it private. If it leaks, **Rotate token** and update OBS, or **Revoke token** to stop access.
+1. **Plugins → Web plugins → Stage Alerts** → **Install** or **Open**
+2. Select a saved project, **New 3D card** for a 3D card or **New caption** for text. Set **Accent** and **Duration** for either layout.
+3. **Gift** → `Thanks {name} for {gift}!` → **Save overlay**
+4. **Preview** shows your edits. **OBS output** waits for an alert. Choose **Test** off air. All connected sources receive it.
+5. Choose **Create and copy URL** or **Copy overlay URL**. Paste the link into an OBS browser source. Keep it private. If it leaks, **Rotate token** and update OBS, or **Revoke token** to stop access.
 
 </DocSteps>
 
-For a lower third, install **Declarative overlay** from **Plugins**. Choose a gift, follow or chat trigger, enter the text and set **Accent** and **Duration**. Select **Save overlay** before testing. Check **OBS output** and copy this project’s own URL into OBS.
+Existing projects keep their IDs and OBS links, including `stage-alerts` and `overlay-caption`. Each new project has its own link.
+
+[Take a 3D card to desktop with Desktop JSON](overlays/index.md#stage-transfer)
+
+<details>
+<summary>Open the current alert in Stage Studio</summary>
+
+Choose **Stage Studio**. Export the full design as JSON or HTML before closing the editor or applying a style.
+
+**Apply style** copies only the accent and duration (2, 5 or 10 seconds) into the draft. Select **Save overlay** to update the OBS relay.
+
+</details>
 
 <details>
 <summary>Listen or filter by rule</summary>
 
 With a LIVE connected, enable **Send new events to the overlay** to show every matching event. Changing the event or message stops listening.
 
-To show only `!hello`, leave listening off. Link **Show alert** to `Greeting`, select the saved Stage Alerts or Declarative overlay project from the list and use the double-brace greeting template as the action text.
+For greetings only, leave listening off. Link **Show alert** to `Greeting`, choose the saved project and paste the double-brace greeting template into the action text.
 
 </details>
 
@@ -132,6 +146,8 @@ To show only `!hello`, leave listening off. Link **Show alert** to `Greeting`, s
 4. Confirm the save. Preferences apply immediately. Each imported overlay gets a new ID and needs its own OBS link.
 
 </DocSteps>
+
+**Import JSON** also accepts Stage Alerts v2 files from desktop without custom images. Each one creates a new 3D project.
 
 Replacing automations replaces every profile, rule, variable and point rate. Imported events start disabled. Review the actions before enabling them. Install plugins separately.
 

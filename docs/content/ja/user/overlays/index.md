@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6fbaa29ecb2add39690a72c0fc746138579c2a25700f02b41f96b1804c7b8cf2"
-translationRevision: "2ac68aed5d94acfa9ee49c9adda6bfb2116e36b82030280a45e6e686a7a75ec9"
+sourceRevision: "9024028d42c6e73e52bdb29c4f05d8507e986d21d9bbb1eacb68c342fc1c1ce6"
+translationRevision: "9d1777515aa70e56007e584ea8c50709b455de2df28af5db2abb86599a5bf4a2"
 order: 10
 ---
 
@@ -40,12 +40,12 @@ Vue レイヤーを試すには、**コンポーネントをコピー**を押し
 
 [ローカル作業のバックアップと復元](../preferences/backups.md) → **プラグイン** → **Stage Alerts**
 
-デスクトッププラグインの設定とエディターのプロジェクトは形式が異なります。同じ ID で通知を作り直します。
+3D カードの場合は [ウェブ版 Stage Alerts](../web-app.md#stage) で **デスクトップ用 JSON** を選び、現在の下書きをデスクトッププラグイン用に書き出します。Stage Studio は別の形式を使います。
 
 <DocSteps>
 
 1. [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2) から [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin) をダウンロードします。デスクトップ版のプラグインは未署名です。配布元を確認し、ファイルの SHA-256 が [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) の値と一致することを確認してから、**プラグイン**でインストールします。`.tgz` はウェブ版のビルド用です。
-2. **Stage Alerts** を有効にし、プラグインのタブで **新規プロジェクト** を押します。**対象ドキュメント** に `main` または独自の ID を入力し、**プレビューを再生** で確認してから **ドキュメントを保存** で保存します。別の ID で保存するとコピーが作成されます。
+2. **Stage Alerts** を有効にします。対応するプロジェクトを開くか、**New project** を選んで **Target document** にファイル内の ID を正確に入力します。**Move this document → Open JSON** から読み込み、**Play preview** で確認して **Save document** で保存します。
 3. **オートメーション**でギフト、フォロー、チャット、ランキング優勝のいずれかのテンプレートを選びます。同じ ID を入力し、アクションでメッセージと再生時間を設定して、イベントとアクションの両方を有効にします。新しいテンプレートでは、視聴者のニックネームがあれば表示されます。アラートを受信するには、保存したプロジェクトをプラグインのタブで開いたままにしてください。
 
 </DocSteps>
@@ -76,10 +76,12 @@ tiktools api events --topics live.event | bun x --no-install tiktools-overlay --
 
 何も表示されない場合はターミナルとデモを確認します。再起動のたびに非公開 URL が変わるので OBS の設定を更新します。テンプレートは別途バックアップしてください。
 
-## Cloud {#use-the-cloud-library}
-
-[ブラウザーで TikTools を使う](../web-app.md#stage) → Stage Alerts → OBS
-
 ローカルプロキシは読み取り専用です。SDK は履歴と重複 ID を除外します。
 
 [Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
+
+クラウドを使わずに 3D カードやテロップを表示する場合は、[Stage のローカルプレーヤーの設定手順](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/dev/stage-local.md) に従います。TikTools-app のリポジトリで、ダウンロードしたオーバーレイを指定して `scripts/dev/stage-local.ts` を実行します。プレーヤーは自動化ルールとは独立して、LIVE の新着イベントを直接受信します。
+
+## Cloud {#use-the-cloud-library}
+
+[ブラウザーで Stage Alerts を開き](../web-app.md#stage)、3D カードかテロップを選び、専用の非公開 URL を OBS のブラウザーソースに貼り付けます。ウェブアプリを開いたまま配信前にテストします。

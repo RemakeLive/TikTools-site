@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "50082650b432ff47882fe6fb87fe3cf87b28b1c9370a336a7968c1db27da7577"
-translationRevision: "9bd71cf2144f84ab6f1c266df116dd8f15235e6dfbd5b266dbdea9959108c531"
+sourceRevision: "8be5bf8117a9c89e05c3a1ee98b4b15e29d659ebb2b7bfb71a5bc7f93ab72c43"
+translationRevision: "25fc5746b98cde36feae308f72383889f9b5b64e4b4a61638310dad39116cde6"
 order: 5
 ---
 
@@ -53,7 +53,7 @@ order: 5
 <DocSteps>
 
 1. **事件 → 新建事件** → `问候` → **有人评论** → `欢迎`
-2. **模板… → 消息包含文本** → `!hello` → 应用 → **保存**
+2. **模板… → 指定命令** → `!hello` → 应用 → **保存**
 3. **测试事件 → 编辑数据并触发** → 粘贴以下 JSON → **试运行（不执行动作）** → `你好 Ana`
 
 </DocSteps>
@@ -72,8 +72,10 @@ order: 5
 
 | 操作 | 结果 |
 | --- | --- |
-| `!hello` | `你好 Ana` |
-| `早上好` | 无问候 |
+| `!hello` · `!HELLO Ana` | `你好 Ana` |
+| `/hello` · `!helloworld` | 无问候 |
+
+[命令模板](automations/recipes.md#match-a-chat-command)
 
 ## 逐个试用网页操作 {#actions}
 
@@ -98,27 +100,39 @@ order: 5
 
 </details>
 
-## 在 OBS 中使用 Stage Alerts 或底部字幕 {#stage}
+## 在 OBS 中使用 Stage Alerts {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
 <DocSteps>
 
-1. 在 **插件 → 网页插件** 中找到 **Stage Alerts**，选择 **安装** 或 **打开**。选择首个项目 `stage-alerts` 或新建一个独立的叠加层用于测试。
-2. **礼物** → `谢谢 {name} 送的 {gift}！` → **保存叠加层**
-3. **预览** 显示编辑结果，**OBS 输出** 等待提醒。请在开播前点击 **测试**。所有已连接的源都会收到提醒。
-4. 点击 **创建并复制网址** 或 **复制叠加层网址**，将链接粘贴到 OBS 浏览器源。请妥善保管链接。如果泄露，请点击 **轮换令牌** 并更新 OBS 中的链接，或点击 **撤销令牌** 终止访问。
+1. **插件 → 网页插件 → Stage Alerts** → **安装** 或 **打开**
+2. 选择已保存的项目，或点击 **新建 3D 卡片** 创建 3D 卡片，点击 **新建文字** 创建字幕。两种布局都可以调整 **强调色** 和 **时长**。
+3. **礼物** → `谢谢 {name} 送的 {gift}！` → **保存叠加层**
+4. **预览** 显示编辑结果，**OBS 输出** 等待提醒。请在开播前点击 **测试**。所有已连接的源都会收到提醒。
+5. 点击 **创建并复制网址** 或 **复制叠加层网址**，将链接粘贴到 OBS 浏览器源。请妥善保管链接。如果泄露，请点击 **轮换令牌** 并更新 OBS 中的链接，或点击 **撤销令牌** 终止访问。
 
 </DocSteps>
 
-如需在画面下方显示字幕，请在 **插件** 中安装 **声明式叠加层**。选择礼物、关注或聊天消息作为触发条件，输入文字并设置 **强调色** 和 **时长**。点击 **保存叠加层** 后再测试。检查 **OBS 输出**，并将该项目的专用网址复制到 OBS。
+已有项目（包括 `stage-alerts` 和 `overlay-caption`）的 ID 和 OBS 链接保持不变。每个新项目都有独立的链接。
+
+[通过桌面版 JSON 传输 3D 卡片](overlays/index.md#stage-transfer)
+
+<details>
+<summary>用 Stage Studio 打开当前提醒</summary>
+
+点击 **Stage Studio**。请在关闭编辑器或应用样式前，将完整设计导出为 JSON 或 HTML。
+
+**应用样式** 仅将强调色和时长（2、5 或 10 秒）复制到草稿。点击 **保存叠加层** 通过中继服务器更新 OBS 输出。
+
+</details>
 
 <details>
 <summary>监听或按规则筛选</summary>
 
 连接 LIVE 后，打开 **将新事件发送到叠加层** 即可显示所选类型的所有事件。更改事件或消息会停止监听。
 
-若只想显示 `!hello` 触发的问候语，请保持监听关闭。将 **Show alert** 操作关联到 `问候`，从列表中选择已保存的 Stage Alerts 或声明式叠加层项目，再将带双层花括号的问候模板填入操作文本。
+若只想显示问候语，请保持监听关闭。将 **Show alert** 关联到 `问候`，选择已保存的项目，再将带双层花括号的问候模板粘贴到操作文本中。
 
 </details>
 
@@ -132,6 +146,8 @@ order: 5
 4. 确认保存。偏好设置立即生效。导入的叠加层会获得新 ID，需要单独创建 OBS 链接。
 
 </DocSteps>
+
+**导入 JSON** 也支持不含自定义图片的桌面版 Stage Alerts v2 文件。每个文件都会创建一个新的 3D 项目。
 
 替换自动化文档会覆盖所有配置、规则、变量和积分设置。导入的事件默认禁用，请先检查操作再启用。插件需单独安装。
 

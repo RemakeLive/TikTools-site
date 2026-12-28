@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "620a1c965c7fb7d8ff9f085df7adae94ae8728d8c84a0254bfc25da41b180407"
-translationRevision: "582d8d861e8522abfe96fe9c39f8453816bc24a7fdcdddef3b12773eb472ba11"
+sourceRevision: "f3247a3a5a82cf8cbbde795d8e9c91bf16487b3698b10c065a75c58a45229ab7"
+translationRevision: "b8c396bdf7713ab81dfc6bf28faaa1032702aaaa8c63bcc471864823e8095cab"
 order: 30
 ---
 
@@ -24,7 +24,17 @@ order: 30
 
 <TourFrame id="automationEventChat" locale="pt" title="Guia interativo: Eventos de chat e comandos" />
 
-`live.chat` → `event.data.command` → `eq` → `hello`
+**Alguém comenta** → **Modelos…**
+
+| Modelo | Valor | Aceita | Ignora |
+| --- | --- | --- | --- |
+| **Comando específico** | `!hello` | `!HELLO Ana` | `/hello` |
+| **Qualquer comando** | — | `/play` · `!help` | `! help` |
+| **Prefixo do comando** | `/` | `/play` | `!play` |
+| **Argumentos do comando** | `Blue` | `/play Blue Moon` | `/blue` |
+| **A mensagem começa com** | `!hel` | `!helper` | `/help` |
+
+Para aceitar `hello` com qualquer prefixo permitido, use esta condição → `live.chat` → `event.data.command` → `eq` → `hello`
 
 ```text
 Olá {{ event.user.uniqueId }}

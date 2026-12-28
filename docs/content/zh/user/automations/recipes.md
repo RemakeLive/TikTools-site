@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "620a1c965c7fb7d8ff9f085df7adae94ae8728d8c84a0254bfc25da41b180407"
-translationRevision: "9b8396cbdf02a3a21aeece7b730b05ccbe55fb5508a385a8b1aaa1c5de4426b5"
+sourceRevision: "f3247a3a5a82cf8cbbde795d8e9c91bf16487b3698b10c065a75c58a45229ab7"
+translationRevision: "12da0ca21bc2682e1d7be7343b07afc4ef1787233fc611c46a036da8038e0d70"
 order: 30
 ---
 
@@ -24,7 +24,17 @@ order: 30
 
 <TourFrame id="automationEventChat" locale="zh" title="交互式指南：聊天事件和命令" />
 
-`live.chat` → `event.data.command` → `eq` → `hello`
+**有人评论** → **模板…**
+
+| 模板 | 值 | 匹配 | 不匹配 |
+| --- | --- | --- | --- |
+| **指定命令** | `!hello` | `!HELLO Ana` | `/hello` |
+| **任意命令** | — | `/play` · `!help` | `! help` |
+| **命令前缀** | `/` | `/play` | `!play` |
+| **命令参数** | `Blue` | `/play Blue Moon` | `/blue` |
+| **消息开头** | `!hel` | `!helper` | `/help` |
+
+用以下条件匹配带任意受支持前缀的 `hello` → `live.chat` → `event.data.command` → `eq` → `hello`
 
 ```text
 你好 {{ event.user.uniqueId }}

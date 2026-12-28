@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "6fbaa29ecb2add39690a72c0fc746138579c2a25700f02b41f96b1804c7b8cf2"
-translationRevision: "24a86d1781c19d9c7e9d277996f62ae4a0a2c6302a008384c26fefe6f08470d9"
+sourceRevision: "9024028d42c6e73e52bdb29c4f05d8507e986d21d9bbb1eacb68c342fc1c1ce6"
+translationRevision: "f454f2f2854e330682fbbfab2557e6a24a495b3c1cdaff587e7daa8f13dd81a2"
 order: 10
 ---
 
@@ -40,12 +40,12 @@ order: 10
 
 [备份与恢复本地工作](../preferences/backups.md) → **插件** → **Stage Alerts**
 
-桌面插件设置与编辑器项目使用的文件格式不同。请使用相同 ID 重建提醒。
+要导出 3D 卡片，请在[网页版 Stage Alerts](../web-app.md#stage) 选择 **桌面版 JSON**，将当前草稿导出供桌面插件使用。Stage Studio 使用另一种格式。
 
 <DocSteps>
 
 1. 从 [Stage Alerts 0.7.2](https://github.com/RemakeLive/plugins-example-tiktools/releases/tag/stage-alerts-v0.7.2) 下载 [tiktools.stage-alerts-0.7.2.plugin](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/tiktools.stage-alerts-0.7.2.plugin)。桌面插件未经签名。请先核实发布者，并确认文件的 SHA-256 与 [SHA256SUMS.txt](https://github.com/RemakeLive/plugins-example-tiktools/releases/download/stage-alerts-v0.7.2/SHA256SUMS.txt) 中的值一致，再到**插件**中安装。`.tgz` 用于构建网页版。
-2. 启用 **Stage Alerts**，打开插件标签页并点击 **新建项目**。在 **目标文档** 中输入 `main` 或自定义 ID，点击 **播放预览** 预览，然后点击 **保存文档** 保存。使用其他 ID 保存会创建副本。
+2. 启用 **Stage Alerts**。打开相应项目，或选择 **New project** 并在 **Target document** 中准确填写文件内的 ID。点击 **Move this document → Open JSON** 导入，使用 **Play preview** 检查效果，然后点击 **Save document** 保存。
 3. 在**自动化**中选择礼物、关注、聊天或排行榜获胜模板。填写相同的 ID，在操作中设置消息和持续时间，然后启用事件和操作。新模板会在有观众昵称时显示昵称。请在插件标签页中保持已保存的项目打开，以便接收对应的提醒。
 
 </DocSteps>
@@ -76,10 +76,12 @@ tiktools api events --topics live.event | bun x --no-install tiktools-overlay --
 
 如果来源空白，请检查终端并测试模拟模式。每次重启都会生成新的私密网址，请在 OBS 中更新。请单独备份自定义模板。
 
-## Cloud {#use-the-cloud-library}
-
-[在浏览器中使用 TikTools](../web-app.md#stage) → Stage Alerts → OBS
-
 本地代理只提供读取功能。SDK 会过滤历史记录和重复 ID。
 
 [Overlay SDK 0.2.0](https://github.com/RemakeLive/tiktools-plugin-sdk/tree/overlay-sdk-v0.2.0/overlay-sdk)
+
+要在本机显示 3D 卡片或字幕而无需使用云服务，请参阅 [Stage 本地播放器设置指南](https://github.com/RemakeLive/TikTools-app/blob/remake/scripts/dev/stage-local.md)。在 TikTools-app 仓库中运行 `scripts/dev/stage-local.ts`，指定下载的叠加层文件。播放器直接接收新的直播事件，独立于自动化规则运行。
+
+## Cloud {#use-the-cloud-library}
+
+[在浏览器中打开 Stage Alerts](../web-app.md#stage)，选择 3D 卡片或字幕，将其私密网址粘贴到 OBS 浏览器源中。保持网页应用打开，在开播前测试。
