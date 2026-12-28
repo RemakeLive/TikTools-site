@@ -12,7 +12,7 @@ import DemoFrame from '../../docs/.vizepress/theme/components/DemoFrame.vue';
 import { toolbarCopy } from '../../docs/.vizepress/theme/demo/toolbar-copy.ts';
 import type { WorkspacePanel } from '../../docs/.vizepress/theme/demo/workspace.ts';
 import type { DemoFrameState, ShowcaseFrameState } from '../../docs/.vizepress/theme/demo/frame-messages.ts';
-import { showcaseSteps, type ShowcaseStepId } from '../../docs/.vizepress/theme/demo/catalog.ts';
+import { messageCatalogs, showcaseSteps, type ShowcaseStepId } from '../../docs/.vizepress/theme/demo/catalog.ts';
 import { stageTestId } from '../../docs/.vizepress/theme/demo/test-ids.ts';
 import IconLayers from '../../docs/.vizepress/theme/components/icons/IconLayers.vue';
 import IconChat from '../../docs/.vizepress/theme/components/icons/IconChat.vue';
@@ -60,15 +60,20 @@ const selected = computed(() => {
 });
 const guides = { ...userGuidePath, ...extraGuides };
 const guide = computed(() => props.docs('user/' + guides[selected.value]));
+function panelTitle(key: 'settings' | 'analytics' | 'diagnostics' | 'plugins') {
+  const navigation = messageCatalogs[props.locale]?.navigation;
+  const name = typeof navigation === 'object' && navigation[key];
+  return typeof name === 'string' ? name : player.value.demo;
+}
 const lessons = computed(() => ({
   connection: { title: copy.value.topics.connection.title, task: landing.value.connectHint },
   feed: { title: landing.value.feed, task: landing.value.stageHint },
   inspector: { title: landing.value.inspector, task: landing.value.inspectorHint },
   automation: copy.value.topics.automation,
-  settings: { title: player.value.demo, task: copy.value.otherTasks.settings.result },
-  analytics: { title: player.value.demo, task: copy.value.otherTasks.analytics.result },
-  plugins: { title: player.value.demo, task: copy.value.otherTasks.plugins.task },
-  debug: { title: player.value.demo, task: copy.value.otherTasks.diagnostics.task },
+  settings: { title: panelTitle('settings'), task: copy.value.otherTasks.settings.result },
+  analytics: { title: panelTitle('analytics'), task: copy.value.otherTasks.analytics.result },
+  plugins: { title: panelTitle('plugins'), task: copy.value.otherTasks.plugins.task },
+  debug: { title: panelTitle('diagnostics'), task: copy.value.otherTasks.diagnostics.task },
   points: copy.value.topics.points,
   alerts: { title: landing.value.alerts, task: landing.value.alertsHint },
 }));
@@ -198,17 +203,17 @@ function setPlaying(start: boolean): void {
       <div ref="windowElement" class="landing-stage__window">
         <div class="landing-stage__bar">
           <span class="practice-label">{{ player.fictional }}</span>
+          <button v-if="selected === 'alerts' && sound.supported()" type="button" class="stage-audio"
+            :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
+            <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
+          </button>
+          <div id="product-stage-tools" class="landing-stage__tools"></div>
           <button class="landing-stage__account" type="button" aria-haspopup="dialog" @click="signIn">
             <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <circle cx="10" cy="6" r="3.25"/><path d="M3.5 18v-1a6.5 5 0 0 1 13 0v1"/>
             </svg>
             {{ accountLink[locale] }}
           </button>
-          <button v-if="selected === 'alerts' && sound.supported()" type="button" class="stage-audio"
-            :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
-            <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
-          </button>
-          <div id="product-stage-tools" class="landing-stage__tools"></div>
         </div>
         <DemoFrame :key="locale" ref="frame" scenario="feed" route="/connections" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" @access="signIn" @panel-change="panelChange" />
       </div>
@@ -281,7 +286,7 @@ function setPlaying(start: boolean): void {
 .practice-label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .practice-label::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #10b4aa; }
 .landing-stage__account {
-  order: 2; justify-content: center; gap: 7px; padding: 0 12px; border-radius: 10px;
+  justify-content: center; gap: 7px; padding: 0 12px; border-radius: 10px;
   color: var(--ink); background: var(--wash); border: 1px solid var(--line);
   font-size: 13px; font-weight: 650; white-space: nowrap;
 }

@@ -94,6 +94,7 @@ test('manual navigation updates the highlighted tool, guide and full demo link',
 
   await demo.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page.locator(selector.stageStep + '[aria-current]')).toHaveCount(0);
+  await expect(page.locator('.landing-showcase__lesson h3')).toHaveText('Settings');
   await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', /\/user\/preferences\/$/);
   await demo.getByRole('tab', { name: 'Account & Cloud' }).click();
   await expect(demo.getByText('Practice workspace')).toBeVisible();
@@ -111,6 +112,6 @@ test('the top web entry opens access in place and restores focus on dismissal', 
   const entry = page.getByRole('button', { name: 'TikTools web', exact: true });
   await entry.click();
   await expect(page.locator('.web-access iframe')).toHaveAttribute('src', /\/app\/\?locale=es&entry=login/);
-  await page.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await page.getByRole('button', { name: 'cerrar', exact: true }).click();
   await expect(entry).toBeFocused();
 });

@@ -51,8 +51,10 @@ async function close() {
   await nextTick();
   const target = launcher;
   launcher = undefined;
-  const button = target?.isConnected && target.getClientRects().length
-    ? target : document.querySelector<HTMLButtonElement>(returning ? '.landing-stage__account' : '.menu-toggle, .landing-stage__account');
+  const button = !returning && target && target !== document.body && target.isConnected && target.getClientRects().length
+    ? target
+    : document.querySelector<HTMLButtonElement>(target?.matches('.web-entry') && !returning
+      ? '.menu-toggle' : '.landing-stage__account');
   if (returning) button?.scrollIntoView({ block: 'center', behavior: 'instant' });
   button?.focus({ preventScroll: true });
 }

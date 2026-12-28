@@ -231,7 +231,7 @@ watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDar
 .demo-frame__bar { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; padding:12px 18px; font-size:13px; }
 .demo-frame__dot { width:7px; height:7px; border-radius:50%; background:var(--vp-c-brand-1); flex-shrink:0; }
 .demo-frame__title { display:inline-flex; align-items:baseline; gap:8px; font-weight:600; }
-.demo-frame__demo-tag { color:inherit; font-size:12px; font-weight:400; opacity:0; transition:opacity .15s; }
+.demo-frame__demo-tag { color:var(--vp-c-text-3); font:10px var(--vp-font-family-mono); font-weight:400; opacity:0; transition:opacity .15s; }
 .demo-frame__bar:hover .demo-frame__demo-tag,
 .demo-frame__title:focus-visible .demo-frame__demo-tag { opacity:1; }
 .demo-frame__tools { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px; flex:1 1 auto; min-width:0; margin-left:auto; }
@@ -252,7 +252,7 @@ watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDar
 .demo-frame__overlay--docked { position:static; opacity:1; pointer-events:auto; transition:none; }
 .demo-frame__overlay a { display:inline-flex; align-items:center; gap:6px; padding:5px 8px; border:1px solid var(--vp-c-divider); border-radius:6px; background:var(--vp-c-bg); color:var(--vp-c-text-1); text-decoration:none; }
 .demo-frame__overlay svg { width:14px; height:14px; }
-.demo-frame__overlay-label { color:var(--vp-c-text-3); font:10px var(--vp-font-family-mono); transition:opacity .15s; }
+.demo-frame__overlay-label { color:inherit; font-size:12px; transition:opacity .15s; }
 /* Literal 1280px values below mirror FRAME_WIDTH in the script. */
 .demo-frame__canvas { position:relative; width:calc(1280px * var(--frame-scale)); height:calc(var(--frame-height) * 1px * var(--frame-scale)); margin-inline:auto; }
 .demo-frame--fit .demo-frame__canvas { width:min(100%,1280px); height:auto; aspect-ratio:1280 / var(--frame-height); }
