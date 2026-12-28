@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
-translationRevision: "89f8e54d2431bd1e2980960daafd58f1d98cd3de084b1a4b368c9fb66c60f1fd"
+sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
+translationRevision: "fa9b001b3a0e99f6ab1922255c8619334428d58902c4ef3f4188b629878d9a36"
 order: 5
 ---
 
@@ -94,7 +94,7 @@ Créez une règle distincte et testez `!hello !quiet`. **Masquer le message** ex
 <details>
 <summary>Quand charger un modèle ONNX</summary>
 
-Commencez avec la voix de l’appareil et le filtre du chat. Pour utiliser un modèle, ouvrez le plugin dans chaque onglet et choisissez le téléchargement ou les fichiers locaux. Prévoyez environ 399 Mo pour Local TTS et 411 Mo pour Neural Moderation.
+Commencez avec la voix de l’appareil et le filtre du chat. Pour charger un modèle, ouvrez le plugin dans chaque onglet et cliquez sur **Télécharger** (Local TTS ≈ 380 Mio, Neural Moderation ≈ 392 Mio). Si vous avez déjà les fichiers, ouvrez **Import manuel → Choisir des fichiers**. Ajoutez-les en une ou plusieurs fois. Le chargement démarre dès que tous les fichiers sont cochés.
 
 Le modèle vérifie les commentaires ciblés de 220 caractères maximum. Un risque faible laisse passer le message. Un risque moyen ou élevé déclenche l’action. Le filtre initial s’applique aux messages plus longs ou si le modèle est occupé ou indisponible.
 
@@ -107,12 +107,14 @@ Le modèle vérifie les commentaires ciblés de 220 caractères maximum. Un risq
 <DocSteps>
 
 1. **Plugins → Plugins web → Stage Alerts** → **Installer** ou **Ouvrir**
-2. Choisissez un projet enregistré, **Nouvelle carte 3D** pour une carte 3D ou **Nouveau texte** pour un bandeau. Réglez la **Couleur** et la **Durée** pour les deux formats.
-3. **Cadeau** → `Merci {name} pour {gift} !` → **Enregistrer**
-4. L’**Aperçu** montre vos modifications. La **Sortie OBS** attend une alerte. Cliquez sur **Tester** hors antenne. Toutes les sources connectées reçoivent le test.
-5. Cliquez sur **Créer et copier l’URL** ou **Copier l’URL de l’overlay**. Collez le lien dans une source navigateur OBS. Gardez-le privé. En cas de fuite, choisissez **Renouveler le jeton** et mettez OBS à jour, ou **Révoquer le jeton** pour couper l’accès.
+2. Recherchez un projet enregistré dans le sélecteur ou ouvrez **Nouveau** et choisissez **Nouvelle carte 3D** ou **Nouveau texte**.
+3. **Cadeau** → `Merci {name} pour {gift} !` → Réglez la **Couleur** et la **Durée** et vérifiez l’**Aperçu** → **Enregistrer**
+4. Dépliez **Source navigateur OBS**. Cliquez sur **Créer et copier l’URL** ou **Copier l’URL de l’overlay**. Collez ce lien privé dans une source navigateur dans OBS.
+5. Hors antenne, ouvrez l’onglet **Sortie OBS** et cliquez sur **Tester**. Toutes les sources connectées reçoivent l’alerte.
 
 </DocSteps>
+
+Si le lien est divulgué, choisissez **Renouveler le jeton** et mettez OBS à jour, ou **Révoquer le jeton** pour couper l’accès.
 
 Les projets existants conservent leur identifiant et leur lien OBS, y compris `stage-alerts` et `overlay-caption`. Chaque nouveau projet a son propre lien.
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fdf1403b5aab716aa31d2d368f42c1f1512854c5038e7b2e321393bdb75a64a5"
-translationRevision: "3d3e007dc503283b91c262f827f2e87d7660f75c09789e9384ae18754bd15b96"
+sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
+translationRevision: "43bbf78ff722570ee8ce79a19f72c3d7a672213a48057f34ab707d4ccc08d6b0"
 order: 5
 ---
 
@@ -94,7 +94,7 @@ Crie uma regra separada e teste `!hello !quiet`. **Ocultar mensagem** ignora fee
 <details>
 <summary>Quando carregar um modelo ONNX</summary>
 
-Comece com a voz do dispositivo e o filtro de chat. Para usar um modelo, abra o plugin em cada aba e escolha entre baixar o modelo ou carregar arquivos locais. Local TTS ocupa cerca de 399 MB e Neural Moderation, 411 MB.
+Comece com a voz do dispositivo e o filtro de chat. Para carregar um modelo, abra o plugin em cada aba e clique em **Baixar** (Local TTS ≈ 380 MiB, Neural Moderation ≈ 392 MiB). Se já tiver os arquivos, abra **Importar manualmente → Escolher arquivos**. Você pode adicioná-los em grupos. O carregamento começa quando todos estiverem marcados.
 
 O modelo verifica comentários que correspondem ao filtro e têm até 220 caracteres. Com risco baixo, a mensagem passa. Com risco médio ou alto, a ação é executada. O filtro original é aplicado a comentários mais longos ou quando o modelo está ocupado ou indisponível.
 
@@ -107,12 +107,14 @@ O modelo verifica comentários que correspondem ao filtro e têm até 220 caract
 <DocSteps>
 
 1. **Plugins → Plugins web → Stage Alerts** → **Instalar** ou **Abrir**
-2. Selecione um projeto salvo, **Novo cartão 3D** para um cartão 3D ou **Novo texto** para uma legenda. Ajuste **Cor** e **Duração** em qualquer um dos formatos.
-3. **Presente** → `Valeu, {name}, por {gift}!` → **Salvar overlay**
-4. A **Prévia** mostra suas edições. A **Saída para OBS** aguarda um alerta. Clique em **Testar** fora do ar. Todas as fontes conectadas recebem o teste.
-5. Escolha **Criar e copiar URL** ou **Copiar URL do overlay**. Cole o link em uma fonte de navegador do OBS. Guarde-o em segredo. Se vazar, use **Rodar token** e atualize o OBS ou **Revogar token** para cortar o acesso.
+2. Busque um projeto salvo no seletor ou abra **Novo** e escolha **Novo cartão 3D** ou **Novo texto**.
+3. **Presente** → `Valeu, {name}, por {gift}!` → Ajuste **Cor** e **Duração** e confira a **Prévia** → **Salvar overlay**
+4. Expanda **Fonte de navegador do OBS**. Clique em **Criar e copiar URL** ou **Copiar URL do overlay**. Cole o link privado em uma fonte de navegador no OBS.
+5. Fora do ar, abra a aba **Saída para OBS** e clique em **Testar**. Todas as fontes conectadas recebem o alerta.
 
 </DocSteps>
+
+Se o link vazar, use **Rodar token** e atualize o OBS ou **Revogar token** para cortar o acesso.
 
 Os projetos existentes mantêm os IDs e links do OBS, inclusive `stage-alerts` e `overlay-caption`. Cada projeto novo tem seu próprio link.
 

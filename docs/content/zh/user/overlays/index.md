@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
-translationRevision: "66b967ee9b08cf11671f4e5c11d2ca4be769dbcea9dd38086f697c8705dc8f5a"
+sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
+translationRevision: "a638079f4281f2fab2b48c5fd4dbe368e725a44ac4596f3b51dadbb6d7ecc1bb"
 order: 10
 ---
 
@@ -40,7 +40,7 @@ order: 10
 
 [备份与恢复本地工作](../preferences/backups.md) → **插件** → **Stage Alerts**
 
-要导出 3D 卡片，请在[网页版 Stage Alerts](../web-app.md#stage) 选择 **桌面版 JSON**，将当前草稿导出供桌面插件使用。Stage Studio 使用另一种格式。
+在[网页版 Stage Alerts](../web-app.md#stage) 中选中 3D 卡片，点击 **新建** 旁的 **桌面版 JSON** 下载图标，即可将当前草稿导出供桌面插件使用。Stage Studio 使用另一种格式。
 
 <DocSteps>
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
-translationRevision: "01778bce5a26324c111a93ce75c5ff58e2d01d016254196f9810cdc939d11eb2"
+sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
+translationRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
 order: 10
 ---
 
@@ -40,7 +40,7 @@ To try one Vue layer, choose **Copy component**. In **Automations → Quick temp
 
 [Back up and restore local work](../preferences/backups.md) → **Plugins** → **Stage Alerts**
 
-For a 3D card, select **Desktop JSON** in [Stage Alerts on the web](../web-app.md#stage). This exports the current draft for the desktop plugin. Stage Studio uses a separate file format.
+In [Stage Alerts on the web](../web-app.md#stage), select a 3D card and click the **Desktop JSON** download icon beside **New**. This exports the current draft for the desktop plugin. Stage Studio uses a separate file format.
 
 <DocSteps>
 
