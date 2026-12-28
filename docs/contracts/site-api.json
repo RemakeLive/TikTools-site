@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedFrom": "tiktools-app",
+  "generatedFrom": "remakelive-studio",
   "demo": {
     "routes": [
       "/connections",
