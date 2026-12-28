@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "81a5cee0b6c4b899b0c5178c121117efb23eddd16395ca58af31480130f488d4"
-translationRevision: "81a5cee0b6c4b899b0c5178c121117efb23eddd16395ca58af31480130f488d4"
+sourceRevision: "653e2e0872da0cff5057702f211c236ab5fb238f7b358b0c0fbd57ecbe2db8ac"
+translationRevision: "653e2e0872da0cff5057702f211c236ab5fb238f7b358b0c0fbd57ecbe2db8ac"
 order: 40
 ---
 
@@ -23,6 +23,8 @@ order: 40
 ## Select a channel {#select-a-channel}
 
 The [release list](https://github.com/RemakeLive/remakelive-studio/releases) identifies stable versions and prereleases. A candidate such as `-rc` is intended for verification. The application updater distinguishes stable and beta feeds; it authenticates signed metadata before offering a version. An unsigned JSON file or a changed installer is not an accepted update.
+
+**Migrating from TikTools?** The old updater checks the TikTools feed. When a package named `RemakeLive-Studio-…` appears in the release list, back up your profile and install that version manually once. Check the version and profile after restarting.
 
 ## Check and install {#check-and-install}
 

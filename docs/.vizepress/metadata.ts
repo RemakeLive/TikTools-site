@@ -1,6 +1,6 @@
 import type { HeadConfig } from '@remakelive/vizepress';
 import { docLocales, localizedDocumentPath, type DocLocale } from '../locales.ts';
-import { product, socialMetadata } from '../scripts/social.ts';
+import { product, siteIcon, socialMetadata } from '../scripts/social.ts';
 
 /** Developer guides and release notes open with localized prose. Ignore snippets, demos and markup. */
 export function introduction(source: string): string {
@@ -26,6 +26,7 @@ export function docMetadata(siteUrl: string, path: string, title: string, descri
     'link', { rel: 'alternate', hreflang: lang, href: new URL(target, siteUrl).href },
   ];
   return [
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: new URL(siteIcon, siteUrl).pathname }],
     ['link', { rel: 'canonical', href: url }],
     ...docLocales.map(lang => alternate(lang, `${lang}/${tail}`)),
     alternate('x-default', tail ? `en/${tail}` : 'docs/'),

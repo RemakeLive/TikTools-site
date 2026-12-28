@@ -75,6 +75,7 @@ export default {
     authHelp: 'Si la sala requiere autenticación, utiliza una sesión autorizada reciente en el campo de cookie. No compartas su valor.',
   },
   releases: {
+    latestStable: 'Última estable', latestCandidate: 'Última candidata',
     stable: 'Estable', prerelease: 'Preliminar', notes: 'Notas de la versión', source: 'Código fuente',
     downloads: 'Descargas disponibles', noDownloads: 'No hay descargas publicadas para este sistema en esta versión.',
     checksums: 'Sumas de verificación', published: 'Publicada', snapshot: 'Datos consultados en GitHub',

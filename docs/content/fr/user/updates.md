@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "81a5cee0b6c4b899b0c5178c121117efb23eddd16395ca58af31480130f488d4"
-translationRevision: "e1904e561dbe91b0cf79e285de8a1f249006a0029abf6502553ba9de7bc0684d"
+sourceRevision: "653e2e0872da0cff5057702f211c236ab5fb238f7b358b0c0fbd57ecbe2db8ac"
+translationRevision: "0e338152b3e040815b602a58163cca16f1f5eaebac0801897147db9b2a7c5a0a"
 order: 40
 ---
 
@@ -23,6 +23,8 @@ order: 40
 ## Choisir un canal {#select-a-channel}
 
 La [liste des versions](https://github.com/RemakeLive/remakelive-studio/releases) distingue les versions stables des préversions. Une version candidate telle que `-rc` est destinée aux vérifications. Le système de mise à jour distingue les flux stable et bêta ; il authentifie les métadonnées signées avant de proposer une version. Un fichier JSON non signé ou un installateur modifié ne constitue pas une mise à jour acceptée.
+
+**Vous utilisez TikTools ?** L’ancien outil de mise à jour consulte le canal TikTools. Dès qu’un fichier `RemakeLive-Studio-…` apparaît dans la liste des versions, sauvegardez votre profil et installez cette version manuellement une première fois. Vérifiez la version et le profil après le redémarrage.
 
 ## Rechercher et installer {#check-and-install}
 

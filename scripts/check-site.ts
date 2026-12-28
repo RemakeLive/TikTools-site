@@ -1,3 +1,4 @@
+import { siteIcon, socialImage } from '../docs/scripts/social.ts';
 import { docLocales, localizedDocumentPath } from '../docs/locales.ts';
 import { landingPath } from '../landing/src/links.ts';
 import { resolve } from 'node:path';
@@ -21,8 +22,11 @@ for (const path of ['', 'docs/', 'landing/', ...docLocales.flatMap(locale => [`$
 }
 
 const decode = (path: string) => new TextDecoder().decode(artifact.files.get(path));
-const image = 'social/remakelive-studio.png';
-if (!artifact.files.has(image)) throw new Error(`Missing social image: ${image}`);
+if (!artifact.files.has(siteIcon)) throw new Error('Missing site icon');
+for (const locale of docLocales) {
+  const image = artifact.files.get(socialImage(locale));
+  if (!image || image[0] !== 0xff || image[1] !== 0xd8) throw new Error('Missing JPEG for ' + locale);
+}
 const xml = decode('sitemap.xml');
 if (xml.includes('<lastmod>')) throw new Error('Site builds do not have reliable page modification dates.');
 const entries = new Map<string, string>();
@@ -46,9 +50,16 @@ for (const path of artifact.files.keys()) {
   if (!head.includes(`<link rel="canonical" href="${canonical}">`) || head.match(/<link rel="canonical"/g)?.length !== 1) {
     throw new Error(`Expected a single canonical URL in ${path}: ${canonical}`);
   }
+  const language = head.match(/<html[^>]+lang="([^"]+)"/)?.[1];
+  const locale = docLocales.find(lang => lang === language);
+  if (!locale) throw new Error(`Missing or unsupported language in ${path}`);
+  const image = socialImage(locale);
   const description = head.match(/<meta name="description" content="([^"]+)">/)?.[1];
   if (!description || !head.includes(`<meta property="og:url" content="${canonical}">`)
     || !head.includes(`<meta property="og:image" content="${site.url}${image}">`)
+    || !head.includes(`<meta name="twitter:image" content="${site.url}${image}">`)
+    || !head.includes('<meta property="og:image:type" content="image/jpeg">')
+    || !head.includes(`href="${site.base}${siteIcon}"`)
     || !head.includes('<meta name="twitter:card" content="summary_large_image">')
     || head.includes('content="noindex"')) throw new Error(`Invalid search metadata in ${path}`);
   if (alias) continue;

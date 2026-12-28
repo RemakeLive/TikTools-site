@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { mountWaves } from '../../../../design/waves.ts';
+import { landingPath } from '../../../../landing/src/links.ts';
 import { useData, withBase } from '@remakelive/vizepress';
 import { docCopy, docLocales, documentLocale } from '../../../locales.ts';
 import { experienceCopy } from '../../../experience/copy.ts';
@@ -30,7 +31,7 @@ function toggleMotion() {
 }
 // The interactive demo showcase lives on the landing page now; the docs
 // home links there instead of embedding it.
-const demoHref = computed(() => withBase(`/landing/${locale.value}/#demo`));
+const demoHref = computed(() => withBase(`/${landingPath(locale.value)}#demo`));
 const copy = computed(() => experienceCopy[locale.value]);
 const topics: Topic[] = ['connection', 'automation', 'points'];
 const icons = { connection: IconLink, automation: IconFlow, points: IconCoins };
