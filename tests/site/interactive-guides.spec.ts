@@ -213,6 +213,15 @@ for (const locale of docLocales) {
     await page.goto(`${locale}/releases/`);
     await expect(page.locator('.release-card')).toHaveCount(snapshot.releases.length);
     const cards = page.locator('.release-card');
+    await expect(cards.first().locator('.release-card__channel')).toHaveText('Latest stable');
+    await expect(cards.nth(1).locator('.release-card__channel')).toHaveText('Latest release candidate');
+    await expect(page.locator('.release-list__snapshot a').first()).toHaveAttribute('href',
+      'https://github.com/RemakeLive/remakelive-studio/releases/latest');
+    const downloads = page.locator('.release-card__assets a');
+    expect(await downloads.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(
+      snapshot.releases.flatMap(release => release.assets)
+        .filter(asset => /-(windows|linux)-|\.appimage$/i.test(asset.name) && !/\.(sig|json|txt)$/i.test(asset.name))
+        .map(asset => asset.url));
     for (const [index, release] of snapshot.releases.entries()) {
       const card = cards.nth(index);
       await expect(card.getByRole('heading', { level: 2 })).toHaveText(release.name);

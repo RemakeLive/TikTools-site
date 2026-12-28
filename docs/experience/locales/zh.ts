@@ -20,6 +20,6 @@ const copy: ExperienceCopy = {
   },
   previewLabels: { creator: '主播', event: '观众事件', action: '自动化', output: '直播画面', chat: '聊天消息', gift: '收到礼物', connected: '已连接', disconnected: '未连接', message: '你好，RemakeLive Studio！' },
   connectionStates: { label: '连接示例', normal: '连接成功', offline: '主播未开播', auth: '需要会话', offlineHelp: '主播尚未开播。请确认直播已经开始，再重试连接。', authHelp: '此直播间需要授权的 TikTok 会话。在桌面应用中，将新的会话 Cookie 填入遮蔽内容的字段。请勿将凭据粘贴到本演示中。' },
-  releases: { stable: '稳定版', prerelease: '预发行版', notes: '发行说明', source: '源码', downloads: '下载', noDownloads: '此快照中没有适用于此系统的已发布下载。', checksums: 'SHA-256 校验和', published: '已发布', snapshot: '发行快照验证日期', refresh: '在 GitHub 查看最新发行版', all: '全部', highlights: '主要变化', unavailable: '发行数据暂不可用。请在 GitHub 查看已发布发行版。' },
+  releases: { latestStable: '最新稳定版', latestCandidate: '最新候选版', stable: '稳定版', prerelease: '预发行版', notes: '发行说明', source: '源码', downloads: '下载', noDownloads: '此快照中没有适用于此系统的已发布下载。', checksums: 'SHA-256 校验和', published: '已发布', snapshot: '发行快照验证日期', refresh: '在 GitHub 查看最新发行版', all: '全部', highlights: '主要变化', unavailable: '发行数据暂不可用。请在 GitHub 查看已发布发行版。' },
 };
 export default copy;

@@ -84,6 +84,7 @@ export default {
     authHelp: 'A sala exige uma sessão autorizada. Na aplicação, use o campo mascarado de cookie e confira os diagnósticos. A demonstração não precisa de uma credencial real.',
   },
   releases: {
+    latestStable: 'Última versão estável', latestCandidate: 'Última versão candidata',
     stable: 'Estável',
     prerelease: 'Prévia',
     notes: 'Notas da versão',

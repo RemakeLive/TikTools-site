@@ -1,10 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { isCandidate, releaseBase, repository } from '../../docs/experience/release.ts';
 
 // Explicit refresh: builds and documentation visitors never depend on GitHub API availability.
 // `--check` is the CI gate: it fails when a published release is missing from the snapshot.
-const repository = 'RemakeLive/remakelive-studio';
-const source = `https://api.github.com/repos/${repository}/releases?per_page=5`;
-const prefix = `https://github.com/${repository}/releases/`;
+const api = `https://api.github.com/repos/${repository}/releases`;
+const source = `${api}?per_page=30`;
+const limit = 5;
 const snapshotUrl = new URL('../../docs/experience/releases.json', import.meta.url);
 
 export interface Release { tag_name: string; name: string; html_url: string; published_at: string | null; draft: boolean; prerelease: boolean; body: string | null; assets: Array<{ name: string; size: number; browser_download_url: string; state: string }> }
@@ -17,24 +18,53 @@ function headers(token = process.env.GITHUB_TOKEN): Record<string, string> {
     : { Accept: 'application/vnd.github+json' };
 }
 
+function desktopRelease(entry: Release) {
+  return /^v\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(entry.tag_name) && !entry.draft && entry.published_at
+    && entry.html_url === `${releaseBase}/tag/${entry.tag_name}`;
+}
+
+async function officialStable(request: Fetch) {
+  // GitHub's designated "Latest" can differ from the most recently published stable.
+  try {
+    const response = await request(`${api}/latest`, { headers: headers() });
+    if (!response.ok) return;
+    const entry: Release = await response.json();
+    if (desktopRelease(entry) && !entry.prerelease) return entry;
+  } catch {
+    // The list still provides a dated fallback if /latest is unavailable.
+  }
+}
+
 export async function fetchPublishedReleases(request: Fetch = fetch): Promise<Release[]> {
-  const published: Release[] = [];
-  for (let page = 1; published.length < 5; page++) {
+  const published = new Map<string, Release>();
+  let latest: Release | undefined;
+  for (let page = 1; ; page++) {
     const response = await request(`${source}&page=${page}`, { headers: headers() });
     if (!response.ok) throw new Error(`GitHub releases: ${response.status}`);
     const entries: Release[] = await response.json();
-    published.push(...entries.filter(entry =>
-      /^v\d+\.\d+\.\d+/.test(entry.tag_name) && !entry.draft && entry.published_at && entry.html_url.startsWith(prefix)));
-    if (entries.length < 5 || !response.headers.get('link')?.includes('rel="next"')) break;
+    if (page === 1) latest = await officialStable(request);
+    for (const entry of entries.filter(desktopRelease)) published.set(entry.tag_name, entry);
+    if (!response.headers.get('link')?.includes('rel="next"')) break;
+    const seen = [...published.values()];
+    if (seen.length >= limit && (latest || seen.some(entry => !entry.prerelease))
+      && seen.some(entry => entry.prerelease && isCandidate(entry.tag_name))) break;
   }
-  return published.slice(0, 5);
+  const recent = [...published.values()].sort(byPublication);
+  const stable = latest ?? recent.find(entry => !entry.prerelease);
+  const candidate = recent.find(entry => entry.prerelease && isCandidate(entry.tag_name));
+  // Reserve one slot for each channel before filling the remaining cards by date.
+  const selected = [stable, candidate].filter((entry): entry is Release => !!entry);
+  return selected.concat(recent.filter(entry => entry.tag_name !== stable?.tag_name && entry !== candidate)).slice(0, limit);
+}
+
+function byPublication(a: Release, b: Release) {
+  return Date.parse(b.published_at ?? '') - Date.parse(a.published_at ?? '');
 }
 
 /** Newest published release absent from the snapshot, or undefined when the snapshot is current. */
 export function staleRelease(snapshot: Snapshot, published: Release[]): Release | undefined {
-  const newest = published.toSorted((a, b) => Date.parse(b.published_at ?? '') - Date.parse(a.published_at ?? ''))[0];
-  if (!newest) throw new Error('GitHub returned no published releases; cannot verify the snapshot.');
-  return snapshot.releases.some(release => release.tag === newest.tag_name) ? undefined : newest;
+  if (!published.length) throw new Error('GitHub returned no published releases; cannot verify the snapshot.');
+  return published.toSorted(byPublication).find(entry => !snapshot.releases.some(release => release.tag === entry.tag_name));
 }
 
 export async function checkSnapshot(request: Fetch = fetch): Promise<string> {
@@ -43,7 +73,7 @@ export async function checkSnapshot(request: Fetch = fetch): Promise<string> {
   if (missing) {
     throw new Error(`docs/experience/releases.json lacks ${missing.tag_name}, published ${missing.published_at}. Run: bun scripts/release/refresh-docs-releases.ts`);
   }
-  return `Release snapshot is current (newest: ${snapshot.releases[0]?.tag}).`;
+  return `Release snapshot is current (${snapshot.releases.length} releases).`;
 }
 
 async function refresh(): Promise<string> {
@@ -60,18 +90,24 @@ async function refresh(): Promise<string> {
     const highlights = bullets.slice(0, 3).map((line) => line.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/\s+by @\S+\s*(?:in)?\s*$/, '').replace(/[*`]/g, '').trim());
     // Some releases publish only a comparison link. Use its actual commit titles,
     // rather than guessing release features from the application version.
-    const comparison = prose.match(/https:\/\/github\.com\/(?:RemakeLive|memelser|nglmercer)\/remakelive-studio\/compare\/([\w.~-]+\.\.\.[\w.~-]+)/)?.[1];
+    const comparison = prose.match(/https:\/\/github\.com\/(?:RemakeLive|memelser|nglmercer)\/(?:remakelive-studio|TikTools-app)\/compare\/([\w.~-]+\.\.\.[\w.~-]+)/)?.[1];
     if (!highlights.length && comparison) {
-      const changes = await fetch(`https://api.github.com/repos/${repository}/compare/${comparison}`, { headers: headers() });
-      if (!changes.ok) throw new Error(`GitHub comparison: ${changes.status}`);
-      const data = await changes.json() as { commits: Array<{ commit: { message: string } }> };
-      highlights.push(...data.commits.slice(-3).map((commit) => commit.commit.message.split('\n')[0]!));
+      try {
+        const changes = await fetch(`https://api.github.com/repos/${repository}/compare/${comparison}`, { headers: headers() });
+        if (!changes.ok) throw new Error(`GitHub comparison: ${changes.status}`);
+        const data = await changes.json() as { commits: Array<{ commit: { message: string } }> };
+        highlights.push(...data.commits.slice(-3).map((commit) => commit.commit.message.split('\n')[0]!));
+      } catch {
+        console.warn(`GitHub comparison unavailable for ${entry.tag_name}. Keeping the published downloads.`);
+      }
     }
     return {
       tag: entry.tag_name, name: entry.name || entry.tag_name, url: entry.html_url,
       publishedAt: entry.published_at, prerelease: entry.prerelease,
       highlights,
-      assets: entry.assets.filter((asset) => asset.state === 'uploaded' && asset.browser_download_url.startsWith(`${prefix}download/`)).map((asset) => ({ name: asset.name, size: asset.size, url: asset.browser_download_url })),
+      assets: entry.assets.filter((asset) => asset.state === 'uploaded'
+        && asset.browser_download_url.startsWith(`${releaseBase}/download/${entry.tag_name}/`))
+        .map((asset) => ({ name: asset.name, size: asset.size, url: asset.browser_download_url })),
     };
   }));
   if (!releases.length) throw new Error('GitHub returned no published releases; retaining the existing snapshot.');
