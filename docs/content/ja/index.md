@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
-translationRevision: "a759fc4bbc9a14b92fcf87481bc8c2fcb81174747aacfc2fec66cbd6085e59f8"
+sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
+translationRevision: "8efa4742c349d6d4bef36ceb2ba8043a50e6bb4164f4043911cd223f4ae5c52b"
 layout: page
 order: 0
 ---
@@ -51,6 +51,7 @@ order: 0
 
 LIVE に接続し、視聴者にポイントを付与して、配信中の反応を自動化。最初のクリックから結果の確認まで、操作ごとのガイドで進められます。
 
+- [ブラウザーで TikTools を使う](./user/web-app.md)
 - [最初の自動化を作る](./user/automations/first-rule.md)
 - [OBS とオーバーレイを設定する](./user/overlays/index.md)
 - [視聴者ポイントを理解する](./user/points/rules.md)

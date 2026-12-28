@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "50f54f3b542f48f07fb92a5cca554a5e864eace874367f04560bdf19f8a74104"
-translationRevision: "b09982f5cc30981718e56f375fc158c16db9d488291241cad4a4cf506fed4733"
+sourceRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
+translationRevision: "52be331b6d52f6490f0446028cc17db7e260c27c3fe7125df0ac8248a040f568"
 order: 20
 ---
 
 # Crear tu primera regla de registro {#create-your-first-logging-rule}
 
 ## Objetivo y requisitos {#goal-and-prerequisites}
+
+¿Usas TikTools en el navegador? Sigue [la regla de saludo en la web](../web-app.md#profile) para probar un filtro de chat, la voz o los puntos extra.
 
 Aprende a convertir un mensaje de chat en una línea de registro local. Primero crearás la acción y después el evento que la dispara. Necesitas el host de escritorio abierto y acceso a **Automatizaciones**; no hacen falta cuenta de Cloud, servicio de audio ni destino externo.
 

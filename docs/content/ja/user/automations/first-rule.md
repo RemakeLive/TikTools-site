@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "50f54f3b542f48f07fb92a5cca554a5e864eace874367f04560bdf19f8a74104"
-translationRevision: "434b4d74d6a4b8e5754464c4fb2e0da92ca8ff40960fe69371bc8bb8f346cd0a"
+sourceRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
+translationRevision: "5048e9117ec0786fbe7384e735ba4ca1d99961f9189ffdb2afea5adf7072127e"
 order: 20
 ---
 
 # 最初のログ記録ルールを作る {#create-your-first-logging-rule}
 
 ## 目的と前提条件 {#goal-and-prerequisites}
+
+ブラウザーを使う場合は [ウェブ版の挨拶ルール](../web-app.md#profile) でチャットの絞り込み、読み上げ、ボーナスポイントを試せます。
 
 チャットイベントから、読みやすいローカルログを1行出力します。デスクトップホストが起動し、**自動化** を開ける必要があります。Cloud アカウント、音声サービス、外部エンドポイントは不要です。
 

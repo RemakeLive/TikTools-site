@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "959f11c42a4314bc8e09730f5fe56cc762f9e826e268f8f761c404b7d8250430"
-translationRevision: "f1b742b5cf613efb5b8e56a6ca8db01f8ee820b19491b636790837ec77637b2b"
+sourceRevision: "79bf6734e521ca5c8fb4caf0e89fcf851c56f9f606c484caba0c1a50f1b418dc"
+translationRevision: "12dfaff4f128b97af7f19a7f89b437e7926bbe4e8066ec15538576a9deb5391c"
 order: 10
 ---
 
 # Instale e gerencie plugins {#install-and-manage-plugins}
 
 ## Objetivo e pré-requisitos {#goal-and-prerequisites}
+
+No navegador, use [ações integradas](../web-app.md#actions) ou [instale o Stage Alerts para OBS](../web-app.md#stage). As instruções de pacotes abaixo se aplicam ao desktop.
 
 Adicione uma integração, revise o acesso solicitado e confirme que suas ações podem ser usadas. Você precisa de um pacote de desktop compatível com o sistema operacional, a arquitetura e a versão de host do plugin. Operações de catálogo remoto e download exigem acesso à rede; alguns serviços baseados em conta também exigem [login no Cloud](../cloud/account.md).
 

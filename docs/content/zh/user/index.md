@@ -7,14 +7,14 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "24b338e5d23e537cd8f170002370c0133e93b48bf5fd219dd5384577de89d525"
-translationRevision: "0c3063de159546e7710b5708c2127a8687db6e71d8a286b8d373f709662cdced"
+sourceRevision: "da079c3428204e1632a3c703e8a3d482b714e68af73ccee390082882fe51216f"
+translationRevision: "72b12b4fc23e69a01bcd59329eaeda7efe6d041e26cad50dc4c91f3faadf1568"
 order: 0
 ---
 
 # 使用 TikTools {#use-tiktools}
 
-TikTools 可将 Windows 或 Linux 桌面连接到 TikTok LIVE，显示直播事件、记录观众积分，并在你的电脑上执行规则。桌面界面与可选的无界面宿主共用同一个 Rust 核心。Cloud 账户与 TikTok 连接相互独立。
+使用 TikTools 账户即可[在浏览器中连接公开直播](web-app.md)。Windows 和 Linux 桌面版支持本地免登录使用和原生插件。以下是桌面版的设置步骤。
 
 ## 选择你的第一项任务 {#choose-your-first-task}
 

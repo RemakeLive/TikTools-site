@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
-translationRevision: "5bf3104c83afb7e1060ebcc22eb6582c8a3f4730aba68e99c6ad48690db76bb8"
+sourceRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
+translationRevision: "dbb07d0e3d406382bc79d34ec6625f8a29a7b8e89a7b5bdadf22532a5a2c74b9"
 layout: page
 order: 0
 ---
@@ -51,6 +51,7 @@ Set up your first stream, automate chat events or build a plugin.
 
 Connect your stream, reward your viewers, and automate the moments that matter. Follow a workflow from its first click to a result you can check.
 
+- [Use TikTools in your browser](./user/web-app.md)
 - [Create your first automation](./user/automations/first-rule.md)
 - [Set up OBS and overlays](./user/overlays/index.md)
 - [Understand viewer points](./user/points/rules.md)

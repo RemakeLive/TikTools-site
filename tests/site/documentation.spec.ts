@@ -57,6 +57,26 @@ async function localNetworkOnly(page: Page, baseURL: string) {
 // `docs/scripts/content.test.ts`, not in the browser suite.
 
 for (const locale of docLocales) {
+  test(`the ${locale} web tutorial opens the localized workspace and keeps test data copyable`, async ({ page, baseURL }) => {
+    await page.setViewportSize(viewport.mobile);
+    await page.goto(`${locale}/`);
+    await page.locator('.docs-home__path a[href$="/user/web-app.html"]').click();
+    await expect(page.locator('h1#web-app')).toBeVisible();
+    const launch = page.locator('.doc-steps a[target="_blank"]');
+    expect(await launch.evaluate(link => link instanceof HTMLAnchorElement && link.href))
+      .toBe(new URL(`app/?locale=${locale}`, baseURL).href);
+    const template = page.locator('pre code').first();
+    await expect(template).toHaveText('{{ globals.greeting }} {{ event.user.nickname }}');
+    const sample = await page.locator('.language-json pre code').innerText();
+    expect(JSON.parse(sample)).toMatchObject({
+      type: 'live.chat',
+      user: { nickname: 'Ana' },
+      data: { comment: '!hello' },
+    });
+    await expect(page.locator('iframe')).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
   test(`localized built pages (${locale}) expose matching lang, canonical, hreflang and sitemap entries`, async ({ request }) => {
     const sitemap = await request.get('sitemap.xml');
     expect(sitemap.ok()).toBe(true);

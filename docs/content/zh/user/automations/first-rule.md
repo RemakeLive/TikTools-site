@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "50f54f3b542f48f07fb92a5cca554a5e864eace874367f04560bdf19f8a74104"
-translationRevision: "adb3a7296219cf35cddf603d2caba046f50622d8b30738cd9e52a24a17129eb1"
+sourceRevision: "a059a345c44d59cc5c81f591989aad2ce9d48409ad1b6c6269761d16f9b76e8f"
+translationRevision: "13c38d03a8f62d204708ec9f54ea7e10534918d7102a0511eef2b242afb4b0e1"
 order: 20
 ---
 
 # 创建第一条日志规则 {#create-your-first-logging-rule}
 
 ## 目标与前置条件 {#goal-and-prerequisites}
+
+在浏览器中使用 TikTools？请按照[网页版问候规则](../web-app.md#profile)测试聊天过滤、朗读或奖励积分。
 
 将聊天事件转为一行易读的本地日志。你需要运行中的桌面宿主，并能访问 **自动化**。无需 Cloud 账户、音频服务或外部端点。
 

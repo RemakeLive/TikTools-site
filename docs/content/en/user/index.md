@@ -7,14 +7,14 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "24b338e5d23e537cd8f170002370c0133e93b48bf5fd219dd5384577de89d525"
-translationRevision: "24b338e5d23e537cd8f170002370c0133e93b48bf5fd219dd5384577de89d525"
+sourceRevision: "da079c3428204e1632a3c703e8a3d482b714e68af73ccee390082882fe51216f"
+translationRevision: "da079c3428204e1632a3c703e8a3d482b714e68af73ccee390082882fe51216f"
 order: 0
 ---
 
 # Use TikTools {#use-tiktools}
 
-TikTools connects a Windows or Linux desktop to a TikTok LIVE, displays its events, keeps viewer points and runs rules on your computer. The desktop interface and the optional headless host share the same Rust core. A Cloud account is separate from the TikTok connection.
+For a public TikTok LIVE, [use TikTools in your browser](web-app.md) with a TikTools account. The Windows and Linux desktop apps run locally without sign-in and support native plugins. The steps below describe the desktop setup.
 
 ## Choose your first task {#choose-your-first-task}
 
