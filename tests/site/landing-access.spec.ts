@@ -50,6 +50,10 @@ for (const width of [390, 1280]) {
 
     await page.reload();
     await expect(frame).toHaveAttribute('src', /&resume=1$/);
+  // Back during a pending session restore must also dismiss the access frame.
+  await page.goBack();
+  await expect(entry).toBeVisible();
+  await expect(frame).toHaveCount(0);
     await expect(fake).toHaveCount(0);
     await app.evaluate(() => parent.postMessage('tiktools:workspace-ready', location.origin));
     await expect(page.locator('.web-access--workspace')).toBeVisible();

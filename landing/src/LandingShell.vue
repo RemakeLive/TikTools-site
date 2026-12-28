@@ -27,7 +27,7 @@ function navigate() {
   if (history.state?.[marker] === true && !source.value) {
     resume = true;
     void open();
-  } else if (workspace.value && !history.state?.[marker]) void close();
+  } else if ((workspace.value || resume) && !history.state?.[marker]) void close();
 }
 
 async function open() {
