@@ -48,3 +48,24 @@ test('the advanced demo opens only on request and closes without resetting the e
   await expect(page.locator('iframe')).toHaveCount(0);
   expect(await guide.getAttribute('data-step')).toBe(step);
 });
+
+test('the initial example stays readable and inactive until the article scripts are ready', async ({ page }) => {
+  const scripts = Promise.withResolvers<void>();
+  await page.route('**/*.js', async route => {
+    await scripts.promise;
+    await route.continue();
+  });
+  const guide = page.locator('[data-guide="webConnection"]');
+  const next = guide.locator('.rm-guide-scene button');
+  try {
+    await page.goto('es/user/web-app.html', { waitUntil: 'commit' });
+    await expect(guide).toContainText('@luna_live');
+    await expect(guide.getByRole('combobox')).toBeDisabled();
+    await expect(next).toBeDisabled();
+  } finally {
+    scripts.resolve();
+  }
+  await expect(next).toBeEnabled();
+  await next.click();
+  await expect(guide).toHaveAttribute('data-step', 'explore');
+});
