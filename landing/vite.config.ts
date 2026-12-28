@@ -8,13 +8,17 @@ import { siteConfig } from '../scripts/lib/site-config.ts';
 
 const root = resolve(import.meta.dirname);
 
-/** The landing reads the demo contract, not the translations and references that the docs render. */
+/** Keep only the demo contract and its translated panel labels in the landing bundle. */
 function demoContractOnly(file: string): string {
-  const { demo, tours, showcaseSteps, version } = JSON.parse(readFileSync(file, 'utf8'));
+  const { demo, tours, showcaseSteps, version, messages } = JSON.parse(readFileSync(file, 'utf8'));
+  const catalogs = Object.fromEntries(locales.map(locale => {
+    const { settings, analytics, diagnostics, plugins } = messages.catalogs[locale].navigation;
+    return [locale, { navigation: { settings, analytics, diagnostics, plugins } }];
+  }));
   return JSON.stringify({
     version, demo, showcaseSteps,
     tours: { scenarios: tours.scenarios, routes: tours.routes, tutorialIds: tours.tutorialIds, modules: [], registry: {}, catalogs: {} },
-    messages: { catalogs: {}, host: {} },
+    messages: { catalogs, host: {} },
   });
 }
 

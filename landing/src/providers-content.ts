@@ -2,6 +2,7 @@ import type { DocLocale } from '../../docs/locales.ts';
 
 const providers = {
   tiktok: 'https://github.com/RemakeLive/tiktools-provider-tiktok',
+  kick: 'https://github.com/RemakeLive/tiktools-provider-kick',
   twitch: 'https://github.com/RemakeLive/tiktools-provider-twitch',
   sdk: 'https://github.com/RemakeLive/tiktools-provider-sdk',
 } as const;
@@ -11,26 +12,26 @@ type ProviderCopy = { title: string; lead: string; initial: string; available: s
 export const providerContent: Record<DocLocale, ProviderCopy> = {
   en: {
     title: 'Your stream, your provider', lead: 'Independent live providers connect your platform to TikTools’ feed, rules and points.',
-    initial: 'Original provider', available: 'Also available', note: 'Provider availability and supported events depend on your installed version and platform. The rose machine is a TikTok example, not a requirement.', sdk: 'Build a provider',
+    initial: 'Original provider', available: 'Also available', note: "Connect a public TikTok LIVE in the browser. Desktop also supports providers such as Twitch and {kick}.", sdk: 'Build a provider',
   },
   es: {
     title: 'Tu directo, tu proveedor', lead: 'Los proveedores independientes conectan tu plataforma con el feed, las reglas y los puntos de TikTools.',
-    initial: 'Proveedor inicial', available: 'También disponible', note: 'La disponibilidad y los eventos dependen de la versión instalada y la plataforma. La máquina de rosas es un ejemplo de TikTok, no un requisito.', sdk: 'Crear un proveedor',
+    initial: 'Proveedor inicial', available: 'También disponible', note: "La web conecta canales públicos de TikTok LIVE. En escritorio también puedes instalar proveedores como Twitch y {kick}.", sdk: 'Crear un proveedor',
   },
   pt: {
     title: 'Sua live, seu provedor', lead: 'Provedores independentes conectam sua plataforma ao feed, às regras e aos pontos do TikTools.',
-    initial: 'Provedor inicial', available: 'Também disponível', note: 'A disponibilidade e os eventos dependem da versão instalada e da plataforma. A máquina de rosas é um exemplo do TikTok, não um requisito.', sdk: 'Criar um provedor',
+    initial: 'Provedor inicial', available: 'Também disponível', note: "Na web, conecte canais públicos do TikTok LIVE. No computador também há provedores para Twitch e {kick}.", sdk: 'Criar um provedor',
   },
   fr: {
     title: 'Votre direct, votre fournisseur', lead: 'Des fournisseurs indépendants relient votre plateforme au fil, aux règles et aux points de TikTools.',
-    initial: 'Fournisseur initial', available: 'Également disponible', note: 'La disponibilité et les événements dépendent de la version installée et de la plateforme. La machine à roses est un exemple TikTok, pas une obligation.', sdk: 'Créer un fournisseur',
+    initial: 'Fournisseur initial', available: 'Également disponible', note: "Le web prend en charge les chaînes publiques TikTok LIVE. Sur ordinateur, vous pouvez aussi installer les fournisseurs Twitch et {kick}.", sdk: 'Créer un fournisseur',
   },
   zh: {
     title: '你的直播，你的提供方', lead: '独立的直播提供方将平台连接到 TikTools 的事件流、规则和积分系统。',
-    initial: '首个提供方', available: '也可使用', note: '可用性和事件类型取决于已安装的版本及平台。玫瑰机器是 TikTok 的示例，并非使用要求。', sdk: '开发提供方',
+    initial: '首个提供方', available: '也可使用', note: "网页版可连接公开的 TikTok LIVE 频道。桌面版还支持 Twitch 和 {kick}。", sdk: '开发提供方',
   },
   ja: {
     title: '配信に合ったプロバイダー', lead: '独立した配信プロバイダーが、プラットフォームを TikTools のフィード、ルール、ポイントにつなぎます。',
-    initial: '最初のプロバイダー', available: 'こちらも利用可能', note: '利用可能なプロバイダーやイベントは、インストールしたバージョンとプラットフォームによって異なります。バラのマシンは TikTok の一例であり、必須ではありません。', sdk: 'プロバイダーを作る',
+    initial: '最初のプロバイダー', available: 'こちらも利用可能', note: "ウェブ版では公開中の TikTok LIVE に接続できます。デスクトップ版なら Twitch や {kick} にも対応しています。", sdk: 'プロバイダーを作る',
   },
 };

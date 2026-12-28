@@ -100,14 +100,15 @@ body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 
   height: var(--header); position: relative; z-index: 4; font-size: 15px; font-weight: 560;
 }
 .landing-header__brand { display: flex; align-items: center; font-size: 21px; letter-spacing: -.048em; font-weight: 780; }
+.web-entry { color: var(--vp-c-brand-1); font-weight: 650; text-align: start; }
 .landing-header__nav { display: none; }
 .landing-header__nav.expanded {
   position: absolute; display: grid; inset-inline: 0; top: 100%; padding: 10px;
   border: 1px solid var(--line); border-radius: 20px; background: var(--surface);
   box-shadow: 0 18px 54px -10px #08183433;
 }
-.landing-header__nav a { padding: 13px 16px; border-radius: 12px; }
-.landing-header__nav a:is(:hover, :focus-visible) { background: var(--wash); color: var(--vp-c-brand-1); }
+.landing-header__nav :is(a, .web-entry) { padding: 13px 16px; border-radius: 12px; }
+.landing-header__nav :is(a, .web-entry):is(:hover, :focus-visible) { background: var(--wash); color: var(--vp-c-brand-1); }
 .landing-header__tools, .language-tool { display: flex; align-items: center; }
 .landing-header__tools button, .motion-toggle { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; }
 .landing-header__tools button:hover, .motion-toggle:hover { background: var(--wash); }
@@ -190,8 +191,8 @@ body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 
     display: flex; align-items: center; gap: clamp(10px, 1.5vw, 24px);
     position: static; padding: 0; border: 0; box-shadow: none; background: none;
   }
-  .landing-header__nav a { padding: 10px 6px; }
-  .landing-header__nav a:is(:hover, :focus-visible) { background: transparent; }
+  .landing-header__nav :is(a, .web-entry) { padding: 10px 6px; }
+  .landing-header__nav :is(a, .web-entry):is(:hover, :focus-visible) { background: transparent; }
   .landing-header__tools .menu-toggle { display: none; }
 }
 html[data-landing-motion="on"]::view-transition-old(root), html[data-landing-motion="on"]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }

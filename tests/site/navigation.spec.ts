@@ -30,11 +30,14 @@ test('mobile navigation keeps focus visible and closes when tabbing past its lin
   const toggle = page.locator('.menu-toggle');
   await expect(toggle).toBeInViewport({ ratio: 1 });
   await toggle.press('Enter');
-  const links = page.locator('#navigation a');
+  const links = page.locator('#navigation :is(a, button)');
   await expect(links.first()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(links.nth(1)).toBeFocused();
-  await links.last().press('Tab');
+  const entry = page.getByRole('button', { name: 'TikTools web', exact: true });
+  await links.nth(-2).press('Tab');
+  await expect(entry).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#navigation')).toBeHidden();
   await expect(page.locator('.landing-sound-toggle')).toBeFocused();

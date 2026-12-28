@@ -51,6 +51,7 @@ function applyTheme(): void {
   } catch { /* private mode: theme applies for this visit only */ }
 }
 
+const cabinet = ref<InstanceType<typeof DemoCabinet>>();
 const menuOpen = ref(false);
 const menuButton = ref<HTMLButtonElement>();
 const menu = ref<HTMLElement>();
@@ -125,7 +126,7 @@ function onMenuFocusOut(event: FocusEvent) {
         <a href="#features">{{ content.featuresNav }}</a>
         <a href="#demo">{{ docCopy[props.locale].demo }}</a>
         <a :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
-        <a href="https://github.com/RemakeLive/TikTools-app" target="_blank" rel="noreferrer">GitHub</a>
+        <button type="button" class="web-entry" aria-haspopup="dialog" @click="cabinet?.signIn()">TikTools web</button>
       </nav>
       <div class="landing-header__tools">
         <button v-if="sound.supported()" type="button" class="landing-sound-toggle"
@@ -187,12 +188,12 @@ function onMenuFocusOut(event: FocusEvent) {
 
       <ProvidersSection :locale="props.locale" />
       <MachineStory :content="storyContent[props.locale]" :locale="props.locale" :draft="draft" :guide="(path) => docsHref(`user/${path}`)" />
-      <DemoCabinet :locale="props.locale" :content="sections.stage" :label="content.showcaseTitle" :docs="docsHref"
+      <DemoCabinet ref="cabinet" :locale="props.locale" :content="sections.stage" :label="content.showcaseTitle" :docs="docsHref"
         @sign-in="emit('signIn')" />
       <AlertEditor :draft="draft" :content="content" :sound-label="storyContent[props.locale].bench.sound" />
       <PointsExample :viewer="draft.name" :content="content" :sections="sections" :guide="docsHref(`user/${userGuidePath.points}`)" />
       <PluginShelf :content="sections.plugins" :docs="docsHref" />
-      <RatingPlate :content="sections.plate" />
+      <RatingPlate :content="sections.plate" :docs="docsHref" />
       <RecipeBox :content="sections.recipes" :docs="docsHref" :all="content.readDocs" />
       <QuestionThread :title="content.faq" :questions="sections.questions" />
       <section class="landing-cta">
@@ -212,6 +213,7 @@ function onMenuFocusOut(event: FocusEvent) {
       <nav :aria-label="content.docs">
         <a :href="docsHref('')">{{ content.readDocs }}</a>
         <a :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
+        <a :href="docsHref('user/web-app.html')">TikTools web</a>
         <a :href="`${base}docs/`">{{ docCopy[props.locale].language }}</a>
         <a href="https://github.com/RemakeLive/TikTools-app" target="_blank" rel="noreferrer">GitHub</a>
       </nav>

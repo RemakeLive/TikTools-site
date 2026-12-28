@@ -10,8 +10,9 @@ import { landingCopy } from '../../docs/experience/landing/index.ts';
 import { userGuidePath } from '../../docs/experience/landing/guides.ts';
 import DemoFrame from '../../docs/.vizepress/theme/components/DemoFrame.vue';
 import { toolbarCopy } from '../../docs/.vizepress/theme/demo/toolbar-copy.ts';
+import type { WorkspacePanel } from '../../docs/.vizepress/theme/demo/workspace.ts';
 import type { DemoFrameState, ShowcaseFrameState } from '../../docs/.vizepress/theme/demo/frame-messages.ts';
-import { showcaseSteps, type ShowcaseStepId } from '../../docs/.vizepress/theme/demo/catalog.ts';
+import { messageCatalogs, showcaseSteps, type ShowcaseStepId } from '../../docs/.vizepress/theme/demo/catalog.ts';
 import { stageTestId } from '../../docs/.vizepress/theme/demo/test-ids.ts';
 import IconLayers from '../../docs/.vizepress/theme/components/icons/IconLayers.vue';
 import IconChat from '../../docs/.vizepress/theme/components/icons/IconChat.vue';
@@ -41,12 +42,38 @@ const guided = ref(false);
 const guideReady = ref(false);
 const showcase = ref<ShowcaseFrameState>({ step: 0, count: steps.length, paused: true, done: false });
 const active = computed<ShowcaseStepId>(() => steps[Math.min(showcase.value.step, steps.length - 1)]!);
-const selected = computed(() => intro.value ? 'connection' : active.value);
+const panel = ref<WorkspacePanel>();
+const extraGuides = {
+  settings: 'preferences/', analytics: 'points/statistics.html', debug: 'preferences/troubleshooting.html', plugins: 'plugins/',
+} as const;
+const selected = computed(() => {
+  switch (panel.value) {
+    case 'connections': return 'connection';
+    case 'feed': return active.value === 'inspector' ? 'inspector' : 'feed';
+    case 'automations': return 'automation';
+    case 'points': return 'points';
+    case 'alerts': return 'alerts';
+    case 'plugins': return active.value === 'alerts' ? 'alerts' : 'plugins';
+    case 'settings': case 'analytics': case 'debug': return panel.value;
+    default: return intro.value ? 'connection' : active.value;
+  }
+});
+const guides = { ...userGuidePath, ...extraGuides };
+const guide = computed(() => props.docs('user/' + guides[selected.value]));
+function panelTitle(key: 'settings' | 'analytics' | 'diagnostics' | 'plugins') {
+  const navigation = messageCatalogs[props.locale]?.navigation;
+  const name = typeof navigation === 'object' && navigation[key];
+  return typeof name === 'string' ? name : player.value.demo;
+}
 const lessons = computed(() => ({
   connection: { title: copy.value.topics.connection.title, task: landing.value.connectHint },
   feed: { title: landing.value.feed, task: landing.value.stageHint },
   inspector: { title: landing.value.inspector, task: landing.value.inspectorHint },
   automation: copy.value.topics.automation,
+  settings: { title: panelTitle('settings'), task: copy.value.otherTasks.settings.result },
+  analytics: { title: panelTitle('analytics'), task: copy.value.otherTasks.analytics.result },
+  plugins: { title: panelTitle('plugins'), task: copy.value.otherTasks.plugins.task },
+  debug: { title: panelTitle('diagnostics'), task: copy.value.otherTasks.diagnostics.task },
   points: copy.value.topics.points,
   alerts: { title: landing.value.alerts, task: landing.value.alertsHint },
 }));
@@ -123,6 +150,11 @@ function follow(state: DemoFrameState): void {
     sound.effect(state.showcase.paused ? sound.cabinet.switchClick : sound.cabinet.motor);
   } else if (previous.step !== state.showcase.step && !state.showcase.paused) sound.effect(sound.cabinet.detent);
 }
+function panelChange(next: WorkspacePanel) {
+  panel.value = next;
+  // Choosing a different tool during the initial countdown cancels autoplay.
+  if (intro.value && !guided.value && next !== 'connections' && next !== 'feed') automatic.value = false;
+}
 function goTo(index: number): void {
   if (!intro.value) automatic.value = false;
   guided.value = false;
@@ -139,6 +171,7 @@ function signIn(): void {
   sound.stop();
   emit('signIn');
 }
+defineExpose({ signIn });
 function setPlaying(start: boolean): void {
   if (intro.value) guided.value = start;
   frame.value?.command({ action: start ? 'showcase-play' : 'showcase-pause' });
@@ -160,7 +193,7 @@ function setPlaying(start: boolean): void {
         </button>
         <ol class="landing-stage__steps" :aria-label="copy.interactive">
           <li v-for="(step, index) in steps" :key="step">
-            <button type="button" class="landing-stage__step" :aria-current="index === showcase.step ? 'step' : undefined"
+            <button type="button" class="landing-stage__step" :aria-current="(selected === step || (step === 'feed' && selected === 'connection')) ? 'step' : undefined"
               :disabled="intro && step !== 'feed'" :title="title(step)" :data-testid="stageTestId.step(step)" @click="goTo(index)">
               <component :is="icons[step]" aria-hidden="true" /><span>{{ keyLabel(step) }}</span>
             </button>
@@ -169,16 +202,20 @@ function setPlaying(start: boolean): void {
       </div>
       <div ref="windowElement" class="landing-stage__window">
         <div class="landing-stage__bar">
-          <button class="landing-stage__account" type="button" aria-haspopup="dialog" @click="signIn">
-            {{ accountLink[locale] }}
-          </button>
-          <button v-if="active === 'alerts' && sound.supported()" type="button" class="stage-audio"
+          <span class="practice-label">{{ player.fictional }}</span>
+          <button v-if="selected === 'alerts' && sound.supported()" type="button" class="stage-audio"
             :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
             <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
           </button>
           <div id="product-stage-tools" class="landing-stage__tools"></div>
+          <button class="landing-stage__account" type="button" aria-haspopup="dialog" @click="signIn">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <circle cx="10" cy="6" r="3.25"/><path d="M3.5 18v-1a6.5 5 0 0 1 13 0v1"/>
+            </svg>
+            {{ accountLink[locale] }}
+          </button>
         </div>
-        <DemoFrame :key="locale" ref="frame" scenario="feed" route="/connections" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" />
+        <DemoFrame :key="locale" ref="frame" scenario="feed" route="/connections" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" @access="signIn" @panel-change="panelChange" />
       </div>
     </div>
     <div class="demo-notes">
@@ -190,7 +227,7 @@ function setPlaying(start: boolean): void {
           <p>{{ lesson.task }}</p>
         </div>
       </div>
-      <a class="landing-stage__guide" :href="docs(`user/${userGuidePath[selected]}`)">{{ copy.readGuide }}</a>
+      <a class="landing-stage__guide" :href="guide">{{ copy.readGuide }}</a>
     </div>
   </section>
 </template>
@@ -246,8 +283,14 @@ function setPlaying(start: boolean): void {
 @keyframes tour-ready { to { transform: rotate(1turn); } }
 .landing-stage__window { position: relative; overflow: hidden; border-radius: clamp(14px, 1.8vw, 26px); background: var(--wash); box-shadow: 0 0 0 1px #000, 0 -2px 0 1px #0b0918, 0 1px 0 1px #524c82; }
 .landing-stage__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.landing-stage__account { justify-content: center; padding: 0 12px; border-radius: 10px; background: var(--ink); color: var(--surface); font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.landing-stage__account:hover { text-decoration: underline; text-underline-offset: 3px; }
+.practice-label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.practice-label::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #10b4aa; }
+.landing-stage__account {
+  justify-content: center; gap: 7px; padding: 0 12px; border-radius: 10px;
+  color: var(--ink); background: var(--wash); border: 1px solid var(--line);
+  font-size: 13px; font-weight: 650; white-space: nowrap;
+}
+.landing-stage__account:hover { border-color: currentColor; }
 .landing-stage__tools { display: flex; align-items: center; min-width: 0; margin-left: auto; }
 .landing-stage__tools :deep(:is(.demo-frame__overlay--docked, .demo-frame__overlay-zoom)) { min-width: 0; }
 .landing-stage__tools :deep(.demo-frame__overlay-zoom), .landing-stage__tools :deep(.demo-frame__overlay a) { min-height: 36px; border-radius: 10px; font-size: 13px; }
@@ -276,9 +319,11 @@ function setPlaying(start: boolean): void {
   }
   .landing-stage__step::before, .landing-stage__step[aria-current]::before { box-shadow: 0 2px 0 #0005; }
   .landing-stage__step svg { width: 15px; height: 15px; }
-  .landing-stage__account { min-height: 44px; padding: 0 8px; font-size: 13px; }
+  .practice-label { display: none; }
+  .landing-stage__tools { margin-left: 0; }
+  .landing-stage__account { margin-left: auto; min-height: 44px; padding: 0 8px; font-size: 13px; }
   .landing-stage__bar { padding: 4px 8px; flex-wrap: wrap; gap: 4px 8px; }
-  .landing-stage__tools :deep(.demo-frame__overlay-zoom) { max-width: min(62vw, 242px); min-height: 42px; }
+  .landing-stage__tools :deep(.demo-frame__overlay-zoom) { max-width: min(29vw, 156px); min-height: 42px; }
   .landing-stage__tools :deep(.demo-frame__overlay a) { min-width: 42px; min-height: 42px; justify-content: center; }
 }
 @media (min-width: 760px) and (max-width: 949px) {
