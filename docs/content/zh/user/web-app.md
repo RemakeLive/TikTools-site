@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
-translationRevision: "c175b061301d79546f7948f3d792023a934d040dba3fe05cb7d1bb77d2d7ef5f"
+sourceRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
+translationRevision: "99037f670c191ff3c64c8a40d7f794ce3742a27ab28a862d34fa179967eec330"
 order: 5
 ---
 
 # 在浏览器中使用 RemakeLive Studio {#web-app}
 
 <a href="../../app/login.html?locale=zh" target="_blank" rel="noopener">登录 RemakeLive Studio</a> · 登录后仍可浏览首页。请保持应用标签页打开，以便运行自动化。
+
+要关联 **Google**，请选择与 Studio 账户使用相同邮箱的 Google 账户，输入一次当前的 Studio 密码进行确认。之后可用任一方式登录，原有的配置方案和文档都会保留。
 
 [设置问候语](#profile)后，`!hello` 触发的问候语只会写入 RemakeLive Studio 日志。
 
@@ -117,6 +119,8 @@ order: 5
 如果链接泄露，请点击 **轮换令牌** 并更新 OBS 中的链接，或点击 **撤销令牌** 终止访问。
 
 已有项目（包括 `stage-alerts` 和 `overlay-caption`）的 ID 和 OBS 链接保持不变。每个新项目都有独立的链接。
+
+每个叠加层都会保留最近的提醒，以便重新连接后补播错过的提醒。**Free** 保留 128 条，**Pro** 保留 512 条。
 
 [通过桌面版 JSON 传输 3D 卡片](overlays/index.md#stage-transfer)
 

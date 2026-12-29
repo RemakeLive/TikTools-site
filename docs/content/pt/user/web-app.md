@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
-translationRevision: "43bbf78ff722570ee8ce79a19f72c3d7a672213a48057f34ab707d4ccc08d6b0"
+sourceRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
+translationRevision: "a2bd0fee941294efd529972356eb4fa469a9a27904b0d28d6e99c9993bcf4991"
 order: 5
 ---
 
 # RemakeLive Studio no navegador {#web-app}
 
 <a href="../../app/login.html?locale=pt" target="_blank" rel="noopener">Entrar no RemakeLive Studio</a> · Você pode voltar à página inicial com a sessão ativa. Mantenha a aba do aplicativo aberta para executar as automações.
+
+Para vincular o **Google**, escolha a conta do Google com o mesmo e-mail da sua conta do Studio. Confirme uma vez com a senha atual do Studio. Depois, você pode entrar das duas formas e manter os mesmos perfis e documentos.
 
 [Configure uma saudação](#profile) para que `!hello` registre uma mensagem no RemakeLive Studio sem enviá-la ao chat.
 
@@ -117,6 +119,8 @@ O modelo verifica comentários que correspondem ao filtro e têm até 220 caract
 Se o link vazar, use **Rodar token** e atualize o OBS ou **Revogar token** para cortar o acesso.
 
 Os projetos existentes mantêm os IDs e links do OBS, inclusive `stage-alerts` e `overlay-caption`. Cada projeto novo tem seu próprio link.
+
+Cada overlay guarda os últimos 128 alertas no plano **Free** ou 512 no **Pro** para recuperar os que faltarem após a reconexão.
 
 [Transfira um cartão 3D com JSON para desktop](overlays/index.md#stage-transfer)
 

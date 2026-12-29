@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
   <LandingPage v-if="landing" :locale="locale" @sign-in="open" />
   <div v-if="checking && !landing" class="web-resume">
     <img src="../../design/signal.svg" alt="" width="32" height="32">
-    <strong>RemakeLive Studio web</strong>
+    <strong>RemakeLive Studio</strong>
     <progress aria-label="RemakeLive Studio web" />
     <button type="button" @click="close">{{ docCopy[locale].loadDemo }}</button>
   </div>
@@ -132,7 +132,7 @@ onBeforeUnmount(() => {
     aria-label="RemakeLive Studio web" @cancel.prevent="!workspace && close()">
     <header v-show="!workspace">
       <img src="../../design/signal.svg" alt="" width="22" height="22">
-      <strong>RemakeLive Studio web</strong>
+      <strong>RemakeLive Studio</strong>
       <button type="button" :aria-label="docCopy[locale].close" @click="close">
         <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
           <path d="m5 5 10 10M15 5 5 15" />
@@ -160,15 +160,18 @@ onBeforeUnmount(() => {
   border: 0; accent-color: var(--ink); pointer-events: none;
 }
 .web-access {
-  box-sizing: border-box; width: 512px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px);
+  box-sizing: border-box; width: 440px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px);
   margin: auto; padding: 0; background: var(--surface); color: var(--ink);
-  border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 22px 72px #0004;
+  border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 18px 64px #0005;
 }
-.web-access::backdrop { background: #070815aa; }
-.web-access header { display: flex; align-items: center; gap: 10px; padding: 2px 6px 2px clamp(18px, 6vw, 32px); border-bottom: 1px solid var(--line); }
+.web-access::backdrop { background: #070815b8; backdrop-filter: blur(4px); }
+.web-access header {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  position: relative; min-height: 52px; padding-inline: 48px; border-bottom: 1px solid var(--line);
+}
 .web-access strong { font-size: 15px; font-weight: 650; }
 .web-access button {
-  margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px;
+  position: absolute; inset-inline-end: 6px; display: grid; place-items: center; width: 44px; height: 44px;
   border-radius: 10px; border: 0; background: transparent; color: inherit; cursor: pointer;
 }
 .web-access button:hover { background: var(--wash); }

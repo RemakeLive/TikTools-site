@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
-translationRevision: "7588383905d5de9d4eb737d528395f909934a8bf7402bd36a7b065a29bc1f80b"
+sourceRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
+translationRevision: "dc97b5edb928003acaa0880ebdc494d00e28994729a2a7b7d42cb1f3242c5a2a"
 order: 5
 ---
 
 # ブラウザーで RemakeLive Studio を使う {#web-app}
 
 <a href="../../app/login.html?locale=ja" target="_blank" rel="noopener">RemakeLive Studio にログイン</a> · ログインしたままトップページに戻れます。自動化を実行するにはアプリのタブを開いておきます。
+
+**Google** と連携するには、Studio と同じメールアドレスの Google アカウントを選び、現在の Studio パスワードを一度入力して確認します。以降はどちらの方法でログインしても、同じプロファイルとドキュメントを利用できます。
 
 [挨拶を設定](#profile)すると、`!hello` に対する挨拶が RemakeLive Studio のログにだけ記録されます。
 
@@ -117,6 +119,8 @@ order: 5
 URL が漏れた場合は **トークンを更新** して OBS のリンクを変更するか、**トークンを無効化** してアクセスを止めます。
 
 `stage-alerts` や `overlay-caption` など、既存のプロジェクトの ID と OBS リンクはそのまま使えます。新規プロジェクトには専用のリンクがあります。
+
+再接続時に受信できなかった通知を再生できるよう、オーバーレイごとに **Free** では直近 128 件、**Pro** では直近 512 件の通知を保存します。
 
 [デスクトップ用 JSON で 3D カードを移す](overlays/index.md#stage-transfer)
 
