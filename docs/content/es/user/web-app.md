@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
-translationRevision: "ae77739ec24d25364ce06fa3e3318df512f45e531b9b61a63d95535dfaeed133"
+sourceRevision: "2efe8e20d3472c139a883c1587ac782a34cabf68452896f5170874b7be9a070b"
+translationRevision: "b6743850839d27b4092b6e5b4776a1ff41247a5b303b4052f50700ab9d055b25"
 order: 5
 ---
 
@@ -34,7 +34,9 @@ Para vincular **Google**, elige la cuenta de Google que usa el mismo correo que 
 
 ### Conecta Kick y prueba un canje {#kick}
 
-En **Conexiones → Kick**, autoriza tu canal. Studio completa el nombre. Activa **Reconectar al recargar** antes de conectar para volver a entrar en esta pestaña mientras siga vigente la misma autorización. Desconecta para detener la reconexión. Si el servidor se reinicia o el permiso caduca, vuelve a autorizar. Los invitados solo pueden conectarse a canales aprobados.
+En **Conexiones → Kick**, pulsa **Conectar**. Si el canal necesita autorización, elige **Continuar con Kick** para vincular tu propio canal. Tu sesión de Studio ya está iniciada. Como invitado solo puedes acceder a canales aprobados.
+
+Activa **Reconectar al recargar** para reanudar la conexión en esta pestaña y reintentar ante cortes temporales. Desconectar detiene el flujo de eventos. Cerrar sesión en Studio conserva el vínculo con tu cuenta. El servidor cifra el permiso y lo guarda hasta 30 días desde el último guardado o renovación. Para desvincular tu canal, desconecta y pulsa **Revocar acceso a Kick**. Si caduca el permiso o Kick lo revoca, vuelve a autorizar.
 
 **Eventos de Kick conectados** indica que Studio puede recibir eventos nuevos incluso sin emitir en directo. Prueba a canjear una recompensa como *Saludo*. Comprueba su coste y estado en el feed. Los puntos del canal de Kick y el saldo de fidelidad de Studio son independientes.
 

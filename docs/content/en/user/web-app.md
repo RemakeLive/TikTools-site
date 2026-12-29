@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
-translationRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
+sourceRevision: "2efe8e20d3472c139a883c1587ac782a34cabf68452896f5170874b7be9a070b"
+translationRevision: "2efe8e20d3472c139a883c1587ac782a34cabf68452896f5170874b7be9a070b"
 order: 5
 ---
 
@@ -34,7 +34,9 @@ To link **Google**, choose the Google account that uses your Studio email. Enter
 
 ### Connect Kick and test a reward {#kick}
 
-In **Connections → Kick**, authorize your channel. Studio fills in the handle. Select **Reconnect on reload** before connecting to resume in this tab while the same authorization is valid. Disconnect to stop this. After a server restart or an expired grant, authorize again. Guest access is limited to approved channels.
+In **Connections → Kick**, select **Connect**. If the channel requires permission, choose **Continue with Kick** to link your own channel. You are already signed in to Studio. Guests can only use approved channels.
+
+Turn on **Reconnect on reload** to resume in this tab and retry temporary interruptions. Disconnecting stops the stream. Signing out of Studio leaves the link on your account. The server encrypts the grant and keeps it for up to 30 days after the last save or renewal. To unlink, disconnect and select **Revoke Kick access**. If the grant expires or Kick revokes it, authorize again.
 
 **Kick events connected** means Studio can receive new events even when the broadcast is offline. Try a channel reward such as *Wave*. Check its cost and status in the feed. The cost uses Kick channel points and leaves your Studio loyalty balance unchanged.
 
