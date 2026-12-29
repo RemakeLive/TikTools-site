@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
-translationRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
+sourceRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
+translationRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
 order: 5
 ---
 
@@ -31,6 +31,16 @@ To link **Google**, choose the Google account that uses your Studio email. Enter
 3. **Live feed** → Viewer → Points → **Analytics**. Disconnecting clears session totals and statistics.
 
 </DocSteps>
+
+### Connect Kick and test a reward {#kick}
+
+In **Connections → Kick**, authorize your channel. Studio fills in the handle. Select **Reconnect on reload** before connecting to resume in this tab while the same authorization is valid. Disconnect to stop this. After a server restart or an expired grant, authorize again. Guest access is limited to approved channels.
+
+**Kick events connected** means Studio can receive new events even when the broadcast is offline. Try a channel reward such as *Wave*. Check its cost and status in the feed. The cost uses Kick channel points and leaves your Studio loyalty balance unchanged.
+
+For a browser alert, install **Stage Alerts**, save an overlay and create a **Show alert** action with a fixed greeting. In **Automations**, select **Kick reward accepted**, match `event.data.content` to `Wave` and link the action. Enable and save the rule. Only an accepted redemption runs it. Test in a private scene.
+
+A KICKs gift and its message share a single row. A gift action can use <code v-pre>{{event.data.giftAmount}}</code> for the amount and <code v-pre>{{event.data.comment}}</code> for the optional message. Use a fixed message if you want to keep viewer text off air. New, renewed and gifted subscriptions use the subscription trigger.
 
 ## Prepare a greeting {#profile}
 
