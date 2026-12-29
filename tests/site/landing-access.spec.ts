@@ -46,6 +46,7 @@ for (const width of [390, 1280]) {
       parent.postMessage({ type: 'tiktools:login-size', height: 495 }, location.origin);
     });
     await expect(frame).toHaveAttribute('height', '495');
+    await expect(frame).toHaveCSS('height', '495px');
     await app.evaluate(() => parent.postMessage('tiktools:workspace-ready', location.origin));
     await expect(fake).toHaveCount(0);
     await expect(page.locator(selector.stageBar)).toHaveCount(0);
@@ -62,6 +63,7 @@ for (const width of [390, 1280]) {
     await expect(fake).toHaveCount(0);
     await app.evaluate(() => parent.postMessage('tiktools:workspace-ready', location.origin));
     await expect(page.locator('.web-access--workspace')).toBeVisible();
+    expect(await frame.evaluate(el => el.closest('dialog')?.matches(':modal'))).toBe(true);
     await app.evaluate(() => parent.postMessage('tiktools:workspace-logout', location.origin));
     await expect(frame).toHaveCount(0);
     await expect(entry).toBeFocused();
