@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7212d2e423f4becf14a3f8171e1b4cc32efb1c23de7ea0777423ead4e03ea0df"
-translationRevision: "613eeb0b7b7214e3a2cf2bce25d203df823ff4d99faa15c8d3e6986e251b04bd"
+sourceRevision: "792b14c9cabe3349c330b498e48bcdcdfd778c8652a6dfa4c541729d5ba93ab1"
+translationRevision: "4bb40c5ea4343711d6ea27d2276acd1c3e2264cccb8b73d9bcf89399b1c8a57e"
 order: 10
 ---
 
@@ -31,7 +31,7 @@ Usa una sesión gráfica en Windows o Linux. Los paquetes de escritorio son para
 <details>
 <summary>Más opciones</summary>
 
-La cuenta Cloud es necesaria para operaciones de catálogo o colaboración basadas en cuenta, no para todos los editores locales. OBS sólo es necesario para mostrar widgets en una transmisión. Las integraciones de audio/TTS pueden requerir un plugin separado y su propio proveedor o servicio.
+La cuenta Cloud es necesaria para operaciones de catálogo o colaboración basadas en cuenta, no para todos los editores locales. Para mostrar un overlay web, elige un programa de transmisión con fuente de navegador o enlace. Las integraciones de audio/TTS pueden requerir un plugin separado y su propio proveedor o servicio.
 
 </details>
 

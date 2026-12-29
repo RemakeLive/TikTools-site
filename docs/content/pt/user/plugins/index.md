@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "41c4fc9116e2cb89faad394c5ec1bf43e808e07ee91d10fc09327ff90100e6a7"
-translationRevision: "bf718c1815f3032923c21da46821218de6cdac6b4202e46030271e2c4f3530b9"
+sourceRevision: "b8de27020ef99565a992dd0b471ba80b3407b2ad93c3bd50024bed31d868a13b"
+translationRevision: "c50bb256847b9fabf94d8327a7fc5bd39f815b71a47a193d57a0e2a5bac7b294"
 order: 10
 ---
 
@@ -18,7 +18,7 @@ order: 10
 
 | Para testar | Abra |
 | --- | --- |
-| Navegador | [Plugins de voz e moderação](../web-app.md#actions) · [instale o Stage Alerts para OBS](../web-app.md#stage) |
+| Navegador | [Plugins de voz e moderação](../web-app.md#actions) · [instale o Stage Alerts](../web-app.md#stage) |
 | Desktop | **Plugins** → **Explorar** |
 | **Automações** | [Modelos e perfis](../automations/templates.md) |
 

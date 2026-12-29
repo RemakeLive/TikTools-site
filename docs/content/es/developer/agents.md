@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8653345b7411053a9766ff1ae18333bea15736bb74aa48a52fe3feac90a0f248"
-translationRevision: "d48dd1ec76e2385238a92d5682cfbffd33dc514023843f0eeb52108e9c7a3505"
+sourceRevision: "8e904a546ff93c0b6ce370ec6578011b30439509782b75d3822c3244201b4790"
+translationRevision: "dd073bf24cf020b2758ae4bd6d22df6a4b56a45e273e6cc15ea3455ace84e6e3"
 order: 80
 ---
 
@@ -29,7 +29,7 @@ target/debug/tiktools api schema live.status
 target/debug/tiktools api call live.status '{}' --format json
 ```
 
-Resuelve capacidades y esquemas antes de generar una acción. `system.info` no demuestra conexión TikTok, disponibilidad OBS ni permiso de mutación. `system.doctor` distingue comprobaciones reales y omitidas de las capacidades de compilación.
+Resuelve capacidades y esquemas antes de generar una acción. `system.info` no demuestra conexión TikTok, compatibilidad con fuentes de navegador ni permiso de mutación. `system.doctor` distingue comprobaciones reales y omitidas de las capacidades de compilación.
 
 Una función asíncrona Rust puede conectarse al propietario existente:
 

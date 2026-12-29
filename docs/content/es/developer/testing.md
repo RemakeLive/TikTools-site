@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fb5f56913a75b04a5be755e3f5d2cd5806b338e72de0a39af147870b31d68ced"
-translationRevision: "acdf9a1a11d07174ae9208f7a48249c4dc56b5351f62bfba6a5b0ca75a6cad40"
+sourceRevision: "86727979312d02fa387fbef514dc9767cbac1093d5e6bef391ba60fd03f2a5e0"
+translationRevision: "9e72f1337d21a981ffe0a1955305faa088fe644590a901b994b0b580b784fe60"
 order: 210
 ---
 
@@ -35,7 +35,7 @@ La suite rápida combina unidades Bun y Vitest de aplicación/widgets. El ejecut
 
 Las pruebas Vue utilizan el cliente de control falso compartido. Playwright principal ejecuta la misma SPA contra un host `window.ipc` falso instalado antes de navegar. Las llamadas RPC desconocidas fallan y se comprueban errores de consola/página. Ejecuta Chromium, no Wry. Las suites de interfaz de plugins viven en su repositorio externo. Las pruebas de widgets comprueban la entrega del SDK y las plantillas compiladas.
 
-Para trabajo de navegador autorizado, tras compilar recursos utiliza `bun scripts/task.ts test e2e`. Lanza un navegador y por eso se separa de la edición documental y revisión de código sin interfaz. Shell nativo, OBS Browser Source, teléfono, almacén seguro del sistema, sustitución del actualizador y dos equipos necesitan sus entornos reales y evidencia explícita.
+Para trabajo de navegador autorizado, tras compilar recursos utiliza `bun scripts/task.ts test e2e`. Lanza un navegador y por eso se separa de la edición documental y revisión de código sin interfaz. Shell nativo, browser sources, teléfono, almacén seguro del sistema, sustitución del actualizador y dos equipos necesitan sus entornos reales y evidencia explícita.
 
 ## Tiempo de ejecución y coste CI {#execution-time-and-ci-cost}
 

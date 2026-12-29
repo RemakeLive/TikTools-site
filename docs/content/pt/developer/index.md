@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
-translationRevision: "24bc96594397d6350756ffb027f6957d8b5953969bb1d23b0e84f03d67fcec3b"
+sourceRevision: "a0b942619d24aee828c37df71baa8550baae1e4cf05e35e65932cf64f78feb68"
+translationRevision: "bfcc8284d818a3d00d06bd8833d29e604abd280650a551514629d0872c32b9a8"
 order: 0
 ---
 
@@ -42,4 +42,4 @@ Use o ambiente mais simples que permita verificar a mudança.
 
 Mantenha explícitos os pontos de entrada nativo, de navegador local, controlador remoto e demonstração. A ausência de um host nativo é um erro em uma entrada real; ela não deve selecionar silenciosamente uma simulação. Descarte listeners, assinaturas e temporizadores com o escopo responsável. Preserve os lockfiles Rust/Bun e as verificações obrigatórias de CI.
 
-A instalação pelo usuário pertence ao [guia do usuário](../user/installation.md). Essas verificações de desenvolvimento, sozinhas, não comprovam conectividade real com TikTok, renderização no OBS, compatibilidade com WebView nativa nem colaboração entre dois computadores.
+A instalação pelo usuário pertence ao [guia do usuário](../user/installation.md). Essas verificações de desenvolvimento, sozinhas, não comprovam conectividade real com TikTok, renderização em um app de transmissão, compatibilidade com WebView nativa nem colaboração entre dois computadores.

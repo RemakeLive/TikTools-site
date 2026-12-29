@@ -1,5 +1,5 @@
 ---
-title: "为 OBS 准备叠加层"
+title: "准备叠加层"
 docId: "user.overlays.index"
 translationKey: "user.overlays.index"
 locale: "zh"
@@ -7,12 +7,12 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
-translationRevision: "a638079f4281f2fab2b48c5fd4dbe368e725a44ac4596f3b51dadbb6d7ecc1bb"
+sourceRevision: "f6a9fdb0abf13cbb44fa70eeff55a80f7de5f4961caf94e36478b0018edbdd97"
+translationRevision: "f32d958db65032b967e6e0095256b8dd2974627f7bf6d85623aaabf6f606c6ff"
 order: 10
 ---
 
-# 为 OBS 准备叠加层 {#prepare-overlays-for-obs}
+# 准备叠加层 {#prepare-overlays-for-obs}
 
 ## 在演示中测试提醒 {#demo-alerts}
 
@@ -50,21 +50,25 @@ order: 10
 
 </DocSteps>
 
-## OBS {#goal-and-prerequisites}
+## 浏览器源 {#goal-and-prerequisites}
+
+在 TikTok LIVE Studio 中添加**链接**源。其他直播软件可能称为**浏览器**或**网页**源。粘贴完整的私密网址，包括 `#` 后面的部分。请在开播前测试。两次提醒之间背景透明。
+
+嵌入 iframe 或 WebView 时，请选择支持 JavaScript 模块、fetch、EventSource 和透明背景的可信环境，并保留播放器的原始来源。本地网址需要在同一台电脑上访问。公共 HTTPS 页面可能会阻止本地资源。
 
 | 体验 | 打开 |
 | --- | --- |
-| 浏览器 | [在浏览器中使用 RemakeLive Studio](../web-app.md#stage) → Stage Alerts → OBS |
-| 桌面端 | Overlay SDK → OBS |
+| 浏览器 | [在浏览器中使用 RemakeLive Studio](../web-app.md#stage) → Stage Alerts → 浏览器源 |
+| 桌面端 | Overlay SDK → 浏览器源 |
 
-要在 OBS 中添加浏览器源，请使用本地叠加层 SDK。安装 Bun 和 Node.js 22 或更高版本后，在项目目录中运行以下命令，并保持终端开启。每四秒会出现一份模拟礼物。
+要在直播软件中添加浏览器源，请使用本地叠加层 SDK。安装 Bun 和 Node.js 22 或更高版本后，在项目目录中运行以下命令，并保持终端开启。每四秒会出现一份模拟礼物。
 
 ```sh
 bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
-在同一台电脑上，将本地叠加层 SDK 生成的私密网址添加为 OBS 浏览器源。请勿分享该网址。
+在同一台电脑上，将本地叠加层 SDK 生成的私密网址添加为浏览器源。请勿分享该网址。
 
 ## LIVE {#design-and-preview}
 
@@ -74,7 +78,7 @@ bun x --no-install tiktools-overlay --demo
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-如果来源空白，请检查终端并测试模拟模式。每次重启都会生成新的私密网址，请在 OBS 中更新。请单独备份自定义模板。
+如果来源空白，请检查终端并测试模拟模式。每次重启都会生成新的私密网址，请在各个来源中更新。请单独备份自定义模板。
 
 本地代理只提供读取功能。SDK 会过滤历史记录和重复 ID。
 
@@ -84,4 +88,4 @@ tiktools api events --topics live.event | bun x --no-install tiktools-overlay --
 
 ## Cloud {#use-the-cloud-library}
 
-[在浏览器中打开 Stage Alerts](../web-app.md#stage)，选择 3D 卡片或字幕，将其私密网址粘贴到 OBS 浏览器源中。保持网页应用打开，在开播前测试。
+[在浏览器中打开 Stage Alerts](../web-app.md#stage)，选择 3D 卡片或字幕，将其私密网址粘贴到浏览器源中。保持网页应用打开，在开播前测试。

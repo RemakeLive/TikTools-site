@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "37874dc0fda22de3d898d39f924a562f6f4fd65caa94795cfac6954e50a05692"
-translationRevision: "7c0e69b4af74099f3addb6ca7ba44490822b5ac2874d01f727a3e9d5c16d3459"
+sourceRevision: "f9fada312e1b14d01b8a74f0a7b654ec2dade95617fee33b198353134da6c8d3"
+translationRevision: "053a668b348ffad10960a504be0b04776f32f42a30de3c66c321dca7261c4edc"
 order: 30
 ---
 
@@ -26,7 +26,7 @@ order: 30
 | --- | --- |
 | **ポイント** | 視聴者を検索し、ポイント、レベル、視聴者 ID で並べ替えます。 |
 | **ライブフィード** | ダイヤと「いいね」のランキングを比較します。 |
-| OBS | [オーバーレイ](../overlays/index.md) |
+| ブラウザソース | [オーバーレイ](../overlays/index.md) |
 
 ## 実験的ランキングを設定する {#configure-an-experimental-ranking}
 

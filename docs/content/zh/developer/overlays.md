@@ -7,14 +7,14 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a27ea6af948709035acf68d10c502b2303d4d4bbdc5bf8328e36f0e521c59c8a"
-translationRevision: "b6166abcf02f366a5d9b2889c10da642ad651d67a3b2b76706fcf3bfc761f140"
+sourceRevision: "5bccf080ae076461cda29dff5eaede0dc69a74489c41c25ae3d32526bb08e7d0"
+translationRevision: "d71e892a3e3f05fb5c05698bdcb2ba23a70d63106dc720365f4395d14194a5be"
 order: 170
 ---
 
 # RemakeLive Studio Overlay SDK {#overlay-sdk}
 
-## OBS {#goal-and-prerequisites}
+## 浏览器源 {#goal-and-prerequisites}
 
 安装 Bun 和 Node.js 22 或更高版本，在项目目录中运行以下命令。保持终端开启，每四秒会出现一个模拟礼物。
 
@@ -23,9 +23,9 @@ bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/down
 bun x --no-install tiktools-overlay --demo
 ```
 
-在同一台电脑上，将本地叠加层 SDK 生成的私密网址添加为 OBS 浏览器源。请勿分享该网址。
+在同一台电脑上，将本地叠加层 SDK 生成的私密网址添加为浏览器源。请勿分享该网址。
 
-[在 OBS 设置浏览器源](../user/overlays/index.md)
+[设置浏览器源](../user/overlays/index.md)
 
 <GuideWalkthrough ids="webStageAlerts" />
 
@@ -37,7 +37,7 @@ bun x --no-install tiktools-overlay --demo
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-如果来源空白，请检查终端并测试模拟模式。每次重启都会生成新的私密网址，请在 OBS 中更新。请单独备份自定义模板。
+如果来源空白，请检查终端并测试模拟模式。每次重启都会生成新的私密网址，请在各个来源中更新。请单独备份自定义模板。
 
 ## WebView {#webview}
 

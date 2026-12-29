@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "37874dc0fda22de3d898d39f924a562f6f4fd65caa94795cfac6954e50a05692"
-translationRevision: "3f8d41c324e4c1d8f74edf65e11e657c93c6c1be78b5f8da1094608bd845d2c1"
+sourceRevision: "f9fada312e1b14d01b8a74f0a7b654ec2dade95617fee33b198353134da6c8d3"
+translationRevision: "1ea6e35e06679b8d7842b6fde5f13ad3b66536c634c7ad1f89e13e34aa6e96e9"
 order: 30
 ---
 
@@ -26,7 +26,7 @@ order: 30
 | --- | --- |
 | **Points** | Recherchez un spectateur et triez par points, niveau ou identifiant. |
 | **Activité en direct** | Comparez les classements par diamants et par mentions J’aime. |
-| OBS | [Habillages OBS](../overlays/index.md) |
+| Source navigateur | [Habillages](../overlays/index.md) |
 
 ## Configurer un classement expérimental {#configure-an-experimental-ranking}
 

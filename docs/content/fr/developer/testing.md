@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fb5f56913a75b04a5be755e3f5d2cd5806b338e72de0a39af147870b31d68ced"
-translationRevision: "5c03fb0a2de026ae5edb57073cb99a71c91a72537cbaa3c0fdf51db560d0b504"
+sourceRevision: "86727979312d02fa387fbef514dc9767cbac1093d5e6bef391ba60fd03f2a5e0"
+translationRevision: "c0e1b88afec2e7e7bc4ad054520886d8afd6c7af70a43a0951f95169a033d17a"
 order: 210
 ---
 
@@ -35,7 +35,7 @@ La suite rapide par défaut réunit les tests unitaires Bun et les suites Vitest
 
 Les tests de composants Vue utilisent le faux client de contrôle partagé. Les tests Playwright principaux exercent la même SPA avec un faux hôte `window.ipc` installé avant navigation. Les RPC inconnues échouent explicitement et les erreurs de console/page sont vérifiées. Ils utilisent Chromium, pas Wry. Les suites navigateur de l’interface des plugins se trouvent dans le dépôt externe de plugins. Les tests de widgets vérifient la réception via le SDK et les modèles compilés.
 
-Pour un travail navigateur autorisé après compilation des ressources, utilisez `bun scripts/task.ts test e2e`. Cette commande lance un navigateur ; elle est donc volontairement séparée de l’édition documentaire et de l’examen du code sans interface. Les tests de fenêtre native, source navigateur OBS, téléphone, coffre d’identifiants système, remplacement par mise à jour et deux PC nécessitent leurs environnements réels et des preuves explicites.
+Pour un travail navigateur autorisé après compilation des ressources, utilisez `bun scripts/task.ts test e2e`. Cette commande lance un navigateur ; elle est donc volontairement séparée de l’édition documentaire et de l’examen du code sans interface. Les tests de fenêtre native, source navigateur, téléphone, coffre d’identifiants système, remplacement par mise à jour et deux PC nécessitent leurs environnements réels et des preuves explicites.
 
 ## Durée d’exécution et coût CI {#execution-time-and-ci-cost}
 

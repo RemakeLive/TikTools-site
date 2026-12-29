@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7212d2e423f4becf14a3f8171e1b4cc32efb1c23de7ea0777423ead4e03ea0df"
-translationRevision: "7212d2e423f4becf14a3f8171e1b4cc32efb1c23de7ea0777423ead4e03ea0df"
+sourceRevision: "792b14c9cabe3349c330b498e48bcdcdfd778c8652a6dfa4c541729d5ba93ab1"
+translationRevision: "792b14c9cabe3349c330b498e48bcdcdfd778c8652a6dfa4c541729d5ba93ab1"
 order: 10
 ---
 
@@ -31,7 +31,7 @@ Use a graphical session on Windows or Linux. The desktop packages target x86_64.
 <details>
 <summary>More options</summary>
 
-A Cloud account is needed for account-based catalog or collaboration operations, not for every local editor. OBS is needed only if you want to display a widget in a broadcast. Audio/TTS integrations may require a separately installed plugin and its own provider or service.
+A Cloud account is needed for account-based catalog or collaboration operations, not for every local editor. To display a web overlay, choose streaming software with a browser or link source. Audio/TTS integrations may require a separately installed plugin and its own provider or service.
 
 </details>
 

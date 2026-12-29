@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "37874dc0fda22de3d898d39f924a562f6f4fd65caa94795cfac6954e50a05692"
-translationRevision: "745d16ace389d1c391362a547d03bf1ca04a1389170b86fd6c76efb4d62611bc"
+sourceRevision: "f9fada312e1b14d01b8a74f0a7b654ec2dade95617fee33b198353134da6c8d3"
+translationRevision: "8e3dbc00f8d119a4fcb10b02396c63a092897e14159faf53a6c2af1efb03eb77"
 order: 30
 ---
 
@@ -26,7 +26,7 @@ order: 30
 | --- | --- |
 | **Puntos** | Busca un espectador y ordena por puntos, nivel o identificador. |
 | **Feed en vivo** | Compara los rankings de diamantes y de Me gusta. |
-| OBS | [Superposiciones para OBS](../overlays/index.md) |
+| Fuente de navegador | [Superposiciones](../overlays/index.md) |
 
 ## Configurar un ranking experimental {#configure-an-experimental-ranking}
 

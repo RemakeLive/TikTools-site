@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7212d2e423f4becf14a3f8171e1b4cc32efb1c23de7ea0777423ead4e03ea0df"
-translationRevision: "6351b0fd470a166115fbd22b8ef049c96c11a1573c4d41178cb3c49f87c3145b"
+sourceRevision: "792b14c9cabe3349c330b498e48bcdcdfd778c8652a6dfa4c541729d5ba93ab1"
+translationRevision: "5e4c291a3e56be91a33f660f1eb78a24b6aa66e9241f71719a2005e3dfd09e0d"
 order: 10
 ---
 
@@ -31,7 +31,7 @@ Use uma sessão gráfica no Windows ou Linux. Os pacotes de desktop são para x8
 <details>
 <summary>Mais opções</summary>
 
-Uma conta do Cloud é necessária para operações de catálogo ou colaboração baseadas em conta, não para todos os editores locais. O OBS só é necessário se você quiser exibir um widget em uma transmissão. Integrações de áudio/TTS podem exigir um plugin instalado separadamente e seu próprio provedor ou serviço.
+Uma conta do Cloud é necessária para operações de catálogo ou colaboração baseadas em conta, não para todos os editores locais. Para exibir um overlay na live, use um app com fonte de navegador ou link. Integrações de áudio/TTS podem exigir um plugin instalado separadamente e seu próprio provedor ou serviço.
 
 </details>
 

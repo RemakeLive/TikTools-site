@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
-translationRevision: "6b004ad5e73473e72cda029e7abc275c9e0dde3a38e64c65e110749013ada33e"
+sourceRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
+translationRevision: "8ed3502bdbaf22c475ac8ef272ade055c84f6cb79646fe6887349d723fa615ca"
 order: 5
 ---
 
@@ -102,7 +102,7 @@ O modelo verifica comentários que correspondem ao filtro e têm até 220 caract
 
 </details>
 
-## Use o Stage Alerts no OBS {#stage}
+## Use o Stage Alerts {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
@@ -111,14 +111,14 @@ O modelo verifica comentários que correspondem ao filtro e têm até 220 caract
 1. **Plugins → Plugins web → Stage Alerts** → **Instalar** ou **Abrir**
 2. Busque um projeto salvo no seletor ou abra **Novo** e escolha **Novo cartão 3D** ou **Novo texto**.
 3. **Presente** → `Valeu, {name}, por {gift}!` → Ajuste **Cor** e **Duração** e confira a **Prévia** → **Salvar overlay**
-4. Expanda **Fonte de navegador do OBS**. Clique em **Criar e copiar URL** ou **Copiar URL do overlay**. Cole o link privado em uma fonte de navegador no OBS.
-5. Fora do ar, abra a aba **Saída para OBS** e clique em **Testar**. Todas as fontes conectadas recebem o alerta.
+4. Expanda **Fonte de navegador**. Clique em **Criar e copiar URL** ou **Copiar URL do overlay**. Cole o link privado em uma fonte de navegador.
+5. Fora do ar, abra a aba **Saída do overlay** e clique em **Testar**. Todas as fontes conectadas recebem o alerta.
 
 </DocSteps>
 
-Se o link vazar, use **Rodar token** e atualize o OBS ou **Revogar token** para cortar o acesso.
+Se o link vazar, use **Rodar token** e atualize cada fonte ou **Revogar token** para cortar o acesso.
 
-Os projetos existentes mantêm os IDs e links do OBS, inclusive `stage-alerts` e `overlay-caption`. Cada projeto novo tem seu próprio link.
+Os projetos existentes mantêm os IDs e links dos overlays, inclusive `stage-alerts` e `overlay-caption`. Cada projeto novo tem seu próprio link.
 
 Cada overlay guarda os últimos 128 alertas no plano **Free** ou 512 no **Pro** para recuperar os que faltarem após a reconexão.
 
@@ -129,7 +129,7 @@ Cada overlay guarda os últimos 128 alertas no plano **Free** ou 512 no **Pro** 
 
 Clique em **Stage Studio**. Exporte o design completo em JSON ou HTML antes de fechar o editor ou aplicar o estilo.
 
-**Aplicar estilo** copia apenas a cor e a duração (2, 5 ou 10 segundos) para o rascunho. Clique em **Salvar overlay** para atualizar a saída do OBS pelo servidor.
+**Aplicar estilo** copia apenas a cor e a duração (2, 5 ou 10 segundos) para o rascunho. Clique em **Salvar overlay** para atualizar a saída do overlay pelo servidor.
 
 </details>
 
@@ -149,7 +149,7 @@ Para mostrar apenas as saudações, deixe a escuta desativada. Vincule **Mostrar
 1. Abra **Configurações → Conta e Cloud → Meus documentos**. Pesquise por nome ou ID, filtre por tipo e ordene por nome ou tamanho. Selecione uma linha JSON para consultar a revisão salva.
 2. Use o ícone de download para baixar um arquivo. **Baixar ZIP** inclui todos os arquivos JSON disponíveis para download, mesmo com a lista filtrada. Extraia o ZIP antes de importar.
 3. Clique em **Importar JSON**, selecione um arquivo e abra **Revisar alterações**. Baixe a versão atual antes de substituí-la.
-4. Confirme o salvamento. As preferências entram em vigor imediatamente. Cada overlay importado recebe outro ID e precisa de um link próprio para o OBS.
+4. Confirme o salvamento. As preferências entram em vigor imediatamente. Cada overlay importado recebe outro ID e precisa de um link privado próprio.
 
 </DocSteps>
 
@@ -161,7 +161,7 @@ Substituir as automações troca todos os perfis, regras, variáveis e valores d
 
 Abra **Configurações → Conta e Cloud → Privacidade e dados**. **Baixar perfil** salva o ID, e-mail, métodos de acesso e plano em JSON. Use **Baixar ZIP** separadamente para os documentos. Mantenha os dois arquivos privados.
 
-Escolha **Excluir conta**, marque a caixa e digite a senha atual ou escolha a conta Google vinculada. Ainda é possível cancelar. Ao confirmar **Excluir conta**, o perfil, os documentos na nuvem, o plano e o histórico de overlays são removidos permanentemente do serviço ativo. As sessões e os links do OBS deixam de funcionar. A conta Google, as cópias locais e os backups externos permanecem.
+Escolha **Excluir conta**, marque a caixa e digite a senha atual ou escolha a conta Google vinculada. Ainda é possível cancelar. Ao confirmar **Excluir conta**, o perfil, os documentos na nuvem, o plano e o histórico de overlays são removidos permanentemente do serviço ativo. As sessões e os links dos overlays deixam de funcionar. A conta Google, as cópias locais e os backups externos permanecem.
 
 ## Se algo faltar {#troubleshooting}
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
-translationRevision: "17ea6dd01e7c555ef8b80769b248c9ae1991d3ef1237a00e75604d7aebe52462"
+sourceRevision: "1f12f5787eb225ec89c218faa6512c0d83b57feac1b671626151762851e203d5"
+translationRevision: "fe3f6d3fae32630c2258814d8b8167bbe49344bec259164801bcd5af4e527907"
 order: 0
 ---
 
@@ -28,7 +28,7 @@ order: 0
 | **Points** | [Configurer les règles de points](points/rules.md) · [Comprendre les classements et compétitions](points/rankings.md) |
 | **Statistiques** | [Consulter les statistiques sur plusieurs dates](points/statistics.md) |
 | **Automatisations** | [Créer votre première règle de journalisation](automations/first-rule.md) · [Adapter des recettes pratiques d’automatisation](automations/recipes.md) |
-| **Plugins** | [Installer et gérer les plugins](plugins/index.md) · [Préparer des incrustations pour OBS](overlays/index.md) |
+| **Plugins** | [Installer et gérer les plugins](plugins/index.md) · [Préparer des incrustations](overlays/index.md) |
 | **Paramètres** | [Trouver les préférences et les commandes clavier](preferences/index.md) · [Sauvegarder et restaurer le travail local](preferences/backups.md) |
 
 ## Fonctionnalités disponibles et expérimentales {#available-and-experimental-features}

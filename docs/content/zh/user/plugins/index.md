@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "41c4fc9116e2cb89faad394c5ec1bf43e808e07ee91d10fc09327ff90100e6a7"
-translationRevision: "4e655ee9a9183d934e41c97715f56c9a2c93db1213ae99d9fc06f79ee99ed338"
+sourceRevision: "b8de27020ef99565a992dd0b471ba80b3407b2ad93c3bd50024bed31d868a13b"
+translationRevision: "5bf5ffb696ef4a1f9af3eeb2730d4d5a461aa155de64496d42b514ce9bcb30a8"
 order: 10
 ---
 
@@ -18,7 +18,7 @@ order: 10
 
 | 体验 | 打开 |
 | --- | --- |
-| 浏览器 | [语音和聊天管理插件](../web-app.md#actions) · [为 OBS 安装 Stage Alerts](../web-app.md#stage) |
+| 浏览器 | [语音和聊天管理插件](../web-app.md#actions) · [安装 Stage Alerts](../web-app.md#stage) |
 | 桌面端 | **插件** → **探索** |
 | **自动化** | [自动化](../automations/templates.md) |
 

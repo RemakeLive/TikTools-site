@@ -7,14 +7,14 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a27ea6af948709035acf68d10c502b2303d4d4bbdc5bf8328e36f0e521c59c8a"
-translationRevision: "b7531eccb418b7f62159513c905b9a048851727a14d080197a01a5b4a6df30b9"
+sourceRevision: "5bccf080ae076461cda29dff5eaede0dc69a74489c41c25ae3d32526bb08e7d0"
+translationRevision: "fab145092809d7fff14d6c94303586865162d57434d6539752ecf8faa9598626"
 order: 170
 ---
 
 # RemakeLive Studio Overlay SDK {#overlay-sdk}
 
-## OBS {#goal-and-prerequisites}
+## Fuente de navegador {#goal-and-prerequisites}
 
 Con Bun y Node.js 22 o superior, ejecuta estos comandos en una carpeta de proyecto. Deja la terminal abierta. Verás un regalo simulado cada cuatro segundos.
 
@@ -23,9 +23,9 @@ bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/down
 bun x --no-install tiktools-overlay --demo
 ```
 
-Usa la URL privada del SDK de overlays local como fuente de navegador de OBS en el mismo equipo. No la compartas.
+Usa la URL privada del SDK de overlays local como fuente de navegador en el mismo equipo. No la compartas.
 
-[Configurar una fuente de navegador en OBS](../user/overlays/index.md)
+[Configurar una fuente de navegador](../user/overlays/index.md)
 
 <GuideWalkthrough ids="webStageAlerts" />
 
@@ -37,7 +37,7 @@ Para recibir eventos LIVE, detén la prueba con <kbd>Ctrl</kbd> + <kbd>C</kbd>. 
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-Si la fuente queda en blanco, revisa la terminal y prueba la simulación. Cada reinicio genera una URL privada nueva. Actualízala en OBS. Guarda una copia aparte de tus plantillas.
+Si la fuente queda en blanco, revisa la terminal y prueba la simulación. Cada reinicio genera una URL privada nueva. Actualízala en cada fuente. Guarda una copia aparte de tus plantillas.
 
 ## WebView {#webview}
 

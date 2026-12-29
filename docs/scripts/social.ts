@@ -4,12 +4,12 @@ export const product = 'RemakeLive Studio';
 const ogLocale: Record<DocLocale, string> = { en: 'en_US', es: 'es_ES', pt: 'pt_BR', fr: 'fr_FR', zh: 'zh_CN', ja: 'ja_JP' };
 
 export const cardCaptions: Record<DocLocale, string> = {
-  en: 'Live chat, commands and OBS alerts',
-  es: 'Chat, comandos y alertas para OBS',
-  pt: 'Chat, comandos e alertas no OBS',
-  fr: 'Chat, commandes et alertes OBS',
-  zh: '直播聊天、指令和 OBS 提醒',
-  ja: 'ライブチャット、コマンド、OBS 通知',
+  en: 'Live chat, commands and overlay alerts',
+  es: 'Chat, comandos y alertas',
+  pt: 'Chat, comandos e alertas',
+  fr: 'Chat, commandes et alertes en direct',
+  zh: '直播聊天、指令和直播提醒',
+  ja: 'ライブチャット、コマンド、配信通知',
 };
 
 export const socialImage = (locale: DocLocale) => 'social/remakelive-studio-' + locale + '.jpg';

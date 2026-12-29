@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
-translationRevision: "be35b6615d9ee492fb55534107dc25f590c10d4b0153788c17458d77711d38a4"
+sourceRevision: "5847e35847f63c5b80360f508114af9be4091834438558738a2845d0b9c7a407"
+translationRevision: "5300a740a227d19e7a2eca0c39ac2459aba54807b9a7824f6f4300b2b382f873"
 order: 220
 ---
 
@@ -28,7 +28,7 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-Un cambio intencional de mantenimiento utiliza `bun scripts/task.ts version bump <version>` con la versión elegida. La aplicación se distribuye sin los recursos de navegador de OBS. La vista previa local sigue disponible. El empaquetado coloca el ejecutable junto a `web/index.html` y publica sumas de comprobación. Los flujos de instalación generan además NSIS, DEB y AppImage y comparan sus recursos con la preparación portable. Los plugins siguen siendo instalaciones independientes.
+Un cambio intencional de mantenimiento utiliza `bun scripts/task.ts version bump <version>` con la versión elegida. La aplicación se distribuye sin los recursos para fuentes de navegador. La vista previa local sigue disponible. El empaquetado coloca el ejecutable junto a `web/index.html` y publica sumas de comprobación. Los flujos de instalación generan además NSIS, DEB y AppImage y comparan sus recursos con la preparación portable. Los plugins siguen siendo instalaciones independientes.
 
 [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `docs/experience/releases.json`
 

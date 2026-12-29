@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
-translationRevision: "125379e1404d49afded3292fc306b9810befd4bfdc5c90ec14b216a31e7189ee"
+sourceRevision: "a0b942619d24aee828c37df71baa8550baae1e4cf05e35e65932cf64f78feb68"
+translationRevision: "342598ea497ae04241ff6306282247e799be091b202c7980d6b1d5c075470a50"
 order: 0
 ---
 
@@ -42,4 +42,4 @@ order: 0
 
 ネイティブ、ローカルブラウザー、リモートコントローラー、デモの入口を明示します。実環境の入口でホストがなければエラーであり、黙ってモックを選びません。所有スコープでリスナー、購読、タイマーを破棄します。Rust/Bun ロックファイルと必須 CI 条件を維持します。
 
-利用者のインストールは[ユーザーガイド](../user/installation.md) にあります。開発時の検査だけでは実際の TikTok 接続、OBS 描画、ネイティブ WebView 互換性、2台の PC での共同操作は確認できません。
+利用者のインストールは[ユーザーガイド](../user/installation.md) にあります。開発時の検査だけでは実際の TikTok 接続、配信ソフトでの描画、ネイティブ WebView 互換性、2台の PC での共同操作は確認できません。

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8653345b7411053a9766ff1ae18333bea15736bb74aa48a52fe3feac90a0f248"
-translationRevision: "71cc4bb896f6b307e5a71cfdddc78167b3f2da8fea5a071eb9357788200d3b98"
+sourceRevision: "8e904a546ff93c0b6ce370ec6578011b30439509782b75d3822c3244201b4790"
+translationRevision: "8bd3a20b5ab2b57d19eb878b5329a2aa2b12bca3c72abc973a81266978d316cd"
 order: 80
 ---
 
@@ -29,7 +29,7 @@ target/debug/tiktools api schema live.status
 target/debug/tiktools api call live.status '{}' --format json
 ```
 
-生成操作前，先确定支持的能力和参数 schema。不能仅凭 `system.info` 推断 TikTok 已连接、OBS 可用或允许修改。`system.doctor` 会区分运行时探测、跳过的检查与构建能力。
+生成操作前，先确定支持的能力和参数 schema。不能仅凭 `system.info` 推断 TikTok 已连接、浏览器源可用或允许修改。`system.doctor` 会区分运行时探测、跳过的检查与构建能力。
 
 Rust 异步函数可附加到现有所有者：
 

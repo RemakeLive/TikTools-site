@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "37874dc0fda22de3d898d39f924a562f6f4fd65caa94795cfac6954e50a05692"
-translationRevision: "37874dc0fda22de3d898d39f924a562f6f4fd65caa94795cfac6954e50a05692"
+sourceRevision: "f9fada312e1b14d01b8a74f0a7b654ec2dade95617fee33b198353134da6c8d3"
+translationRevision: "f9fada312e1b14d01b8a74f0a7b654ec2dade95617fee33b198353134da6c8d3"
 order: 30
 ---
 
@@ -26,7 +26,7 @@ order: 30
 | --- | --- |
 | **Points** | In **Points**, search for a viewer and sort by points, level or viewer identity. |
 | **Live feed** | In **Live feed**, inspect the available ranked viewer panels. |
-| OBS | [Overlays](../overlays/index.md) |
+| Browser source | [Overlays](../overlays/index.md) |
 
 ## Configure an experimental ranking {#configure-an-experimental-ranking}
 

@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
-translationRevision: "e87ea56e8b5dd498ebddada0365279c660438ab17da4812680b90f23bf38d298"
+sourceRevision: "1479269e70fcadef366d219dfd6395341aaf7d940c745484ab16c68f8e61d9b6"
+translationRevision: "532d643845d59afed9298ab4991a11a3e64d3fadf344d8d069f67c56c83e6f6f"
 layout: page
 order: 0
 ---
@@ -53,7 +53,7 @@ Conecte um canal e recompense quem participa do chat.
 
 - [Use o RemakeLive Studio no navegador](./user/web-app.md)
 - [Crie sua primeira automação](./user/automations/first-rule.md)
-- [Configure OBS e overlays](./user/overlays/index.md)
+- [Configure Fontes de navegador](./user/overlays/index.md)
 - [Entenda os pontos dos espectadores](./user/points/rules.md)
 
 </template>
