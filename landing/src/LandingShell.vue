@@ -2,7 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 import { docCopy, type DocLocale } from '../../docs/locales.ts';
 import LandingPage from './LandingPage.vue';
-import { dark } from './stage/motion.ts';
+import { dark, reduced } from './stage/motion.ts';
 import { withBase } from './vizepress-shim.ts';
 
 const props = defineProps<{ locale: DocLocale }>();
@@ -13,6 +13,7 @@ const source = ref('');
 let launcher: HTMLElement | undefined;
 const workspace = ref(false);
 const checking = ref(false);
+const closing = ref(false);
 let deadline: number | undefined;
 function settled() {
   window.clearTimeout(deadline);
@@ -56,15 +57,24 @@ function open() {
 }
 
 async function close() {
-  if (!source.value) return;
+  if (!source.value || closing.value) return;
+  closing.value = true;
   settled();
   const returning = !landing.value;
   remember(false);
   resume = false;
-  dialog.value?.close();
+  landing.value = true;
+  const panel = dialog.value;
+  if (panel?.open && !reduced.value) {
+    // Keep native modal focus containment until the page underneath is ready.
+    await nextTick();
+    await Promise.allSettled(panel.getAnimations().map(animation => animation.finished));
+    if (panel !== dialog.value) return;
+  }
+  panel?.close();
   source.value = '';
   workspace.value = false;
-  landing.value = true;
+  closing.value = false;
   await nextTick();
   const target = launcher;
   launcher = undefined;
@@ -79,7 +89,7 @@ async function close() {
 function receive(event: MessageEvent) {
   // The sandboxed demo is never an authentication endpoint. Only accept
   // lifecycle messages from the app frame created for this access attempt.
-  if (!source.value || event.origin !== location.origin || !access.value?.contentWindow
+  if (closing.value || !source.value || event.origin !== location.origin || !access.value?.contentWindow
       || event.source !== access.value.contentWindow) return;
   if (event.data === 'tiktools:workspace-logout') return void close();
   if (workspace.value) return;
@@ -128,7 +138,7 @@ onBeforeUnmount(() => {
     <button type="button" @click="close">{{ docCopy[locale].loadDemo }}</button>
   </div>
   <progress v-else-if="checking" class="web-access-progress" aria-label="RemakeLive Studio web" />
-  <dialog v-if="source" ref="dialog" class="web-access" :class="{ 'web-access--workspace': workspace }"
+  <dialog v-if="source" ref="dialog" class="web-access" :class="{ 'web-access--workspace': workspace, 'web-access--closing': closing }"
     aria-label="RemakeLive Studio web" @cancel.prevent="!workspace && close()">
     <header v-show="!workspace">
       <img src="../../design/signal.svg" alt="" width="22" height="22">
@@ -143,8 +153,8 @@ onBeforeUnmount(() => {
   </dialog>
 </template>
 
-<style scoped>
-:global(html:has(.web-access[open])) { overflow: hidden; }
+<style>
+html:has(.web-access[open]) { overflow: hidden; }
 .web-resume {
   display: grid; min-height: 100dvh; place-content: center; justify-items: center;
   gap: 16px; color: var(--ink); background: var(--surface);
@@ -164,7 +174,8 @@ onBeforeUnmount(() => {
   margin: auto; padding: 0; background: var(--surface); color: var(--ink);
   border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 18px 64px #0005;
 }
-.web-access::backdrop { background: #070815b8; backdrop-filter: blur(4px); }
+.web-access::backdrop { background: color-mix(in srgb, var(--ink) 32%, transparent); backdrop-filter: blur(4px); }
+html.dark .web-access::backdrop { background: #070815b8; }
 .web-access header {
   display: flex; align-items: center; justify-content: center; gap: 9px;
   position: relative; min-height: 52px; padding-inline: 48px; border-bottom: 1px solid var(--line);
@@ -182,4 +193,32 @@ onBeforeUnmount(() => {
   margin: 0; border: 0; border-radius: 0; overflow: hidden;
 }
 .web-access--workspace iframe { height: 100%; }
+/* Resize only the login form. The workspace receives its final viewport immediately. */
+html[data-landing-motion="on"] .web-access:not(.web-access--workspace) iframe {
+  transition: height 180ms ease-out;
+}
+html[data-landing-motion="on"] .web-access[open] {
+  transition: opacity 150ms ease-out, transform 180ms ease-out;
+}
+html[data-landing-motion="on"] .web-access[open]::backdrop {
+  transition: opacity 150ms ease-out;
+}
+@starting-style {
+  html[data-landing-motion="on"] .web-access[open],
+  html[data-landing-motion="on"] .web-access[open]::backdrop { opacity: 0; }
+  html[data-landing-motion="on"] .web-access[open] { transform: translateY(8px); }
+}
+html[data-landing-motion="on"] .web-access--workspace[open] {
+  animation: workspace-enter 220ms ease-out;
+}
+@keyframes workspace-enter {
+  from { opacity: 0; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+html[data-landing-motion="on"] .web-access--closing[open] {
+  animation: none;
+  opacity: 0;
+  transform: translateY(6px);
+}
+.web-access--closing::backdrop { opacity: 0; }
 </style>
