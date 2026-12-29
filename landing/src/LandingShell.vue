@@ -160,12 +160,12 @@ onBeforeUnmount(() => {
   border: 0; accent-color: var(--ink); pointer-events: none;
 }
 .web-access {
-  box-sizing: border-box; width: 432px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px);
+  box-sizing: border-box; width: 512px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px);
   margin: auto; padding: 0; background: var(--surface); color: var(--ink);
   border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 22px 72px #0004;
 }
 .web-access::backdrop { background: #070815aa; }
-.web-access header { display: flex; align-items: center; gap: 10px; padding: 2px 6px 2px clamp(18px, 5vw, 26px); border-bottom: 1px solid var(--line); }
+.web-access header { display: flex; align-items: center; gap: 10px; padding: 2px 6px 2px clamp(18px, 6vw, 32px); border-bottom: 1px solid var(--line); }
 .web-access strong { font-size: 15px; font-weight: 650; }
 .web-access button {
   margin-left: auto; display: grid; place-items: center; width: 44px; height: 44px;

@@ -31,6 +31,7 @@ for (const width of [390, 1280]) {
     await entry.click();
     await expect(frame).toHaveAttribute('src', /\/app\/\?locale=es&entry=login&theme=(dark|light)$/);
     await expect(app).toContainText('Web client');
+    await expect(page.locator('.web-access')).toHaveCSS('width', Math.min(512, width - 24) + 'px');
     await app.evaluate(() => parent.postMessage('tiktools:login-close', location.origin));
     await expect(frame).toHaveCount(0);
     await expect(entry).toBeFocused();
