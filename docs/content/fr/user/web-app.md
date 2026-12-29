@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
-translationRevision: "8d2f954709e3def24d3586822cdbaf6faafc163f9d65bd6014b4cd2219bb0e89"
+sourceRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
+translationRevision: "ff102ce7108a2f34bbf68ee4d42f0eb70b74e8e038a2b9dbd45479f931615ae3"
 order: 5
 ---
 
@@ -31,6 +31,16 @@ Pour associer **Google**, choisissez le compte Google qui utilise la même adres
 3. **Activité en direct** → Spectateur → Points → **Statistiques**. La déconnexion efface les totaux et les statistiques de la session.
 
 </DocSteps>
+
+### Connecter Kick et tester une récompense {#kick}
+
+Dans **Connexions → Kick**, autorisez votre chaîne. Studio renseigne son nom. Activez **Reconnecter au rechargement** avant la connexion pour reprendre dans cet onglet tant que la même autorisation reste valide. Déconnectez-vous pour arrêter. Renouvelez l’autorisation après un redémarrage du serveur ou son expiration. Les invités ont accès aux chaînes approuvées uniquement.
+
+**Événements Kick connectés** indique que Studio peut recevoir de nouveaux événements même hors antenne. Échangez des points contre une récompense comme *Salut*. Consultez son coût et son statut dans le fil. Les points de chaîne Kick sont indépendants des points de fidélité de Studio.
+
+Pour une alerte dans le navigateur, installez **Stage Alerts**, enregistrez une superposition et créez une action d’alerte avec un texte fixe. Dans **Automatisations**, choisissez **Échange Kick accepté**, filtrez sur `event.data.content` égal à `Salut` puis liez l’action. Activez et enregistrez la règle. Seuls les échanges acceptés la déclenchent. Testez dans une scène privée.
+
+Un cadeau en KICKs et son message partagent une ligne. Dans une action de cadeau, utilisez <code v-pre>{{event.data.giftAmount}}</code> pour le montant et <code v-pre>{{event.data.comment}}</code> pour le message facultatif. Un texte fixe évite de diffuser les messages du public. Les abonnements nouveaux, renouvelés et offerts utilisent le déclencheur d’abonnement.
 
 ## Préparer un message d’accueil {#profile}
 

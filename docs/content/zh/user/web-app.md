@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
-translationRevision: "e4173e56fbd02516635d5123396f8713f28ea349460347bd8324b38233be8e62"
+sourceRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
+translationRevision: "bd549dc120e87694ca6e188989b24671a4c7ec1a8872257663ead66583d3c710"
 order: 5
 ---
 
@@ -31,6 +31,16 @@ order: 5
 3. **实时动态** → 观众 → 积分 → **数据分析**。断开连接会清空本次会话的总计和统计数据。
 
 </DocSteps>
+
+### 连接 Kick 并测试奖励兑换 {#kick}
+
+在**连接 → Kick** 中授权你的频道，Studio 会自动填写频道名。连接前启用**刷新时重新连接**，只要同一授权仍有效，就能在此标签页恢复连接。手动断开即可停止自动重连。服务器重启或授权过期后，请重新授权。访客只能连接已获准的频道。
+
+**Kick 事件已连接**表示即使没有开播，Studio 也能收到新事件。试着兑换“问好”等奖励，在动态中查看消耗的积分和兑换状态。Kick 频道积分与 Studio 忠诚度积分相互独立。
+
+要在浏览器中显示提醒，请安装 **Stage Alerts**，保存叠加层并创建一条使用固定问候语的提醒操作。在**自动化**中选择 **Kick 奖励兑换已批准**，将条件设为 `event.data.content` 等于 `问好`，然后关联操作。启用并保存规则。只有获批的兑换才会触发规则。请在私人场景中测试。
+
+KICKs 礼物和附言显示在同一行。礼物操作可用 <code v-pre>{{event.data.giftAmount}}</code> 读取金额，用 <code v-pre>{{event.data.comment}}</code> 读取可选附言。如不想播出观众输入的文字，请使用固定文本。新订阅、续订及赠送订阅都使用订阅触发器。
 
 ## 准备问候语 {#profile}
 

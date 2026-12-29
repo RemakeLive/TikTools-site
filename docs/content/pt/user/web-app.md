@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
-translationRevision: "8ed3502bdbaf22c475ac8ef272ade055c84f6cb79646fe6887349d723fa615ca"
+sourceRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
+translationRevision: "883245ad7c2c96fa68a94eb7cfcd87e164ada16a9429feae38f679da1e0781a5"
 order: 5
 ---
 
@@ -31,6 +31,16 @@ Para vincular o **Google**, escolha a conta do Google com o mesmo e-mail da sua 
 3. **Atividade ao vivo** → Espectador → Pontos → **Análises**. A desconexão apaga os totais e as estatísticas da sessão.
 
 </DocSteps>
+
+### Conecte a Kick e teste um resgate {#kick}
+
+Em **Conexões → Kick**, autorize seu canal. O Studio preenche o nome. Ative **Reconectar ao recarregar** antes de conectar para retomar nesta aba enquanto a autorização continuar válida. Desconecte para interromper. Após reinício do servidor ou expiração da autorização, autorize novamente. Visitantes só podem acessar canais aprovados.
+
+**Eventos da Kick conectados** indica que o Studio pode receber novos eventos mesmo fora do ar. Resgate uma recompensa como *Saudação*. Confira o custo e o estado no feed. Os pontos do canal da Kick são independentes dos pontos de fidelidade do Studio.
+
+Para alertas no navegador, instale **Stage Alerts**, salve um overlay e crie uma ação de alerta com uma saudação fixa. Em **Automações**, escolha **Resgate da Kick aceito**, filtre por `event.data.content` igual a `Saudação` e vincule a ação. Ative e salve a regra. Apenas resgates aceitos a executam. Teste em uma cena privada.
+
+Cada presente de KICKs e sua mensagem aparecem na mesma linha. Use <code v-pre>{{event.data.giftAmount}}</code> para o valor e <code v-pre>{{event.data.comment}}</code> para a mensagem opcional na ação. Use texto fixo para evitar exibir mensagens do público. Novas assinaturas, renovações e assinaturas de presente usam o evento de assinatura.
 
 ## Prepare uma saudação {#profile}
 

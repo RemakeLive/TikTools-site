@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
-translationRevision: "af7ddba5866921e28a6464fd41c9e794ba15e6354cf486239ea0439e7be13275"
+sourceRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
+translationRevision: "ae77739ec24d25364ce06fa3e3318df512f45e531b9b61a63d95535dfaeed133"
 order: 5
 ---
 
@@ -31,6 +31,16 @@ Para vincular **Google**, elige la cuenta de Google que usa el mismo correo que 
 3. **Feed en vivo** → Espectador → Puntos → **Analíticas**. Al desconectar se borran los totales y las estadísticas de la sesión.
 
 </DocSteps>
+
+### Conecta Kick y prueba un canje {#kick}
+
+En **Conexiones → Kick**, autoriza tu canal. Studio completa el nombre. Activa **Reconectar al recargar** antes de conectar para volver a entrar en esta pestaña mientras siga vigente la misma autorización. Desconecta para detener la reconexión. Si el servidor se reinicia o el permiso caduca, vuelve a autorizar. Los invitados solo pueden conectarse a canales aprobados.
+
+**Eventos de Kick conectados** indica que Studio puede recibir eventos nuevos incluso sin emitir en directo. Prueba a canjear una recompensa como *Saludo*. Comprueba su coste y estado en el feed. Los puntos del canal de Kick y el saldo de fidelidad de Studio son independientes.
+
+Para mostrar una alerta en el navegador, instala **Stage Alerts**, guarda un overlay y crea una acción **Mostrar alerta** con un saludo fijo. En **Automatizaciones**, elige **Canje de Kick aceptado**, filtra por `event.data.content` igual a `Saludo` y vincula la acción. Activa y guarda la regla. Solo se ejecuta cuando se acepta el canje. Pruébala en una escena privada.
+
+Cada regalo de KICKs aparece junto a su mensaje en una sola fila. En una acción de regalo usa <code v-pre>{{event.data.giftAmount}}</code> para el importe y <code v-pre>{{event.data.comment}}</code> para el mensaje opcional. Usa un texto fijo si prefieres evitar mostrar mensajes del público. Las altas, renovaciones y suscripciones regaladas usan el evento de suscripción.
 
 ## Prepara un saludo {#profile}
 
