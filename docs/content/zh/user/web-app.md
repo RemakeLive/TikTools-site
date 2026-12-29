@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
-translationRevision: "99037f670c191ff3c64c8a40d7f794ce3742a27ab28a862d34fa179967eec330"
+sourceRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
+translationRevision: "2671758698e824666025b340dd2f4064ea744ea45b46bf818800bea45a912f7c"
 order: 5
 ---
 
@@ -156,6 +156,12 @@ order: 5
 **导入 JSON** 也支持不含自定义图片的桌面版 Stage Alerts v2 文件。每个文件都会创建一个新的 3D 项目。
 
 替换自动化文档会覆盖所有配置、规则、变量和积分设置。导入的事件默认禁用，请先检查操作再启用。插件需单独安装。
+
+## 导出个人资料或删除账号 {#privacy}
+
+打开**设置 → 账户与云端 → 隐私与数据**。选择**下载个人资料**，将 ID、邮箱、登录方式和套餐信息保存为 JSON 文件。另行下载文档 ZIP 压缩包。请妥善保管这两个文件。
+
+选择**删除账号**，勾选确认框，然后输入当前密码或选择已关联的 Google 账号。此时仍可取消。再次确认**删除账号**后，在线服务中的个人资料、云端文档、套餐和叠加层历史记录将被永久删除。所有会话和 OBS 链接将失效。Google 账号、本地副本和外部备份将保留。
 
 ## 排查问题 {#troubleshooting}
 

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
-translationRevision: "54dd180a3a962ec40073b516eb961c4fb753021a92e64e5bfec1c66bb9cff9fa"
+sourceRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
+translationRevision: "711a6ccc9f2386e9085c7abdcfb766519d88e63a6620fc00ca510e41ee96fb56"
 order: 5
 ---
 
@@ -156,6 +156,12 @@ Pour afficher uniquement les salutations, laissez l’écoute désactivée. Asso
 **Importer un JSON** accepte aussi les fichiers de Stage Alerts v2 pour ordinateur sans images personnalisées. Chaque fichier crée un projet 3D.
 
 Le remplacement des automatisations écrase tous les profils, règles, variables et barèmes de points. Les événements importés restent désactivés. Vérifiez les actions avant de les activer. Installez les plugins séparément.
+
+## Exporter le profil ou supprimer le compte {#privacy}
+
+Ouvrez **Paramètres → Compte et Cloud → Confidentialité et données**. **Télécharger le profil** enregistre votre identifiant, votre adresse e-mail, vos méthodes de connexion et votre offre au format JSON. Téléchargez séparément le ZIP de vos documents. Gardez ces deux fichiers confidentiels.
+
+Choisissez **Supprimer le compte**, cochez la case et saisissez votre mot de passe actuel ou sélectionnez le compte Google associé. Vous pouvez encore annuler. La confirmation finale **Supprimer le compte** efface définitivement du service actif votre profil, vos documents en ligne, votre offre et votre historique de superpositions. Les sessions et les liens OBS cessent de fonctionner. Votre compte Google, les copies locales et les sauvegardes externes sont conservés.
 
 ## En cas de problème {#troubleshooting}
 
