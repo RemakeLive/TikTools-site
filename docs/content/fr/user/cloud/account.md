@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
-translationRevision: "ddb916d1391497e7ce785eb0358e496f263e53fc0c97a4f683be744ece911bd6"
+sourceRevision: "e97b820c2f9663208e290432524ef8b4d634e55b65cdc1f83345875e4a0908af"
+translationRevision: "0f5cb34e46ec2d00a2d6eaee02a796323f5f96b607370320e68862e386e2442f"
 order: 10
 ---
 
@@ -29,6 +29,18 @@ Utilisez le même compte ici et sur le Web. Vous pouvez aussi utiliser l’appli
 Adresse e-mail → Mot de passe → **Se connecter** / **Créer un compte**
 
 Les préférences, règles et overlays enregistrés sur le Web apparaissent ici. Les réglages du bureau restent sur cet appareil.
+
+<details>
+<summary>Modifier ou réinitialiser le mot de passe Studio</summary>
+
+Ces options concernent les comptes avec un mot de passe Studio. Sur ordinateur, utilisez une version postérieure à **4.8.0-rc.2**. Si vous vous connectez uniquement avec Google, récupérez votre compte auprès de Google.
+
+- **Vous connaissez votre mot de passe ?** Ouvrez **Paramètres** → **Compte et Cloud** → **Modifier le mot de passe**. Saisissez votre mot de passe actuel et choisissez-en un nouveau.
+- **Vous avez oublié votre mot de passe ?** Si l’envoi d’e-mails est activé, sélectionnez **Mot de passe oublié ?** sur l’écran de connexion. Saisissez l’adresse e-mail vérifiée de votre compte Studio. Utilisez le code à usage unique reçu par e-mail dans les **10 minutes** et choisissez un nouveau mot de passe. Ne partagez jamais ce code.
+
+Choisissez un mot de passe différent du précédent, de **8 à 128 caractères**. Après la modification ou la réinitialisation, reconnectez-vous sur le Web et sur chaque ordinateur.
+
+</details>
 
 <details>
 <summary>Se connecter avec Google sur ordinateur</summary>

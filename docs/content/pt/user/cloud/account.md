@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
-translationRevision: "1898c80d6397f31adc2f368a152fe1d0b52212e455c1fc474c125e7666da6e7e"
+sourceRevision: "e97b820c2f9663208e290432524ef8b4d634e55b65cdc1f83345875e4a0908af"
+translationRevision: "3a029bf479bd138068cc41d6dedc81a250f7dbb99b1159f0be2c638774f48e78"
 order: 10
 ---
 
@@ -29,6 +29,18 @@ Use a mesma conta aqui e na Web. Você também pode usar o aplicativo sem entrar
 E-mail → Senha → **Entrar** / **Criar conta**
 
 Preferências, regras e overlays salvos na web aparecem aqui. Os ajustes do aplicativo ficam neste dispositivo.
+
+<details>
+<summary>Alterar ou redefinir a senha do Studio</summary>
+
+Essas opções são para contas com senha do Studio. No desktop, use uma versão posterior à **4.8.0-rc.2**. Se você só entra com o Google, recupere o acesso pelo Google.
+
+- **Se lembra da senha**, abra **Configurações** → **Conta e Cloud** → **Alterar senha**. Digite a senha atual e escolha uma nova.
+- **Se esqueceu a senha** e o envio de e-mails estiver habilitado, selecione **Esqueceu a senha?** na tela de login. Informe o e-mail verificado da sua conta do Studio. Use o código de uso único recebido por e-mail em até **10 minutos** e escolha uma nova senha. Nunca compartilhe esse código.
+
+Escolha uma senha diferente da anterior, com **8 a 128 caracteres**. Depois de alterar ou redefinir a senha, entre novamente na web e em cada computador.
+
+</details>
 
 <details>
 <summary>Entrar com o Google no desktop</summary>

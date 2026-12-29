@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
-translationRevision: "08305cf09b39ec0f44bc9c3503480e4f5afd1bda9c8c8530ee1d4b14ad3fb000"
+sourceRevision: "e97b820c2f9663208e290432524ef8b4d634e55b65cdc1f83345875e4a0908af"
+translationRevision: "69f7190deda52a0cfe2a3b25e8a48756b26f32aa759f3284f4ea42937a79f107"
 order: 10
 ---
 
@@ -29,6 +29,18 @@ order: 10
 电子邮箱 → 密码 → **登录** / **创建账户**
 
 这里显示在网页端保存的偏好设置、规则和叠加层。桌面端设置保留在此设备上。
+
+<details>
+<summary>更改或重置 Studio 密码</summary>
+
+这些选项适用于设有 Studio 密码的账户。桌面端需要使用高于 **4.8.0-rc.2** 的版本。如果你仅使用 Google 登录，请通过 Google 恢复账户访问权限。
+
+- **记得密码时**，打开 **设置** → **账户与云端** → **更改密码**，输入当前密码并设置新密码。
+- **忘记密码时**，如果服务器已启用邮件发送功能，请在登录页面选择 **忘记密码？**，输入 Studio 账户已验证的邮箱地址。在 **10 分钟** 内输入邮件中的一次性验证码并设置新密码。切勿分享验证码。
+
+新密码须与原密码不同，长度为 **8 至 128 个字符**。更改或重置密码后，请在网页端和每台电脑上重新登录。
+
+</details>
 
 <details>
 <summary>在桌面端使用 Google 登录</summary>
