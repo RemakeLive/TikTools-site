@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
-translationRevision: "4149003176eff9cc03ceca3377d2e1b11bbcc4e692407cbee977062f8ce1da6a"
+sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
+translationRevision: "2360f89ab5c00f856bbb08197364a0e18d924d09876b253cda8eb12f682ba73d"
 order: 10
 ---
 
@@ -29,6 +29,23 @@ Usa la misma cuenta aquí y en la web. Puedes seguir usando la app de escritorio
 Correo → Contraseña → **Iniciar sesión** / **Crear cuenta**
 
 Aquí aparecen las preferencias, reglas y overlays guardados en la web. Los ajustes de escritorio se quedan en este equipo.
+
+<details>
+<summary>Iniciar sesión con Google en escritorio</summary>
+
+Necesitas una versión de escritorio posterior a **4.8.0-rc.2**. La sesión de escritorio es independiente de la que tienes en la web de Studio.
+
+<DocSteps>
+
+1. En **Ajustes** → **Cuenta y Cloud**, selecciona **Continuar con Google**. Elige tu cuenta de Google en el navegador del sistema.
+2. Si ya registraste ese correo con contraseña, introduce tu **contraseña de Studio** cuando se te pida para vincular Google a tu cuenta existente.
+3. Comprueba el correo y selecciona **Copiar código**. Pega el código de un solo uso únicamente en la ventana de Studio desde la que iniciaste el acceso. Nunca lo compartas.
+
+</DocSteps>
+
+Tienes **5 minutos** desde el inicio. Si se agota el tiempo, vuelve a empezar desde la aplicación de escritorio.
+
+</details>
 
 <details>
 <summary>Gestionar la cuenta independiente de copias y sincronización</summary>

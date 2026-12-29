@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
-translationRevision: "079444a90ed98b5dd2623022f8261fb481759b56b6be62d0844523ce10ba5daf"
+sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
+translationRevision: "08305cf09b39ec0f44bc9c3503480e4f5afd1bda9c8c8530ee1d4b14ad3fb000"
 order: 10
 ---
 
@@ -29,6 +29,23 @@ order: 10
 电子邮箱 → 密码 → **登录** / **创建账户**
 
 这里显示在网页端保存的偏好设置、规则和叠加层。桌面端设置保留在此设备上。
+
+<details>
+<summary>在桌面端使用 Google 登录</summary>
+
+桌面版的版本必须高于 **4.8.0-rc.2**。Studio 桌面端和网页端的登录会话相互独立。
+
+<DocSteps>
+
+1. 在 **设置** → **账户与云端** 中选择 **使用 Google 继续**。在系统默认浏览器中选择你的 Google 账号。
+2. 如果你之前用该邮箱和密码注册过 Studio，请按提示输入 **Studio 密码**，将 Google 账号关联到已有账户。
+3. 核对邮箱地址后，选择 **复制代码**。请仅将一次性代码粘贴到发起登录的 Studio 窗口中，切勿将代码分享给他人。
+
+</DocSteps>
+
+请在发起登录后 **5 分钟** 内完成操作。超时后，请从桌面端重新开始登录。
+
+</details>
 
 <details>
 <summary>管理单独的备份和同步帐户</summary>

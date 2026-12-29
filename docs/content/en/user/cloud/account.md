@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
-translationRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
+sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
+translationRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
 order: 10
 ---
 
@@ -29,6 +29,23 @@ Use the same account here and on the web. You can also use the desktop app witho
 Email → Password → **Sign in** / **Create account**
 
 Preferences, rules and overlays saved on the web appear here. Desktop settings stay on this device.
+
+<details>
+<summary>Sign in with Google on desktop</summary>
+
+You need a desktop version newer than **4.8.0-rc.2**. The desktop session is independent of your Studio web session.
+
+<DocSteps>
+
+1. In **Settings** → **Account & Cloud**, select **Continue with Google**. Choose your Google account in the system browser.
+2. If you already registered that email with a password, enter your **Studio password** when prompted to link Google to the existing account.
+3. Check the email address and select **Copy code**. Paste the one-time code only into the Studio window where you started sign-in. Never share it.
+
+</DocSteps>
+
+Finish within **5 minutes** of starting. If time runs out, start again from the desktop app.
+
+</details>
 
 <details>
 <summary>Manage the separate backup and sync account</summary>
