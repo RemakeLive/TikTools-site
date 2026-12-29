@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
-translationRevision: "c09ce17cc0d709e0161f17a23600f7d8fdc3b245c2c6509e7ec644b2cf46eb4e"
+sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
+translationRevision: "e46c745f9b9a2dbf0035294112cdd555636548c26a2d7e7e8f03b20e6f1f5d64"
 order: 10
 ---
 
@@ -29,6 +29,23 @@ order: 10
 メールアドレス → パスワード → **ログイン** / **アカウントを作成**
 
 ウェブで保存した設定、ルール、オーバーレイがここに表示されます。デスクトップ版の設定はこの端末にのみ保存されます。
+
+<details>
+<summary>デスクトップ版で Google を使ってログインする</summary>
+
+デスクトップ版は **4.8.0-rc.2** より新しいバージョンが必要です。デスクトップ版とウェブ版の Studio のログイン状態はそれぞれ独立しています。
+
+<DocSteps>
+
+1. **設定** → **アカウントとクラウド** で **Google で続行** を選択します。システムの既定のブラウザーで Google アカウントを選びます。
+2. 同じメールアドレスとパスワードで登録済みの場合は、画面の案内に従って **Studio のパスワード** を入力し、既存のアカウントに Google を連携します。
+3. メールアドレスを確認して **コードをコピー** を選択します。ワンタイムコードはログインを開始した Studio のウィンドウにのみ貼り付けてください。他の人には共有しないでください。
+
+</DocSteps>
+
+ログイン開始から **5 分以内** に操作を完了してください。時間切れになった場合はデスクトップ版からやり直してください。
+
+</details>
 
 <details>
 <summary>バックアップと同期用の別アカウントを管理</summary>

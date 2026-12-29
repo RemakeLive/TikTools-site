@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
-translationRevision: "b6a8f7b4ee8d098b4035ff8e725e5c7f49f0998678ea0ea3b7c716a11fc1a1cc"
+sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
+translationRevision: "ddb916d1391497e7ce785eb0358e496f263e53fc0c97a4f683be744ece911bd6"
 order: 10
 ---
 
@@ -29,6 +29,23 @@ Utilisez le même compte ici et sur le Web. Vous pouvez aussi utiliser l’appli
 Adresse e-mail → Mot de passe → **Se connecter** / **Créer un compte**
 
 Les préférences, règles et overlays enregistrés sur le Web apparaissent ici. Les réglages du bureau restent sur cet appareil.
+
+<details>
+<summary>Se connecter avec Google sur ordinateur</summary>
+
+Il faut une version de l’application de bureau postérieure à **4.8.0-rc.2**. La session sur ordinateur est indépendante de votre session dans la version web de Studio.
+
+<DocSteps>
+
+1. Dans **Paramètres** → **Compte et Cloud**, sélectionnez **Continuer avec Google**. Choisissez votre compte Google dans le navigateur par défaut du système.
+2. Si vous avez déjà créé un compte avec cette adresse et un mot de passe, saisissez votre **mot de passe Studio** à la demande pour associer Google à ce compte.
+3. Vérifiez l’adresse e-mail et sélectionnez **Copier le code**. Collez le code à usage unique uniquement dans la fenêtre de Studio où vous avez lancé la connexion. Ne le partagez jamais.
+
+</DocSteps>
+
+Vous avez **5 minutes** à compter du début de la connexion. Si le délai expire, recommencez depuis l’application de bureau.
+
+</details>
 
 <details>
 <summary>Gérer le compte distinct de sauvegarde et de synchronisation</summary>

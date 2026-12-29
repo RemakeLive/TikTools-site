@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "868461b49654f5fc85a96e1d2aa8548c7a67e60f342f1003dcbab2cfcf9cb36f"
-translationRevision: "bf09fe25130f093e4c1da6b379e7b26f08cef91bdd19746b6c736bfafd72d47e"
+sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
+translationRevision: "1898c80d6397f31adc2f368a152fe1d0b52212e455c1fc474c125e7666da6e7e"
 order: 10
 ---
 
@@ -29,6 +29,23 @@ Use a mesma conta aqui e na Web. Você também pode usar o aplicativo sem entrar
 E-mail → Senha → **Entrar** / **Criar conta**
 
 Preferências, regras e overlays salvos na web aparecem aqui. Os ajustes do aplicativo ficam neste dispositivo.
+
+<details>
+<summary>Entrar com o Google no desktop</summary>
+
+Você precisa de uma versão do aplicativo para desktop posterior à **4.8.0-rc.2**. A sessão no desktop é independente da sessão do Studio na web.
+
+<DocSteps>
+
+1. Em **Configurações** → **Conta e Cloud**, selecione **Continuar com o Google**. Escolha sua conta do Google no navegador do sistema.
+2. Se você já cadastrou esse e-mail com uma senha, digite a **senha do Studio** quando solicitado para vincular o Google à conta existente.
+3. Confira o e-mail e selecione **Copiar código**. Cole o código de uso único somente na janela do Studio em que iniciou o acesso. Nunca compartilhe o código.
+
+</DocSteps>
+
+Conclua o acesso em até **5 minutos** após o início. Se o prazo expirar, recomece pelo aplicativo para desktop.
+
+</details>
 
 <details>
 <summary>Gerenciar a conta separada de backup e sincronização</summary>
