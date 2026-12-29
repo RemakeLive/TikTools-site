@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
-translationRevision: "6f1f685815a592a3d3a72d6f8a3a82164e51d74b82b302cd703f91f1cfdbe908"
+sourceRevision: "1f12f5787eb225ec89c218faa6512c0d83b57feac1b671626151762851e203d5"
+translationRevision: "335de8c540015a553d25226179c1859a887c41a6791720e1c760d11f4a4e68df"
 order: 0
 ---
 
@@ -28,7 +28,7 @@ order: 0
 | **ポイント** | [ポイントルールを設定する](points/rules.md) · [ランキングと競技を理解する](points/rankings.md) |
 | **分析** | [日付を指定して統計を確認する](points/statistics.md) |
 | **自動化** | [最初のログ記録ルールを作る](automations/first-rule.md) · [実用的な自動化レシピを応用する](automations/recipes.md) |
-| **プラグイン** | [プラグインをインストール・管理する](plugins/index.md) · [OBS 用のオーバーレイを準備する](overlays/index.md) |
+| **プラグイン** | [プラグインをインストール・管理する](plugins/index.md) · [オーバーレイを準備する](overlays/index.md) |
 | **設定** | [設定とキーボード操作を見つける](preferences/index.md) · [ローカル作業のバックアップと復元](preferences/backups.md) |
 
 ## 利用可能な機能と実験的な機能 {#available-and-experimental-features}

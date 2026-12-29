@@ -4,12 +4,12 @@ import type { DocLocale } from '../locales.ts';
 // Key the descriptions by document ID so localized routes can move.
 export const guideDescriptions: Record<string, Record<DocLocale, string>> = {
   'user.overview': {
-    en: 'Practice a LIVE connection, set up OBS alerts and reward viewers with points in RemakeLive Studio.',
-    es: 'Practica la conexión a un LIVE, prepara alertas para OBS y premia a tus espectadores con puntos en RemakeLive Studio.',
-    pt: 'Teste uma conexão LIVE, configure alertas para o OBS e recompense os espectadores com pontos no RemakeLive Studio.',
-    fr: 'Testez une connexion LIVE, configurez les alertes OBS et attribuez des points aux spectateurs dans RemakeLive Studio.',
-    zh: '在 RemakeLive Studio 中练习连接直播，设置 OBS 提醒并为观众发放积分。',
-    ja: 'RemakeLive Studio で配信への接続を練習し、OBS の通知や視聴者向けのポイントを設定します。',
+    en: 'Practice a LIVE connection, set up overlay alerts and reward viewers with points in RemakeLive Studio.',
+    es: 'Practica la conexión a un LIVE, prepara alertas y premia a tus espectadores con puntos en RemakeLive Studio.',
+    pt: 'Teste uma conexão LIVE, configure alertas e recompense os espectadores com pontos no RemakeLive Studio.',
+    fr: 'Testez une connexion LIVE, configurez les alertes en direct et attribuez des points aux spectateurs dans RemakeLive Studio.',
+    zh: '在 RemakeLive Studio 中练习连接直播，设置直播提醒并为观众发放积分。',
+    ja: 'RemakeLive Studio で配信への接続を練習し、配信通知や視聴者向けのポイントを設定します。',
   },
   'user.start.first-live': {
     en: 'Connect a sample creator in the demo, check the live feed and learn how to reconnect when a stream resumes.',
@@ -36,12 +36,12 @@ export const guideDescriptions: Record<string, Record<DocLocale, string>> = {
     ja: 'Windows または Linux 向けの RemakeLive Studio をダウンロードし、インストールから初回起動までを確認します。',
   },
   'user.start.web-app': {
-    en: 'Connect a public TikTok LIVE in your browser, create a chat command and send Stage Alerts to an OBS browser source.',
-    es: 'Conecta un TikTok LIVE público desde el navegador, crea un comando de chat y envía alertas a OBS con Stage Alerts.',
-    pt: 'Conecte uma LIVE pública do TikTok no navegador, crie um comando de chat e envie alertas para o OBS com o Stage Alerts.',
-    fr: 'Connectez un TikTok LIVE public dans le navigateur, créez une commande de chat et envoyez les alertes Stage Alerts à OBS.',
-    zh: '在浏览器中连接公开的 TikTok 直播，创建聊天指令，并将 Stage Alerts 提醒发送到 OBS 浏览器源。',
-    ja: 'ブラウザで公開 TikTok LIVE に接続し、チャットコマンドを作成して、Stage Alerts の通知を OBS に送ります。',
+    en: 'Connect a public TikTok LIVE in your browser, create a chat command and send Stage Alerts to a browser source.',
+    es: 'Conecta un TikTok LIVE público desde el navegador, crea un comando de chat y envía alertas a una fuente de navegador con Stage Alerts.',
+    pt: 'Conecte uma LIVE pública do TikTok no navegador, crie um comando de chat e envie alertas com o Stage Alerts.',
+    fr: 'Connectez un TikTok LIVE public dans le navigateur, créez une commande de chat et envoyez les alertes Stage Alerts à une source navigateur.',
+    zh: '在浏览器中连接公开的 TikTok 直播，创建聊天指令，并将 Stage Alerts 提醒发送到浏览器源。',
+    ja: 'ブラウザで公開 TikTok LIVE に接続し、チャットコマンドを作成して、Stage Alerts の通知をブラウザソースに送ります。',
   },
   'user.start.termux': {
     en: 'Run the command line in Termux on Android and open a local browser preview using the same host.',
@@ -140,12 +140,12 @@ export const guideDescriptions: Record<string, Record<DocLocale, string>> = {
     ja: 'リモートアクセスを設定し、操作端末をペアリングして、共同配信の前にテストアカウントの権限を確認します。',
   },
   'user.overlays.index': {
-    en: 'Preview Stage Alerts in the demo, choose a 3D card or caption, and add the private web or local URL as an OBS browser source.',
-    es: 'Prueba Stage Alerts en la demo, elige una tarjeta 3D o un rótulo y añade la URL privada de la web o del equipo local a OBS.',
-    pt: 'Teste o Stage Alerts na demonstração, escolha um cartão 3D ou uma legenda e adicione a URL privada da web ou do computador ao OBS.',
-    fr: 'Testez Stage Alerts dans la démo, choisissez une carte 3D ou un bandeau et ajoutez l’URL privée locale ou web à OBS.',
-    zh: '在演示中预览 Stage Alerts，选择 3D 卡片或字幕，将私密的网页或本地链接添加为 OBS 浏览器源。',
-    ja: 'デモで Stage Alerts の 3D カードや字幕を試し、ウェブまたはローカルの非公開 URL を OBS のブラウザソースに追加します。',
+    en: 'Preview Stage Alerts in the demo, choose a 3D card or caption, and add the private web or local URL as a browser source.',
+    es: 'Prueba Stage Alerts en la demo, elige una tarjeta 3D o un rótulo y añade la URL privada de la web o del equipo local a una fuente de navegador.',
+    pt: 'Teste o Stage Alerts na demonstração, escolha um cartão 3D ou uma legenda e adicione a URL privada da web ou do computador a uma fonte de navegador.',
+    fr: 'Testez Stage Alerts dans la démo, choisissez une carte 3D ou un bandeau et ajoutez l’URL privée locale ou web à une source navigateur.',
+    zh: '在演示中预览 Stage Alerts，选择 3D 卡片或字幕，将私密的网页或本地链接添加为浏览器源。',
+    ja: 'デモで Stage Alerts の 3D カードや字幕を試し、ウェブまたはローカルの非公開 URL をブラウザソースに追加します。',
   },
   'user.plugins.audio': {
     en: 'Test sound effects, decide what happens when alerts overlap and configure text-to-speech for chat messages.',

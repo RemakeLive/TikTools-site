@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8653345b7411053a9766ff1ae18333bea15736bb74aa48a52fe3feac90a0f248"
-translationRevision: "fa334757f1c8ea59957b969bd97be1465f86b39d6e2bae229d0d70299f8d652b"
+sourceRevision: "8e904a546ff93c0b6ce370ec6578011b30439509782b75d3822c3244201b4790"
+translationRevision: "5165f2835b2fa23ec2db2ea24804b46ffaf46719188b702eb825eeb11ae52529"
 order: 80
 ---
 
@@ -29,7 +29,7 @@ target/debug/tiktools api schema live.status
 target/debug/tiktools api call live.status '{}' --format json
 ```
 
-Déterminez les capacités prises en charge et les schémas de paramètres avant de générer une action. Ne déduisez pas la connexion TikTok, la disponibilité d’OBS ou la permission de modifier à partir de `system.info` seul. `system.doctor` distingue les sondes d’exécution et vérifications ignorées des capacités de compilation.
+Déterminez les capacités prises en charge et les schémas de paramètres avant de générer une action. Ne déduisez pas la connexion TikTok, la prise en charge des sources navigateur ou la permission de modifier à partir de `system.info` seul. `system.doctor` distingue les sondes d’exécution et vérifications ignorées des capacités de compilation.
 
 Une fonction Rust asynchrone peut se rattacher au propriétaire existant :
 

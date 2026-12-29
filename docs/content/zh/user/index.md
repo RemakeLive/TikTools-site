@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
-translationRevision: "bd9cc22a1359ed922dd709278043cc1b3d865fd07537f6aa3731de6e73e5460a"
+sourceRevision: "1f12f5787eb225ec89c218faa6512c0d83b57feac1b671626151762851e203d5"
+translationRevision: "7d145a776241e877a919772a99f673702d130499a1d66eb02b6155126bf80b74"
 order: 0
 ---
 
@@ -28,7 +28,7 @@ order: 0
 | **积分** | [配置积分规则](points/rules.md) · [了解排行榜与竞赛](points/rankings.md) |
 | **数据分析** | [按日期查看统计数据](points/statistics.md) |
 | **自动化** | [创建第一条日志规则](automations/first-rule.md) · [调整实用自动化配方](automations/recipes.md) |
-| **插件** | [安装与管理插件](plugins/index.md) · [为 OBS 准备叠加层](overlays/index.md) |
+| **插件** | [安装与管理插件](plugins/index.md) · [准备叠加层](overlays/index.md) |
 | **设置** | [查找偏好设置与键盘操作](preferences/index.md) · [备份与恢复本地工作](preferences/backups.md) |
 
 ## 可用功能与实验性功能 {#available-and-experimental-features}

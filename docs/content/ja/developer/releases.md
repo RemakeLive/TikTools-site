@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
-translationRevision: "9da9bbf3643d4c021a4436910cf041a765eb8b56a02bf6ea91bd409b2b5bc941"
+sourceRevision: "5847e35847f63c5b80360f508114af9be4091834438558738a2845d0b9c7a407"
+translationRevision: "9a38c48903a88e71f50f28c52ae49a7c42b5e47d3aa4471c992bab16d3232e79"
 order: 220
 ---
 
@@ -28,7 +28,7 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-意図した版変更は、選んだ次版で `bun scripts/task.ts version bump <version>` を使います。アプリには OBS ブラウザー用のファイルは含まれません。ローカルプレビューは利用できます。梱包はネイティブ実行ファイルを `web/index.html` の隣に置き、チェックサムを公開します。インストーラー処理は NSIS、DEB、AppImage も作り、可搬型の準備内容とリソースを比較します。プラグインは別途インストールします。
+意図した版変更は、選んだ次版で `bun scripts/task.ts version bump <version>` を使います。アプリにはブラウザソース用のファイルは含まれません。ローカルプレビューは利用できます。梱包はネイティブ実行ファイルを `web/index.html` の隣に置き、チェックサムを公開します。インストーラー処理は NSIS、DEB、AppImage も作り、可搬型の準備内容とリソースを比較します。プラグインは別途インストールします。
 
 [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `docs/experience/releases.json`
 

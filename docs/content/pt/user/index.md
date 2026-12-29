@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
-translationRevision: "8128fd4565051d2f16c9c7b276d57dc35164a3d056cc192af61b765ab5a1d57a"
+sourceRevision: "1f12f5787eb225ec89c218faa6512c0d83b57feac1b671626151762851e203d5"
+translationRevision: "0212fa4d7da16de134eaa333d2b62d8f7cac44aeba3f4676be96344a5fdd2f2c"
 order: 0
 ---
 
@@ -28,7 +28,7 @@ order: 0
 | **Pontos** | [Configure regras de pontos](points/rules.md) · [Entenda rankings e competições](points/rankings.md) |
 | **Análises** | [Revise estatísticas entre datas](points/statistics.md) |
 | **Automações** | [Crie sua primeira regra de registro](automations/first-rule.md) · [Adapte receitas práticas de automação](automations/recipes.md) |
-| **Plugins** | [Instale e gerencie plugins](plugins/index.md) · [Prepare overlays para o OBS](overlays/index.md) |
+| **Plugins** | [Instale e gerencie plugins](plugins/index.md) · [Prepare overlays](overlays/index.md) |
 | **Configurações** | [Encontre preferências e controles de teclado](preferences/index.md) · [Faça backup e restaure o trabalho local](preferences/backups.md) |
 
 ## Recursos disponíveis e experimentais {#available-and-experimental-features}

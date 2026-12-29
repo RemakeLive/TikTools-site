@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
-translationRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
+sourceRevision: "1f12f5787eb225ec89c218faa6512c0d83b57feac1b671626151762851e203d5"
+translationRevision: "1f12f5787eb225ec89c218faa6512c0d83b57feac1b671626151762851e203d5"
 order: 0
 ---
 
@@ -28,7 +28,7 @@ order: 0
 | **Points** | [Configure point rules](points/rules.md) · [Understand rankings and competitions](points/rankings.md) |
 | **Analytics** | [Review statistics across dates](points/statistics.md) |
 | **Automations** | [Create your first logging rule](automations/first-rule.md) · [Adapt practical automation recipes](automations/recipes.md) |
-| **Plugins** | [Install and manage plugins](plugins/index.md) · [Prepare overlays for OBS](overlays/index.md) |
+| **Plugins** | [Install and manage plugins](plugins/index.md) · [Prepare overlays](overlays/index.md) |
 | **Settings** | [Find preferences and keyboard controls](preferences/index.md) · [Back up and restore local work](preferences/backups.md) |
 
 ## Available and experimental features {#available-and-experimental-features}

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7212d2e423f4becf14a3f8171e1b4cc32efb1c23de7ea0777423ead4e03ea0df"
-translationRevision: "c4c3df53a4cf319f4149c6b65a64819aef8e9653ecc81b3a795593f6ad041082"
+sourceRevision: "792b14c9cabe3349c330b498e48bcdcdfd778c8652a6dfa4c541729d5ba93ab1"
+translationRevision: "1448d845d2b7b180c0e7f8b497adb853823fab121b23ff50359decf1c58b4f66"
 order: 10
 ---
 
@@ -31,7 +31,7 @@ Utilisez une session graphique Windows ou Linux sur x86_64.
 <details>
 <summary>Autres options</summary>
 
-Un compte Cloud est nécessaire pour les opérations de catalogue ou de collaboration liées au compte, pas pour tous les éditeurs locaux. OBS n’est nécessaire que pour afficher un widget dans une diffusion. Les intégrations audio/TTS peuvent nécessiter un plugin installé séparément et son propre fournisseur ou service.
+Un compte Cloud est nécessaire pour les opérations de catalogue ou de collaboration liées au compte, pas pour tous les éditeurs locaux. Pour afficher un overlay web, utilisez un logiciel de diffusion avec une source navigateur ou lien. Les intégrations audio/TTS peuvent nécessiter un plugin installé séparément et son propre fournisseur ou service.
 
 </details>
 

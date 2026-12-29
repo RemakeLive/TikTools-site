@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
-translationRevision: "3f3132c921b380ed83cccba96d040c6565ba4eb098c92a0bc09a4d07f797520c"
+sourceRevision: "1479269e70fcadef366d219dfd6395341aaf7d940c745484ab16c68f8e61d9b6"
+translationRevision: "e1fb4280d8a38560200406281fff4b01e5268343d4414033b23bcc96a5467e98"
 layout: page
 order: 0
 ---
@@ -53,7 +53,7 @@ order: 0
 
 - [ブラウザーで RemakeLive Studio を使う](./user/web-app.md)
 - [最初の自動化を作る](./user/automations/first-rule.md)
-- [OBS とオーバーレイを設定する](./user/overlays/index.md)
+- [ブラウザソースを設定する](./user/overlays/index.md)
 - [視聴者ポイントを理解する](./user/points/rules.md)
 
 </template>

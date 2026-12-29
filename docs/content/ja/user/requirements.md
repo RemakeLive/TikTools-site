@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7212d2e423f4becf14a3f8171e1b4cc32efb1c23de7ea0777423ead4e03ea0df"
-translationRevision: "21507ac8fd30c5ffa2df554f37de6285aec15a3097cadc1a96a318128d1aa505"
+sourceRevision: "792b14c9cabe3349c330b498e48bcdcdfd778c8652a6dfa4c541729d5ba93ab1"
+translationRevision: "6fc3872e6a81f35108e85ad499880abe2b444ab4ca92f2bb6e2344a56871b71b"
 order: 10
 ---
 
@@ -31,7 +31,7 @@ Windows または Linux のグラフィカルセッションが必要です。�
 <details>
 <summary>その他のオプション</summary>
 
-Cloud アカウントはアカウント方式のカタログや共同操作に必要で、すべてのローカル編集に必要なわけではありません。OBS は配信にウィジェットを表示する場合だけ必要です。音声・TTS 連携には、別途インストールするプラグインと専用のプロバイダー・サービスが必要な場合があります。
+Cloud アカウントはアカウント方式のカタログや共同操作に必要で、すべてのローカル編集に必要なわけではありません。ウェブオーバーレイの表示には、ブラウザまたはリンクソースを使える配信ソフトが必要です。音声・TTS 連携には、別途インストールするプラグインと専用のプロバイダー・サービスが必要な場合があります。
 
 </details>
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
-translationRevision: "ba71f1dcdad4b18b89a048a534e913882abb4376454a63be993feb57cb52213b"
+sourceRevision: "a0b942619d24aee828c37df71baa8550baae1e4cf05e35e65932cf64f78feb68"
+translationRevision: "195808f526f502e4b01aedfb3fd4351d89e2ad898d33db0704d86e8b1263eae9"
 order: 0
 ---
 
@@ -42,4 +42,4 @@ Utilisez l’environnement le plus simple permettant de vérifier votre modifica
 
 Gardez explicites les points d’entrée natif, navigateur local, contrôleur distant et démo. L’absence d’hôte natif est une erreur dans un vrai point d’entrée ; elle ne doit pas sélectionner silencieusement un simulacre. Libérez écouteurs, abonnements et temporisateurs avec leur portée propriétaire. Préservez les fichiers de verrouillage Rust/Bun et les contrôles CI requis.
 
-L’installation utilisateur relève du [guide d’utilisation](../user/installation.md). Ces vérifications de développement n’établissent pas à elles seules la connectivité réelle TikTok, le rendu OBS, la compatibilité WebView native ou la collaboration entre deux ordinateurs.
+L’installation utilisateur relève du [guide d’utilisation](../user/installation.md). Ces vérifications de développement n’établissent pas à elles seules la connectivité réelle TikTok, le rendu dans un logiciel de diffusion, la compatibilité WebView native ou la collaboration entre deux ordinateurs.

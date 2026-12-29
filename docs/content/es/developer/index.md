@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
-translationRevision: "fe72034197aa69b5cb78e5d79e90a66d49f6abcb2e5bbe1def57faaaca96cba0"
+sourceRevision: "a0b942619d24aee828c37df71baa8550baae1e4cf05e35e65932cf64f78feb68"
+translationRevision: "8cee5ca84f0dcd9f4b4946c68384b86f441a575df689cbbc3fc66ae61a3b1666"
 order: 0
 ---
 
@@ -42,4 +42,4 @@ Abre el entorno más sencillo que permita comprobar tu cambio.
 
 Mantén explícitas las entradas nativa, de navegador local, controller remoto y demo. La ausencia del host nativo debe producir un error en una entrada real; nunca debe activar un mock silenciosamente. Libera listeners, suscripciones y temporizadores con su scope propietario. Conserva los lockfiles de Rust/Bun y los checks obligatorios de CI.
 
-La instalación para usuarios pertenece a su [guía](../user/installation.md). Estos checks de desarrollo no prueban por sí solos conectividad real con TikTok, representación en OBS, compatibilidad de la WebView nativa o colaboración entre dos equipos.
+La instalación para usuarios pertenece a su [guía](../user/installation.md). Estos checks de desarrollo no prueban por sí solos conectividad real con TikTok, revisualización en un programa de transmisión, compatibilidad de la WebView nativa o colaboración entre dos equipos.

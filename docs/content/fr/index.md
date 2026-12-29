@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
-translationRevision: "ea1e3b8b68a7f3f911c81bf63b658167ea1b98bcb340aa17e12395d66295aa0b"
+sourceRevision: "1479269e70fcadef366d219dfd6395341aaf7d940c745484ab16c68f8e61d9b6"
+translationRevision: "4542822a716ebaae2023a473f3de52269616a2e4bd12927c34dd1920f8721191"
 layout: page
 order: 0
 ---
@@ -53,7 +53,7 @@ Connectez une chaîne et récompensez les participants au chat.
 
 - [Utiliser RemakeLive Studio dans votre navigateur](./user/web-app.md)
 - [Créer votre première automatisation](./user/automations/first-rule.md)
-- [Configurer OBS et les incrustations](./user/overlays/index.md)
+- [Configurer les incrustations](./user/overlays/index.md)
 - [Comprendre les points des spectateurs](./user/points/rules.md)
 
 </template>

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
-translationRevision: "66b2c1c73a7e4a1d2106d0edc90891dec672a8f70b1edc3da008769fe4432387"
+sourceRevision: "5847e35847f63c5b80360f508114af9be4091834438558738a2845d0b9c7a407"
+translationRevision: "54b411c0b5acbf50af859d9eeca7ffa77f0d0a2bb5cc0152ed525dea33ca47f9"
 order: 220
 ---
 
@@ -28,7 +28,7 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-Un changement de version intentionnel du mainteneur utilise `bun scripts/task.ts version bump <version>` avec la prochaine version sélectionnée. L’application est distribuée sans les ressources du navigateur OBS. L’aperçu local reste disponible. L’empaquetage de publication place l’exécutable natif à côté de `web/index.html` et publie des sommes de contrôle. Les processus d’installateurs construisent en plus NSIS, DEB et AppImage et vérifient leurs ressources contre la préparation portable. Les paquets de plugins restent des installations distinctes à l’exécution.
+Un changement de version intentionnel du mainteneur utilise `bun scripts/task.ts version bump <version>` avec la prochaine version sélectionnée. L’application est distribuée sans les ressources des sources navigateur. L’aperçu local reste disponible. L’empaquetage de publication place l’exécutable natif à côté de `web/index.html` et publie des sommes de contrôle. Les processus d’installateurs construisent en plus NSIS, DEB et AppImage et vérifient leurs ressources contre la préparation portable. Les paquets de plugins restent des installations distinctes à l’exécution.
 
 [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `docs/experience/releases.json`
 

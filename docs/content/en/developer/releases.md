@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
-translationRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
+sourceRevision: "5847e35847f63c5b80360f508114af9be4091834438558738a2845d0b9c7a407"
+translationRevision: "5847e35847f63c5b80360f508114af9be4091834438558738a2845d0b9c7a407"
 order: 220
 ---
 
@@ -28,7 +28,7 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-A maintainer's intentional version change uses `bun scripts/task.ts version bump <version>` with the selected next version. The desktop app ships without OBS browser assets. Local preview stays available. Release packaging places the native executable beside `web/index.html` and publishes checksums. Installer workflows additionally build NSIS, DEB and AppImage and verify their resources against portable staging. Plugin packages remain separate runtime installations.
+A maintainer's intentional version change uses `bun scripts/task.ts version bump <version>` with the selected next version. The desktop app ships without browser source assets. Local preview stays available. Release packaging places the native executable beside `web/index.html` and publishes checksums. Installer workflows additionally build NSIS, DEB and AppImage and verify their resources against portable staging. Plugin packages remain separate runtime installations.
 
 [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `docs/experience/releases.json`
 

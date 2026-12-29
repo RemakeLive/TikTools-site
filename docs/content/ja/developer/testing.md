@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fb5f56913a75b04a5be755e3f5d2cd5806b338e72de0a39af147870b31d68ced"
-translationRevision: "974a206b37ee2151285eb02c324100448dec327423f79afb1852c68c6a71f5fa"
+sourceRevision: "86727979312d02fa387fbef514dc9767cbac1093d5e6bef391ba60fd03f2a5e0"
+translationRevision: "6951eb6a46dd6c6cc7439714d9aeadf3c400a78266d6f49ae219c50410c95bc6"
 order: 210
 ---
 
@@ -35,7 +35,7 @@ bun scripts/task.ts contracts --check
 
 Vue 部品テストは共有の偽制御クライアントを使います。主要 Playwright テストは移動前に入れた偽 `window.ipc` ホストで同じ SPA を操作します。未知の RPC は明確に失敗し、console・ページエラーも検査します。動くのは Wry ではなく Chromium です。プラグイン UI のブラウザーテストは外部プラグインのリポジトリにあります。ウィジェットのテストでは SDK による配信とコンパイル済みテンプレートを検証します。
 
-アセットのビルド後、許可されたブラウザー作業には `bun scripts/task.ts test e2e` を使います。ブラウザーを起動するため、文書編集や画面なしのソース確認とは意図的に分かれています。ネイティブシェル、OBS、端末、OS 認証情報ストア、更新置換、2 PC テストは実環境と明示的証拠が必要です。
+アセットのビルド後、許可されたブラウザー作業には `bun scripts/task.ts test e2e` を使います。ブラウザーを起動するため、文書編集や画面なしのソース確認とは意図的に分かれています。ネイティブシェル、ブラウザソース、端末、OS 認証情報ストア、更新置換、2 PC テストは実環境と明示的証拠が必要です。
 
 ## 実行時間と CI コスト {#execution-time-and-ci-cost}
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "8653345b7411053a9766ff1ae18333bea15736bb74aa48a52fe3feac90a0f248"
-translationRevision: "5918c727e17ccb165aa69c4109e1c8c0f0598620f2133f5d9baa2dda528756b5"
+sourceRevision: "8e904a546ff93c0b6ce370ec6578011b30439509782b75d3822c3244201b4790"
+translationRevision: "a0d2e462a1a30ae268c2e75e2fc6cc656fe87deb91a5880704b908b43d542be6"
 order: 80
 ---
 
@@ -29,7 +29,7 @@ target/debug/tiktools api schema live.status
 target/debug/tiktools api call live.status '{}' --format json
 ```
 
-アクションを生成する前に対応機能とパラメータースキーマを解決します。`system.info` だけで TikTok 接続、OBS の利用可否、変更権限を推測しないでください。`system.doctor` は実行時検査・省略された検査とビルド機能を区別します。
+アクションを生成する前に対応機能とパラメータースキーマを解決します。`system.info` だけで TikTok 接続、ブラウザソースの利用可否、変更権限を推測しないでください。`system.doctor` は実行時検査・省略された検査とビルド機能を区別します。
 
 Rust の非同期関数から既存の所有ホストへ接続できます。
 

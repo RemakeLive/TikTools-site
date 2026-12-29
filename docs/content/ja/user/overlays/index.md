@@ -1,5 +1,5 @@
 ---
-title: "OBS 用のオーバーレイを準備する"
+title: "オーバーレイを準備する"
 docId: "user.overlays.index"
 translationKey: "user.overlays.index"
 locale: "ja"
@@ -7,12 +7,12 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
-translationRevision: "813eebda4e2bd1ab5163d54321b363907f5af524053f30863022e35ba784f3fb"
+sourceRevision: "f6a9fdb0abf13cbb44fa70eeff55a80f7de5f4961caf94e36478b0018edbdd97"
+translationRevision: "f92ac2d1ea894809838b88d29d68eb8bfae03ee287389eb80b326fce0c7e139b"
 order: 10
 ---
 
-# OBS 用のオーバーレイを準備する {#prepare-overlays-for-obs}
+# オーバーレイを準備する {#prepare-overlays-for-obs}
 
 ## デモでアラートを試す {#demo-alerts}
 
@@ -50,21 +50,25 @@ Vue レイヤーを試すには、**コンポーネントをコピー**を押し
 
 </DocSteps>
 
-## OBS {#goal-and-prerequisites}
+## ブラウザソース {#goal-and-prerequisites}
+
+TikTok LIVE Studio では**リンク**、他の配信ソフトでは**ブラウザ**または **Web** ソースを追加します。`#` 以降も含めて非公開 URL 全体を貼り付け、配信前にテストしてください。通知がないときは背景が透明になります。
+
+iframe や WebView には、JavaScript モジュール、fetch、EventSource、透過表示に対応した信頼できる環境を使い、プレーヤーのオリジンを維持してください。ローカル URL は同じパソコンで開きます。公開 HTTPS ページではローカルリソースがブロックされる場合があります。
 
 | 試す操作 | 開く画面 |
 | --- | --- |
-| ブラウザー | [ブラウザーで RemakeLive Studio を使う](../web-app.md#stage) → Stage Alerts → OBS |
-| デスクトップ | Overlay SDK → OBS |
+| ブラウザー | [ブラウザーで RemakeLive Studio を使う](../web-app.md#stage) → Stage Alerts → ブラウザソース |
+| デスクトップ | Overlay SDK → ブラウザソース |
 
-OBS にブラウザソースを追加するには、ローカルのオーバーレイ SDK を使います。Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとにテスト用ギフトが表示されます。
+配信ソフトにブラウザソースを追加するには、ローカルのオーバーレイ SDK を使います。Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとにテスト用ギフトが表示されます。
 
 ```sh
 bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
-同じパソコンの OBS でブラウザソースを追加し、ローカルのオーバーレイ SDK が発行する非公開 URL を入力します。URL は共有しないでください。
+同じパソコンの配信ソフトでブラウザソースを追加し、ローカルのオーバーレイ SDK が発行する非公開 URL を入力します。URL は共有しないでください。
 
 ## LIVE {#design-and-preview}
 
@@ -74,7 +78,7 @@ LIVE イベントを受け取るには、Ctrl+C でテストを停止し、デ�
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-何も表示されない場合はターミナルとデモを確認します。再起動のたびに非公開 URL が変わるので OBS の設定を更新します。テンプレートは別途バックアップしてください。
+何も表示されない場合はターミナルとデモを確認します。再起動のたびに非公開 URL が変わるので各ソースの設定を更新します。テンプレートは別途バックアップしてください。
 
 ローカルプロキシは読み取り専用です。SDK は履歴と重複 ID を除外します。
 
@@ -84,4 +88,4 @@ tiktools api events --topics live.event | bun x --no-install tiktools-overlay --
 
 ## Cloud {#use-the-cloud-library}
 
-[ブラウザーで Stage Alerts を開き](../web-app.md#stage)、3D カードかテロップを選び、専用の非公開 URL を OBS のブラウザーソースに貼り付けます。ウェブアプリを開いたまま配信前にテストします。
+[ブラウザーで Stage Alerts を開き](../web-app.md#stage)、3D カードかテロップを選び、専用の非公開 URL をブラウザソースに貼り付けます。ウェブアプリを開いたまま配信前にテストします。

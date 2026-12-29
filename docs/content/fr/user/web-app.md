@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
-translationRevision: "711a6ccc9f2386e9085c7abdcfb766519d88e63a6620fc00ca510e41ee96fb56"
+sourceRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
+translationRevision: "8d2f954709e3def24d3586822cdbaf6faafc163f9d65bd6014b4cd2219bb0e89"
 order: 5
 ---
 
@@ -102,7 +102,7 @@ Le modèle vérifie les commentaires ciblés de 220 caractères maximum. Un risq
 
 </details>
 
-## Utiliser Stage Alerts dans OBS {#stage}
+## Utiliser Stage Alerts {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
@@ -111,14 +111,14 @@ Le modèle vérifie les commentaires ciblés de 220 caractères maximum. Un risq
 1. **Plugins → Plugins web → Stage Alerts** → **Installer** ou **Ouvrir**
 2. Recherchez un projet enregistré dans le sélecteur ou ouvrez **Nouveau** et choisissez **Nouvelle carte 3D** ou **Nouveau texte**.
 3. **Cadeau** → `Merci {name} pour {gift} !` → Réglez la **Couleur** et la **Durée** et vérifiez l’**Aperçu** → **Enregistrer**
-4. Dépliez **Source navigateur OBS**. Cliquez sur **Créer et copier l’URL** ou **Copier l’URL de l’overlay**. Collez ce lien privé dans une source navigateur dans OBS.
-5. Hors antenne, ouvrez l’onglet **Sortie OBS** et cliquez sur **Tester**. Toutes les sources connectées reçoivent l’alerte.
+4. Dépliez **Source navigateur**. Cliquez sur **Créer et copier l’URL** ou **Copier l’URL de l’overlay**. Collez ce lien privé dans une source navigateur.
+5. Hors antenne, ouvrez l’onglet **Sortie de l’overlay** et cliquez sur **Tester**. Toutes les sources connectées reçoivent l’alerte.
 
 </DocSteps>
 
-Si le lien est divulgué, choisissez **Renouveler le jeton** et mettez OBS à jour, ou **Révoquer le jeton** pour couper l’accès.
+Si le lien est divulgué, choisissez **Renouveler le jeton** et mettez chaque source à jour, ou **Révoquer le jeton** pour couper l’accès.
 
-Les projets existants conservent leur identifiant et leur lien OBS, y compris `stage-alerts` et `overlay-caption`. Chaque nouveau projet a son propre lien.
+Les projets existants conservent leur identifiant et leur lien privé, y compris `stage-alerts` et `overlay-caption`. Chaque nouveau projet a son propre lien.
 
 Chaque overlay conserve les 128 dernières alertes avec **Free** ou les 512 dernières avec **Pro** pour rejouer les alertes manquées à la reconnexion.
 
@@ -129,7 +129,7 @@ Chaque overlay conserve les 128 dernières alertes avec **Free** ou les 512 dern
 
 Cliquez sur **Stage Studio**. Exportez le projet complet en JSON ou HTML avant de fermer l’éditeur ou d’appliquer le style.
 
-**Appliquer le style** ne copie que la couleur et la durée (2, 5 ou 10 secondes) dans le brouillon. Cliquez sur **Enregistrer** pour mettre à jour le relais OBS.
+**Appliquer le style** ne copie que la couleur et la durée (2, 5 ou 10 secondes) dans le brouillon. Cliquez sur **Enregistrer** pour mettre à jour le relais des overlays.
 
 </details>
 
@@ -149,7 +149,7 @@ Pour afficher uniquement les salutations, laissez l’écoute désactivée. Asso
 1. Ouvrez **Paramètres → Compte et Cloud → Mes documents**. Recherchez un nom ou un identifiant, filtrez par type et triez par nom ou taille. Sélectionnez une ligne JSON pour examiner la révision enregistrée.
 2. Utilisez l’icône de téléchargement pour un seul fichier. **Télécharger le ZIP** inclut tous les fichiers JSON téléchargeables, même si la liste est filtrée. Décompressez le ZIP avant l’importation.
 3. Cliquez sur **Importer un JSON**, choisissez un fichier et ouvrez **Vérifier les modifications**. Téléchargez la version actuelle avant de la remplacer.
-4. Confirmez l’enregistrement. Les préférences prennent effet immédiatement. Chaque overlay importé reçoit un nouvel identifiant et nécessite son propre lien OBS.
+4. Confirmez l’enregistrement. Les préférences prennent effet immédiatement. Chaque overlay importé reçoit un nouvel identifiant et nécessite son propre lien privé.
 
 </DocSteps>
 
@@ -161,7 +161,7 @@ Le remplacement des automatisations écrase tous les profils, règles, variables
 
 Ouvrez **Paramètres → Compte et Cloud → Confidentialité et données**. **Télécharger le profil** enregistre votre identifiant, votre adresse e-mail, vos méthodes de connexion et votre offre au format JSON. Téléchargez séparément le ZIP de vos documents. Gardez ces deux fichiers confidentiels.
 
-Choisissez **Supprimer le compte**, cochez la case et saisissez votre mot de passe actuel ou sélectionnez le compte Google associé. Vous pouvez encore annuler. La confirmation finale **Supprimer le compte** efface définitivement du service actif votre profil, vos documents en ligne, votre offre et votre historique de superpositions. Les sessions et les liens OBS cessent de fonctionner. Votre compte Google, les copies locales et les sauvegardes externes sont conservés.
+Choisissez **Supprimer le compte**, cochez la case et saisissez votre mot de passe actuel ou sélectionnez le compte Google associé. Vous pouvez encore annuler. La confirmation finale **Supprimer le compte** efface définitivement du service actif votre profil, vos documents en ligne, votre offre et votre historique de superpositions. Les sessions et les liens des overlays cessent de fonctionner. Votre compte Google, les copies locales et les sauvegardes externes sont conservés.
 
 ## En cas de problème {#troubleshooting}
 

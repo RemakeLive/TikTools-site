@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fb5f56913a75b04a5be755e3f5d2cd5806b338e72de0a39af147870b31d68ced"
-translationRevision: "c2e77a533bff788ac765931c1ed3e2a30842e96bfcb53ae6ebd5ec86909e03b7"
+sourceRevision: "86727979312d02fa387fbef514dc9767cbac1093d5e6bef391ba60fd03f2a5e0"
+translationRevision: "7ad06e9fb649543e5a3b81c84190ca53cc030e8be550fb8ee3dcac74e1f6e2f3"
 order: 210
 ---
 
@@ -35,7 +35,7 @@ A suíte rápida padrão combina testes unitários Bun e suítes Vitest web/widg
 
 Testes de componentes Vue usam o cliente de controle simulado compartilhado. Os testes principais Playwright exercitam a mesma SPA com um host `window.ipc` simulado instalado antes da navegação. RPCs desconhecidos falham claramente e erros de console/página são verificados. Eles executam Chromium, não Wry. Suítes de navegador de interface de plugins ficam no repositório externo de plugins. Os testes de widgets verificam a entrega pelo SDK e os modelos compilados.
 
-Para trabalho autorizado no navegador após compilar recursos, use `bun scripts/task.ts test e2e`. Isso abre um navegador, portanto é intencionalmente separado de edição de documentação e revisão de código sem interface gráfica. Testes do shell nativo, fonte de navegador do OBS, telefone, armazenamento de credenciais do sistema, substituição pelo atualizador e dois PCs precisam de seus ambientes reais e evidências explícitas.
+Para trabalho autorizado no navegador após compilar recursos, use `bun scripts/task.ts test e2e`. Isso abre um navegador, portanto é intencionalmente separado de edição de documentação e revisão de código sem interface gráfica. Testes do shell nativo, fonte de navegador, telefone, armazenamento de credenciais do sistema, substituição pelo atualizador e dois PCs precisam de seus ambientes reais e evidências explícitas.
 
 ## Tempo de execução e custo de CI {#execution-time-and-ci-cost}
 

@@ -1,5 +1,5 @@
 ---
-title: "Preparar superposiciones para OBS"
+title: "Preparar superposiciones"
 docId: "user.overlays.index"
 translationKey: "user.overlays.index"
 locale: "es"
@@ -7,12 +7,12 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
-translationRevision: "4fe471f605a2f73d81e7674e9b8a09f40adecce7bc7a730779de969b7efedae7"
+sourceRevision: "f6a9fdb0abf13cbb44fa70eeff55a80f7de5f4961caf94e36478b0018edbdd97"
+translationRevision: "806d9ba3bd698e15c4c7109bcf3504eb879eba530def98e33b9cf43a6a7a0b28"
 order: 10
 ---
 
-# Preparar superposiciones para OBS {#prepare-overlays-for-obs}
+# Preparar superposiciones {#prepare-overlays-for-obs}
 
 ## Probar alertas en la demo {#demo-alerts}
 
@@ -50,21 +50,25 @@ En [Stage Alerts en la web](../web-app.md#stage), selecciona una tarjeta 3D y pu
 
 </DocSteps>
 
-## OBS {#goal-and-prerequisites}
+## Fuente de navegador {#goal-and-prerequisites}
+
+En TikTok LIVE Studio, añade una fuente **Enlace**. En otros programas puede llamarse **Navegador** o **Web**. Pega la URL privada completa, incluida la parte que sigue a `#`. Prueba sin emitir. Entre alertas, el fondo es transparente.
+
+Para un iframe o WebView, usa un entorno de confianza que admita módulos de JavaScript, fetch, EventSource y transparencia. Permite que el reproductor conserve su origen. La URL local requiere acceso al mismo equipo. Una página HTTPS pública puede bloquear recursos locales.
 
 | Para probar | Abre |
 | --- | --- |
-| Navegador | [RemakeLive Studio en el navegador](../web-app.md#stage) → Stage Alerts → OBS |
-| Escritorio | Overlay SDK → OBS |
+| Navegador | [RemakeLive Studio en el navegador](../web-app.md#stage) → Stage Alerts → Fuente de navegador |
+| Escritorio | Overlay SDK → Fuente de navegador |
 
-Para añadir una fuente de navegador en OBS, usa el SDK local de overlays. Con Bun y Node.js 22 o posterior, ejecuta estos comandos en la carpeta de un proyecto y deja la terminal abierta. Aparecerá un regalo simulado cada cuatro segundos.
+Para añadir una fuente de navegador, usa el SDK local de overlays. Con Bun y Node.js 22 o posterior, ejecuta estos comandos en la carpeta de un proyecto y deja la terminal abierta. Aparecerá un regalo simulado cada cuatro segundos.
 
 ```sh
 bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
-Usa la URL privada del SDK de overlays local como fuente de navegador de OBS en el mismo equipo. No la compartas.
+Usa la URL privada del SDK de overlays local como fuente de navegador en el mismo equipo. No la compartas.
 
 ## LIVE {#design-and-preview}
 
@@ -74,7 +78,7 @@ Para recibir eventos LIVE, detén la prueba con Ctrl+C y conecta tu canal en Rem
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-Si la fuente queda en blanco, revisa la terminal y prueba la simulación. Cada reinicio genera una URL privada nueva. Actualízala en OBS. Guarda una copia aparte de tus plantillas.
+Si la fuente queda en blanco, revisa la terminal y prueba la simulación. Cada reinicio genera una URL privada nueva. Actualízala en cada fuente. Guarda una copia aparte de tus plantillas.
 
 El proxy local es de solo lectura. El SDK filtra el historial y los ID duplicados.
 
@@ -84,4 +88,4 @@ Para mostrar tu tarjeta 3D o rótulo sin usar la nube, sigue la [guía del repro
 
 ## Cloud {#use-the-cloud-library}
 
-Abre [Stage Alerts en el navegador](../web-app.md#stage), elige la tarjeta 3D o el rótulo y copia su URL privada en una fuente de navegador de OBS. Haz una prueba fuera de emisión con la app web abierta.
+Abre [Stage Alerts en el navegador](../web-app.md#stage), elige la tarjeta 3D o el rótulo y copia su URL privada en una fuente de navegador. Haz una prueba fuera de emisión con la app web abierta.

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "fb5f56913a75b04a5be755e3f5d2cd5806b338e72de0a39af147870b31d68ced"
-translationRevision: "5e5b4e198bbc9ab16cb851b9a2e23dfada51fecc14e8bae3d7beaf1b390e120c"
+sourceRevision: "86727979312d02fa387fbef514dc9767cbac1093d5e6bef391ba60fd03f2a5e0"
+translationRevision: "20f5ed8aaf4ca361a3b600fef4f9f804586a9b69b5a010e07ce48b7830500fc0"
 order: 210
 ---
 
@@ -35,7 +35,7 @@ bun scripts/task.ts contracts --check
 
 Vue 组件测试使用共享模拟控制客户端。主 Playwright 测试针对导航前安装的模拟 `window.ipc` 宿主，测试同一个 SPA。未知 RPC 会明确失败，并检查控制台/页面错误。它们运行 Chromium，不是 Wry。插件 UI 浏览器套件位于外部插件仓库。组件测试验证 SDK 事件传递和编译后的模板。
 
-获授权的浏览器工作在构建资源后，使用 `bun scripts/task.ts test e2e`。这会启动浏览器，因此有意与文档编辑和无界面源码审查分开。原生外壳、OBS 浏览器源、手机、操作系统凭据存储、更新器替换和双电脑测试，需要真实环境及明确证据。
+获授权的浏览器工作在构建资源后，使用 `bun scripts/task.ts test e2e`。这会启动浏览器，因此有意与文档编辑和无界面源码审查分开。原生外壳、浏览器源、手机、操作系统凭据存储、更新器替换和双电脑测试，需要真实环境及明确证据。
 
 ## 执行时间与 CI 成本 {#execution-time-and-ci-cost}
 

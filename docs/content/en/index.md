@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
-translationRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
+sourceRevision: "1479269e70fcadef366d219dfd6395341aaf7d940c745484ab16c68f8e61d9b6"
+translationRevision: "1479269e70fcadef366d219dfd6395341aaf7d940c745484ab16c68f8e61d9b6"
 layout: page
 order: 0
 ---
@@ -53,7 +53,7 @@ Connect a channel and turn chat messages into rewards.
 
 - [Use RemakeLive Studio in your browser](./user/web-app.md)
 - [Create your first automation](./user/automations/first-rule.md)
-- [Set up OBS and overlays](./user/overlays/index.md)
+- [Set up Browser sources](./user/overlays/index.md)
 - [Understand viewer points](./user/points/rules.md)
 
 </template>

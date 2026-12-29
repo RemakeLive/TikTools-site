@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
-translationRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
+sourceRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
+translationRevision: "7291be6b226f632d423c79156c7cc66aebfbdc4e7eaf0c2ffdb794a3483575d7"
 order: 5
 ---
 
@@ -102,7 +102,7 @@ The model checks matching comments up to 220 characters long. Low risk passes. M
 
 </details>
 
-## Use Stage Alerts in OBS {#stage}
+## Use Stage Alerts {#stage}
 
 <GuideWalkthrough ids="webPlugins webStageAlerts" />
 
@@ -111,14 +111,14 @@ The model checks matching comments up to 220 characters long. Low risk passes. M
 1. **Plugins → Web plugins → Stage Alerts** → **Install** or **Open**
 2. Find a saved project in the selector or open **New** and choose **New 3D card** or **New caption**.
 3. **Gift** → `Thanks {name} for {gift}!` → Adjust **Accent** and **Duration**, then check **Preview** → **Save overlay**
-4. Expand **OBS browser source**. Choose **Create and copy URL** or **Copy overlay URL**. Paste the private link into a browser source in OBS.
-5. While off air, switch to **OBS output** and choose **Test**. All connected sources receive the alert.
+4. Expand **Browser source**. Choose **Create and copy URL** or **Copy overlay URL**. Paste the private link into a browser source.
+5. While off air, switch to **Overlay output** and choose **Test**. All connected sources receive the alert.
 
 </DocSteps>
 
-If the link leaks, choose **Rotate token** and update OBS, or **Revoke token** to stop access.
+If the link leaks, choose **Rotate token** and update each source, or **Revoke token** to stop access.
 
-Existing projects keep their IDs and OBS links, including `stage-alerts` and `overlay-caption`. Each new project has its own link.
+Existing projects keep their IDs and overlay links, including `stage-alerts` and `overlay-caption`. Each new project has its own link.
 
 Each overlay retains its latest 128 alerts on **Free** or 512 on **Pro** for replay after a reconnect.
 
@@ -129,7 +129,7 @@ Each overlay retains its latest 128 alerts on **Free** or 512 on **Pro** for rep
 
 Choose **Stage Studio**. Export the full design as JSON or HTML before closing the editor or applying a style.
 
-**Apply style** copies only the accent and duration (2, 5 or 10 seconds) into the draft. Select **Save overlay** to update the OBS relay.
+**Apply style** copies only the accent and duration (2, 5 or 10 seconds) into the draft. Select **Save overlay** to update the overlay relay.
 
 </details>
 
@@ -149,7 +149,7 @@ For greetings only, leave listening off. Link **Show alert** to `Greeting`, choo
 1. Open **Settings → Account & Cloud → My documents**. Search by name or ID, filter by type and sort by name or file size. Select a JSON row to inspect the saved revision.
 2. Use the download icon for one file. **Download ZIP** includes all downloadable JSON files, even when the list is filtered. Extract the archive before importing.
 3. Choose **Import JSON**, select one file and open **Review changes**. Download the current version before replacing it.
-4. Confirm the save. Preferences apply immediately. Each imported overlay gets a new ID and needs its own OBS link.
+4. Confirm the save. Preferences apply immediately. Each imported overlay gets a new ID and needs its own private link.
 
 </DocSteps>
 
@@ -161,7 +161,7 @@ Replacing automations replaces every profile, rule, variable and point rate. Imp
 
 Open **Settings → Account & Cloud → Privacy and data**. **Download profile** saves your ID, email, sign-in methods and plan as JSON. Use **Download ZIP** separately for your documents. Keep both files private.
 
-Choose **Delete account**, check the confirmation box and enter your current password or select your linked Google account. You can still cancel. The final **Delete account** permanently removes the profile, cloud documents, plan and overlay history from the active service. Sessions and OBS links stop working. Your Google account, local copies and separate backups remain.
+Choose **Delete account**, check the confirmation box and enter your current password or select your linked Google account. You can still cancel. The final **Delete account** permanently removes the profile, cloud documents, plan and overlay history from the active service. Sessions and overlay links stop working. Your Google account, local copies and separate backups remain.
 
 ## Troubleshooting {#troubleshooting}
 

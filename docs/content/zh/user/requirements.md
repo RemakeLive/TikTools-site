@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7212d2e423f4becf14a3f8171e1b4cc32efb1c23de7ea0777423ead4e03ea0df"
-translationRevision: "a80ddf8a0ccd7cf9ddeeaf6999e34640fa9e3f6be2e60e3356978a4619f3734b"
+sourceRevision: "792b14c9cabe3349c330b498e48bcdcdfd778c8652a6dfa4c541729d5ba93ab1"
+translationRevision: "061b4cfa52ead876ab4901061c4ac52bd81f4637e4353b5c4b83943094904523"
 order: 10
 ---
 
@@ -31,7 +31,7 @@ order: 10
 <details>
 <summary>更多选项</summary>
 
-基于账户的目录或协作操作需要 Cloud 账户，但并非每个本地编辑器都需要账户。只有在直播中显示小组件时才需要 OBS。音频/TTS 集成可能需要单独安装插件，并配置其提供商或服务。
+基于账户的目录或协作操作需要 Cloud 账户，但并非每个本地编辑器都需要账户。要在直播中显示网页叠加层，请选择支持浏览器源或链接源的直播软件。音频/TTS 集成可能需要单独安装插件，并配置其提供商或服务。
 
 </details>
 

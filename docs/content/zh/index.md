@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: en
-sourceRevision: "84b776bc5d8fd7fcf73216af3b6774a4093c3db5db62c84925ac07aff14c2a5d"
-translationRevision: "cf8921d12a8bd23c6a72459987c543906e335abee20802c3b9355a4739806a5b"
+sourceRevision: "1479269e70fcadef366d219dfd6395341aaf7d940c745484ab16c68f8e61d9b6"
+translationRevision: "afca1c756105e7832cdfe0e14565cfc752abebca3ea0975569802e05f1cfeff6"
 layout: page
 order: 0
 ---
@@ -53,7 +53,7 @@ order: 0
 
 - [在浏览器中使用 RemakeLive Studio](./user/web-app.md)
 - [创建第一条自动化](./user/automations/first-rule.md)
-- [设置 OBS 与叠加层](./user/overlays/index.md)
+- [设置浏览器源](./user/overlays/index.md)
 - [了解观众积分](./user/points/rules.md)
 
 </template>

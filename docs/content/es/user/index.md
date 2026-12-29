@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "1d689369f7ee8f4e885943cae53eacbf22355d22bb7d5d10eb3c85d50ff366af"
-translationRevision: "fc09cd622c88415815e6091327e11ed1a5ee334f52d8a28970ee658c5c2d55f1"
+sourceRevision: "1f12f5787eb225ec89c218faa6512c0d83b57feac1b671626151762851e203d5"
+translationRevision: "7036fc2bcc5ccf6fd2ad90736c0b5b0dc8a0a12f97d9a2c33b5dfeb613269f9c"
 order: 0
 ---
 
@@ -28,7 +28,7 @@ order: 0
 | **Puntos** | [Configurar reglas de puntos](points/rules.md) · [Entender rankings y competiciones](points/rankings.md) |
 | **Analíticas** | [Consultar estadísticas por fechas](points/statistics.md) |
 | **Automatizaciones** | [Crear tu primera regla de registro](automations/first-rule.md) · [Adaptar recetas de automatización](automations/recipes.md) |
-| **Plugins** | [Instalar y administrar plugins](plugins/index.md) · [Preparar superposiciones para OBS](overlays/index.md) |
+| **Plugins** | [Instalar y administrar plugins](plugins/index.md) · [Preparar superposiciones](overlays/index.md) |
 | **Ajustes** | [Encontrar preferencias y controles de teclado](preferences/index.md) · [Respaldar y restaurar el trabajo local](preferences/backups.md) |
 
 ## Funciones disponibles y experimentales {#available-and-experimental-features}

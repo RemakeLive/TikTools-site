@@ -1,5 +1,5 @@
 ---
-title: "Prepare overlays para o OBS"
+title: "Prepare overlays"
 docId: "user.overlays.index"
 translationKey: "user.overlays.index"
 locale: "pt"
@@ -7,12 +7,12 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
-translationRevision: "2538f7a8f95cb3752eef8056ce78dd149bde11e992a807084f67988b71929efd"
+sourceRevision: "f6a9fdb0abf13cbb44fa70eeff55a80f7de5f4961caf94e36478b0018edbdd97"
+translationRevision: "043a376638159ecb5d457c7b555ae4d48daa4bff3d5f77bc499cf9c43d5c7646"
 order: 10
 ---
 
-# Prepare overlays para o OBS {#prepare-overlays-for-obs}
+# Prepare overlays {#prepare-overlays-for-obs}
 
 ## Testar alertas na demo {#demo-alerts}
 
@@ -50,21 +50,25 @@ No [Stage Alerts na web](../web-app.md#stage), selecione um cartão 3D e clique 
 
 </DocSteps>
 
-## OBS {#goal-and-prerequisites}
+## Fonte de navegador {#goal-and-prerequisites}
+
+No TikTok LIVE Studio, adicione uma fonte **Link**. Em outros apps, procure **Navegador** ou **Web**. Cole a URL privada completa, inclusive o trecho após `#`. Teste fora do ar. Entre alertas, o fundo é transparente.
+
+Para um iframe ou WebView, use um ambiente confiável com suporte a módulos JavaScript, fetch, EventSource e transparência. Preserve a origem do player. A URL local exige acesso ao mesmo computador. Uma página HTTPS pública pode bloquear recursos locais.
 
 | Para testar | Abra |
 | --- | --- |
-| Navegador | [RemakeLive Studio no navegador](../web-app.md#stage) → Stage Alerts → OBS |
-| Desktop | Overlay SDK → OBS |
+| Navegador | [RemakeLive Studio no navegador](../web-app.md#stage) → Stage Alerts → Fonte de navegador |
+| Desktop | Overlay SDK → Fonte de navegador |
 
-Para adicionar uma fonte de navegador ao OBS, use o SDK local de overlays. Com Bun e Node.js 22 ou mais recente, execute estes comandos na pasta de um projeto e mantenha o terminal aberto. Um presente simulado aparece a cada quatro segundos.
+Para adicionar uma fonte de navegador, use o SDK local de overlays. Com Bun e Node.js 22 ou mais recente, execute estes comandos na pasta de um projeto e mantenha o terminal aberto. Um presente simulado aparece a cada quatro segundos.
 
 ```sh
 bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
-Use a URL privada do SDK de overlays local como fonte de navegador do OBS no mesmo computador. Não a compartilhe.
+Use a URL privada do SDK de overlays local como fonte de navegador no mesmo computador. Não a compartilhe.
 
 ## LIVE {#design-and-preview}
 
@@ -74,7 +78,7 @@ Para receber eventos LIVE, interrompa a simulação com Ctrl+C e conecte seu can
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-Se a fonte ficar em branco, verifique o terminal e teste a simulação. Cada reinicialização gera uma nova URL privada. Troque o endereço no OBS. Guarde uma cópia separada dos seus modelos.
+Se a fonte ficar em branco, verifique o terminal e teste a simulação. Cada reinicialização gera uma nova URL privada. Troque o endereço em cada fonte. Guarde uma cópia separada dos seus modelos.
 
 O proxy local é somente leitura. O SDK filtra o histórico e IDs duplicados.
 
@@ -84,4 +88,4 @@ Para exibir seu cartão 3D ou legenda sem usar a nuvem, siga o [guia do reprodut
 
 ## Cloud {#use-the-cloud-library}
 
-Abra o [Stage Alerts no navegador](../web-app.md#stage), selecione o cartão 3D ou a legenda e copie a URL privada para uma fonte de navegador do OBS. Teste fora do ar com o app web aberto.
+Abra o [Stage Alerts no navegador](../web-app.md#stage), selecione o cartão 3D ou a legenda e copie a URL privada para uma fonte de navegador. Teste fora do ar com o app web aberto.

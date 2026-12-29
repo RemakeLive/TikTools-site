@@ -1,5 +1,5 @@
 ---
-title: "Préparer des incrustations pour OBS"
+title: "Préparer des incrustations"
 docId: "user.overlays.index"
 translationKey: "user.overlays.index"
 locale: fr
@@ -7,12 +7,12 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "ffaf1f8dc8fc3a6ed21fe6031a53ec9004858719e313977e3a7d375e8cb69a07"
-translationRevision: "7d345d3213422d5c465171e5a06924fd061d282d37efdb3c9efeb570a59d8847"
+sourceRevision: "f6a9fdb0abf13cbb44fa70eeff55a80f7de5f4961caf94e36478b0018edbdd97"
+translationRevision: "43e5024d665ad6b255286c94dfac716926f1009e1bd99bb5d11ab35f52328cba"
 order: 10
 ---
 
-# Préparer des incrustations pour OBS {#prepare-overlays-for-obs}
+# Préparer des incrustations {#prepare-overlays-for-obs}
 
 ## Tester les alertes dans la démo {#demo-alerts}
 
@@ -50,21 +50,25 @@ Dans [Stage Alerts sur le web](../web-app.md#stage), sélectionnez une carte 3D 
 
 </DocSteps>
 
-## OBS {#goal-and-prerequisites}
+## Source navigateur {#goal-and-prerequisites}
+
+Dans TikTok LIVE Studio, ajoutez une source **Lien**. D’autres logiciels proposent **Navigateur** ou **Web**. Collez toute l’URL privée, y compris la partie après `#`. Testez hors antenne. Le fond reste transparent entre les alertes.
+
+Pour une iframe ou une WebView, utilisez un hôte de confiance compatible avec les modules JavaScript, fetch, EventSource et la transparence. Conservez l’origine du lecteur. Une URL locale nécessite un accès au même ordinateur. Une page HTTPS publique peut bloquer les ressources locales.
 
 | À essayer | Ouvrir |
 | --- | --- |
-| Navigateur | [RemakeLive Studio dans le navigateur](../web-app.md#stage) → Stage Alerts → OBS |
-| Bureau | Overlay SDK → OBS |
+| Navigateur | [RemakeLive Studio dans le navigateur](../web-app.md#stage) → Stage Alerts → Source navigateur |
+| Bureau | Overlay SDK → Source navigateur |
 
-Pour ajouter une source navigateur dans OBS, utilisez le SDK local de superposition. Avec Bun et Node.js 22 ou une version ultérieure, exécutez ces commandes dans un dossier de projet et laissez le terminal ouvert. Un cadeau simulé apparaît toutes les quatre secondes.
+Pour ajouter une source navigateur, utilisez le SDK local de superposition. Avec Bun et Node.js 22 ou une version ultérieure, exécutez ces commandes dans un dossier de projet et laissez le terminal ouvert. Un cadeau simulé apparaît toutes les quatre secondes.
 
 ```sh
 bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/download/overlay-sdk-v0.2.0/tiktools-overlay-sdk-0.2.0.tgz
 bun x --no-install tiktools-overlay --demo
 ```
 
-Dans OBS, ajoutez comme source navigateur l’URL privée du SDK local de superposition sur le même ordinateur. Gardez-la secrète.
+Dans votre logiciel de diffusion, ajoutez comme source navigateur l’URL privée du SDK local de superposition sur le même ordinateur. Gardez-la secrète.
 
 ## LIVE {#design-and-preview}
 
@@ -74,7 +78,7 @@ Pour recevoir les événements LIVE, arrêtez la simulation avec Ctrl+C et conne
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-Si la source est vide, vérifiez le terminal et essayez la simulation. Chaque redémarrage génère une nouvelle URL privée. Remplacez-la dans OBS. Sauvegardez vos modèles séparément.
+Si la source est vide, vérifiez le terminal et essayez la simulation. Chaque redémarrage génère une nouvelle URL privée. Remplacez-la dans chaque source. Sauvegardez vos modèles séparément.
 
 Le proxy local est en lecture seule. Le SDK filtre l’historique et les identifiants en double.
 
@@ -84,4 +88,4 @@ Pour afficher votre carte 3D ou votre bandeau sans passer par le cloud, suivez l
 
 ## Cloud {#use-the-cloud-library}
 
-Ouvrez [Stage Alerts dans le navigateur](../web-app.md#stage), sélectionnez la carte 3D ou le bandeau et copiez son URL privée dans une source navigateur OBS. Testez hors antenne en gardant l’application web ouverte.
+Ouvrez [Stage Alerts dans le navigateur](../web-app.md#stage), sélectionnez la carte 3D ou le bandeau et copiez son URL privée dans une source navigateur. Testez hors antenne en gardant l’application web ouverte.

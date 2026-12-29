@@ -7,14 +7,14 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a27ea6af948709035acf68d10c502b2303d4d4bbdc5bf8328e36f0e521c59c8a"
-translationRevision: "a27ea6af948709035acf68d10c502b2303d4d4bbdc5bf8328e36f0e521c59c8a"
+sourceRevision: "5bccf080ae076461cda29dff5eaede0dc69a74489c41c25ae3d32526bb08e7d0"
+translationRevision: "5bccf080ae076461cda29dff5eaede0dc69a74489c41c25ae3d32526bb08e7d0"
 order: 170
 ---
 
 # RemakeLive Studio Overlay SDK {#overlay-sdk}
 
-## OBS {#goal-and-prerequisites}
+## Browser source {#goal-and-prerequisites}
 
 With Bun and Node.js 22 or newer, run these commands in a project directory. Keep the terminal open. A simulated gift appears every four seconds.
 
@@ -23,9 +23,9 @@ bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/down
 bun x --no-install tiktools-overlay --demo
 ```
 
-Use the private URL from the local Overlay SDK as an OBS browser source on the same computer. Keep it secret.
+Use the private URL from the local Overlay SDK as a browser source on the same computer. Keep it secret.
 
-[Set up a browser source in OBS](../user/overlays/index.md)
+[Set up a browser source](../user/overlays/index.md)
 
 <GuideWalkthrough ids="webStageAlerts" />
 
@@ -37,7 +37,7 @@ For LIVE events, stop the sample with <kbd>Ctrl</kbd> + <kbd>C</kbd>. Start Rema
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-If the source is blank, check the terminal and test the sample. Each restart creates a new private URL. Replace the old address in OBS. Keep a separate backup of custom templates.
+If the source is blank, check the terminal and test the sample. Each restart creates a new private URL. Replace the old address in every source. Keep a separate backup of custom templates.
 
 ## WebView {#webview}
 

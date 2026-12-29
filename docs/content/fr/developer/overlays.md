@@ -7,14 +7,14 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a27ea6af948709035acf68d10c502b2303d4d4bbdc5bf8328e36f0e521c59c8a"
-translationRevision: "8ea12a8a14faa8f7b9bafa71de3dd841ddd43991e30831f5fb35eac466d2f33a"
+sourceRevision: "5bccf080ae076461cda29dff5eaede0dc69a74489c41c25ae3d32526bb08e7d0"
+translationRevision: "5af357612ace4d1edfb3f8133b7a73dd11fa37232f4e3ac117d0ef5b6ee05ec0"
 order: 170
 ---
 
 # RemakeLive Studio Overlay SDK {#overlay-sdk}
 
-## OBS {#goal-and-prerequisites}
+## Source navigateur {#goal-and-prerequisites}
 
 Avec Bun et Node.js 22 ou plus récent, exécutez ces commandes dans un dossier de projet. Gardez le terminal ouvert. Un cadeau simulé apparaît toutes les quatre secondes.
 
@@ -23,9 +23,9 @@ bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/down
 bun x --no-install tiktools-overlay --demo
 ```
 
-Dans OBS, ajoutez comme source navigateur l’URL privée du SDK local de superposition sur le même ordinateur. Gardez-la secrète.
+Dans votre logiciel de diffusion, ajoutez comme source navigateur l’URL privée du SDK local de superposition sur le même ordinateur. Gardez-la secrète.
 
-[Configurer une source navigateur dans OBS](../user/overlays/index.md)
+[Configurer une source navigateur](../user/overlays/index.md)
 
 <GuideWalkthrough ids="webStageAlerts" />
 
@@ -37,7 +37,7 @@ Pour recevoir les événements LIVE, arrêtez la simulation avec <kbd>Ctrl</kbd>
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-Si la source est vide, vérifiez le terminal et essayez la simulation. Chaque redémarrage génère une nouvelle URL privée. Remplacez-la dans OBS. Sauvegardez vos modèles séparément.
+Si la source est vide, vérifiez le terminal et essayez la simulation. Chaque redémarrage génère une nouvelle URL privée. Remplacez-la dans chaque source. Sauvegardez vos modèles séparément.
 
 ## WebView {#webview}
 

@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "7b27a3cadb2c2a70cd3503e4de028834f9e0d825d63d2687ae29751a69bd74b6"
-translationRevision: "5e4b28b2e847f9974049e1e0adcabe1260965433b8909204beadb841668a43b1"
+sourceRevision: "a0b942619d24aee828c37df71baa8550baae1e4cf05e35e65932cf64f78feb68"
+translationRevision: "881c67a2973f582e5378b8bcec45ab485b31042041252755baef438263ee8b8e"
 order: 0
 ---
 
@@ -42,4 +42,4 @@ order: 0
 
 保持原生、本地浏览器、远程控制端及演示入口明确。真实入口缺少原生宿主时应报错，不能静默选择模拟对象。监听器、订阅和定时器应随所属作用域释放。保持 Rust/Bun 锁文件和必需 CI 门控完整。
 
-用户安装请参阅[用户指南](../user/installation.md)。这些开发检查本身不能证明真实 TikTok 连接、OBS 渲染、原生 WebView 兼容性或双电脑协作正常。
+用户安装请参阅[用户指南](../user/installation.md)。这些开发检查本身不能证明真实 TikTok 连接、直播软件中的渲染、原生 WebView 兼容性或双电脑协作正常。

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "37874dc0fda22de3d898d39f924a562f6f4fd65caa94795cfac6954e50a05692"
-translationRevision: "3186f1d10bf4d5f719e8e8989070130e77c00e83c7a5beedc0a9f64939ce06cb"
+sourceRevision: "f9fada312e1b14d01b8a74f0a7b654ec2dade95617fee33b198353134da6c8d3"
+translationRevision: "ea45839db073cdc87fa1e4e274a17be17f9791f53ab474099be055d74aa1198b"
 order: 30
 ---
 
@@ -26,7 +26,7 @@ order: 30
 | --- | --- |
 | **积分** | 搜索观众，按积分、等级或观众 ID 排序。 |
 | **实时动态** | 对比钻石榜与点赞榜。 |
-| OBS | [叠加层](../overlays/index.md) |
+| 浏览器源 | [叠加层](../overlays/index.md) |
 
 ## 配置实验性排行榜 {#configure-an-experimental-ranking}
 

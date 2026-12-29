@@ -7,8 +7,8 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "d52cee39d3f96d6308d0d92416166d02f3d68b08cf63ba6e598ea44d1bbceffe"
-translationRevision: "a34d710896a986461b55a4e6f13aff85a8a75e5cf7f6114ff5e3f369a3279bab"
+sourceRevision: "5847e35847f63c5b80360f508114af9be4091834438558738a2845d0b9c7a407"
+translationRevision: "df6ea86b901c640ecbd0a1f4a29e83de9351eed07fd7377b061341696871844a"
 order: 220
 ---
 
@@ -28,7 +28,7 @@ bun scripts/task.ts frontend-build
 bun scripts/task.ts rust build -p tiktools-desktop --release --locked
 ```
 
-维护者有意更改版本时，使用 `bun scripts/task.ts version bump <version>`，并替换为选定的下一版本。桌面应用不附带 OBS 浏览器资源。仍可在本地预览。发布打包将原生可执行文件放在 `web/index.html` 旁，并发布校验和。安装器流程还会构建 NSIS、DEB 和 AppImage，并对照便携式暂存验证资源。插件包仍作为独立运行时安装。
+维护者有意更改版本时，使用 `bun scripts/task.ts version bump <version>`，并替换为选定的下一版本。桌面应用不附带浏览器源资源。仍可在本地预览。发布打包将原生可执行文件放在 `web/index.html` 旁，并发布校验和。安装器流程还会构建 NSIS、DEB 和 AppImage，并对照便携式暂存验证资源。插件包仍作为独立运行时安装。
 
 [remakelive-studio-site](https://github.com/RemakeLive/remakelive-studio-site) · `docs/experience/releases.json`
 

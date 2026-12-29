@@ -7,14 +7,14 @@ audience: "developer"
 featureStatus: "experimental"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a27ea6af948709035acf68d10c502b2303d4d4bbdc5bf8328e36f0e521c59c8a"
-translationRevision: "16cf95099ba9b1485aaf5ca99dcb6e90682345de7e740a5777d29bfe5587420d"
+sourceRevision: "5bccf080ae076461cda29dff5eaede0dc69a74489c41c25ae3d32526bb08e7d0"
+translationRevision: "7e0cfaf12b2a11fbdaf2e961b31737415bebb1ef7150cbb24177f3e0631bcdc4"
 order: 170
 ---
 
 # RemakeLive Studio Overlay SDK {#overlay-sdk}
 
-## OBS {#goal-and-prerequisites}
+## ブラウザソース {#goal-and-prerequisites}
 
 Bun と Node.js 22 以降を用意し、プロジェクトのフォルダーで次のコマンドを実行します。ターミナルを開いたままにすると、4 秒ごとに模擬ギフトが表示されます。
 
@@ -23,9 +23,9 @@ bun add https://github.com/RemakeLive/remakelive-studio-plugin-sdk/releases/down
 bun x --no-install tiktools-overlay --demo
 ```
 
-同じパソコンの OBS でブラウザソースを追加し、ローカルのオーバーレイ SDK が発行する非公開 URL を入力します。URL は共有しないでください。
+同じパソコンの配信ソフトでブラウザソースを追加し、ローカルのオーバーレイ SDK が発行する非公開 URL を入力します。URL は共有しないでください。
 
-[OBS でブラウザソースを設定する](../user/overlays/index.md)
+[配信ソフトでブラウザソースを設定する](../user/overlays/index.md)
 
 <GuideWalkthrough ids="webStageAlerts" />
 
@@ -37,7 +37,7 @@ LIVE イベントを受け取るには <kbd>Ctrl</kbd> + <kbd>C</kbd> でデモ�
 tiktools api events --topics live.event | bun x --no-install tiktools-overlay --stdin
 ```
 
-何も表示されない場合はターミナルとデモを確認します。再起動のたびに非公開 URL が変わるので OBS の設定を更新します。テンプレートは別途バックアップしてください。
+何も表示されない場合はターミナルとデモを確認します。再起動のたびに非公開 URL が変わるので各ソースの設定を更新します。テンプレートは別途バックアップしてください。
 
 ## WebView {#webview}
 
