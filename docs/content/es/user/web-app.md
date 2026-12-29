@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
-translationRevision: "bc0f8abd5f1762b8cccc13e110308f728b553b942028e864cdf23b42dc130cf4"
+sourceRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
+translationRevision: "1baea24ba902394d83e402dad11d2c19fd92dde4e865b3e4e03bb4e976b2a682"
 order: 5
 ---
 
@@ -156,6 +156,12 @@ Para mostrar solo los saludos, deja la escucha desactivada. Vincula **Mostrar al
 **Importar JSON** también acepta archivos de Stage Alerts v2 de escritorio sin imágenes personalizadas. Cada archivo crea un proyecto 3D nuevo.
 
 Al reemplazar las automatizaciones cambias todos los perfiles, reglas, variables y valores de puntos. Los eventos importados quedan desactivados. Revisa las acciones antes de activarlos. Los plugins se instalan por separado.
+
+## Exporta tu perfil o elimina tu cuenta {#privacy}
+
+Abre **Ajustes → Cuenta y Cloud → Privacidad y datos**. **Descargar perfil** guarda tu ID, correo, métodos de acceso y plan en JSON. Usa **Descargar ZIP** por separado para los documentos. Mantén ambos archivos en privado.
+
+Pulsa **Eliminar cuenta**, marca la casilla y escribe tu contraseña actual o elige la cuenta de Google vinculada. Aún puedes cancelar. Al confirmar **Eliminar cuenta** se borran permanentemente del servicio activo tu perfil, documentos en la nube, plan e historial de overlays. Las sesiones y los enlaces de OBS dejan de funcionar. Se conservan tu cuenta de Google, las copias locales y los respaldos externos.
 
 ## Si falta algo {#troubleshooting}
 

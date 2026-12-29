@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
-translationRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
+sourceRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
+translationRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
 order: 5
 ---
 
@@ -156,6 +156,12 @@ For greetings only, leave listening off. Link **Show alert** to `Greeting`, choo
 **Import JSON** also accepts Stage Alerts v2 files from desktop without custom images. Each one creates a new 3D project.
 
 Replacing automations replaces every profile, rule, variable and point rate. Imported events start disabled. Review the actions before enabling them. Install plugins separately.
+
+## Export your profile or delete your account {#privacy}
+
+Open **Settings → Account & Cloud → Privacy and data**. **Download profile** saves your ID, email, sign-in methods and plan as JSON. Use **Download ZIP** separately for your documents. Keep both files private.
+
+Choose **Delete account**, check the confirmation box and enter your current password or select your linked Google account. You can still cancel. The final **Delete account** permanently removes the profile, cloud documents, plan and overlay history from the active service. Sessions and OBS links stop working. Your Google account, local copies and separate backups remain.
 
 ## Troubleshooting {#troubleshooting}
 

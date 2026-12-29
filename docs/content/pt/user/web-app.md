@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
-translationRevision: "a2bd0fee941294efd529972356eb4fa469a9a27904b0d28d6e99c9993bcf4991"
+sourceRevision: "11085126909db59b330fe1ec9de15ee162cd4dc5eda30912828cd11c78e96912"
+translationRevision: "6b004ad5e73473e72cda029e7abc275c9e0dde3a38e64c65e110749013ada33e"
 order: 5
 ---
 
@@ -156,6 +156,12 @@ Para mostrar apenas as saudações, deixe a escuta desativada. Vincule **Mostrar
 **Importar JSON** também aceita arquivos do Stage Alerts v2 para desktop sem imagens personalizadas. Cada arquivo cria um projeto 3D.
 
 Substituir as automações troca todos os perfis, regras, variáveis e valores de pontos. Os eventos importados ficam desativados. Revise as ações antes de ativá-los. Instale os plugins separadamente.
+
+## Exporte o perfil ou exclua a conta {#privacy}
+
+Abra **Configurações → Conta e Cloud → Privacidade e dados**. **Baixar perfil** salva o ID, e-mail, métodos de acesso e plano em JSON. Use **Baixar ZIP** separadamente para os documentos. Mantenha os dois arquivos privados.
+
+Escolha **Excluir conta**, marque a caixa e digite a senha atual ou escolha a conta Google vinculada. Ainda é possível cancelar. Ao confirmar **Excluir conta**, o perfil, os documentos na nuvem, o plano e o histórico de overlays são removidos permanentemente do serviço ativo. As sessões e os links do OBS deixam de funcionar. A conta Google, as cópias locais e os backups externos permanecem.
 
 ## Se algo faltar {#troubleshooting}
 
