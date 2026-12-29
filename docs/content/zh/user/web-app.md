@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
-translationRevision: "bd549dc120e87694ca6e188989b24671a4c7ec1a8872257663ead66583d3c710"
+sourceRevision: "2efe8e20d3472c139a883c1587ac782a34cabf68452896f5170874b7be9a070b"
+translationRevision: "d2c3085759c326fe84332ffe69327f966606acf083bc8a1c8e475ca3cefb45b7"
 order: 5
 ---
 
@@ -34,7 +34,9 @@ order: 5
 
 ### 连接 Kick 并测试奖励兑换 {#kick}
 
-在**连接 → Kick** 中授权你的频道，Studio 会自动填写频道名。连接前启用**刷新时重新连接**，只要同一授权仍有效，就能在此标签页恢复连接。手动断开即可停止自动重连。服务器重启或授权过期后，请重新授权。访客只能连接已获准的频道。
+在**连接 → Kick** 中选择**连接**。如果频道需要授权，选择**使用 Kick 继续**以关联自己的频道。你已登录 Studio。访客只能连接已批准的频道。
+
+开启**刷新时重新连接**可在此标签页恢复连接，并在临时中断后重试。断开连接会停止接收事件。退出 Studio 后账号仍保持关联。服务器会加密授权信息，自上次保存或续期起最多保留 30 天。如需解除关联，请断开连接并选择**撤销 Kick 授权**。授权过期或被 Kick 撤销后，请重新授权。
 
 **Kick 事件已连接**表示即使没有开播，Studio 也能收到新事件。试着兑换“问好”等奖励，在动态中查看消耗的积分和兑换状态。Kick 频道积分与 Studio 忠诚度积分相互独立。
 

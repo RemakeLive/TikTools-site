@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "2c4c2880787e4264d729621725514bf2cdb639a43c92b3daec35f2a722659ccb"
-translationRevision: "ff102ce7108a2f34bbf68ee4d42f0eb70b74e8e038a2b9dbd45479f931615ae3"
+sourceRevision: "2efe8e20d3472c139a883c1587ac782a34cabf68452896f5170874b7be9a070b"
+translationRevision: "02b342a799d9d27d34112585d69a2551601df1af5fd528a801a9b53ef0d5cb83"
 order: 5
 ---
 
@@ -34,7 +34,9 @@ Pour associer **Google**, choisissez le compte Google qui utilise la même adres
 
 ### Connecter Kick et tester une récompense {#kick}
 
-Dans **Connexions → Kick**, autorisez votre chaîne. Studio renseigne son nom. Activez **Reconnecter au rechargement** avant la connexion pour reprendre dans cet onglet tant que la même autorisation reste valide. Déconnectez-vous pour arrêter. Renouvelez l’autorisation après un redémarrage du serveur ou son expiration. Les invités ont accès aux chaînes approuvées uniquement.
+Dans **Connexions → Kick**, cliquez sur **Connecter**. Si la chaîne exige une autorisation, choisissez **Continuer avec Kick** pour associer votre chaîne. Vous êtes déjà connecté à Studio. Les invités ont uniquement accès aux chaînes approuvées.
+
+Activez **Reconnecter au rechargement** pour reprendre dans cet onglet et réessayer après une interruption. La déconnexion du flux arrête les événements. Fermer la session Studio conserve le lien. Le serveur chiffre l’autorisation et la conserve jusqu’à 30 jours après son dernier enregistrement ou renouvellement. Pour dissocier votre chaîne, arrêtez le flux puis cliquez sur **Révoquer l’accès à Kick**. Autorisez à nouveau si le droit expire ou si Kick le révoque.
 
 **Événements Kick connectés** indique que Studio peut recevoir de nouveaux événements même hors antenne. Échangez des points contre une récompense comme *Salut*. Consultez son coût et son statut dans le fil. Les points de chaîne Kick sont indépendants des points de fidélité de Studio.
 
