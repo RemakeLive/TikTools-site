@@ -7,14 +7,16 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
-translationRevision: "e98f89fae8526bd1de19629138b2cfb5203a6ac49e3a4396aecabb592aca7692"
+sourceRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
+translationRevision: "a38199d88a79c55d2ffe1b54ac6a40655f9e6985346901bf27d46c07ace8449c"
 order: 5
 ---
 
 # RemakeLive Studio in the browser {#web-app}
 
 <a href="../../app/login.html?locale=en" target="_blank" rel="noopener">Sign in to RemakeLive Studio</a> · You can still visit the homepage while signed in. Keep the workspace tab open for automations.
+
+To link **Google**, choose the Google account that uses your Studio email. Enter your current Studio password once to confirm. You can then sign in either way and keep the same profiles and documents.
 
 [Set up a greeting](#profile) to log `!hello` in RemakeLive Studio without posting to chat.
 
@@ -117,6 +119,8 @@ The model checks matching comments up to 220 characters long. Low risk passes. M
 If the link leaks, choose **Rotate token** and update OBS, or **Revoke token** to stop access.
 
 Existing projects keep their IDs and OBS links, including `stage-alerts` and `overlay-caption`. Each new project has its own link.
+
+Each overlay retains its latest 128 alerts on **Free** or 512 on **Pro** for replay after a reconnect.
 
 [Take a 3D card to desktop with Desktop JSON](overlays/index.md#stage-transfer)
 
