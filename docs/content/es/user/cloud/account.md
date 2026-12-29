@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
-translationRevision: "2360f89ab5c00f856bbb08197364a0e18d924d09876b253cda8eb12f682ba73d"
+sourceRevision: "e97b820c2f9663208e290432524ef8b4d634e55b65cdc1f83345875e4a0908af"
+translationRevision: "a8c796c4158820070e1a314aab81f3c8e6cc5a81f16d8a002e63a27646c51a1c"
 order: 10
 ---
 
@@ -29,6 +29,18 @@ Usa la misma cuenta aquí y en la web. Puedes seguir usando la app de escritorio
 Correo → Contraseña → **Iniciar sesión** / **Crear cuenta**
 
 Aquí aparecen las preferencias, reglas y overlays guardados en la web. Los ajustes de escritorio se quedan en este equipo.
+
+<details>
+<summary>Cambiar o restablecer tu contraseña de Studio</summary>
+
+Estas opciones son para cuentas con contraseña de Studio. En escritorio, usa una versión posterior a **4.8.0-rc.2**. Si solo inicias sesión con Google, recupera el acceso desde Google.
+
+- **Si recuerdas tu contraseña**, abre **Ajustes** → **Cuenta y Cloud** → **Cambiar contraseña**. Introduce la contraseña actual y elige una nueva.
+- **Si la olvidaste** y el envío de correos está habilitado, selecciona **¿Olvidaste tu contraseña?** al iniciar sesión. Introduce el correo verificado de tu cuenta de Studio. Usa el código de un solo uso que recibirás por correo antes de que pasen **10 minutos** y elige una nueva contraseña. Nunca compartas ese código.
+
+Elige una contraseña distinta de la anterior, de **8 a 128 caracteres**. Después del cambio o restablecimiento, vuelve a iniciar sesión en la web y en cada equipo.
+
+</details>
 
 <details>
 <summary>Iniciar sesión con Google en escritorio</summary>

@@ -7,8 +7,8 @@ audience: "user"
 featureStatus: "available"
 contentStatus: "reviewed"
 sourceLocale: "en"
-sourceRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
-translationRevision: "87a0b595dd39304c5a2f07f24be4dc9e31a8dac875ab920f89a99adaba18e704"
+sourceRevision: "e97b820c2f9663208e290432524ef8b4d634e55b65cdc1f83345875e4a0908af"
+translationRevision: "e97b820c2f9663208e290432524ef8b4d634e55b65cdc1f83345875e4a0908af"
 order: 10
 ---
 
@@ -29,6 +29,18 @@ Use the same account here and on the web. You can also use the desktop app witho
 Email → Password → **Sign in** / **Create account**
 
 Preferences, rules and overlays saved on the web appear here. Desktop settings stay on this device.
+
+<details>
+<summary>Change or reset your Studio password</summary>
+
+These options are for accounts with a Studio password. On desktop, use a version newer than **4.8.0-rc.2**. If you only sign in with Google, recover access through Google.
+
+- **Know your password?** Open **Settings** → **Account & Cloud** → **Change password**. Enter your current password and choose a new one.
+- **Forgot your password?** If email delivery is enabled, select **Forgot password?** on the sign-in screen. Enter your verified Studio email address. Use the one-time code from your email within **10 minutes** and choose a new password. Never share this code.
+
+Choose a different password with **8 to 128 characters**. After changing or resetting it, sign back in on the web and on each desktop.
+
+</details>
 
 <details>
 <summary>Sign in with Google on desktop</summary>
