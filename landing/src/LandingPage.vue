@@ -123,9 +123,7 @@ function onMenuFocusOut(event: FocusEvent) {
         :aria-label="docCopy[props.locale].navigation" @focusout="onMenuFocusOut" @click="menuOpen = false">
         <a :href="docsHref('')">{{ content.docs }}</a>
         <a href="#features">{{ content.featuresNav }}</a>
-        <a href="#demo">{{ docCopy[props.locale].demo }}</a>
-        <a :href="docsHref('developer/')">{{ docCopy[props.locale].developer }}</a>
-        <button type="button" class="web-entry" aria-haspopup="dialog" @click="cabinet?.signIn()">RemakeLive Studio web</button>
+        <a class="web-entry" :href="releasesUrl" target="_blank" rel="noreferrer">{{ content.download }}</a>
       </nav>
       <div class="landing-header__tools">
         <button v-if="sound.supported()" type="button" class="landing-sound-toggle"
@@ -161,11 +159,8 @@ function onMenuFocusOut(event: FocusEvent) {
           <h1 class="ts-title" data-shelf="letters">{{ content.title }} <span>{{ content.accent }}</span></h1>
           <p>{{ content.subtitle }}</p>
           <div class="landing-hero__actions action">
-            <a class="ts-button" data-shelf href="#demo"><IconPlay aria-hidden="true" />{{ content.tryDemo }}</a>
-            <a class="download-link" data-shelf :href="releasesUrl" target="_blank" rel="noreferrer">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v14m-6-6 6 6 6-6M3 16v5h18v-5"/></svg>
-              {{ content.download }}
-            </a>
+            <button class="ts-button" data-shelf type="button" aria-haspopup="dialog" @click="cabinet?.signIn()">{{ content.openApp }} ↗</button>
+            <a class="demo-link" data-shelf href="#demo"><IconPlay aria-hidden="true" />{{ content.tryDemo }}</a>
           </div>
         </div>
         <div class="signal" :class="{ paused }">
@@ -185,10 +180,10 @@ function onMenuFocusOut(event: FocusEvent) {
         <GiftPit ref="heroPit" :opening="heroGifts" :floor="29" playful />
       </section>
 
+      <DemoCabinet :open-app="content.openApp" ref="cabinet" :locale="props.locale" :content="sections.stage" :label="content.showcaseTitle" :docs="docsHref"
+        @sign-in="emit('signIn')" />
       <ProvidersSection :locale="props.locale" />
       <MachineStory :content="storyContent[props.locale]" :locale="props.locale" :draft="draft" :guide="(path) => docsHref(`user/${path}`)" />
-      <DemoCabinet ref="cabinet" :locale="props.locale" :content="sections.stage" :label="content.showcaseTitle" :docs="docsHref"
-        @sign-in="emit('signIn')" />
       <AlertEditor :draft="draft" :content="content" :sound-label="storyContent[props.locale].bench.sound" />
       <PointsExample :viewer="draft.name" :content="content" :sections="sections" :guide="docsHref(`user/${userGuidePath.points}`)" />
       <PluginShelf :content="sections.plugins" :docs="docsHref" />

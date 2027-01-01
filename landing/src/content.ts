@@ -8,6 +8,7 @@ export interface LandingContent {
   title: string;
   accent: string;
   subtitle: string;
+  openApp: string;
   tryDemo: string;
   download: string;
   featuresNav: string;
@@ -43,8 +44,9 @@ export const landingContent: Record<DocLocale, LandingContent> = {
   en: {
     title: "Turn live events",
     accent: "into live interactions",
-    subtitle: "Connect to your streaming platform, trigger alerts and sounds, and reward viewers with points.",
-    tryDemo: "Try the demo",
+    subtitle: "Trigger alerts, play sounds and reward your viewers.",
+    openApp: "Open web app",
+    tryDemo: "Try demo with sample data",
     download: "Download",
     featuresNav: "Features",
     sent: "sent a Rose",
@@ -78,7 +80,8 @@ export const landingContent: Record<DocLocale, LandingContent> = {
     title: "Convierte eventos en vivo",
     accent: "en interacciones",
     subtitle: "Conecta tu plataforma de streaming, activa alertas y sonidos, y premia con puntos a tus espectadores.",
-    tryDemo: "Probar la demo",
+    openApp: "Abrir app web",
+    tryDemo: "Probar demo con datos de ejemplo",
     download: "Descargar",
     featuresNav: "Funciones",
     sent: "envió una rosa",
@@ -112,7 +115,8 @@ export const landingContent: Record<DocLocale, LandingContent> = {
     title: "Eventos da LIVE",
     accent: "em interações ao vivo",
     subtitle: "Conecte sua plataforma de streaming, dispare alertas e sons e recompense seu público com pontos.",
-    tryDemo: "Testar a demo",
+    openApp: "Abrir app web",
+    tryDemo: "Testar demo com dados de exemplo",
     download: "Baixar",
     featuresNav: "Recursos",
     sent: "enviou uma rosa",
@@ -146,7 +150,8 @@ export const landingContent: Record<DocLocale, LandingContent> = {
     title: "Vos événements LIVE",
     accent: "en interactions en direct",
     subtitle: "Connectez votre plateforme de streaming, déclenchez des alertes et des sons et récompensez votre public avec des points.",
-    tryDemo: "Essayer la démo",
+    openApp: "Ouvrir l’appli web",
+    tryDemo: "Essayer avec des données fictives",
     download: "Télécharger",
     featuresNav: "Fonctions",
     sent: "a offert une rose",
@@ -180,7 +185,8 @@ export const landingContent: Record<DocLocale, LandingContent> = {
     title: "把直播事件",
     accent: "变成实时互动",
     subtitle: "连接你的直播平台，触发提醒和音效，并用积分奖励观众。",
-    tryDemo: "试用演示",
+    openApp: "打开网页版",
+    tryDemo: "使用示例数据体验演示",
     download: "下载",
     featuresNav: "功能",
     sent: "送出玫瑰",
@@ -214,7 +220,8 @@ export const landingContent: Record<DocLocale, LandingContent> = {
     title: "LIVE のイベントを",
     accent: "リアルタイムの交流に",
     subtitle: "配信プラットフォームに接続し、通知や効果音を再生して、視聴者にポイントを贈れます。",
-    tryDemo: "デモを試す",
+    openApp: "ウェブアプリを開く",
+    tryDemo: "サンプルデータでデモを試す",
     download: "ダウンロード",
     featuresNav: "機能",
     sent: "がバラを贈りました",

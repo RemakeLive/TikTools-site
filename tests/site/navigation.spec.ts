@@ -34,9 +34,10 @@ test('mobile navigation keeps focus visible and closes when tabbing past its lin
   await expect(links.first()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(links.nth(1)).toBeFocused();
-  const entry = page.getByRole('button', { name: 'RemakeLive Studio web', exact: true });
-  await links.nth(-2).press('Tab');
-  await expect(entry).toBeFocused();
+  await page.keyboard.press('Tab');
+  const download = page.locator('#navigation a[href*="/releases"]');
+  await expect(download).toBeFocused();
+  await expect(download).toBeInViewport({ ratio: 1 });
   await page.keyboard.press('Tab');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#navigation')).toBeHidden();

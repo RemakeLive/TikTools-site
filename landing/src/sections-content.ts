@@ -42,8 +42,8 @@ const facts = (...items: Copy[]): SectionsContent['plate']['facts'] =>
 export const sectionsContent: Record<DocLocale, SectionsContent> = {
   en: {
     stage: {
-      title: "Try RemakeLive Studio",
-      text: "Follow the cursor or connect a sample channel. Sign in to open your own workspace.",
+      title: "Interactive demo",
+      text: "Explore with sample data. No account needed.",
     },
     level: 'Level {level}',
     levelNote: 'In this example a viewer levels up every 25 points.',
@@ -127,8 +127,8 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   },
   es: {
     stage: {
-      title: "Prueba RemakeLive Studio",
-      text: "Sigue el cursor o conecta un canal de ejemplo. Inicia sesión para abrir tu propio espacio.",
+      title: "Demo interactiva",
+      text: "Explora con datos de ejemplo sin crear una cuenta.",
     },
     level: 'Nivel {level}',
     levelNote: 'En este ejemplo se sube de nivel cada 25 puntos.',
@@ -212,8 +212,8 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   },
   pt: {
     stage: {
-      title: "Experimente o RemakeLive Studio",
-      text: "Siga o cursor ou conecte um canal de exemplo. Entre para abrir seu próprio espaço.",
+      title: "Demo interativa",
+      text: "Explore com dados de exemplo sem criar uma conta.",
     },
     level: 'Nível {level}',
     levelNote: 'Neste exemplo, o nível sobe a cada 25 pontos.',
@@ -297,8 +297,8 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   },
   fr: {
     stage: {
-      title: "Essayez RemakeLive Studio",
-      text: "Suivez le curseur ou connectez une chaîne fictive. Connectez-vous pour ouvrir votre espace.",
+      title: "Démo interactive",
+      text: "Explorez avec des données fictives, sans compte.",
     },
     level: 'Niveau {level}',
     levelNote: 'Dans cet exemple, on monte de niveau tous les 25 points.',
@@ -382,8 +382,8 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   },
   zh: {
     stage: {
-      title: "体验 RemakeLive Studio",
-      text: "跟随光标或连接示例频道。登录后即可打开自己的工作区。",
+      title: "互动演示",
+      text: "使用示例数据体验，无需账号。",
     },
     level: '等级 {level}',
     levelNote: '此示例中每 25 积分升一级。',
@@ -467,8 +467,8 @@ export const sectionsContent: Record<DocLocale, SectionsContent> = {
   },
   ja: {
     stage: {
-      title: "RemakeLive Studio を試す",
-      text: "カーソルに従うか、サンプルのチャンネルに接続します。ログインすると自分のワークスペースが開きます。",
+      title: "インタラクティブデモ",
+      text: "アカウント不要でサンプルデータを使って試せます。",
     },
     level: 'レベル {level}',
     levelNote: 'この例では 25 ポイントごとにレベルが上がります。',

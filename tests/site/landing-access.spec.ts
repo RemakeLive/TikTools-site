@@ -22,7 +22,7 @@ for (const width of [390, 1280]) {
     await stubClient(page);
     await page.goto('landing/es/#demo');
     const original = page.url();
-    const entry = page.getByRole('button', { name: 'Iniciar sesión', exact: true });
+    const entry = page.locator('.demo-heading').getByRole('button', { name: /Abrir app web/ });
     const fake = page.locator(selector.stageFrame);
     await expect(fake).toHaveAttribute('sandbox', 'allow-scripts allow-downloads');
     await expect(stageFrame(page).locator('#live-handle')).toBeVisible();
@@ -89,7 +89,33 @@ test('an expired session on reload returns directly to the demo', async ({ page 
   expect(await page.evaluate(() => history.state?.['tiktools.landing.workspace'])).toBe(false);
 });
 
-test('manual navigation updates the highlighted tool, guide and full demo link', async ({ page }) => {
+for (const failure of ['unavailable', 'denied'] as const) {
+  test(`the localized standalone demo remains accessible when fullscreen is ${failure}`, async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await page.addInitScript(mode => {
+      if (window !== window.top) return;
+      Object.defineProperty(Element.prototype, 'requestFullscreen', {
+        value: mode === 'unavailable' ? undefined : () => Promise.reject(new TypeError('Fullscreen denied')),
+      });
+    }, failure);
+    await page.goto('landing/es/#demo');
+    await expect(stageFrame(page).locator('#live-handle')).toBeVisible();
+    const link = page.getByRole('link', { name: 'Abrir demo completa' });
+    if (failure === 'denied') {
+      await page.getByRole('button', { name: 'Pantalla completa', exact: true }).press('Enter');
+      await expect(link).toBeFocused();
+    }
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('target', '_blank');
+    const url = new URL(await link.evaluate(node => (node as HTMLAnchorElement).href));
+    expect(url.pathname).toMatch(/\/demo\/$/);
+    expect(url.searchParams.get('locale')).toBe('es');
+    for (const key of ['framed', 'showcase', 'instance']) expect(url.searchParams.has(key)).toBe(false);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('manual navigation keeps the highlighted tool and guide through fullscreen', async ({ page }) => {
   await stubClient(page);
   await page.goto('landing/#demo');
   const demo = await openStage(page);
@@ -101,7 +127,14 @@ test('manual navigation updates the highlighted tool, guide and full demo link',
   await demo.getByRole('link', { name: 'Automations', exact: true }).click();
   await expect(page.getByTestId(stageTestId.step('automation'))).toHaveAttribute('aria-current', 'step');
   await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', /\/automations\/first-rule.html$/);
-  await expect(page.locator('.demo-frame__overlay a')).toHaveAttribute('href', /scenario=automation.*#\/automations$/);
+  const expand = page.getByRole('button', { name: 'Full screen', exact: true });
+  await expand.press('Enter');
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.id)).toBe('demo');
+  await expect(page.locator(':fullscreen').getByText('Fictional data', { exact: true })).toBeInViewport();
+  await page.getByRole('button', { name: 'Exit full screen', exact: true }).press('Enter');
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+  await expect(expand).toBeFocused();
+  await expect(page.getByTestId(stageTestId.step('automation'))).toHaveAttribute('aria-current', 'step');
 
   await demo.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page.locator(selector.stageStep + '[aria-current]')).toHaveCount(0);
@@ -120,7 +153,7 @@ test('manual navigation updates the highlighted tool, guide and full demo link',
 test('the top web entry opens access in place and restores focus on dismissal', async ({ page }) => {
   await stubClient(page);
   await page.goto('landing/es/');
-  const entry = page.getByRole('button', { name: 'RemakeLive Studio web', exact: true });
+  const entry = page.locator('.landing-hero').getByRole('button', { name: /Abrir app web/ });
   await entry.click();
   await expect(page.locator('.web-access iframe')).toHaveAttribute('src', /\/app\/\?locale=es&entry=login/);
   await page.getByRole('button', { name: 'cerrar', exact: true }).click();
@@ -136,7 +169,7 @@ test('a signed-in tab can revisit the landing page and use Back without signing 
   });
   await page.goto('landing/es/#demo');
   const frame = page.locator('.web-access iframe');
-  const entry = page.getByRole('button', { name: 'Abrir la app', exact: true });
+  const entry = page.locator('.demo-heading').getByRole('button', { name: /Abrir app web/ });
   await expect(entry).toBeVisible();
   await expect(frame).toHaveCount(0);
   await expect(page.locator('footer a[href*="app/login.html"]')).toHaveAttribute('href', /app\/login\.html\?locale=es$/);
@@ -161,14 +194,14 @@ test('a signed-in tab can revisit the landing page and use Back without signing 
   await expect(frame).toHaveCount(0);
 });
 
-test('an invalid session switches the launcher back to sign-in', async ({ page }) => {
+test('an invalid session opens sign-in and restores focus to the launcher', async ({ page }) => {
   await stubClient(page, true);
   await page.addInitScript(() => {
     if (window === window.top) sessionStorage.setItem('tiktools-web-session-expiry', String(Date.now() / 1000 + 3600));
   });
   await page.goto('landing/es/#demo');
   const entry = page.locator('.landing-stage__account');
-  await expect(entry).toHaveText('Abrir la app');
+  await expect(entry).toContainText('Abrir app web');
   await entry.click();
   const app = page.frameLocator('.web-access iframe').locator('body');
   await app.evaluate(() => {
@@ -177,6 +210,6 @@ test('an invalid session switches the launcher back to sign-in', async ({ page }
   });
   await expect(page.locator('.web-access')).toBeVisible();
   await app.evaluate(() => parent.postMessage('tiktools:login-close', location.origin));
-  await expect(entry).toHaveText('Iniciar sesión');
+  await expect(entry).toContainText('Abrir app web');
   await expect(entry).toBeFocused();
 });

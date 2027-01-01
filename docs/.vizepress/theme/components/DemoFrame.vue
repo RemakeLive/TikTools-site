@@ -167,7 +167,7 @@ function frameLoaded() {
   // can precede the new demo's message listener, so wait for its own report.
   syncThemeOnReady = true;
 }
-defineExpose({ command });
+defineExpose({ command, fullUrl });
 watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDark], ([frameReady, showcaseReady, dark]) => {
   if (!frameReady) return;
   command({ action: 'theme', value: dark ? 'dark' : 'light' });
@@ -201,7 +201,7 @@ watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDar
             class="demo-frame__overlay"
             :class="{ 'demo-frame__overlay--docked': minimal && chromeTarget }"
           >
-            <a
+            <a v-if="!showcase"
               :href="fullUrl"
               target="_blank"
               rel="noopener"

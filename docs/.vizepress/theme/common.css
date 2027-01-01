@@ -73,5 +73,27 @@
 @media (prefers-reduced-motion: reduce) {
   .site-arrow::after { transition: none; }
 }
-.site-landing-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; font-size: 13px; font-weight: 500; color: var(--vp-c-text-2); text-decoration: none; }
-.site-landing-link:hover { color: var(--vp-c-text-1); text-decoration: underline; text-underline-offset: 4px; }
+
+.VPNavBarTitle a.title { font-weight: 730; letter-spacing: -.035em; font-size: 18px; }
+.VPNavBar .content-body > .social-links { margin-inline-end: 0; }
+.VPNavBar .content-body > .social-links::before { display: none; }
+.VPNavBar .content-body > .appearance { margin-inline-end: 10px; }
+.site-landing-link {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+}
+.site-landing-link svg { width: 16px; height: 16px; }
+.site-landing-link:hover { background: var(--vp-c-brand-3); color: white; }
+.VPNavScreen .site-landing-link { width: 100%; min-height: 44px; margin-top: 18px; }
+@media (width < 48rem) {
+  .VPNavBar .site-landing-link { display: none; }
+}

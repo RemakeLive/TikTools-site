@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { IconMonitor, IconCode } from '@remakelive/ui/icons';
 import { mountWaves } from '../../../../design/waves.ts';
 import { landingPath } from '../../../../landing/src/links.ts';
 import { useData, withBase } from '@remakelive/vizepress';
@@ -77,11 +78,11 @@ function openSearch() {
           <div class="docs-home__section-heading"><slot name="directory" /></div>
           <div class="docs-home__paths">
             <section class="docs-home__path">
-              <span class="path-icon" aria-hidden="true"><IconLink /></span>
+              <span class="path-icon" aria-hidden="true"><IconMonitor /></span>
               <div><slot name="user" /></div>
             </section>
             <section class="docs-home__path">
-              <span class="path-icon" aria-hidden="true"><IconFlow /></span>
+              <span class="path-icon" aria-hidden="true"><IconCode /></span>
               <div><slot name="developer" /></div>
             </section>
           </div>

@@ -103,9 +103,9 @@ test('the landing tour jumps between real views and docks the demo controls in t
   await tourToggle.click();
   await expect(tourToggle).toHaveAttribute('aria-pressed', 'false');
   const stageBar = page.locator(selector.stageBar);
-  const account = stageBar.getByRole('button', { name: 'Sign in', exact: true });
+  const account = page.locator('.demo-heading').getByRole('button', { name: /Open web app/ });
   await expect(account).toHaveAttribute('aria-haspopup', 'dialog');
-  await expect(stageBar.locator('.demo-frame__overlay a')).toBeVisible();
+  await expect(stageBar.getByRole('button', { name: 'Full screen' })).toBeVisible();
   await expect(stageBar.getByTestId(frameTestId.zoom)).toBeVisible();
   await expect(stageBar.getByTestId(frameTestId.zoom).locator('option:checked')).toContainText('%');
 });
