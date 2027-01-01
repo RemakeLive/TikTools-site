@@ -13,6 +13,7 @@
     "docs:build": "bun run --cwd docs build",
     "docs:dev": "bun run --cwd docs dev",
     "landing:build": "bun run --cwd landing build",
+    "site:dev": "export TIKTOOLS_SITE_ALLOW_DIRTY=1 && bun docs/scripts/check.ts && bun run --cwd docs build && bun run --cwd landing build && bun scripts/assemble-site.ts && bun scripts/preview-site.ts",
     "site:build": "bun docs/scripts/check.ts && bun run --cwd docs build && bun run --cwd landing build && bun scripts/assemble-site.ts && bun scripts/check-site.ts",
     "site:publish": "bun scripts/publish-site.ts --owner site --publish",
     "test:site": "playwright test --config playwright.site.config.ts"

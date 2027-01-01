@@ -275,6 +275,9 @@ function setPlaying(start: boolean): void {
   margin-top: clamp(24px, 3vw, 44px); padding: clamp(6px, 1.1vw, 16px); padding-top: 0; border-radius: clamp(20px, 2.8vw, 40px);
   background: linear-gradient(#34305a, var(--body) 86px);
   box-shadow: inset 0 2px 1px #8f89c4, inset 0 -5px 9px #0b0918, 0 34px 60px -30px #1d1a33c0;
+  height: 100%;
+  display: grid;
+  align-content: center;
 }
 .cabinet-keys { display: flex; align-items: start; gap: clamp(8px, 1.3vw, 18px); padding: 0 clamp(4px, 1vw, 14px) clamp(16px, 1.7vw, 24px); }
 .landing-stage__toggle {

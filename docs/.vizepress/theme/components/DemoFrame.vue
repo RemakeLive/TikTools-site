@@ -258,6 +258,7 @@ watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDar
 .demo-frame--fit .demo-frame__canvas { width:min(100%,1280px); height:auto; aspect-ratio:1280 / var(--frame-height); }
 .demo-frame iframe { position:absolute; top:0; left:0; display:block; width:1280px; max-width:none; height:calc(var(--frame-height) * 1px); border:0; transform:scale(var(--frame-scale)); transform-origin:top left; }
 .demo-frame--showcase.demo-frame--fit .demo-frame__canvas { min-height:clamp(500px,70svh,660px); }
+.fullscreen .demo-frame_canvas { width: auto;}
 .demo-frame--showcase.demo-frame--fit iframe { width:100%; height:100%; }
 .demo-frame--minimal { margin:0; border:0; border-radius:0; }
 .demo-frame__outcome { display:flex; gap:10px; padding:12px 18px; border-top:1px solid var(--vp-c-divider); color:var(--vp-c-text-2); font-size:12px; line-height:1.6; }
