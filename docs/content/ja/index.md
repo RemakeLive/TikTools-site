@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "1479269e70fcadef366d219dfd6395341aaf7d940c745484ab16c68f8e61d9b6"
-translationRevision: "e1fb4280d8a38560200406281fff4b01e5268343d4414033b23bcc96a5467e98"
+sourceRevision: "5a352cffa744a7933e3928040ed3951d996ffed1758846a9752643398b423c1e"
+translationRevision: "fb4501f67597c235d37ede3d2a0eb5f77fbeb4d7e5ec3ffdac2af116d1c351fb"
 layout: page
 order: 0
 ---
@@ -17,7 +17,7 @@ order: 0
 
 <template #intro>
 
-# RemakeLive Studio ドキュメント {#tiktools-documentation}
+# ドキュメント {#tiktools-documentation}
 
 初めての配信設定から、チャットイベントの自動化、プラグインの開発まで。
 
@@ -25,7 +25,7 @@ order: 0
 
 <template #actions="{ demoHref }">
 
-<a :href="demoHref" target="_self">RemakeLive Studio を試す</a>
+<a :href="demoHref" target="_self">インタラクティブデモを試す</a>
 
 </template>
 

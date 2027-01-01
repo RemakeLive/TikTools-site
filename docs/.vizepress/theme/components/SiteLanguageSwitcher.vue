@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IconChevronDown, IconGlobe } from '@remakelive/ui/icons';
 import { computed } from 'vue';
 import { useData, withBase } from '@remakelive/vizepress';
 import { docCopy, docLocales, documentLocale, type DocLocale } from '../../../locales.ts';
@@ -24,25 +25,40 @@ function change(target: string): void {
 </script>
 
 <template>
-  <select
-    class="site-language"
-    :class="`site-language--${placement}`"
-    :value="locale"
-    :aria-label="label"
-    @change="change(($event.target as HTMLSelectElement).value)"
-  >
-    <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
-  </select>
+  <div class="language-control" :class="`language-control--${placement}`">
+    <IconGlobe aria-hidden="true" />
+    <select
+      class="site-language"
+      :value="locale"
+      :aria-label="label"
+      @change="change(($event.target as HTMLSelectElement).value)"
+    >
+      <option v-for="option in options" :key="option.value" :value="option.value">{{ option.label }}</option>
+    </select>
+    <IconChevronDown aria-hidden="true" />
+  </div>
 </template>
-<style>
-.site-language { display: inline-flex; align-items: center; margin-inline: auto }
-.site-language.site-language--screen { width: 100%; justify-content: space-between; min-height: 40px; }
 
-@media (min-width: 768px) {
-  .site-language.site-language--screen { display: none; }
+<style scoped>
+.language-control { position: relative; display: flex; align-items: center; color: var(--vp-c-text-1); }
+.language-control svg { position: absolute; pointer-events: none; }
+.language-control svg:first-child { left: 12px; width: 16px; height: 16px; }
+.language-control svg:last-child { right: 10px; width: 14px; height: 14px; }
+.site-language {
+  appearance: none;
+  padding: 0 30px 0 36px;
+  height: 38px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 10px;
+  background: var(--vp-c-bg);
+  cursor: pointer;
 }
-
-@media (max-width: 767px) {
-  .site-language.site-language--bar { display: none; }
+.site-language:hover { border-color: var(--vp-c-text-3); }
+.language-control--bar { margin-inline: 16px 12px; }
+.language-control--screen .site-language { width: 100%; height: 44px; }
+@media (width < 48rem) {
+  .language-control--bar { display: none; }
 }
 </style>

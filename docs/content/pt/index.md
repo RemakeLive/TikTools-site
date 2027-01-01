@@ -7,8 +7,8 @@ audience: all
 featureStatus: available
 contentStatus: reviewed
 sourceLocale: "en"
-sourceRevision: "1479269e70fcadef366d219dfd6395341aaf7d940c745484ab16c68f8e61d9b6"
-translationRevision: "532d643845d59afed9298ab4991a11a3e64d3fadf344d8d069f67c56c83e6f6f"
+sourceRevision: "5a352cffa744a7933e3928040ed3951d996ffed1758846a9752643398b423c1e"
+translationRevision: "b5af1e00b63fd7422188f6869603cf1e6d60064fc3397a51c173ef9f2291b827"
 layout: page
 order: 0
 ---
@@ -17,7 +17,7 @@ order: 0
 
 <template #intro>
 
-# Documentação do RemakeLive Studio {#tiktools-documentation}
+# Documentação {#tiktools-documentation}
 
 Configure sua primeira transmissão, automatize eventos do chat ou crie um plugin.
 
@@ -25,7 +25,7 @@ Configure sua primeira transmissão, automatize eventos do chat ou crie um plugi
 
 <template #actions="{ demoHref }">
 
-<a :href="demoHref" target="_self">Experimente o RemakeLive Studio</a>
+<a :href="demoHref" target="_self">Testar a demo interativa</a>
 
 </template>
 

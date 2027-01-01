@@ -24,24 +24,24 @@ import IconPause from '../../docs/.vizepress/theme/components/icons/IconPause.vu
 import IconPlay from '../../docs/.vizepress/theme/components/icons/IconPlay.vue';
 import type { SectionsContent } from './sections-content.ts';
 
-const props = defineProps<{ locale: DocLocale; content: SectionsContent['stage']; label: string; docs: (path: string) => string }>();
+const props = defineProps<{ openApp: string; locale: DocLocale; content: SectionsContent['stage']; label: string; docs: (path: string) => string }>();
 const emit = defineEmits<{ signIn: [] }>();
 
-const returnLink = {
-  en: 'Open app', es: 'Abrir la app', pt: 'Abrir o app', fr: 'Ouvrir l’appli', zh: '打开应用', ja: 'アプリを開く',
-} as const;
-// This hint affects only the label. The app validates the session on entry.
-function hasSessionHint() {
-  try { return Number(sessionStorage.getItem('tiktools-web-session-expiry')) * 1000 > Date.now(); }
-  catch { return false; }
+const screen = ref<HTMLElement>();
+const expanded = ref(false);
+const screenLabels = {
+  en: ['Full screen', 'Exit full screen'], es: ['Pantalla completa', 'Salir de pantalla completa'],
+  pt: ['Tela cheia', 'Sair da tela cheia'], fr: ['Plein écran', 'Quitter le plein écran'],
+  zh: ['全屏', '退出全屏'], ja: ['全画面表示', '全画面表示を終了'],
+};
+const screenLabel = computed(() => screenLabels[props.locale][Number(expanded.value)]);
+function syncScreen() {
+  expanded.value = document.fullscreenElement === screen.value;
 }
-const returning = ref(hasSessionHint());
-function refreshSessionHint() {
-  returning.value = hasSessionHint();
+async function toggleScreen() {
+  if (expanded.value) await document.exitFullscreen();
+  else await screen.value?.requestFullscreen();
 }
-const accountLink = {
-  en: 'Sign in', es: 'Iniciar sesión', pt: 'Entrar', fr: 'Connexion', zh: '登录', ja: 'ログイン',
-} as const;
 const copy = computed(() => experienceCopy[props.locale]);
 const landing = computed(() => landingCopy[props.locale]);
 const player = computed(() => toolbarCopy[props.locale]);
@@ -111,8 +111,7 @@ const startDelay = 6500;
 let observer: IntersectionObserver | undefined;
 function visibility() { foreground.value = !document.hidden; }
 onMounted(() => {
-  window.addEventListener('storage', refreshSessionHint);
-  window.addEventListener('focus', refreshSessionHint);
+  document.addEventListener('fullscreenchange', syncScreen);
   document.addEventListener('visibilitychange', visibility);
   observer = new IntersectionObserver(entries => {
     visible.value = demoInView(entries, innerHeight);
@@ -136,8 +135,7 @@ watch([inView, guideReady, paused, automatic], ([seen, ready, motionOff, auto], 
   cleanup(() => clearTimeout(timer));
 });
 onBeforeUnmount(() => {
-  window.removeEventListener('storage', refreshSessionHint);
-  window.removeEventListener('focus', refreshSessionHint);
+  document.removeEventListener('fullscreenchange', syncScreen);
   observer?.disconnect();
   document.removeEventListener('visibilitychange', visibility);
   sound.stop('overlay');
@@ -196,11 +194,11 @@ function setPlaying(start: boolean): void {
 
 <template>
   <section ref="cabinet" class="demo" aria-labelledby="demo-heading">
-    <div class="demo-heading">
-      <h2 id="demo-heading">{{ content.title }}</h2>
-      <p>{{ content.text }}</p>
+    <div id="demo" class="demo-heading">
+      <div><h2 id="demo-heading">{{ content.title }}</h2><p>{{ content.text }}</p></div>
+      <button class="landing-stage__account" type="button" aria-haspopup="dialog" @click="signIn">{{ openApp }} ↗</button>
     </div>
-    <div class="cabinet" id="demo">
+    <div ref="screen" class="cabinet">
       <div class="cabinet-keys">
         <button type="button" class="landing-stage__toggle" :class="{ countdown }" :style="{ '--delay': startDelay + 'ms' }"
           :data-testid="stageTestId.tourToggle" :aria-label="playLabel" :title="playLabel"
@@ -218,17 +216,15 @@ function setPlaying(start: boolean): void {
       </div>
       <div ref="windowElement" class="landing-stage__window">
         <div class="landing-stage__bar">
-          <span class="practice-label">{{ player.fictional }}</span>
           <button v-if="selected === 'alerts' && sound.supported()" type="button" class="stage-audio"
             :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
             <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
           </button>
           <div id="product-stage-tools" class="landing-stage__tools"></div>
-          <button class="landing-stage__account" type="button" aria-haspopup="dialog" @click="signIn">
-            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <circle cx="10" cy="6" r="3.25"/><path d="M3.5 18v-1a6.5 5 0 0 1 13 0v1"/>
+          <button class="screen-toggle" type="button" :aria-label="screenLabel" :title="screenLabel" @click="toggleScreen">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path :d="expanded ? 'M3 9h6V3 M15 3v6h6 M3 15h6v6 M15 21v-6h6' : 'M3 9V3h6 M15 3h6v6 M3 15v6h6 M15 21h6v-6'"/>
             </svg>
-            {{ returning ? returnLink[locale] : accountLink[locale] }}
           </button>
         </div>
         <DemoFrame :key="locale" ref="frame" scenario="feed" route="/connections" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" @access="signIn" @panel-change="panelChange" />
@@ -299,8 +295,6 @@ function setPlaying(start: boolean): void {
 @keyframes tour-ready { to { transform: rotate(1turn); } }
 .landing-stage__window { position: relative; overflow: hidden; border-radius: clamp(14px, 1.8vw, 26px); background: var(--wash); box-shadow: 0 0 0 1px #000, 0 -2px 0 1px #0b0918, 0 1px 0 1px #524c82; }
 .landing-stage__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 14px; border-bottom: 1px solid var(--line); background: var(--surface); }
-.practice-label { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-.practice-label::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #10b4aa; }
 .landing-stage__account {
   justify-content: center; gap: 7px; padding: 0 12px; border-radius: 10px;
   color: var(--ink); background: var(--wash); border: 1px solid var(--line);
@@ -319,7 +313,7 @@ function setPlaying(start: boolean): void {
 .landing-stage__guide { display: inline-flex; align-items: center; min-height: 44px; font-weight: 640; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .landing-stage__guide:hover { text-decoration-thickness: 4px; }
 @media (min-width: 760px) {
-  .demo-heading { grid-template-columns: 7fr 4fr; align-items: end; gap: 7%; }
+  .demo-heading { grid-template-columns: 1fr auto; align-items: center; }
   .landing-stage__step[aria-current]::before { scale: 1 calc(72 / 78); }
   .landing-stage__step[aria-current] > * { translate: 0 -3px; }
   html[data-landing-motion="on"] .landing-stage__step > * { transition: translate .1s; }
@@ -335,7 +329,6 @@ function setPlaying(start: boolean): void {
   }
   .landing-stage__step::before, .landing-stage__step[aria-current]::before { box-shadow: 0 2px 0 #0005; }
   .landing-stage__step svg { width: 15px; height: 15px; }
-  .practice-label { display: none; }
   .landing-stage__tools { margin-left: 0; }
   .landing-stage__account { margin-left: auto; min-height: 44px; padding: 0 8px; font-size: 13px; }
   .landing-stage__bar { padding: 4px 8px; flex-wrap: wrap; gap: 4px 8px; }
@@ -352,4 +345,8 @@ function setPlaying(start: boolean): void {
 html[data-landing-motion="on"] .landing-stage__step::before { transition: scale .1s, box-shadow .1s; }
 html[data-landing-motion="on"] .landing-showcase__lesson { animation: lesson .3s ease-out; }
 @keyframes lesson { from { opacity: 0; } }
+
+.demo-heading .landing-stage__account { justify-self: start; margin: 0; background: #e41941; color: white; border: none; padding: 12px 20px; }
+.screen-toggle { display: grid; place-items: center; width: 44px; height: 44px; color: inherit; border-radius: 10px; border: 1px solid var(--line); }
+.cabinet:fullscreen { overflow: auto; background: var(--surface); margin: 0; }
 </style>

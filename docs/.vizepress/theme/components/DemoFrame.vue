@@ -201,7 +201,7 @@ watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDar
             class="demo-frame__overlay"
             :class="{ 'demo-frame__overlay--docked': minimal && chromeTarget }"
           >
-            <a
+            <a v-if="!showcase"
               :href="fullUrl"
               target="_blank"
               rel="noopener"

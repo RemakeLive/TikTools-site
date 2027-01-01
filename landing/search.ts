@@ -48,6 +48,7 @@ function initialContent(locale: DocLocale, site: Site): string {
       <header class="landing-header">
         <a class="landing-header__brand" href="${site.base + landingPath(locale)}">${product}</a>
         <a href="${docs}">${escape(copy.readDocs)}</a>
+        <a href="${releasesUrl}">${escape(copy.download)}</a>
       </header>
       <main>
         <section class="landing-hero">
@@ -55,8 +56,8 @@ function initialContent(locale: DocLocale, site: Site): string {
             <h1>${escape(copy.title)} <span>${escape(copy.accent)}</span></h1>
             <p>${escape(copy.subtitle)}</p>
             <div class="action">
-              <a class="ts-button" href="${site.base}demo/?locale=${locale}">${escape(copy.tryDemo)}</a>
-              <a href="${releasesUrl}">${escape(copy.download)}</a>
+              <a class="ts-button" href="${site.base}app/login.html?locale=${locale}">${escape(copy.openApp)} ↗</a>
+              <a class="demo-link" href="${site.base}demo/?locale=${locale}">${escape(copy.tryDemo)}</a>
             </div>
           </div>
         </section>

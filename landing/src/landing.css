@@ -75,7 +75,7 @@ body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 
   .fader::-moz-range-thumb { background: Highlight; border: 2px solid CanvasText; }
 }
 .action { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-.action a {
+.action :is(a, button) {
   display: inline-flex; justify-content: center; align-items: center; gap: 9px; min-height: 52px; padding: 10px 20px; border-radius: 30px;
   background: var(--key); color: var(--key-ink); box-shadow: inset 0 2px 0 var(--key-light), 0 5px 0 var(--key-side), 0 13px 16px -9px #1d1a3380;
   font-size: 16px; font-weight: 680;
@@ -170,7 +170,7 @@ body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 
 @media (max-width: 370px) {
   :root { --page-width: calc(100% - 32px); }
   .landing-header__tools button { width: 40px; height: 44px; }
-  .action a { font-size: 14px; padding-inline: 14px; gap: 6px; }
+  .action :is(a, button) { font-size: 14px; padding-inline: 14px; gap: 6px; }
 }
 @media (max-width: 340px) {
   .landing-header { width: calc(100% - 20px); gap: 4px; }
@@ -184,7 +184,7 @@ body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 
   .hero-copy h1 { font-size: clamp(56px, 6vw, 94px); }
   .hero-copy p { margin-top: 22px; font-size: clamp(18px, 1.34vw, 21px); }
   .action { gap: 14px; margin-top: 30px; }
-  .action a { min-height: 56px; padding-inline: 28px; font-size: 17px; }
+  .action :is(a, button) { min-height: 56px; padding-inline: 28px; font-size: 17px; }
   .signal { min-height: clamp(210px, 36svh - 60px, 330px); }
   .signal canvas, .signal::before { height: 146%; top: -24%; }
   .alert-replay { font-size: clamp(17px, 1.4vw, 22px); }
@@ -224,3 +224,6 @@ html[data-landing-motion="off"] { scroll-behavior: auto; }
 .landing-static__guides ul { padding: 0; list-style: none; }
 .landing-static__guides li { padding-block: 12px; border-bottom: 1px solid var(--line); color: var(--muted); }
 .landing-static__guides a { display: block; color: var(--vp-c-brand-1); font-weight: 650; text-decoration: underline; }
+
+.action .demo-link, .action .demo-link:active { background: transparent; color: var(--ink); box-shadow: none; }
+.action .demo-link:hover { color: var(--vp-c-brand-1); }
