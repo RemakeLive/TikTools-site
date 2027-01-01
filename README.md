@@ -80,6 +80,7 @@ frozen copy of the app-generated file; refresh it from remakelive-studio
 bun install
 bun run docs:check        # article/link/snapshot validation
 bun run docs:build        # generate references + VizePress build
+bun run site:dev          # local build (dirty tree allowed) + assemble + preview at http://127.0.0.1:4173/studio/
 bun run site:build        # check + docs build + landing build + assemble + verify
 bun scripts/publish-site.ts --owner site            # dry-run plan
 ```

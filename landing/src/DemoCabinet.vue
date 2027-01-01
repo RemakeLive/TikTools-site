@@ -277,7 +277,6 @@ function setPlaying(start: boolean): void {
   box-shadow: inset 0 2px 1px #8f89c4, inset 0 -5px 9px #0b0918, 0 34px 60px -30px #1d1a33c0;
   height: 100%;
   display: grid;
-  justify-content: center;
   align-content: center;
 }
 .cabinet-keys { display: flex; align-items: start; gap: clamp(8px, 1.3vw, 18px); padding: 0 clamp(4px, 1vw, 14px) clamp(16px, 1.7vw, 24px); }
