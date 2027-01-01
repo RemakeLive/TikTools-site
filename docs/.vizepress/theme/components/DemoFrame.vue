@@ -167,7 +167,7 @@ function frameLoaded() {
   // can precede the new demo's message listener, so wait for its own report.
   syncThemeOnReady = true;
 }
-defineExpose({ command });
+defineExpose({ command, fullUrl });
 watch([() => runtime.value?.ready, () => Boolean(runtime.value?.showcase), isDark], ([frameReady, showcaseReady, dark]) => {
   if (!frameReady) return;
   command({ action: 'theme', value: dark ? 'dark' : 'light' });

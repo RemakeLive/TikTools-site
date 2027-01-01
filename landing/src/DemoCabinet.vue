@@ -4,8 +4,8 @@ import * as sound from './stage/sounds.ts';
 import { paused } from './stage/motion.ts';
 import type { WebAlert } from '@tiktools/overlay-sdk';
 import { storyContent } from './story-content.ts';
-import { computed, onBeforeUnmount, ref, onMounted, watch, useTemplateRef, type Component } from 'vue';
-import type { DocLocale } from '../../docs/locales.ts';
+import { computed, nextTick, onBeforeUnmount, ref, onMounted, watch, useTemplateRef, type Component } from 'vue';
+import { docCopy, type DocLocale } from '../../docs/locales.ts';
 import { experienceCopy } from '../../docs/experience/copy.ts';
 import { landingCopy } from '../../docs/experience/landing/index.ts';
 import { userGuidePath } from '../../docs/experience/landing/guides.ts';
@@ -21,6 +21,7 @@ import IconCoins from '../../docs/.vizepress/theme/components/icons/IconCoins.vu
 import IconEye from '../../docs/.vizepress/theme/components/icons/IconEye.vue';
 import IconFlow from '../../docs/.vizepress/theme/components/icons/IconFlow.vue';
 import IconPause from '../../docs/.vizepress/theme/components/icons/IconPause.vue';
+import IconPopout from '../../docs/.vizepress/theme/components/icons/IconPopout.vue';
 import IconPlay from '../../docs/.vizepress/theme/components/icons/IconPlay.vue';
 import type { SectionsContent } from './sections-content.ts';
 
@@ -29,6 +30,9 @@ const emit = defineEmits<{ signIn: [] }>();
 
 const screen = ref<HTMLElement>();
 const expanded = ref(false);
+const canExpand = ref(false);
+const fullDemo = useTemplateRef('fullDemo');
+const screenButton = useTemplateRef('screenButton');
 const screenLabels = {
   en: ['Full screen', 'Exit full screen'], es: ['Pantalla completa', 'Salir de pantalla completa'],
   pt: ['Tela cheia', 'Sair da tela cheia'], fr: ['Plein écran', 'Quitter le plein écran'],
@@ -36,11 +40,22 @@ const screenLabels = {
 };
 const screenLabel = computed(() => screenLabels[props.locale][Number(expanded.value)]);
 function syncScreen() {
+  const wasExpanded = expanded.value;
   expanded.value = document.fullscreenElement === screen.value;
+  if (wasExpanded && !expanded.value) screenButton.value?.focus({ preventScroll: true });
 }
 async function toggleScreen() {
-  if (expanded.value) await document.exitFullscreen();
-  else await screen.value?.requestFullscreen();
+  try {
+    if (expanded.value) await document.exitFullscreen();
+    else await screen.value?.requestFullscreen();
+  } catch {
+    // A permissions policy can deny entry even when the browser exposes the API.
+    syncScreen();
+    if (expanded.value) return; // Keep the exit control if the browser is still fullscreen.
+    canExpand.value = false;
+    await nextTick();
+    fullDemo.value?.focus({ preventScroll: true });
+  }
 }
 const copy = computed(() => experienceCopy[props.locale]);
 const landing = computed(() => landingCopy[props.locale]);
@@ -111,6 +126,8 @@ const startDelay = 6500;
 let observer: IntersectionObserver | undefined;
 function visibility() { foreground.value = !document.hidden; }
 onMounted(() => {
+  canExpand.value = document.fullscreenEnabled && typeof screen.value?.requestFullscreen === 'function'
+    && typeof document.exitFullscreen === 'function';
   document.addEventListener('fullscreenchange', syncScreen);
   document.addEventListener('visibilitychange', visibility);
   observer = new IntersectionObserver(entries => {
@@ -194,11 +211,11 @@ function setPlaying(start: boolean): void {
 
 <template>
   <section ref="cabinet" class="demo" aria-labelledby="demo-heading">
-    <div id="demo" class="demo-heading">
+    <div class="demo-heading">
       <div><h2 id="demo-heading">{{ content.title }}</h2><p>{{ content.text }}</p></div>
       <button class="landing-stage__account" type="button" aria-haspopup="dialog" @click="signIn">{{ openApp }} ↗</button>
     </div>
-    <div ref="screen" class="cabinet">
+    <div id="demo" ref="screen" class="cabinet">
       <div class="cabinet-keys">
         <button type="button" class="landing-stage__toggle" :class="{ countdown }" :style="{ '--delay': startDelay + 'ms' }"
           :data-testid="stageTestId.tourToggle" :aria-label="playLabel" :title="playLabel"
@@ -216,16 +233,19 @@ function setPlaying(start: boolean): void {
       </div>
       <div ref="windowElement" class="landing-stage__window">
         <div class="landing-stage__bar">
+          <span v-if="expanded" class="sample-context">{{ player.fictional }}</span>
           <button v-if="selected === 'alerts' && sound.supported()" type="button" class="stage-audio"
             :aria-pressed="sound.soundEnabled.value" :disabled="sound.soundEnabling.value" @click="sound.toggleSound()">
             <span aria-hidden="true">{{ sound.soundEnabled.value ? '✓' : '○' }}</span> {{ storyContent[locale].bench.sound }}
           </button>
           <div id="product-stage-tools" class="landing-stage__tools"></div>
-          <button class="screen-toggle" type="button" :aria-label="screenLabel" :title="screenLabel" @click="toggleScreen">
+          <button v-if="canExpand" ref="screenButton" class="screen-toggle" type="button" :aria-label="screenLabel" :title="screenLabel" @click="toggleScreen">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path :d="expanded ? 'M3 9h6V3 M15 3v6h6 M3 15h6v6 M15 21v-6h6' : 'M3 9V3h6 M15 3h6v6 M3 15v6h6 M15 21h6v-6'"/>
             </svg>
           </button>
+          <a v-else-if="frame" ref="fullDemo" class="screen-toggle" :href="frame.fullUrl" target="_blank" rel="noopener"
+            :aria-label="docCopy[locale].fullDemo" :title="docCopy[locale].fullDemo"><IconPopout aria-hidden="true" /></a>
         </div>
         <DemoFrame :key="locale" ref="frame" scenario="feed" route="/connections" :locale="locale" :title="label" showcase minimal @state="follow" @display="display" @access="signIn" @panel-change="panelChange" />
       </div>
@@ -246,12 +266,12 @@ function setPlaying(start: boolean): void {
 
 <style scoped>
 .demo { width: var(--page-width); margin-inline: auto; padding-block: clamp(56px, 7vw, 112px) clamp(48px, 6vw, 96px); scroll-margin-top: 8px; }
-.demo-heading { display: grid; gap: 14px; }
+.demo-heading { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; overflow-wrap: anywhere; }
 .demo-heading h2 { max-width: 11em; }
 .demo-heading p { max-width: 30rem; color: var(--muted); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.52; text-wrap: pretty; }
 .cabinet {
   --body: #1d1a33;
-  scroll-margin-top: 12px;
+  scroll-margin-top: clamp(12px, 100svh - 830px, 170px);
   margin-top: clamp(24px, 3vw, 44px); padding: clamp(6px, 1.1vw, 16px); padding-top: 0; border-radius: clamp(20px, 2.8vw, 40px);
   background: linear-gradient(#34305a, var(--body) 86px);
   box-shadow: inset 0 2px 1px #8f89c4, inset 0 -5px 9px #0b0918, 0 34px 60px -30px #1d1a33c0;
@@ -313,7 +333,7 @@ function setPlaying(start: boolean): void {
 .landing-stage__guide { display: inline-flex; align-items: center; min-height: 44px; font-weight: 640; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .landing-stage__guide:hover { text-decoration-thickness: 4px; }
 @media (min-width: 760px) {
-  .demo-heading { grid-template-columns: 1fr auto; align-items: center; }
+  .demo-heading { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .landing-stage__step[aria-current]::before { scale: 1 calc(72 / 78); }
   .landing-stage__step[aria-current] > * { translate: 0 -3px; }
   html[data-landing-motion="on"] .landing-stage__step > * { transition: translate .1s; }
@@ -347,6 +367,8 @@ html[data-landing-motion="on"] .landing-showcase__lesson { animation: lesson .3s
 @keyframes lesson { from { opacity: 0; } }
 
 .demo-heading .landing-stage__account { justify-self: start; margin: 0; background: #e41941; color: white; border: none; padding: 12px 20px; }
-.screen-toggle { display: grid; place-items: center; width: 44px; height: 44px; color: inherit; border-radius: 10px; border: 1px solid var(--line); }
+.sample-context { font-size: 13px; font-weight: 650; }
+.screen-toggle :deep(svg) { width: 20px; height: 20px; }
+.screen-toggle { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: inherit; border-radius: 10px; border: 1px solid var(--line); }
 .cabinet:fullscreen { overflow: auto; background: var(--surface); margin: 0; }
 </style>

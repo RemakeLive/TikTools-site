@@ -89,6 +89,32 @@ test('an expired session on reload returns directly to the demo', async ({ page 
   expect(await page.evaluate(() => history.state?.['tiktools.landing.workspace'])).toBe(false);
 });
 
+for (const failure of ['unavailable', 'denied'] as const) {
+  test(`the localized standalone demo remains accessible when fullscreen is ${failure}`, async ({ page }) => {
+    const errors = trackPageErrors(page);
+    await page.addInitScript(mode => {
+      if (window !== window.top) return;
+      Object.defineProperty(Element.prototype, 'requestFullscreen', {
+        value: mode === 'unavailable' ? undefined : () => Promise.reject(new TypeError('Fullscreen denied')),
+      });
+    }, failure);
+    await page.goto('landing/es/#demo');
+    await expect(stageFrame(page).locator('#live-handle')).toBeVisible();
+    const link = page.getByRole('link', { name: 'Abrir demo completa' });
+    if (failure === 'denied') {
+      await page.getByRole('button', { name: 'Pantalla completa', exact: true }).press('Enter');
+      await expect(link).toBeFocused();
+    }
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('target', '_blank');
+    const url = new URL(await link.evaluate(node => (node as HTMLAnchorElement).href));
+    expect(url.pathname).toMatch(/\/demo\/$/);
+    expect(url.searchParams.get('locale')).toBe('es');
+    for (const key of ['framed', 'showcase', 'instance']) expect(url.searchParams.has(key)).toBe(false);
+    expect(errors).toEqual([]);
+  });
+}
+
 test('manual navigation keeps the highlighted tool and guide through fullscreen', async ({ page }) => {
   await stubClient(page);
   await page.goto('landing/#demo');
@@ -101,8 +127,13 @@ test('manual navigation keeps the highlighted tool and guide through fullscreen'
   await demo.getByRole('link', { name: 'Automations', exact: true }).click();
   await expect(page.getByTestId(stageTestId.step('automation'))).toHaveAttribute('aria-current', 'step');
   await expect(page.locator(selector.stageGuideLink)).toHaveAttribute('href', /\/automations\/first-rule.html$/);
-  await page.getByRole('button', { name: 'Full screen', exact: true }).click();
-  await page.getByRole('button', { name: 'Exit full screen', exact: true }).click();
+  const expand = page.getByRole('button', { name: 'Full screen', exact: true });
+  await expand.press('Enter');
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement?.id)).toBe('demo');
+  await expect(page.locator(':fullscreen').getByText('Fictional data', { exact: true })).toBeInViewport();
+  await page.getByRole('button', { name: 'Exit full screen', exact: true }).press('Enter');
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
+  await expect(expand).toBeFocused();
   await expect(page.getByTestId(stageTestId.step('automation'))).toHaveAttribute('aria-current', 'step');
 
   await demo.getByRole('link', { name: 'Settings', exact: true }).click();
